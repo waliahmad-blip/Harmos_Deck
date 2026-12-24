@@ -1913,11 +1913,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   /* ── escalation ladder ── */
   .sn-ladder {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 9px;
   }
 
   .sn-rung {
+    min-width: 0;
+    overflow-wrap: anywhere;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1967,6 +1969,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     display: flex;
     flex-direction: column;
     gap: 3px;
+    min-width: 0;
   }
 
   .sn-rung-info .mono:first-child {

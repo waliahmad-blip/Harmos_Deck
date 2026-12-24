@@ -142,7 +142,7 @@
      Lives inside .ops (ActiveOperations) directly above .ops-foot;
      the parent owns no knowledge of it beyond the mount point. */
   .sttape {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; max-width: 100%;
     margin: 14px 0 0; padding: 8px 12px;
     border: 1px solid rgba(255, 176, 0, 0.22);
     border-radius: 6px;
@@ -218,9 +218,11 @@
     .st-fresh { margin-left: 0; flex-basis: 100%; order: 4; }
   }
   @media (max-width: 640px) {
-    .st-cells { flex-wrap: wrap; gap: 8px 10px; row-gap: 6px; }
+    .st-brand { flex-wrap: wrap; min-width: 0; }
+    .st-name, .st-fresh { white-space: normal; }
+    .st-cells { flex-wrap: wrap; gap: 8px 10px; row-gap: 6px; min-width: 0; }
     .st-sep { display: none; }
-    .st-go { flex: 1; text-align: center; }
+    .st-go { flex: 1 1 100%; min-width: 0; white-space: normal; text-align: center; }
   }
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */

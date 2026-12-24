@@ -383,7 +383,7 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
   }
-  .ob-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; text-align: center; min-width: 0; }
   .ob-forge {
     font: inherit;
     flex: none;
@@ -418,9 +418,12 @@
     transform: translateY(-1px);
   }
 
+  @media (max-width: 720px) {
+    .observer-bar { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  }
   @media (max-width: 560px) {
-    .observer-bar { font-size: 8.5px; gap: 8px; padding: 7px 10px; bottom: 10px; }
-    .ob-text { letter-spacing: 0.1em; }
+    .observer-bar { font-size: 8.5px; gap: 6px 8px; padding: 8px 10px; bottom: 10px; max-width: calc(100% - 16px); }
+    .ob-text { letter-spacing: 0.08em; flex: 1 1 100%; }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -937,7 +937,8 @@
     letter-spacing: 0.12em;
   }
   .dg-tag { color: var(--acc-soft); font-weight: 700; }
-  .dg-hex { color: rgba(148, 182, 226, 0.52); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dg-hex { color: rgba(148, 182, 226, 0.52); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 520px) { .dg-hex { white-space: normal; overflow-wrap: anywhere; text-align: center; } }
   .dg-state { color: rgba(122, 160, 210, 0.42); }
   .dg-state.live { color: var(--ok-soft); }
 

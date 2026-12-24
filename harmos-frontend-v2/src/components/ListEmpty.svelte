@@ -52,12 +52,12 @@
   .le:hover { border-color: color-mix(in srgb, var(--le-accent) 44%, transparent);
     box-shadow: 0 8px 26px rgb(var(--pal-000000) / 0.28); }
 
-  .le-aura { position: absolute; inset: -42% -20% auto; height: 130px; pointer-events: none;
-    background: radial-gradient(50% 60% at 50% 42%, color-mix(in srgb, var(--le-accent) 22%, transparent), transparent 70%);
-    filter: blur(7px); opacity: .7; transition: opacity .25s ease; }
+  .le-aura { position: absolute; inset: 0; height: 100%; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(72% 68% at 50% 0%, color-mix(in srgb, var(--le-accent) 20%, transparent), transparent 70%);
+    opacity: .8; transition: opacity .25s ease; }
   .le:hover .le-aura { opacity: 1; }
 
-  .le-scan { position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  .le-scan { position: absolute; left: 0; right: 0; top: 22%; height: 36%; pointer-events: none; opacity: .32;
     background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--le-accent) 16%, transparent) 48%, transparent 52%);
     animation: le-scan 7s ease-in-out infinite; }
 
@@ -78,7 +78,7 @@
     animation: le-float 4.8s ease-in-out infinite, le-pop .4s cubic-bezier(.2,.8,.2,1) both; }
   .le:hover .le-medal { box-shadow: 0 0 26px color-mix(in srgb, var(--le-accent) 46%, transparent), inset 0 0 12px color-mix(in srgb, var(--le-accent) 20%, transparent); }
   .le-medal svg { width: 23px; height: 23px; position: relative; }
-  .le-orbit { position: absolute; inset: -6px; border-radius: 50%;
+  .le-orbit { position: absolute; inset: -4px; border-radius: 50%;
     border: 1px dashed color-mix(in srgb, var(--le-accent) 34%, transparent);
     animation: le-orbit 14s linear infinite; }
 

@@ -363,13 +363,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <p class="a11y-status" role="status" aria-live="polite">{#if error}error{/if}</p>
 <style>
-  .studio { min-height: 100vh; padding: 24px; position: relative; z-index: 10; }
+  .studio { min-height: 100vh; padding: clamp(14px, 3vw, 24px); position: relative; z-index: 10; }
   .studio-wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
 
   .studio-head {
-    display: flex; align-items: center; gap: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
     padding-bottom: 16px; border-bottom: 1px solid var(--line);
   }
+  .studio-head .btn-ghost { white-space: normal; flex-shrink: 0; }
   .studio-head h1 { font-size: 28px; margin: 0; letter-spacing: 0.08em; color: var(--ink); }
   .studio-head p { margin: 4px 0 0; font-size: 10px; letter-spacing: 0.2em; }
   .studio-head .chip { margin-left: auto; }
@@ -378,9 +379,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
   .agent-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
-  .agent-head { display: flex; align-items: center; justify-content: space-between; }
-  .agent-head h3 { margin: 0; font-size: 15px; letter-spacing: 0.1em; color: var(--ink); }
-  .tier-badge { font-family: var(--font-mono); font-size: 8px; padding: 2px 8px; border-radius: 2px; letter-spacing: 0.12em; }
+  .agent-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; min-width: 0; }
+  .agent-head h3 { margin: 0; font-size: 15px; letter-spacing: 0.08em; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+  .tier-badge { font-family: var(--font-mono); font-size: 8px; padding: 2px 8px; border-radius: 2px; letter-spacing: 0.1em; max-width: 100%; overflow-wrap: anywhere; }
   .tier-T1 { color: var(--intel); border: 1px solid rgba(61,240,138,0.4); background: rgba(61,240,138,0.08); }
   .tier-T2 { color: var(--amber); border: 1px solid rgba(255,176,0,0.4); background: rgba(255,176,0,0.08); }
   .tier-T3 { color: var(--alert); border: 1px solid rgba(255,77,94,0.4); background: rgba(255,77,94,0.08); }

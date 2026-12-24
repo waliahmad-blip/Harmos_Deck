@@ -204,10 +204,10 @@ import ThemeToggle from "./ThemeToggle.svelte";
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
     background: var(--spectrum-soft); opacity: 0.45; pointer-events: none;
   }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
   .brand-logo { width: 34px; height: 34px; object-fit: contain; flex: none; }
-  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-  .wordmark { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--ink); white-space: nowrap; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+  .wordmark { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .edition { font-size: 8px; letter-spacing: 0.3em; color: var(--ink-faint); }
   .stat { font-size: 9px; color: var(--ink-dim); letter-spacing: 0.1em; white-space: nowrap; }
   .patent { font-size: 9px; color: var(--ink-faint); letter-spacing: 0.1em; }
@@ -215,7 +215,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
   .spark { width: 72px; height: 20px; display: block; }
   .spark-val { font-size: 9px; color: var(--proof); font-variant-numeric: tabular-nums; }
   .spark-dot { position: absolute; right: 2px; top: 50%; margin-top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--intel); box-shadow: 0 0 6px var(--intel); animation: spark-dot 0.6s ease-in-out infinite alternate; }
-  .controls { display: flex; align-items: center; gap: 10px; }
+  .controls { display: flex; align-items: center; gap: 10px; flex: none; }
   .ctl { padding: 6px 10px; background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--ink-dim); cursor: pointer; font-size: 10px; letter-spacing: 0.14em; text-decoration: none; display: flex; align-items: center; transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out); }
   .ctl:hover { color: var(--intel); border-color: rgba(61,240,138,0.3); }
   .mobile-only { display: none; }
@@ -238,7 +238,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
     .controls a.ctl, .controls [aria-label="Toggle fullscreen"], .controls :global(.audio-toggle) { display: none; }
     .brand { gap: 8px; }
     .brand-logo { width: 28px; height: 28px; }
-    .wordmark { font-size: 13px; }
+    .wordmark { font-size: 12px; letter-spacing: 0.08em; }
     .badge { flex: none; }
   }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }

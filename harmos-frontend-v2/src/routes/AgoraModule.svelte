@@ -894,7 +894,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-form-row:last-child { grid-template-columns: 80px 1fr; }
   .ag-input { padding: 8px 10px; border-radius: 6px; background: rgba(4,8,12,0.6); border: 1px solid rgba(122,160,210,0.12); color: rgba(220,230,245,0.85); font-size: 9px; outline: none; min-width: 0; }
   .ag-input:focus { border-color: rgba(251,146,60,0.4); }
-  .ag-btn { padding: 9px 12px; border-radius: 6px; border: 1px solid rgba(251,146,60,0.4); background: rgba(251,146,60,0.1); color: var(--sc-tone-61); font-size: 8px; letter-spacing: 0.18em; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+  .ag-btn { padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(251,146,60,0.4); background: rgba(251,146,60,0.1); color: var(--sc-tone-61); font-size: 8px; letter-spacing: 0.12em; line-height: 1.25; text-align: center; cursor: pointer; transition: all 0.2s ease; white-space: normal; max-width: 100%; min-width: 0; }
   .ag-btn:hover:not(:disabled) { background: rgba(251,146,60,0.18); }
   .ag-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .ag-mini { padding: 5px 10px; font-size: 7px; }

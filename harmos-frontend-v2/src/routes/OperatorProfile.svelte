@@ -2291,8 +2291,8 @@
   .ri-icon { width: 14px; text-align: center; color: var(--acc-soft, var(--intel)); }
   .ri-label { flex: 1; }
 
-  .pf-workspace { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  .ws-sec { display: flex; flex-direction: column; gap: 14px; }
+  .pf-workspace { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-width: 100%; }
+  .ws-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
   .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   .sec-title-wrap { display: flex; align-items: center; gap: 10px; }
   .sec-idx {
@@ -2437,7 +2437,7 @@
   .row-inline .field { flex: 1; min-width: 150px; }
   .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .check-row { display: inline-flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--ink-dim); cursor: pointer; }
-  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; max-width: 100%; }
 
   .pw-input-wrap { position: relative; display: flex; align-items: center; }
   .pw-input-wrap .field { padding-right: 54px; }
@@ -2471,7 +2471,7 @@
   .copy-row { display: flex; gap: 8px; align-items: center; }
   .copy-row .secret-box { flex: 1; }
 
-  .seg-group { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+  .seg-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-shrink: 1; }
   .seg-btn {
     font: inherit;
     font-size: 8.5px;

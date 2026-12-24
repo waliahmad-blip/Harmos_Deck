@@ -231,8 +231,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
 <style>
   .ops { padding: 12px 16px; display: flex; flex-direction: column; }
 
-  .ops-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
-  .ops-quiet { min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .ops-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .ops-quiet { min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
   .thru { display: flex; flex-direction: column; gap: 6px; }
   .thru-bars { display: flex; align-items: flex-end; gap: 3px; height: 56px; }
   .thru-bar {
@@ -243,8 +243,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .thru-bar:nth-child(3n) { background: linear-gradient(180deg, rgba(168,85,247,0.7), rgba(168,85,247,0.1)); }
   @keyframes thru-breathe { 50% { opacity: 0.55; } }
   .thru-meta { display: flex; justify-content: space-between; font-size: 7px; letter-spacing: 0.18em; color: var(--ink-faint); }
-  .oq-line { flex: 1; max-width: 180px; border-top: 1px dashed rgba(122,160,210,0.14); }
-  .oq-text { font-size: 7px; letter-spacing: 0.18em; color: var(--ink-faint); opacity: 0.7; white-space: nowrap; }
+  .oq-line { flex: 1 1 16px; min-width: 12px; max-width: 180px; border-top: 1px dashed rgba(122,160,210,0.14); }
+  .oq-text { font-size: 7px; letter-spacing: 0.14em; line-height: 1.4; text-align: center; color: var(--ink-faint); opacity: 0.7; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 
   .ops-count { margin-left: auto; font-size: 8px; letter-spacing: 0.14em; color: var(--ink-faint); white-space: nowrap; }
   .ops-count + .chip { margin-left: 8px; }

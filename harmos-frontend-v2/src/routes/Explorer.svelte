@@ -303,10 +303,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <p class="a11y-status" role="status" aria-live="polite">{#if error}error{/if}</p>
 <style>
-  .explorer { min-height: 100vh; padding: 24px; position: relative; z-index: 10; }
-  .explorer-wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .explorer { min-height: 100vh; padding: clamp(14px, 3vw, 24px); position: relative; z-index: 10; }
+  .explorer-wrap { max-width: 1200px; width: 100%; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
-  .explorer-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .explorer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .explorer-head .btn-ghost { white-space: normal; flex-shrink: 0; }
   .explorer-head h1 { font-size: 28px; margin: 0; letter-spacing: 0.08em; color: var(--ink); }
   .explorer-head p { margin: 4px 0 0; font-size: 10px; letter-spacing: 0.2em; }
   .explorer-head .chip { margin-left: auto; }

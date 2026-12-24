@@ -538,13 +538,13 @@
 </section>
 
 <style>
-  .wt { position: relative; display: flex; flex-direction: column; gap: 18px;
-    padding: 26px 26px 44px; max-width: 1180px; margin: 0 auto; isolation: isolate; }
+  .wt { position: relative; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 18px;
+    padding: 26px 26px 44px; max-width: 1180px; margin: 0 auto; isolation: isolate; overflow-x: clip; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .wt-aurora { position: absolute; inset: -10% -20% auto; height: 340px; z-index: -2; pointer-events: none;
-    background: radial-gradient(60% 100% at 20% 0%, rgba(0,229,255,.10), transparent 70%),
-                radial-gradient(50% 100% at 85% 10%, rgba(147,197,253,.08), transparent 70%);
+  .wt-aurora { position: absolute; inset: 0 0 auto; height: 340px; z-index: -2; pointer-events: none; overflow: hidden;
+    background: radial-gradient(50% 95% at 24% 0%, rgba(0,229,255,.10), transparent 70%),
+                radial-gradient(45% 95% at 80% 10%, rgba(147,197,253,.08), transparent 70%);
     filter: blur(14px); }
   .wt-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
     background-image: linear-gradient(rgba(103,232,249,.045) 1px, transparent 1px),
