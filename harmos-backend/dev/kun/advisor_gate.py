@@ -157,7 +157,7 @@ chk("D8 KUN-Q300-EXP claim WITHDRAWN on the PROOFS (numeric shortfall closed); v
     and _blk is not None
     and pr.V4_MEASURED_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
     and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 1052.3) < 0.01
-    and pr.V4_DIGEST_QUANTUM_BITS == 682.0,
+    and pr.V4_DIGEST_QUANTUM_BITS == 768.0,
     "withdrawn=%s entries=%d blocker=%s measured_ceiling=%s"
     % (pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
        len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
@@ -265,12 +265,24 @@ chk("D16b HARMOS-W2048: capacity 2048, quantum collision 682 (+170 margin over t
        _w2048live["lane_diffusion_order"], _w2048rec["kat"] == _w2048live["kat"]))
 
 from harmos.lib.kun import kun_digest as _kdg  # noqa: E402
-chk("D16c the LIVE digest is HARMOS-W2048: 256-byte output, capacity 2048, quantum 682",
-    _kdg.DIGEST_ID == "HARMOS-W2048-v1"
+from harmos.lib.kun import wide_digest2304 as _w2304  # noqa: E402
+chk("D16c the LIVE digest is HARMOS-W2304: 256-byte output, capacity 2304, quantum 768",
+    _kdg.DIGEST_ID == "HARMOS-W2304-v1"
     and _kdg.DIGEST_BYTES == 256
-    and _kdg.DIGEST_CAPACITY_BITS == 2048
-    and _kdg.hash_digest(b"abc", b"kat") == _w2048.hash2048(b"abc", b"kat"),
+    and _kdg.DIGEST_CAPACITY_BITS == 2304
+    and _kdg.hash_digest(b"abc", b"kat") == _w2304.hash2304(b"abc", b"kat"),
     "id=%s bytes=%d cap=%d" % (_kdg.DIGEST_ID, _kdg.DIGEST_BYTES, _kdg.DIGEST_CAPACITY_BITS))
+_w2304rec = json.loads((BACKEND / "dev" / "kun" / "wide_digest2304_record.json").read_text(encoding="utf-8"))
+_w2304live = _w2304.security_record()
+chk("D16d HARMOS-W2304: capacity 2304, quantum 768 (44 lanes, shift 13, order 44), KAT matches live code",
+    _w2304.CAPACITY_BITS == 2304 and _w2304.OUT_BYTES == 256 and _w2304.LANES == 44
+    and _w2304live["quantum_collision_bits_bht"] == 768
+    and _w2304live["classical_collision_bits"] == 1152
+    and _w2304live["lane_diffusion_is_bijection"] is True
+    and _w2304live["lane_diffusion_order"] == 44
+    and _w2304rec["kat"] == _w2304live["kat"],
+    "cap=%d q=%d order=%s kat_match=%s" % (_w2304.CAPACITY_BITS, _w2304live["quantum_collision_bits_bht"],
+                                           _w2304live["lane_diffusion_order"], _w2304rec["kat"] == _w2304live["kat"]))
 
 from harmos.lib.kun import challenge_sites as _cs  # noqa: E402
 _d34 = _cs.rho_base_ext34(bytes(range(64)))

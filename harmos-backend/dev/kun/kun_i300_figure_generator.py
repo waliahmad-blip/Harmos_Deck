@@ -82,12 +82,12 @@ def build():
 
 
 rec = build()
-assert abs(rec["end_to_end_bits"] - 1000.0) < 1e-6, rec["end_to_end_bits"]
-assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_commit"
-assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 1000.0) < 1e-6
+assert abs(rec["end_to_end_bits"] - 1040.0) < 1e-6, rec["end_to_end_bits"]
+assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_prox"
+assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 1040.0) < 1e-6
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_prox"] - 1040.0) < 1e-6
-assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 1000.0) < 1e-6
-assert rec["layers"]["batched_v4"]["bottleneck"] == "eps_commit"
+assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 1081.888725039747) < 1e-6, rec["layers"]["batched_v4"]["composed_bits"]
+assert rec["layers"]["batched_v4"]["bottleneck"] == "eps_FS"
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_FS"] - 1081.888725039747) < 1e-6
 assert abs(rec["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"] - 1073.888725039747) < 1e-6
 REC.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n", encoding="utf-8")

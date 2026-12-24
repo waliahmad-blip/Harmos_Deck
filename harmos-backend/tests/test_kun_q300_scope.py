@@ -32,7 +32,7 @@ def test_q300_claim_is_withdrawn_while_authorization_is_retained():
     assert pr.V4_MEASURED_QUANTUM_CEILING_BITS == min(pr.V4_MEASURED_COMMIT_PHASE_BITS / 2.0,
                                                       pr.V4_DIGEST_QUANTUM_BITS)
     # the ASSUMED F_{FP^34} numbers stay recorded; they are simply not delivered
-    assert pr.V4_DIGEST_QUANTUM_BITS == 682.0
+    assert pr.V4_DIGEST_QUANTUM_BITS == 768.0
     assert abs(pr.V4_COMMIT_PHASE_CEILING_BITS - 1052.30) < 0.01
 
 

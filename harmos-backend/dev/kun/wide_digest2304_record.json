@@ -1,0 +1,26 @@
+{
+  "avalanche_bits": 1040,
+  "avalanche_percent": 50.8,
+  "avalanche_total_bits": 2048,
+  "capacity_bits": 2304,
+  "classical_collision_bits": 1152,
+  "commit_bits_at_cap_4096": 1128,
+  "hash_id": "HARMOS-W2304-v1",
+  "kat": {
+    "abc_domain_kat": "33b2e2500fec0f951da44a80cbc6a8bde0f363d69fd537be825b2136cb27b686cc1c76ef7b2eb747ef5263eb193b229acea8355e049c5a74cf0fb8c46ef0e2bb5e5ee4eafb6750a08f483604edd2b11ac5ff369141bb39bb1a77ebf7fa2661610a341ecd1e6b0e143e68090356e52442274ac6b407dceff44c9863c60661e311d9188b41059eba43cb9c3d057d649ce6b0382fc20efba9acb41e1020afc181bca8c251b700fb2faa932f0f8386ce338cc88292bc4636a80f3537e8e2d9fc646fcd8a0ca075752b593c2208a1b72cf6b89c9009310c79ba881a604d7f225b7ade6242bfac9eeada6d3f025ef2d9986a8d0e0d9cf338bef2aca3aecb5f78d46fa7",
+    "empty_domain_kat": "4ca62ae2130a10daae04890e350480152557256b072216994cd352ab1754c083279d530235d02845eca3db01bc3c002de469320709031b4244a867c2aa7dda8744045d46021fa346c2fef5f81ce4465a6e7b4e3c0789940cfb5e14346ac5ee7212c36d1d07372398906c4c1e413a00f06818c1d239220ecbcc7ebf02aedf768f9dafebff8ac7fe5af1224cafdc995fe4035d3f0272ca29c88a607e49f1508268d4983be7a9ddc7fddbc2da998887c93421dfd3f3d303b900d7a67e67b2eed213573b49b51ce4f75e615285417cf4576b8416eb8a86be5d98d09e8b553ea9e16cf6953d270fed9405339fd3b4786cdfd68037c97345d774f16d9596519a09acb3"
+  },
+  "lane_diffusion": "rotation by 13 lanes",
+  "lane_diffusion_is_bijection": true,
+  "lane_diffusion_order": 44,
+  "lane_shift": 13,
+  "lanes": 44,
+  "output_bits": 2048,
+  "quantum_collision_bits_bht": 768,
+  "rate_bits": 512,
+  "record": "generated, never typed",
+  "rounds": 12,
+  "scope": "S1 Python reference + KAT; NOT wired; Rust mirror pending",
+  "state_bits": 2816,
+  "throughput_hashes_per_s": 2456.3
+}

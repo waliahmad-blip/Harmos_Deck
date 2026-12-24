@@ -144,7 +144,7 @@ CURRENT = FriConfig(
     blowup=16,
     grinding_bits=24,
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
-    hash_bits=1024,
+    hash_bits=1152,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
@@ -154,7 +154,7 @@ TARGET = FriConfig(
     blowup=16,
     grinding_bits=24,
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
-    hash_bits=1024,
+    hash_bits=1152,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
