@@ -161,6 +161,11 @@ pub fn prove_ext(evals: &[u64], num_queries: usize) -> Result<FriProofExt, Strin
 }
 
 pub fn verify_ext(pr: &FriProofExt) -> bool {
+    // HARMOS A1: verifier-enforced query ceiling (mirror of fri_config.QUERY_CAP)
+    const QUERY_CAP_RS: usize = 4096;
+    if pr.queries.len() > QUERY_CAP_RS {
+        return false;
+    }
     let n0 = pr.n0;
     if n0 < 2 || n0 & (n0 - 1) != 0 {
         return false;

@@ -159,6 +159,9 @@ def prove_ext(evals, num_queries: int) -> FriProofExt:
 
 def verify_ext(proof: FriProofExt, min_queries: int | None = None) -> bool:
     """Lifted verifier: element equality on every fold, full-coefficient leaves."""
+    from harmos.lib.kun.fri_config import QUERY_CAP as _QP_MAX
+    if len(proof.queries) > _QP_MAX:
+        return False
     if min_queries is not None and len(proof.queries) < min_queries:
         return False
     n0 = proof.n0

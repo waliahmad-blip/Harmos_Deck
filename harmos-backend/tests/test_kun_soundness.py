@@ -70,7 +70,9 @@ def test_fs_bits() -> None:
 
 def test_commit_bits() -> None:
     """ε_commit = q^2 / 2^hash, so bits = hash - 2·log2(q)."""
-    expected = CURRENT.hash_bits - 32
+    import math
+    from harmos.lib.kun.fri_config import QUERY_CAP
+    expected = CURRENT.hash_bits - 2 * math.log2(QUERY_CAP)
     assert abs(CURRENT.commit_bits() - expected) < 1e-9
 
 

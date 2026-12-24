@@ -62,11 +62,16 @@ class FriConfig:
         return self.challenge_bits + self.grinding_bits - 16
 
     def commit_bits(self) -> float:
-        """log2(1/ε_commit) = hash_bits - 2·log2(q).
+        """log2(1/eps_commit) = hash_bits - 2*log2(q_cap).
 
-        q = 2^16 gives 2·16 = 32 bits of loss.
+        q_cap is the verifier-enforced ceiling QUERY_CAP = 4096, not a
+        hard-coded 2^16. Every shipped verifier rejects a proof carrying
+        more queries, so 2*log2(4096) = 24 bits is the true worst-case
+        birthday loss. (Was: hash_bits - 32, i.e. q = 2^16 assumed and
+        never enforced - A1.)
         """
-        return self.hash_bits - 32
+        import math
+        return self.hash_bits - 2 * math.log2(QUERY_CAP)
 
     def total_bits(self) -> float:
         """The composite soundness in bits.
@@ -122,6 +127,18 @@ class FriConfig:
 # is ~56q where eps_prox meets eps_commit at 224 bits. Verifier work grows
 # ~55% (51/33); prover work grows proportionally. The challenge-space war
 # (R2) is won; R3 takes the proximity ground.
+# HARMOS A1: the verifier-enforced ceiling on oracle query count.
+# Every shipped FRI/DEEP verifier rejects a proof carrying more than
+# this many queries: fri_lifted.verify_ext, fri_lifted_deep.verify_deep_ext,
+# kun_fl_install.verify_lifted, and the Rust mirrors of all three.
+# It is the worst case the commit term must assume.
+# 4096 = smallest power of two >= the largest ADOPTED ladder q
+# (3429 at T=1024, 2128 at T=600, 1207 at T=300), so no adopted
+# profile is refused; 2*log2(4096) = 24 bits exactly.
+# 2*log2(4096) = 24 bits exactly.
+QUERY_CAP = 4096
+
+
 CURRENT = FriConfig(
     num_queries=130,
     blowup=16,

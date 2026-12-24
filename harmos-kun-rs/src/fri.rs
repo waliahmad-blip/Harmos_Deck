@@ -840,6 +840,8 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
     let q = proof.queries.len();
     if q < 1 { return Ok(false); }
     if let Some(mq) = min_queries { if q < mq { return Ok(false); } }
+    // HARMOS A1: verifier-enforced query ceiling (mirror of fri_config.QUERY_CAP)
+    { const QUERY_CAP_RS: usize = 4096; if q > QUERY_CAP_RS { return Ok(false); } }
     let coeffs = lagrange_coeffs(&proof.deep_evals, n0);
     let dom_e = domain(m);
     let dom_s = domain(s);

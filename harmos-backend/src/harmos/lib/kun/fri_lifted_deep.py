@@ -208,6 +208,9 @@ def verify_deep_ext(proof: DeepProofExt, min_queries: int | None = None,
     if len(proof.roots) != fold_rounds + 1:
         return False
     q = len(proof.queries)
+    from harmos.lib.kun.fri_config import QUERY_CAP as _QP_MAX
+    if q > _QP_MAX:
+        return False
     if q < 1 or (min_queries is not None and q < min_queries):
         return False
 

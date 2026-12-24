@@ -233,6 +233,11 @@ pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
         return false;
     }
     let q = pr.queries.len();
+    // HARMOS A1: verifier-enforced query ceiling (mirror of fri_config.QUERY_CAP)
+    const QUERY_CAP_RS: usize = 4096;
+    if q > QUERY_CAP_RS {
+        return false;
+    }
     if q < 1 {
         return false;
     }

@@ -25,6 +25,9 @@ def prove_lifted(evals, num_queries):
         deep_s=0, deep_evals=(), deep_statement=b"", folded_values=(),
     )
 def verify_lifted(proof, min_queries=None):
+    from harmos.lib.kun.fri_config import QUERY_CAP as _QP_MAX
+    if len(proof.queries) > _QP_MAX:
+        return False
     if min_queries is not None and len(proof.queries) < min_queries:
         return False
     p = _L.FriProofExt(
