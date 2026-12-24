@@ -1076,7 +1076,7 @@
   });
   const currentRoot = $derived(strField(merkleInfo, ["root", "root_hash", "merkle_root"]) || "");
   const prefSummary = $derived(
-    `${prefs.language.toUpperCase()} · ${prefs.voiceRate}× · Auto-read ${prefs.voiceAutoRead ? "ON" : "OFF"} · Alerts ${prefs.notifications ? "ON" : "OFF"}`,
+    `${prefs.language.toUpperCase()} · ${prefs.density === "compact" ? "Compact" : "Comfortable"} · Motion ${prefs.reducedMotion ? "Reduced" : "Full"} · ${prefs.voiceRate}× · Auto-read ${prefs.voiceAutoRead ? "ON" : "OFF"} · Alerts ${prefs.notifications ? "ON" : "OFF"}`,
   );
 
   function loadPrefs(): void {
@@ -1145,6 +1145,13 @@
       showAllSections = false;
     }
   }
+
+  $effect(() => {
+    if (route.path === "/profile") {
+      void route.raw;
+      applyQuerySection();
+    }
+  });
 
   function selectSection(sec: SectionId): void {
     activeSection = sec;
@@ -2963,10 +2970,11 @@
     --pf-row-py: 11px;
     --pf-gap: 36px;
     padding: var(--pf-pad) clamp(16px, 4vw, 48px) 108px;
-    color: var(--ink-hi, var(--ink));
+    color: rgb(232, 236, 241);
     background:
       radial-gradient(circle at 50% 20%, transparent 290px, rgba(103, 232, 249, 0.04) 291px, transparent 292px),
-      radial-gradient(circle at 50% 20%, transparent 450px, rgba(168, 85, 247, 0.03) 451px, transparent 452px);
+      radial-gradient(circle at 50% 20%, transparent 450px, rgba(168, 85, 247, 0.03) 451px, transparent 452px),
+      rgb(6, 10, 18);
     z-index: 0;
   }
   .pf-shell.is-compact { --pf-row-py: 6px; --pf-gap: 24px; }
@@ -3296,7 +3304,7 @@
     padding: 18px 20px;
     border-radius: 12px;
     border: 1px solid rgba(103, 232, 249, 0.26);
-    background: linear-gradient(180deg, rgba(10, 18, 30, 0.72), rgba(6, 10, 18, 0.78));
+    background: linear-gradient(180deg, rgba(10, 18, 30, 0.94), rgba(6, 10, 18, 0.98)), rgb(6, 10, 18);
     display: flex;
     flex-direction: column;
     gap: 14px;
