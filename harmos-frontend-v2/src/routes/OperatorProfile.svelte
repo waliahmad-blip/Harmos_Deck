@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   import PasskeySignIn from "../components/PasskeySignIn.svelte";
   import ThemeToggle from "../components/ThemeToggle.svelte";
@@ -74,7 +74,15 @@
     voiceAutoRead: false,
     voiceRate: "1.0",
   };
-  const VALID_SECTIONS: readonly SectionId[] = ["identity", "security", "activity", "reputation", "preferences", "labs"];
+  const SECTION_META: readonly { id: SectionId; icon: string; label: string; key: string }[] = [
+    { id: "identity", icon: "◈", label: "IDENTITY", key: "1" },
+    { id: "security", icon: "▣", label: "SECURITY", key: "2" },
+    { id: "activity", icon: "◊", label: "ACTIVITY", key: "3" },
+    { id: "reputation", icon: "⟁", label: "REPUTATION", key: "4" },
+    { id: "preferences", icon: "⚙", label: "PREFERENCES", key: "5" },
+    { id: "labs", icon: "⊞", label: "LABS", key: "6" },
+  ];
+  const VALID_SECTIONS: readonly SectionId[] = SECTION_META.map((s) => s.id);
   const RING_R = 40;
   const RING_C = 2 * Math.PI * RING_R;
 
@@ -115,10 +123,27 @@
     { id: "modules", name: "Full Module Index", path: "/modules", icon: "☰", accent: "var(--ink-dim)", group: "Workbench & Proofs", desc: "Classic searchable directory table kept for deep links." },
   ];
 
-  // Navigation & view state
+  // Navigation, telemetry & feedback state
   let activeSection = $state<SectionId>("identity");
   let showAllSections = $state(false);
   let copyToast = $state("");
+  let copiedKey = $state("");
+  let utcClock = $state(formatUtcNow());
+  let lastSynced = $state("not synced yet");
+  let refreshing = $state(false);
+  let labSearchEl = $state<HTMLInputElement | null>(null);
+
+  // Arming guards for destructive actions
+  let confirmLogoutAll = $state(false);
+  let armedKeyRevoke = $state<string | null>(null);
+
+  // Timer handles for clean teardown
+  let clockTimer: ReturnType<typeof setInterval> | undefined;
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let copyKeyTimer: ReturnType<typeof setTimeout> | undefined;
+  let armLogoutTimer: ReturnType<typeof setTimeout> | undefined;
+  let armKeyTimer: ReturnType<typeof setTimeout> | undefined;
+  let prefsTimer: ReturnType<typeof setTimeout> | undefined;
 
   // Identity & Security state
   let me = $state<Me | null>(null);
@@ -146,6 +171,8 @@
   let oldPass = $state("");
   let newPass = $state("");
   let confirmPass = $state("");
+  let showOldPass = $state(false);
+  let showNewPass = $state(false);
   let revokeOthersOnChange = $state(true);
   let passMsg = $state("");
   let passErr = $state("");
@@ -218,6 +245,14 @@
   let labStatusFilter = $state<"all" | "live" | "sim">("all");
   let labView = $state<"grid" | "list">("grid");
 
+  function formatUtcNow(): string {
+    const d = new Date();
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    const ss = String(d.getUTCSeconds()).padStart(2, "0");
+    return `${hh}:${mm}:${ss}Z`;
+  }
+
   function asList(raw: unknown, keysToTry: string[]): Any[] {
     if (Array.isArray(raw)) return raw.filter((x): x is Any => Boolean(x) && typeof x === "object");
     if (raw && typeof raw === "object") {
@@ -247,7 +282,57 @@
 
   function fmtTs(t: number | null | undefined): string {
     if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return "not reported";
-    return new Date(t * 1000).toISOString().replace("T", " ").slice(0, 16);
+    const ms = t > 1e12 ? t : t * 1000;
+    return new Date(ms).toISOString().replace("T", " ").slice(0, 16);
+  }
+
+  function relAge(t: number | null | undefined): string {
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return "—";
+    const ms = t > 1e12 ? t : t * 1000;
+    const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (sec < 60) return `${sec}s ago`;
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    return `${Math.floor(hr / 24)}d ago`;
+  }
+
+  function expiryBadge(t: number | null | undefined): { label: string; expired: boolean } {
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) {
+      return { label: "no expiry", expired: false };
+    }
+    const ms = t > 1e12 ? t : t * 1000;
+    const diff = ms - Date.now();
+    if (diff <= 0) return { label: "EXPIRED", expired: true };
+    const days = Math.floor(diff / 86400000);
+    if (days >= 1) return { label: `in ${days}d`, expired: false };
+    const hrs = Math.max(1, Math.floor(diff / 3600000));
+    return { label: `in ${hrs}h`, expired: false };
+  }
+
+  function parseUA(ua: string): string {
+    if (!ua) return "Unknown client";
+    const browser =
+      /Edg\//i.test(ua) ? "Edge" :
+      /Chrome\//i.test(ua) ? "Chrome" :
+      /Firefox\//i.test(ua) ? "Firefox" :
+      /Safari\//i.test(ua) ? "Safari" :
+      /curl/i.test(ua) ? "curl" : "Client";
+    const os =
+      /Windows/i.test(ua) ? "Windows" :
+      /Mac OS X|Macintosh/i.test(ua) ? "macOS" :
+      /Android/i.test(ua) ? "Android" :
+      /iPhone|iPad/i.test(ua) ? "iOS" :
+      /Linux/i.test(ua) ? "Linux" : "OS";
+    return `${browser} · ${os}`;
+  }
+
+  function chunkHex(val: string): string {
+    const clean = val.trim();
+    if (clean.length <= 24) return clean;
+    const parts = clean.match(/.{1,8}/g);
+    return parts ? parts.join(" ") : clean;
   }
 
   function accountAgeLabel(createdAt: number | undefined): string {
@@ -263,18 +348,63 @@
     return { source: link.gatewayUp ? "sim" : "mock", badge: "BETA · SIM" };
   }
 
-  function showToast(msg: string): void {
-    copyToast = msg;
-    setTimeout(() => (copyToast = ""), 1800);
+  function trackSpot(e: PointerEvent): void {
+    const el = e.currentTarget as HTMLElement | null;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
   }
 
-  async function copyText(val: string, label: string): Promise<void> {
+  function showToast(msg: string): void {
+    copyToast = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (copyToast = ""), 2000);
+  }
+
+  async function copyText(val: string, label: string, keyId = ""): Promise<void> {
     if (!val) return;
     try {
       await navigator.clipboard.writeText(val);
-      showToast(`${label} copied.`);
+      showToast(`${label} copied`);
+      if (keyId) {
+        copiedKey = keyId;
+        if (copyKeyTimer) clearTimeout(copyKeyTimer);
+        copyKeyTimer = setTimeout(() => (copiedKey = ""), 1600);
+      }
     } catch {
-      showToast("Clipboard blocked.");
+      showToast("Clipboard blocked — select manually");
+    }
+  }
+
+  function handleKeyShortcut(e: KeyboardEvent): void {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (
+      t instanceof HTMLElement &&
+      (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)
+    ) {
+      return;
+    }
+    const k = e.key.toLowerCase();
+    const numIdx = Number(k);
+    if (Number.isInteger(numIdx) && numIdx >= 1 && numIdx <= SECTION_META.length) {
+      e.preventDefault();
+      selectSection(SECTION_META[numIdx - 1].id);
+      return;
+    }
+    if (k === "r") {
+      e.preventDefault();
+      void refreshAll();
+    } else if (k === "a") {
+      e.preventDefault();
+      showAllSections = !showAllSections;
+      showToast(showAllSections ? "Showing all sections" : "Single-tab view");
+    } else if (e.key === "/") {
+      e.preventDefault();
+      selectSection("labs");
+      queueMicrotask(() => labSearchEl?.focus());
     }
   }
 
@@ -300,31 +430,52 @@
       .join("") || "OP",
   );
 
-  const postureChecks = $derived([
-    { id: "session", label: "Operator Session", done: Boolean(me), action: "Sign in", target: "/auth" },
-    { id: "mfa", label: "Two-Factor (TOTP)", done: Boolean(me?.mfa_enabled), action: "Open Security", section: "security" as SectionId },
-    { id: "passkey", label: "Passkey Ready", done: passkeySupportedNow, action: "Add Passkey", passkey: true },
-    { id: "bazar", label: "Bazar Identity", done: bzSignedIn, action: "Open Bazar", target: "/bazar/enter" },
-  ]);
-  const postureScore = $derived(
-    Math.round((postureChecks.filter((c) => c.done).length / postureChecks.length) * 100),
-  );
-  const postureOffset = $derived(RING_C * (1 - postureScore / 100));
-
-  const pwStrength = $derived.by(() => {
-    const p = newPass;
-    if (!p) return { score: 0, label: "Enter password", tone: "var(--ink-faint)" };
-    let pts = 0;
-    if (p.length >= 8) pts += 1;
-    if (p.length >= 12) pts += 1;
-    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) pts += 1;
-    if (/\d/.test(p) || /[^A-Za-z0-9]/.test(p)) pts += 1;
-    if (pts <= 1) return { score: 25, label: "Weak", tone: "var(--alert)" };
-    if (pts === 2) return { score: 50, label: "Fair", tone: "var(--amber)" };
-    if (pts === 3) return { score: 75, label: "Strong", tone: "var(--intel)" };
-    return { score: 100, label: "Very strong", tone: "var(--ok)" };
+  const authChips = $derived.by(() => {
+    const chips: { label: string; active: boolean }[] = [
+      { label: me?.auth_method ? me.auth_method.toUpperCase() : "SESSION", active: Boolean(me) },
+      { label: "TOTP MFA", active: Boolean(me?.mfa_enabled) },
+      { label: "PASSKEY", active: passkeySupportedNow },
+      { label: "BAZAR OTP", active: bzSignedIn },
+    ];
+    return chips;
   });
 
+  const postureChecks = $derived([
+    { id: "session", label: "Operator Session", done: Boolean(me), action: "Sign in", target: "/auth" },
+    { id: "mfa", label: "Two-Factor (TOTP)", done: Boolean(me?.mfa_enabled), action: "Enable MFA", section: "security" as SectionId },
+    { id: "passkey", label: "Passkey Ready", done: passkeySupportedNow, action: "Add Passkey", passkey: true },
+    { id: "bazar", label: "Bazar Identity", done: bzSignedIn, action: "Link Bazar", target: "/bazar/enter" },
+  ]);
+  const postureDoneCount = $derived(postureChecks.filter((c) => c.done).length);
+  const postureScore = $derived(Math.round((postureDoneCount / postureChecks.length) * 100));
+  const postureOffset = $derived(RING_C * (1 - postureScore / 100));
+  const postureGrade = $derived(
+    postureScore === 100 ? { label: "HARDENED", tone: "var(--ok)" } :
+    postureScore >= 50 ? { label: "PARTIAL", tone: "var(--intel)" } :
+    me ? { label: "BASIC", tone: "var(--amber)" } :
+    { label: "GUEST", tone: "var(--ink-dim)" },
+  );
+
+  const pwRules = $derived([
+    { id: "len8", label: "8+ characters", ok: newPass.length >= 8 },
+    { id: "len12", label: "12+ characters", ok: newPass.length >= 12 },
+    { id: "case", label: "Upper & lowercase", ok: /[A-Z]/.test(newPass) && /[a-z]/.test(newPass) },
+    { id: "sym", label: "Number or symbol", ok: /\d/.test(newPass) || /[^A-Za-z0-9]/.test(newPass) },
+  ]);
+  const pwScore = $derived(pwRules.filter((r) => r.ok).length);
+  const pwMeta = $derived(
+    !newPass ? { label: "Enter password", tone: "var(--ink-faint)" } :
+    pwScore <= 1 ? { label: "Weak", tone: "var(--alert)" } :
+    pwScore === 2 ? { label: "Fair", tone: "var(--amber)" } :
+    pwScore === 3 ? { label: "Strong", tone: "var(--intel)" } :
+    { label: "Very strong", tone: "var(--ok)" },
+  );
+  const pwMatchState = $derived(
+    !confirmPass ? "empty" : newPass === confirmPass ? "match" : "mismatch",
+  );
+
+  const prodKeyCount = $derived(keys.filter((k) => !k.is_test).length);
+  const devKeyCount = $derived(keys.filter((k) => k.is_test).length);
   const filteredKeys = $derived.by(() => {
     const q = keyQuery.trim().toLowerCase();
     return keys.filter((k) => {
@@ -338,28 +489,16 @@
   const filteredAudit = $derived.by(() => {
     const q = auditQuery.trim().toLowerCase();
     if (!q) return auditRows;
-    return auditRows.filter((row) =>
-      JSON.stringify(row).toLowerCase().includes(q),
-    );
+    return auditRows.filter((row) => JSON.stringify(row).toLowerCase().includes(q));
   });
 
-  const filteredDeals = $derived.by(() => {
-    const q = activityQuery.trim().toLowerCase();
-    return deals.filter((d) => !q || JSON.stringify(d).toLowerCase().includes(q));
-  });
-  const filteredOrders = $derived.by(() => {
-    const q = activityQuery.trim().toLowerCase();
-    return orders.filter((o) => !q || JSON.stringify(o).toLowerCase().includes(q));
-  });
-  const filteredReceipts = $derived.by(() => {
-    const q = activityQuery.trim().toLowerCase();
-    return receipts.filter((rc) => !q || JSON.stringify(rc).toLowerCase().includes(q));
-  });
-  const filteredDisputes = $derived.by(() => {
-    const q = activityQuery.trim().toLowerCase();
-    return disputes.filter((dp) => !q || JSON.stringify(dp).toLowerCase().includes(q));
-  });
+  const filteredDeals = $derived(deals.filter((d) => !activityQuery.trim() || JSON.stringify(d).toLowerCase().includes(activityQuery.trim().toLowerCase())));
+  const filteredOrders = $derived(orders.filter((o) => !activityQuery.trim() || JSON.stringify(o).toLowerCase().includes(activityQuery.trim().toLowerCase())));
+  const filteredReceipts = $derived(receipts.filter((rc) => !activityQuery.trim() || JSON.stringify(rc).toLowerCase().includes(activityQuery.trim().toLowerCase())));
+  const filteredDisputes = $derived(disputes.filter((dp) => !activityQuery.trim() || JSON.stringify(dp).toLowerCase().includes(activityQuery.trim().toLowerCase())));
 
+  const liveLabsCount = $derived(LAB_ITEMS.filter((item) => labStatus(item).source === "live").length);
+  const simLabsCount = $derived(LAB_ITEMS.length - liveLabsCount);
   const filteredLabs = $derived.by(() => {
     const q = labQuery.trim().toLowerCase();
     return LAB_ITEMS.filter((item) => {
@@ -377,17 +516,26 @@
     });
   });
 
-  const verifiedReceiptsCount = $derived.by(() => {
+  const verifiedReceiptsNum = $derived.by(() => {
     if (proofSummary) {
       const n = proofSummary.verified_count ?? proofSummary.total_verified ?? proofSummary.total_receipts ?? proofSummary.count;
-      if (typeof n === "number" && Number.isFinite(n)) return String(n);
+      if (typeof n === "number" && Number.isFinite(n)) return n;
     }
-    if (receiptsProv === "live") return String(receipts.length);
-    return "not reported";
+    return receiptsProv === "live" ? receipts.length : null;
   });
-  const disputedCount = $derived(disputesProv === "live" ? String(disputes.length) : "not reported");
-  const liveLabsCount = $derived(LAB_ITEMS.filter((item) => labStatus(item).source === "live").length);
+  const disputedNum = $derived(disputesProv === "live" ? disputes.length : null);
+  const verifiedReceiptsCount = $derived(verifiedReceiptsNum !== null ? String(verifiedReceiptsNum) : "not reported");
+  const disputedCount = $derived(disputedNum !== null ? String(disputedNum) : "not reported");
+  const standingRatioPct = $derived.by(() => {
+    const v = verifiedReceiptsNum ?? 0;
+    const d = disputedNum ?? 0;
+    if (v + d <= 0) return null;
+    return Math.round((v / (v + d)) * 100);
+  });
   const currentRoot = $derived(strField(merkleInfo, ["root", "root_hash", "merkle_root"]) || "");
+  const prefSummary = $derived(
+    `${prefs.language.toUpperCase()} · ${prefs.voiceRate}× · Auto-read ${prefs.voiceAutoRead ? "ON" : "OFF"} · Alerts ${prefs.notifications ? "ON" : "OFF"}`,
+  );
 
   function loadPrefs(): void {
     try {
@@ -411,10 +559,23 @@
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       if (typeof document !== "undefined") document.documentElement.lang = prefs.language;
       prefsMsg = "Saved locally in this browser.";
-      setTimeout(() => (prefsMsg = ""), 2000);
+      if (prefsTimer) clearTimeout(prefsTimer);
+      prefsTimer = setTimeout(() => (prefsMsg = ""), 2000);
     } catch {
       prefsMsg = "Storage blocked — preferences not saved.";
     }
+  }
+
+  function resetPrefs(): void {
+    prefs = { ...DEFAULT_PREFS };
+    savePrefs();
+    showToast("Preferences reset to defaults");
+  }
+
+  function resetLabFilters(): void {
+    labQuery = "";
+    labGroup = "all";
+    labStatusFilter = "all";
   }
 
   function applyQuerySection(): void {
@@ -507,8 +668,7 @@
     dealsLoading = true;
     dealsErr = "";
     try {
-      const raw = await gateway.bazar.dealsInbox(t);
-      deals = asList(raw, ["deals", "items"]).slice(0, 20);
+      deals = asList(await gateway.bazar.dealsInbox(t), ["deals", "items"]).slice(0, 20);
       dealsProv = "live";
     } catch (e) {
       deals = [];
@@ -595,6 +755,7 @@
   }
 
   async function refreshAll(): Promise<void> {
+    refreshing = true;
     await Promise.all([
       loadAll(),
       loadExtras(),
@@ -602,6 +763,8 @@
       loadActivity(),
       loadReputation(),
     ]);
+    lastSynced = formatUtcNow();
+    refreshing = false;
   }
 
   async function onChangePassword(e: Event): Promise<void> {
@@ -708,6 +871,17 @@
     }
   }
 
+  function requestDeleteKey(id: string): void {
+    if (armedKeyRevoke !== id) {
+      armedKeyRevoke = id;
+      if (armKeyTimer) clearTimeout(armKeyTimer);
+      armKeyTimer = setTimeout(() => (armedKeyRevoke = null), 3500);
+      return;
+    }
+    armedKeyRevoke = null;
+    void deleteKey(id);
+  }
+
   async function deleteKey(id: string): Promise<void> {
     keyBusy = true; keyMsg = "";
     try {
@@ -725,6 +899,7 @@
     err = "";
     try {
       await gateway.auth.deleteSession(id);
+      showToast("Session revoked");
       await loadAll();
     } catch (e) {
       err = e instanceof Error ? e.message : "Session revoke failed.";
@@ -736,11 +911,23 @@
     try {
       const r = (await gateway.auth.refresh()) as Any;
       if (r.access_token) api.setToken(String(r.access_token));
+      showToast("Session token refreshed");
       await loadAll();
     } catch (e) {
       if (!api.hasToken()) expired = true;
       else err = e instanceof Error ? e.message : "Refresh failed.";
     }
+  }
+
+  function requestLogoutAll(): void {
+    if (!confirmLogoutAll) {
+      confirmLogoutAll = true;
+      if (armLogoutTimer) clearTimeout(armLogoutTimer);
+      armLogoutTimer = setTimeout(() => (confirmLogoutAll = false), 3500);
+      return;
+    }
+    confirmLogoutAll = false;
+    void logoutAll();
   }
 
   async function logoutAll(): Promise<void> {
@@ -779,16 +966,57 @@
     loadPrefs();
     applyQuerySection();
     void refreshAll();
+    clockTimer = setInterval(() => {
+      utcClock = formatUtcNow();
+    }, 1000);
+    window.addEventListener("keydown", handleKeyShortcut);
+  });
+
+  onDestroy(() => {
+    if (clockTimer) clearInterval(clockTimer);
+    if (toastTimer) clearTimeout(toastTimer);
+    if (copyKeyTimer) clearTimeout(copyKeyTimer);
+    if (armLogoutTimer) clearTimeout(armLogoutTimer);
+    if (armKeyTimer) clearTimeout(armKeyTimer);
+    if (prefsTimer) clearTimeout(prefsTimer);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("keydown", handleKeyShortcut);
+    }
   });
 </script>
 
 <main class="pf-shell" aria-label="Harmos user profile and Labs console">
   <div class="pf-card hud-panel hud-in spectral-border wipe-in">
-    <!-- Hero Identity Console -->
-    <header class="pf-hero">
+    <!-- Optical L-corner reticle brackets -->
+    <span class="reticle r-tl" aria-hidden="true"></span>
+    <span class="reticle r-tr" aria-hidden="true"></span>
+    <span class="reticle r-bl" aria-hidden="true"></span>
+    <span class="reticle r-br" aria-hidden="true"></span>
+
+    <!-- Telemetry micro-bar -->
+    <div class="micro-bar mono">
+      <div class="mb-left">
+        <span class="presence-dot" class:is-online={Boolean(me)} aria-hidden="true"></span>
+        <span>{me ? "OPERATOR SESSION ACTIVE" : "GUEST OBSERVER MODE"}</span>
+        <span class="mb-sep" aria-hidden="true">/</span>
+        <span class="mb-dim">UTC {utcClock}</span>
+        <span class="mb-sep mb-hide-sm" aria-hidden="true">/</span>
+        <span class="mb-dim mb-hide-sm">SYNC {lastSynced}</span>
+      </div>
+      <div class="mb-right mb-hide-sm">
+        <span class="kbd-hint"><kbd>1–6</kbd> TAB</span>
+        <span class="kbd-hint"><kbd>R</kbd> REFRESH</span>
+        <span class="kbd-hint"><kbd>/</kbd> LABS</span>
+        <span class="kbd-hint"><kbd>A</kbd> ALL</span>
+      </div>
+    </div>
+
+    <!-- Hero Identity Console (pointer-reactive sheen) -->
+    <header class="pf-hero" onpointermove={trackSpot}>
       <div class="hero-id-block">
         <div class="avatar-ring-wrap">
           <svg class="avatar-ring" viewBox="0 0 96 96" aria-hidden="true">
+            <circle class="ar-ticks" cx="48" cy="48" r="46" />
             <circle class="ar-bg" cx="48" cy="48" r={RING_R} />
             <circle
               class="ar-val"
@@ -801,19 +1029,38 @@
             />
           </svg>
           <div class="avatar-core font-display">{avatarInitials}</div>
+          <span class="avatar-dot" class:is-online={Boolean(me)} aria-hidden="true"></span>
         </div>
+
         <div class="hero-meta">
-          <p class="pf-eyebrow mono">OPERATOR CONSOLE · PROFILE &amp; LABS</p>
+          <div class="eyebrow-row">
+            <span class="pf-eyebrow mono">SOVEREIGN PROFILE & LABS</span>
+            <span class="grade-chip mono" style="--gc: {postureGrade.tone};">{postureGrade.label} · {postureScore}%</span>
+          </div>
           <h1 class="pf-title font-display">{displayName}</h1>
           <div class="hero-subline mono">
-            <span>@{handle}</span>
-            <span class="dot-sep">·</span>
-            <span>{email}</span>
+            <button type="button" class="copy-chip" onclick={() => void copyText(handle, "Handle", "handle")}>
+              @{handle} {copiedKey === "handle" ? "✓" : ""}
+            </button>
+            {#if email !== "not reported"}
+              <button type="button" class="copy-chip" onclick={() => void copyText(email, "Email", "email")}>
+                {email} {copiedKey === "email" ? "✓" : ""}
+              </button>
+            {:else}
+              <span class="pill-muted">email: not reported</span>
+            {/if}
             {#if me}
-              <button type="button" class="copy-chip mono" onclick={() => void copyText(me?.tenant_id ?? "", "Tenant ID")}>
-                ID {me.tenant_id.slice(0, 8)}…
+              <button type="button" class="copy-chip is-accent" onclick={() => void copyText(me?.tenant_id ?? "", "Tenant ID", "tenant")}>
+                ID {me.tenant_id.slice(0, 8)}… {copiedKey === "tenant" ? "✓" : ""}
               </button>
             {/if}
+          </div>
+          <div class="method-chips mono">
+            {#each authChips as ch (ch.label)}
+              <span class="m-chip" class:is-on={ch.active}>
+                <i class="mc-dot" aria-hidden="true"></i>{ch.label}
+              </span>
+            {/each}
           </div>
           <p class="harmos-plain-sub" data-plain-subtitle="1">Manage your identity, security controls, activity, ledger standing, preferences, and Labs modules.</p>
         </div>
@@ -821,8 +1068,9 @@
 
       <div class="hero-actions">
         <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
-        {#if copyToast}<span class="toast mono">{copyToast}</span>{/if}
-        <button type="button" class="pf-btn mono" onclick={() => void refreshAll()}>REFRESH</button>
+        <button type="button" class="pf-btn mono" disabled={refreshing} onclick={() => void refreshAll()}>
+          {refreshing ? "SYNCING…" : "REFRESH"}
+        </button>
         <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/cockpit")}>← Q-DECK</button>
         {#if me}
           <button type="button" class="pf-btn pf-btn-danger mono" onclick={() => void onSignOut()}>SIGN OUT</button>
@@ -832,49 +1080,55 @@
       </div>
     </header>
 
+    <!-- Optical Hairline Rule -->
+    <div class="hairline-div mono" aria-hidden="true">
+      <span class="hl-line"></span>
+      <span class="hl-tag">TELEMETRY OVERVIEW</span>
+      <span class="hl-line"></span>
+    </div>
+
     <!-- Live Telemetry KPI Strip -->
     <div class="kpi-strip mono">
-      <button type="button" class="kpi" onclick={() => selectSection("identity")}>
+      <button type="button" class="kpi" style="--kc: var(--intel);" onclick={() => selectSection("identity")}>
         <span class="kpi-k">POSTURE</span>
         <strong class="kpi-v tone-intel">{postureScore}%</strong>
+        <span class="kpi-sub">{postureDoneCount} of {postureChecks.length} checks ready</span>
       </button>
-      <button type="button" class="kpi" onclick={() => selectSection("security")}>
+      <button type="button" class="kpi" style="--kc: var(--harmos);" onclick={() => selectSection("security")}>
         <span class="kpi-k">SESSIONS</span>
         <strong class="kpi-v">{sessions.length}</strong>
+        <span class="kpi-sub">{keys.length} API key{keys.length === 1 ? "" : "s"} active</span>
       </button>
-      <button type="button" class="kpi" onclick={() => selectSection("security")}>
-        <span class="kpi-k">API KEYS</span>
-        <strong class="kpi-v">{keys.length}</strong>
+      <button type="button" class="kpi" style="--kc: var(--noorix);" onclick={() => selectSection("activity")}>
+        <span class="kpi-k">ACTIVITY</span>
+        <strong class="kpi-v">{deals.length + orders.length}</strong>
+        <span class="kpi-sub">{deals.length} deals · {orders.length} Agora</span>
       </button>
-      <button type="button" class="kpi" onclick={() => selectSection("reputation")}>
+      <button type="button" class="kpi" style="--kc: var(--ok);" onclick={() => selectSection("reputation")}>
         <span class="kpi-k">RECEIPTS</span>
         <strong class="kpi-v tone-ok">{verifiedReceiptsCount}</strong>
+        <span class="kpi-sub">{disputedCount} disputes recorded</span>
       </button>
-      <button type="button" class="kpi" onclick={() => selectSection("labs")}>
-        <span class="kpi-k">LABS MODULES</span>
-        <strong class="kpi-v tone-amber">{LAB_ITEMS.length} <small>({liveLabsCount} live)</small></strong>
+      <button type="button" class="kpi" style="--kc: var(--amber);" onclick={() => selectSection("labs")}>
+        <span class="kpi-k">LABS CONSOLE</span>
+        <strong class="kpi-v tone-amber">{LAB_ITEMS.length}</strong>
+        <span class="kpi-sub">{liveLabsCount} live · {simLabsCount} beta/sim</span>
       </button>
     </div>
 
-    <!-- Layout: Interactive Sidebar Rail + Workspace -->
+    <!-- Main Layout: Sticky Rail + Active Workspace -->
     <div class="pf-body">
       <nav class="pf-rail mono" aria-label="Profile sections">
-        {#each [
-          ["identity", "◈", "IDENTITY"],
-          ["security", "▣", "SECURITY"],
-          ["activity", "◊", "ACTIVITY"],
-          ["reputation", "⟁", "REPUTATION"],
-          ["preferences", "⚙", "PREFERENCES"],
-          ["labs", "⊞", "LABS"],
-        ] as [id, icon, label] (id)}
+        {#each SECTION_META as sec (sec.id)}
           <button
             type="button"
             class="rail-item"
-            class:is-active={!showAllSections && activeSection === id}
-            onclick={() => selectSection(id as SectionId)}
+            class:is-active={!showAllSections && activeSection === sec.id}
+            onclick={() => selectSection(sec.id)}
           >
-            <span class="ri-icon" aria-hidden="true">{icon}</span>
-            <span>{label}</span>
+            <span class="ri-icon" aria-hidden="true">{sec.icon}</span>
+            <span class="ri-label">{sec.label}</span>
+            <kbd class="ri-kbd">{sec.key}</kbd>
           </button>
         {/each}
         <button
@@ -884,7 +1138,8 @@
           onclick={() => (showAllSections = !showAllSections)}
         >
           <span class="ri-icon" aria-hidden="true">{showAllSections ? "−" : "+"}</span>
-          <span>{showAllSections ? "SINGLE TAB" : "SHOW ALL"}</span>
+          <span class="ri-label">{showAllSections ? "SINGLE TAB" : "SHOW ALL"}</span>
+          <kbd class="ri-kbd">A</kbd>
         </button>
       </nav>
 
@@ -893,31 +1148,53 @@
         {#if showAllSections || activeSection === "identity"}
           <section id="prof-identity" class="ws-sec" aria-label="Identity">
             <div class="sec-head">
-              <h2 class="sec-title font-display">IDENTITY</h2>
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">01</span>
+                <h2 class="sec-title font-display">IDENTITY</h2>
+              </div>
               <ProvChip source={loading ? "sim" : me ? "live" : bzProfileProv} />
             </div>
 
             {#if loading}
-              <div class="box mono">Loading identity profile…</div>
+              <div class="box">
+                <div class="skel w-60"></div>
+                <div class="skel w-85"></div>
+                <div class="skel w-45"></div>
+              </div>
             {:else if err}
               <div class="box is-err mono" role="alert">{err}</div>
             {/if}
 
             <div class="two-col">
               <div class="box">
-                <h3 class="sub-t mono">ACCOUNT DETAILS</h3>
+                <div class="box-head">
+                  <h3 class="sub-t mono">ACCOUNT RECORD</h3>
+                  {#if me}
+                    <span class="badge is-ok mono">VERIFIED SESSION</span>
+                  {:else}
+                    <span class="badge mono">GUEST</span>
+                  {/if}
+                </div>
                 {#if expired || !me}
-                  <p class="dim mono">Not signed into an operator account yet. Preferences and Labs remain open.</p>
-                  <button data-nav type="button" class="pf-btn pf-btn-accent mono" onclick={() => go("/auth")}>SIGN IN</button>
+                  <p class="dim mono">Not signed into an operator account yet. Preferences and Labs remain open below.</p>
+                  <div class="row-actions">
+                    <button data-nav type="button" class="pf-btn pf-btn-accent mono" onclick={() => go("/auth")}>SIGN IN</button>
+                    <button data-nav type="button" class="pf-btn mono" onclick={() => go("/reset-password")}>RESET PASSWORD</button>
+                  </div>
                 {:else}
                   <dl class="kv-grid mono">
                     <dt>DISPLAY NAME</dt><dd>{displayName}</dd>
-                    <dt>HANDLE</dt><dd>@{handle}</dd>
-                    <dt>EMAIL</dt><dd>{email}</dd>
+                    <dt>HANDLE</dt>
+                    <dd>
+                      <button type="button" class="kv-copy" onclick={() => void copyText(handle, "Handle", "kv-handle")}>
+                        @{handle} <span class="kv-copy-tag">{copiedKey === "kv-handle" ? "COPIED ✓" : "COPY"}</span>
+                      </button>
+                    </dd>
+                    <dt>EMAIL</dt><dd class:is-dim={email === "not reported"}>{email}</dd>
                     <dt>ROLE · PLAN</dt><dd class="tone-proof">{me.role} · {me.plan}</dd>
                     <dt>CLEARANCE</dt><dd>{me.clearance}</dd>
                     <dt>AUTH METHOD</dt><dd>{me.auth_method}</dd>
-                    <dt>ACCOUNT AGE</dt><dd>{accountAgeLabel(me.created_at)}</dd>
+                    <dt>ACCOUNT AGE</dt><dd class:is-dim={accountAgeLabel(me.created_at) === "not reported"}>{accountAgeLabel(me.created_at)}</dd>
                     {#if me.elevated_clearance}
                       <dt>ELEVATED</dt><dd class="tone-ok">{me.elevated_clearance} · {me.elevation_expires_in_seconds ?? 0}s</dd>
                     {/if}
@@ -930,8 +1207,13 @@
 
               <div class="box">
                 <div class="box-head">
-                  <h3 class="sub-t mono">SIGN-IN POSTURE</h3>
-                  <span class="badge mono">{postureScore}%</span>
+                  <h3 class="sub-t mono">SECURITY POSTURE</h3>
+                  <span class="badge mono" style="color: {postureGrade.tone}; border-color: {postureGrade.tone};">{postureGrade.label} · {postureScore}%</span>
+                </div>
+                <div class="meter-4" aria-hidden="true">
+                  {#each postureChecks as chk, i (chk.id)}
+                    <span class="m-seg" class:is-on={i < postureDoneCount} style="--mc: {postureGrade.tone};"></span>
+                  {/each}
                 </div>
                 <div class="posture-list">
                   {#each postureChecks as chk (chk.id)}
@@ -957,15 +1239,18 @@
 
             <div class="box">
               <div class="box-head">
-                <h3 class="sub-t mono">PASSKEY ENROLMENT</h3>
-                <button type="button" class="pf-btn mono" onclick={() => (showPasskey = !showPasskey)}>
+                <div>
+                  <h3 class="sub-t mono">WEBAUTHN PASSKEY</h3>
+                  <span class="dim mono">Hardware-bound or platform biometric credential</span>
+                </div>
+                <button type="button" class="pf-btn pf-btn-accent mono" onclick={() => (showPasskey = !showPasskey)}>
                   {showPasskey ? "HIDE PASSKEY" : "ADD A PASSKEY"}
                 </button>
               </div>
               {#if showPasskey}
-                <PasskeySignIn />
-              {:else}
-                <p class="dim mono">Register or sign in with a WebAuthn browser passkey without leaving this page.</p>
+                <div class="passkey-wrap">
+                  <PasskeySignIn />
+                </div>
               {/if}
             </div>
           </section>
@@ -975,41 +1260,67 @@
         {#if showAllSections || activeSection === "security"}
           <section id="prof-security" class="ws-sec" aria-label="Security">
             <div class="sec-head">
-              <h2 class="sec-title font-display">SECURITY</h2>
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">02</span>
+                <h2 class="sec-title font-display">SECURITY</h2>
+              </div>
               <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
             </div>
 
             {#if expired}
               <div class="box">
-                <p class="dim mono">Sign in to manage password, MFA, sessions, API keys, and audit logs.</p>
+                <p class="dim mono">Sign in to manage passwords, two-factor auth, sessions, API keys, and audit logs.</p>
                 <div class="row-actions">
                   <button data-nav type="button" class="pf-btn pf-btn-accent mono" onclick={() => go("/auth")}>SIGN IN</button>
                   <button data-nav type="button" class="pf-btn mono" onclick={() => go("/reset-password")}>FORGOT / RESET PASSWORD</button>
                 </div>
               </div>
             {:else if loading}
-              <div class="box mono">Loading security controls…</div>
+              <div class="box">
+                <div class="skel w-85"></div>
+                <div class="skel w-60"></div>
+              </div>
             {:else}
               <div class="two-col">
                 <div class="box">
-                  <h3 class="sub-t mono">TWO-FACTOR · TOTP</h3>
+                  <div class="box-head">
+                    <h3 class="sub-t mono">TWO-FACTOR · TOTP</h3>
+                    <span class="badge mono" class:is-ok={Boolean(me?.mfa_enabled)}>
+                      {me?.mfa_enabled ? "ACTIVE" : "OFF"}
+                    </span>
+                  </div>
                   {#if me?.mfa_enabled}
-                    <span class="badge is-ok mono">MFA ACTIVE · RFC 6238</span>
+                    <p class="dim mono">RFC 6238 authenticator active. Enter a current 6-digit code only if disabling.</p>
                     <div class="row-inline">
-                      <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="current MFA code" />
+                      <input class="field field-code mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="current MFA code" />
                       <button type="button" class="pf-btn pf-btn-danger mono" disabled={mfaBusy} onclick={disableMfa}>DISABLE</button>
                     </div>
                   {:else if mfaSetup}
-                    <p class="dim mono">Add this secret to your authenticator, then enter the code to activate.</p>
-                    <div class="secret-box mono">{mfaSetup.secret}</div>
+                    <div class="mfa-steps mono" aria-label="Setup steps">
+                      <span class="is-step-on">1 · SECRET</span>
+                      <span class="is-step-on">2 · BACKUP</span>
+                      <span class:is-step-on={mfaCode.length === 6}>3 · VERIFY</span>
+                    </div>
+                    <div class="copy-row">
+                      <code class="secret-box mono">{mfaSetup.secret}</code>
+                      <button type="button" class="mini-btn mono" onclick={() => void copyText(mfaSetup?.secret ?? "", "TOTP secret", "mfa-sec")}>
+                        {copiedKey === "mfa-sec" ? "COPIED ✓" : "COPY"}
+                      </button>
+                    </div>
                     <div class="url-box mono">{mfaSetup.otpauth_url}</div>
+                    <div class="box-head">
+                      <span class="tiny-lbl mono">RECOVERY CODES (SHOWN ONCE)</span>
+                      <button type="button" class="mini-btn mono" onclick={() => void copyText((mfaSetup?.backup_codes ?? []).join("\n"), "Backup codes", "mfa-codes")}>
+                        {copiedKey === "mfa-codes" ? "COPIED ✓" : "COPY ALL"}
+                      </button>
+                    </div>
                     <div class="codes-grid mono">{#each mfaSetup.backup_codes as c (c)}<span>{c}</span>{/each}</div>
                     <div class="row-inline">
-                      <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="MFA code" />
+                      <input class="field field-code mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="MFA code" />
                       <button type="button" class="pf-btn pf-btn-accent mono" disabled={mfaBusy || mfaCode.length !== 6} onclick={verifyMfa}>VERIFY</button>
                     </div>
                   {:else}
-                    <p class="dim mono">Add a time-based second factor to harden sign-in.</p>
+                    <p class="dim mono">Protect this operator identity with a time-based authenticator factor.</p>
                     <button type="button" class="pf-btn pf-btn-accent mono" disabled={mfaBusy} onclick={setupMfa}>{mfaBusy ? "PREPARING…" : "SET UP TOTP"}</button>
                   {/if}
                   {#if mfaMsg}<div class="inline-msg mono">{mfaMsg}</div>{/if}
@@ -1018,13 +1329,37 @@
                 <div class="box">
                   <h3 class="sub-t mono">CHANGE PASSWORD</h3>
                   <form class="form-stack" onsubmit={onChangePassword}>
-                    <input class="field mono" type="password" bind:value={oldPass} placeholder="Current password" autocomplete="current-password" required />
-                    <input class="field mono" type="password" bind:value={newPass} placeholder="New password" autocomplete="new-password" required />
-                    <div class="pw-meter" aria-live="polite">
-                      <div class="pw-track"><div class="pw-fill" style="width: {pwStrength.score}%; background: {pwStrength.tone};"></div></div>
-                      <span class="mono" style="color: {pwStrength.tone};">{pwStrength.label}</span>
+                    <div class="pw-input-wrap">
+                      <input class="field mono" type={showOldPass ? "text" : "password"} bind:value={oldPass} placeholder="Current password" autocomplete="current-password" required />
+                      <button type="button" class="pw-eye mono" onclick={() => (showOldPass = !showOldPass)} aria-label={showOldPass ? "Hide current password" : "Show current password"}>
+                        {showOldPass ? "HIDE" : "SHOW"}
+                      </button>
                     </div>
-                    <input class="field mono" type="password" bind:value={confirmPass} placeholder="Confirm new password" autocomplete="new-password" required />
+                    <div class="pw-input-wrap">
+                      <input class="field mono" type={showNewPass ? "text" : "password"} bind:value={newPass} placeholder="New password" autocomplete="new-password" required />
+                      <button type="button" class="pw-eye mono" onclick={() => (showNewPass = !showNewPass)} aria-label={showNewPass ? "Hide new password" : "Show new password"}>
+                        {showNewPass ? "HIDE" : "SHOW"}
+                      </button>
+                    </div>
+                    <div class="pw-strength-wrap" aria-live="polite">
+                      <div class="meter-4" aria-hidden="true">
+                        {#each [0, 1, 2, 3] as idx (idx)}
+                          <span class="m-seg" class:is-on={idx < pwScore} style="--mc: {pwMeta.tone};"></span>
+                        {/each}
+                      </div>
+                      <span class="mono pw-label" style="color: {pwMeta.tone};">{pwMeta.label}</span>
+                    </div>
+                    <div class="pw-rules mono">
+                      {#each pwRules as rule (rule.id)}
+                        <span class:is-ok={rule.ok}>{rule.ok ? "✓" : "·"} {rule.label}</span>
+                      {/each}
+                    </div>
+                    <input class="field mono" type={showNewPass ? "text" : "password"} bind:value={confirmPass} placeholder="Confirm new password" autocomplete="new-password" required />
+                    {#if pwMatchState !== "empty"}
+                      <span class="mono tiny-lbl" class:tone-ok={pwMatchState === "match"} class:tone-alert={pwMatchState === "mismatch"}>
+                        {pwMatchState === "match" ? "✓ Passwords match" : "✕ Passwords do not match"}
+                      </span>
+                    {/if}
                     <label class="check-row mono"><input type="checkbox" bind:checked={revokeOthersOnChange} /> Revoke sessions on change</label>
                     {#if passErr}<div class="inline-err mono" role="alert">{passErr}</div>{/if}
                     {#if passMsg}<div class="inline-ok mono" role="status">{passMsg}</div>{/if}
@@ -1038,19 +1373,28 @@
 
               <div class="box">
                 <div class="box-head">
-                  <h3 class="sub-t mono">ACTIVE SESSIONS · {sessions.length}</h3>
+                  <div>
+                    <h3 class="sub-t mono">ACTIVE SESSIONS · {sessions.length}</h3>
+                    <span class="tiny-lbl mono">Individual revoke and logout-all are live; revoke-others awaits backend route.</span>
+                  </div>
                   <div class="row-actions">
-                    <button type="button" class="pf-btn mono" onclick={refreshSession}>REFRESH</button>
+                    <button type="button" class="pf-btn mono" onclick={refreshSession}>REFRESH TOKEN</button>
                     <button type="button" class="pf-btn mono" disabled title="Awaiting backend route POST /v1/auth/sessions/revoke-others">REVOKE OTHERS (UNAVAILABLE)</button>
-                    <button type="button" class="pf-btn pf-btn-danger mono" onclick={logoutAll}>LOG OUT ALL</button>
+                    <button
+                      type="button"
+                      class="pf-btn pf-btn-danger mono"
+                      class:is-armed={confirmLogoutAll}
+                      onclick={requestLogoutAll}
+                    >{confirmLogoutAll ? "CONFIRM LOG OUT ALL?" : "LOG OUT ALL"}</button>
                   </div>
                 </div>
                 <div class="list-stack">
                   {#each sessions as s (s.session_id)}
                     <div class="item-row mono">
-                      <span class="ir-main">{s.client_ip}</span>
-                      <span class="ir-sub">{s.user_agent.slice(0, 54)}</span>
-                      <span class="ir-ts">active {fmtTs(s.last_active_at)}</span>
+                      <span class="sess-client">{parseUA(s.user_agent)}</span>
+                      <span class="ir-pill">{s.client_ip}</span>
+                      <span class="ir-sub" title={s.user_agent}>{s.user_agent.slice(0, 46)}</span>
+                      <span class="ir-ts" title={fmtTs(s.last_active_at)}>{relAge(s.last_active_at)}</span>
                       <button type="button" class="mini-btn is-danger mono" onclick={() => revokeSession(s.session_id)}>REVOKE</button>
                     </div>
                   {:else}
@@ -1061,13 +1405,13 @@
 
               <div class="box">
                 <div class="box-head">
-                  <h3 class="sub-t mono">API KEY VAULT</h3>
+                  <h3 class="sub-t mono">API KEY VAULT · {keys.length}</h3>
                   <div class="filter-row mono">
-                    <input type="search" class="field field-sm mono" bind:value={keyQuery} placeholder="Search keys…" aria-label="Search API keys" />
+                    <input type="search" class="field field-sm mono" bind:value={keyQuery} placeholder="Search label or fp…" aria-label="Search API keys" />
                     <div class="seg-group">
-                      {#each [["all", "ALL"], ["prod", "PROD"], ["dev", "DEV"]] as [f, lbl] (f)}
-                        <button type="button" class="seg-btn" class:is-active={keyFilter === f} onclick={() => (keyFilter = f as "all" | "prod" | "dev")}>{lbl}</button>
-                      {/each}
+                      <button type="button" class="seg-btn" class:is-active={keyFilter === "all"} onclick={() => (keyFilter = "all")}>ALL ({keys.length})</button>
+                      <button type="button" class="seg-btn" class:is-active={keyFilter === "prod"} onclick={() => (keyFilter = "prod")}>PROD ({prodKeyCount})</button>
+                      <button type="button" class="seg-btn" class:is-active={keyFilter === "dev"} onclick={() => (keyFilter = "dev")}>DEV ({devKeyCount})</button>
                     </div>
                   </div>
                 </div>
@@ -1075,25 +1419,36 @@
                   <div class="rawkey-box" role="alert">
                     <span class="mono">SHOWN ONCE — COPY NOW</span>
                     <code class="mono">{newRawKey}</code>
-                    <button type="button" class="pf-btn mono" onclick={() => void copyText(newRawKey, "API key")}>COPY</button>
+                    <button type="button" class="pf-btn pf-btn-accent mono" onclick={() => void copyText(newRawKey, "API key", "raw-key")}>
+                      {copiedKey === "raw-key" ? "COPIED ✓" : "COPY"}
+                    </button>
                   </div>
                 {/if}
                 <div class="row-inline">
                   <input class="field mono" type="text" bind:value={keyLabel} placeholder="New key label" aria-label="key label" />
-                  <label class="check-row mono"><input type="checkbox" bind:checked={keyTest} /> DEV</label>
+                  <label class="check-row mono"><input type="checkbox" bind:checked={keyTest} /> DEV / TEST</label>
                   <button type="button" class="pf-btn pf-btn-accent mono" disabled={keyBusy} onclick={createKey}>{keyBusy ? "CREATING…" : "CREATE KEY"}</button>
                 </div>
                 {#if keyMsg}<div class="inline-msg mono">{keyMsg}</div>{/if}
                 <div class="list-stack">
                   {#each filteredKeys as k (k.key_id)}
+                    {@const exp = expiryBadge(k.expires_at)}
                     <div class="item-row mono">
                       <span class="badge" class:is-amber={k.is_test} class:is-ok={!k.is_test}>{k.is_test ? "DEV" : "PROD"}</span>
                       <span class="ir-main">{k.label}</span>
-                      <span class="ir-sub">{k.fingerprint}</span>
-                      <span class="ir-ts">exp {fmtTs(k.expires_at)}</span>
+                      <button type="button" class="kv-copy" onclick={() => void copyText(k.fingerprint, "Fingerprint", `fp-${k.key_id}`)}>
+                        {k.fingerprint} <span class="kv-copy-tag">{copiedKey === `fp-${k.key_id}` ? "✓" : "COPY"}</span>
+                      </button>
+                      <span class="badge" class:is-alert={exp.expired} title={`Expires ${fmtTs(k.expires_at)}`}>{exp.label}</span>
                       <div class="row-actions">
                         <button type="button" class="mini-btn mono" disabled={keyBusy} onclick={() => rotateKey(k.key_id)}>ROTATE</button>
-                        <button type="button" class="mini-btn is-danger mono" disabled={keyBusy} onclick={() => deleteKey(k.key_id)}>REVOKE</button>
+                        <button
+                          type="button"
+                          class="mini-btn is-danger mono"
+                          class:is-armed={armedKeyRevoke === k.key_id}
+                          disabled={keyBusy}
+                          onclick={() => requestDeleteKey(k.key_id)}
+                        >{armedKeyRevoke === k.key_id ? "CONFIRM?" : "REVOKE"}</button>
                       </div>
                     </div>
                   {:else}
@@ -1110,9 +1465,16 @@
                     <ProvChip source={auditLoading ? "sim" : auditProv} />
                   </div>
                 </div>
-                <p class="dim mono">Scopes: {permissions.length ? permissions.join(", ") : "none reported"}</p>
+                <div class="scope-row mono">
+                  <span class="tiny-lbl">SCOPES:</span>
+                  {#if permissions.length}
+                    {#each permissions as sc (sc)}<span class="ir-pill">{sc}</span>{/each}
+                  {:else}
+                    <span class="pill-muted">none reported</span>
+                  {/if}
+                </div>
                 {#if auditLoading}
-                  <p class="dim mono">Loading audit events…</p>
+                  <div class="skel w-85"></div>
                 {:else if auditErr}
                   <div class="inline-err mono" role="alert">{auditErr}</div>
                 {:else if filteredAudit.length === 0}
@@ -1121,6 +1483,7 @@
                   <div class="list-stack">
                     {#each filteredAudit as row, idx (idx)}
                       <div class="item-row mono">
+                        <span class="event-dot" aria-hidden="true"></span>
                         <span class="ir-main">{strField(row, ["action", "event_type"]) || "EVENT"}</span>
                         <span class="ir-ts">{strField(row, ["timestamp", "created_at"]) || "not reported"}</span>
                       </div>
@@ -1150,13 +1513,18 @@
         {#if showAllSections || activeSection === "activity"}
           <section id="prof-activity" class="ws-sec" aria-label="Activity">
             <div class="sec-head">
-              <h2 class="sec-title font-display">ACTIVITY</h2>
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">03</span>
+                <h2 class="sec-title font-display">ACTIVITY</h2>
+              </div>
               <div class="filter-row">
                 <input type="search" class="field field-sm mono" bind:value={activityQuery} placeholder="Search activity…" aria-label="Search activity" />
                 <div class="seg-group mono">
-                  {#each [["all", "ALL"], ["deals", "DEALS"], ["orders", "AGORA"], ["receipts", "RECEIPTS"], ["disputes", "DISPUTES"]] as [t, lbl] (t)}
-                    <button type="button" class="seg-btn" class:is-active={activityTab === t} onclick={() => (activityTab = t as ActivityTab)}>{lbl}</button>
-                  {/each}
+                  <button type="button" class="seg-btn" class:is-active={activityTab === "all"} onclick={() => (activityTab = "all")}>ALL</button>
+                  <button type="button" class="seg-btn" class:is-active={activityTab === "deals"} onclick={() => (activityTab = "deals")}>DEALS ({deals.length})</button>
+                  <button type="button" class="seg-btn" class:is-active={activityTab === "orders"} onclick={() => (activityTab = "orders")}>AGORA ({orders.length})</button>
+                  <button type="button" class="seg-btn" class:is-active={activityTab === "receipts"} onclick={() => (activityTab = "receipts")}>RECEIPTS ({receipts.length})</button>
+                  <button type="button" class="seg-btn" class:is-active={activityTab === "disputes"} onclick={() => (activityTab = "disputes")}>DISPUTES ({disputes.length})</button>
                 </div>
               </div>
             </div>
@@ -1165,14 +1533,14 @@
               {#if activityTab === "all" || activityTab === "deals"}
                 <div class="box">
                   <div class="box-head">
-                    <h3 class="sub-t mono">BAZAR DEALS</h3>
+                    <h3 class="sub-t mono">⬡ BAZAR DEALS</h3>
                     <ProvChip source={dealsLoading ? "sim" : dealsProv} />
                   </div>
                   {#if !bzSignedIn}
                     <p class="dim mono">No Bazar session active.</p>
                     <button data-nav type="button" class="pf-btn mono" onclick={() => go("/bazar")}>OPEN BAZAR</button>
                   {:else if dealsLoading}
-                    <p class="dim mono">Loading deals…</p>
+                    <div class="skel w-70"></div>
                   {:else if dealsErr}
                     <div class="inline-err mono" role="alert">{dealsErr}</div>
                   {:else if filteredDeals.length === 0}
@@ -1185,7 +1553,8 @@
                           <span class="ir-main">{strField(d, ["title", "listing_title", "deal_id", "id"]) || "Deal"}</span>
                           <span class="badge">{strField(d, ["state", "status"]) || "open"}</span>
                           {#if did}
-                            <button data-nav type="button" class="mini-btn mono" onclick={() => go(`/bazar/deal/${encodeURIComponent(did)}`)}>OPEN</button>
+                            <button type="button" class="kv-copy" onclick={() => void copyText(did, "Deal ID", `deal-${i}`)}>{copiedKey === `deal-${i}` ? "✓" : "ID"}</button>
+                            <button data-nav type="button" class="mini-btn mono" onclick={() => go(`/bazar/deal/${encodeURIComponent(did)}`)}>OPEN ↗</button>
                           {/if}
                         </div>
                       {/each}
@@ -1197,11 +1566,11 @@
               {#if activityTab === "all" || activityTab === "orders"}
                 <div class="box">
                   <div class="box-head">
-                    <h3 class="sub-t mono">AGORA CONTRACTS</h3>
+                    <h3 class="sub-t mono">⬢ AGORA CONTRACTS</h3>
                     <ProvChip source={ordersLoading ? "sim" : ordersProv} />
                   </div>
                   {#if ordersLoading}
-                    <p class="dim mono">Loading contracts…</p>
+                    <div class="skel w-70"></div>
                   {:else if ordersErr}
                     <div class="inline-err mono" role="alert">{ordersErr}</div>
                   {:else if filteredOrders.length === 0}
@@ -1210,10 +1579,14 @@
                   {:else}
                     <div class="list-stack">
                       {#each filteredOrders as o, i (i)}
+                        {@const oid = strField(o, ["order_id", "id"])}
                         <div class="item-row mono">
                           <span class="ir-main">{strField(o, ["title", "order_id", "id"]) || "Order"}</span>
                           <span class="badge">{strField(o, ["status", "state"]) || "active"}</span>
-                          <button data-nav type="button" class="mini-btn mono" onclick={() => go("/agora")}>VIEW</button>
+                          {#if oid}
+                            <button type="button" class="kv-copy" onclick={() => void copyText(oid, "Order ID", `ord-${i}`)}>{copiedKey === `ord-${i}` ? "✓" : "ID"}</button>
+                          {/if}
+                          <button data-nav type="button" class="mini-btn mono" onclick={() => go("/agora")}>VIEW ↗</button>
                         </div>
                       {/each}
                     </div>
@@ -1224,11 +1597,11 @@
               {#if activityTab === "all" || activityTab === "receipts"}
                 <div class="box">
                   <div class="box-head">
-                    <h3 class="sub-t mono">RECEIPTS</h3>
+                    <h3 class="sub-t mono">◈ RECEIPTS</h3>
                     <ProvChip source={receiptsLoading ? "sim" : receiptsProv} />
                   </div>
                   {#if receiptsLoading}
-                    <p class="dim mono">Loading receipts…</p>
+                    <div class="skel w-70"></div>
                   {:else if receiptsErr}
                     <div class="inline-err mono" role="alert">{receiptsErr}</div>
                   {:else if filteredReceipts.length === 0}
@@ -1242,7 +1615,8 @@
                           <span class="ir-main">{rid || "Receipt"}</span>
                           <span class="badge">{strField(rc, ["verdict", "status"]) || "recorded"}</span>
                           {#if rid}
-                            <button data-nav type="button" class="mini-btn mono" onclick={() => go(`/verify/${encodeURIComponent(rid)}`)}>VERIFY</button>
+                            <button type="button" class="kv-copy" onclick={() => void copyText(rid, "Receipt ID", `rc-${i}`)}>{copiedKey === `rc-${i}` ? "✓" : "ID"}</button>
+                            <button data-nav type="button" class="mini-btn mono" onclick={() => go(`/verify/${encodeURIComponent(rid)}`)}>VERIFY ↗</button>
                           {/if}
                         </div>
                       {/each}
@@ -1254,11 +1628,11 @@
               {#if activityTab === "all" || activityTab === "disputes"}
                 <div class="box">
                   <div class="box-head">
-                    <h3 class="sub-t mono">DISPUTES</h3>
+                    <h3 class="sub-t mono">⚖ DISPUTES</h3>
                     <ProvChip source={disputesLoading ? "sim" : disputesProv} />
                   </div>
                   {#if disputesLoading}
-                    <p class="dim mono">Loading disputes…</p>
+                    <div class="skel w-70"></div>
                   {:else if disputesErr}
                     <div class="inline-err mono" role="alert">{disputesErr}</div>
                   {:else if filteredDisputes.length === 0}
@@ -1268,8 +1642,8 @@
                       {#each filteredDisputes as dp, i (i)}
                         <div class="item-row mono">
                           <span class="ir-main">{strField(dp, ["title", "dispute_id", "id"]) || "Dispute"}</span>
-                          <span class="badge">{strField(dp, ["status", "state"]) || "open"}</span>
-                          <button data-nav type="button" class="mini-btn mono" onclick={() => go("/verdict")}>OPEN</button>
+                          <span class="badge is-amber">{strField(dp, ["status", "state"]) || "open"}</span>
+                          <button data-nav type="button" class="mini-btn mono" onclick={() => go("/verdict")}>OPEN ↗</button>
                         </div>
                       {/each}
                     </div>
@@ -1284,15 +1658,29 @@
         {#if showAllSections || activeSection === "reputation"}
           <section id="prof-reputation" class="ws-sec" aria-label="Reputation and standing">
             <div class="sec-head">
-              <h2 class="sec-title font-display">REPUTATION &amp; STANDING</h2>
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">04</span>
+                <h2 class="sec-title font-display">REPUTATION & STANDING</h2>
+              </div>
               <ProvChip source={merkleLoading ? "sim" : merkleProv === "live" || proofSummaryProv === "live" ? "live" : "mock"} />
             </div>
 
             <div class="rep-grid mono">
-              <div class="rep-tile"><span>VERIFIED RECEIPTS</span><strong class="tone-ok">{verifiedReceiptsCount}</strong></div>
-              <div class="rep-tile"><span>DISPUTES RECORDED</span><strong class="tone-amber">{disputedCount}</strong></div>
+              <div class="rep-tile"><span>VERIFIED RECEIPTS</span><strong class:tone-ok={verifiedReceiptsNum !== null} class:is-dim={verifiedReceiptsNum === null}>{verifiedReceiptsCount}</strong></div>
+              <div class="rep-tile"><span>DISPUTES RECORDED</span><strong class:tone-amber={disputedNum !== null} class:is-dim={disputedNum === null}>{disputedCount}</strong></div>
               <div class="rep-tile"><span>MERKLE TREE SIZE</span><strong>{strField(merkleInfo, ["tree_size", "size", "leaf_count", "leaves"]) || "not reported"}</strong></div>
               <div class="rep-tile"><span>LEDGER ANCHOR</span><strong class="tone-intel">{strField(merkleInfo, ["anchor_status", "status", "anchored"]) || "not reported"}</strong></div>
+            </div>
+
+            <div class="box">
+              <div class="box-head">
+                <h3 class="sub-t mono">CLEAN RECORD RATIO</h3>
+                <span class="badge mono">{standingRatioPct !== null ? `${standingRatioPct}% CLEAN` : "AWAITING LIVE COUNTS"}</span>
+              </div>
+              <div class="ratio-track" aria-hidden="true">
+                <div class="ratio-fill" style="width: {standingRatioPct ?? 0}%;"></div>
+              </div>
+              <span class="tiny-lbl mono">Computed live from verified receipts vs recorded disputes only — never estimated.</span>
             </div>
 
             {#if merkleErr}<div class="inline-err mono" role="alert">Merkle status: {merkleErr}</div>{/if}
@@ -1303,15 +1691,22 @@
                 <h3 class="sub-t mono">LEDGER ROOT INSPECTOR</h3>
                 <div class="row-actions">
                   {#if currentRoot}
-                    <button type="button" class="mini-btn mono" onclick={() => void copyText(currentRoot, "Merkle root")}>COPY ROOT</button>
+                    <button type="button" class="mini-btn mono" onclick={() => void copyText(currentRoot, "Merkle root", "mroot")}>
+                      {copiedKey === "mroot" ? "COPIED ✓" : "COPY ROOT"}
+                    </button>
                   {/if}
                   <button type="button" class="mini-btn mono" onclick={() => (showAnchorJson = !showAnchorJson)}>
                     {showAnchorJson ? "HIDE JSON" : "SHOW JSON"}
                   </button>
                 </div>
               </div>
-              <code class="root-line mono">{currentRoot || "No live root returned."}</code>
+              <code class="root-line mono">{currentRoot ? chunkHex(currentRoot) : "No live root returned."}</code>
               {#if showAnchorJson}
+                <div class="row-actions">
+                  <button type="button" class="mini-btn mono" onclick={() => void copyText(JSON.stringify({ merkleInfo, proofSummary }, null, 2), "Anchor JSON", "ajson")}>
+                    {copiedKey === "ajson" ? "COPIED ✓" : "COPY JSON"}
+                  </button>
+                </div>
                 <pre class="json-mini mono">{JSON.stringify({ merkleInfo, proofSummary }, null, 2)}</pre>
               {/if}
             </div>
@@ -1322,8 +1717,14 @@
         {#if showAllSections || activeSection === "preferences"}
           <section id="prof-preferences" class="ws-sec" aria-label="Preferences">
             <div class="sec-head">
-              <h2 class="sec-title font-display">PREFERENCES</h2>
-              <ProvChip source="sim" title="Saved locally in this browser" />
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">05</span>
+                <h2 class="sec-title font-display">PREFERENCES</h2>
+              </div>
+              <div class="filter-row">
+                <span class="ir-pill mono">{prefSummary}</span>
+                <ProvChip source="sim" title="Saved locally in this browser" />
+              </div>
             </div>
 
             <div class="two-col">
@@ -1372,7 +1773,10 @@
                     {/each}
                   </div>
                 </div>
-                {#if prefsMsg}<div class="inline-ok mono" role="status">{prefsMsg}</div>{/if}
+                <div class="row-actions">
+                  <button type="button" class="pf-btn pf-btn-quiet mono" onclick={resetPrefs}>RESET DEFAULTS</button>
+                  {#if prefsMsg}<span class="inline-ok mono" role="status">{prefsMsg}</span>{/if}
+                </div>
               </div>
             </div>
           </section>
@@ -1382,9 +1786,12 @@
         {#if showAllSections || activeSection === "labs"}
           <section id="prof-labs" class="ws-sec" aria-label="Labs and Operator console">
             <div class="sec-head">
-              <div>
-                <h2 class="sec-title font-display">LABS · <span class="spectral-text">OPERATOR CONSOLE</span></h2>
-                <span class="dim mono">All secondary surfaces moved out of primary nav; deep links stay intact.</span>
+              <div class="sec-title-wrap">
+                <span class="sec-idx mono">06</span>
+                <div>
+                  <h2 class="sec-title font-display">LABS · <span class="spectral-text">OPERATOR CONSOLE</span></h2>
+                  <span class="dim mono">Secondary modules kept reachable by deep link; badged BETA · SIM when not live.</span>
+                </div>
               </div>
               <div class="filter-row">
                 <span class="engine-chip mono" class:is-live={bzEngineProv === "live"}>Engine: {bzEngineStatus}</span>
@@ -1393,11 +1800,21 @@
             </div>
 
             <div class="labs-toolbar mono">
-              <input type="search" class="field lab-search mono" bind:value={labQuery} placeholder="Search Labs modules, routes, or descriptions…" aria-label="Search Labs modules" />
+              <div class="search-wrap">
+                <input
+                  bind:this={labSearchEl}
+                  type="search"
+                  class="field lab-search mono"
+                  bind:value={labQuery}
+                  placeholder="Search Labs modules, routes, or descriptions…"
+                  aria-label="Search Labs modules"
+                />
+                <kbd class="search-kbd">/</kbd>
+              </div>
               <div class="seg-group">
-                {#each [["all", "ALL"], ["live", "LIVE"], ["sim", "BETA · SIM"]] as [st, lbl] (st)}
-                  <button type="button" class="seg-btn" class:is-active={labStatusFilter === st} onclick={() => (labStatusFilter = st as "all" | "live" | "sim")}>{lbl}</button>
-                {/each}
+                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "all"} onclick={() => (labStatusFilter = "all")}>ALL ({LAB_ITEMS.length})</button>
+                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "live"} onclick={() => (labStatusFilter = "live")}>LIVE ({liveLabsCount})</button>
+                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "sim"} onclick={() => (labStatusFilter = "sim")}>BETA · SIM ({simLabsCount})</button>
               </div>
               <div class="seg-group">
                 <button type="button" class="seg-btn" class:is-active={labView === "grid"} onclick={() => (labView = "grid")}>GRID</button>
@@ -1415,12 +1832,22 @@
             </div>
 
             {#if filteredLabs.length === 0}
-              <div class="box mono dim">No Labs modules match your filter.</div>
+              <div class="box empty-labs mono">
+                <span class="dim">No Labs modules match your current filter.</span>
+                <button type="button" class="mini-btn mono" onclick={resetLabFilters}>RESET FILTERS</button>
+              </div>
             {:else}
               <div class="labs-wrap" class:is-list={labView === "list"}>
                 {#each filteredLabs as item (item.id)}
                   {@const st = labStatus(item)}
-                  <button data-nav type="button" class="lab-card" style="--la: {item.accent};" onclick={() => go(item.path)}>
+                  <button
+                    data-nav
+                    type="button"
+                    class="lab-card"
+                    style="--la: {item.accent};"
+                    onpointermove={trackSpot}
+                    onclick={() => go(item.path)}
+                  >
                     <div class="lc-icon" aria-hidden="true">{item.icon}</div>
                     <div class="lc-body">
                       <div class="lc-top">
@@ -1428,7 +1855,10 @@
                         <span class="lc-badge mono" class:is-live={st.source === "live"}>{st.badge}</span>
                       </div>
                       <p class="lc-desc">{item.desc}</p>
-                      <span class="lc-meta mono">#{item.path} · {item.group}</span>
+                      <div class="lc-foot mono">
+                        <span class="lc-meta">#{item.path} · {item.group}</span>
+                        <span class="lc-arrow" aria-hidden="true">↗</span>
+                      </div>
                     </div>
                   </button>
                 {/each}
@@ -1440,10 +1870,14 @@
     </div>
 
     <footer class="pf-foot mono">
-      <span>USPTO #63/915,788 · HARMOS</span>
-      <span>PROFILE &amp; LABS CONSOLE</span>
+      <span>USPTO #63/915,788 · HARMOS PROFILE CONSOLE</span>
+      <span>1–6 JUMP · R REFRESH · / SEARCH LABS · A EXPAND ALL</span>
     </footer>
   </div>
+
+  {#if copyToast}
+    <div class="float-toast mono" role="status" aria-live="polite">{copyToast}</div>
+  {/if}
 </main>
 
 <style>
@@ -1451,12 +1885,12 @@
     position: relative;
     min-height: 100vh;
     width: 100%;
-    padding: clamp(18px, 2.8vh, 32px) clamp(14px, 3.2vw, 38px) 96px;
+    padding: clamp(16px, 2.6vh, 30px) clamp(12px, 3vw, 36px) 96px;
     color: var(--ink-hi, var(--ink));
     background:
-      radial-gradient(circle at 50% 28%, transparent 290px, rgba(103, 232, 249, 0.045) 291px, transparent 292px),
-      radial-gradient(circle at 50% 28%, transparent 440px, rgba(168, 85, 247, 0.035) 441px, transparent 442px),
-      linear-gradient(rgba(103, 232, 249, 0.03), rgba(103, 232, 249, 0.03)) 50% 0 / 1px 100% no-repeat;
+      radial-gradient(circle at 50% 24%, transparent 285px, rgba(103, 232, 249, 0.045) 286px, transparent 287px),
+      radial-gradient(circle at 50% 24%, transparent 435px, rgba(168, 85, 247, 0.035) 436px, transparent 437px),
+      linear-gradient(rgba(103, 232, 249, 0.025), rgba(103, 232, 249, 0.025)) 50% 0 / 1px 100% no-repeat;
     z-index: 0;
   }
   .pf-shell::before {
@@ -1467,8 +1901,8 @@
     pointer-events: none;
     filter: blur(95px);
     background:
-      radial-gradient(38% 30% at 18% 20%, rgba(0, 229, 255, 0.13), transparent 70%),
-      radial-gradient(34% 28% at 84% 24%, rgba(168, 85, 247, 0.11), transparent 70%),
+      radial-gradient(38% 30% at 18% 20%, rgba(0, 229, 255, 0.14), transparent 70%),
+      radial-gradient(34% 28% at 84% 24%, rgba(168, 85, 247, 0.12), transparent 70%),
       radial-gradient(40% 32% at 50% 95%, rgba(34, 197, 94, 0.08), transparent 70%);
   }
   .pf-shell::after {
@@ -1489,33 +1923,113 @@
   }
 
   .pf-card {
-    max-width: 1220px;
+    position: relative;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: clamp(16px, 2.8vw, 28px);
+    padding: clamp(16px, 2.6vw, 28px);
     border-radius: 14px;
-    background: linear-gradient(180deg, rgba(10, 14, 24, 0.88), rgba(6, 9, 16, 0.93));
+    background: linear-gradient(180deg, rgba(10, 14, 24, 0.89), rgba(6, 9, 16, 0.94));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
-  /* Hero */
+  /* Optical L-corner reticle brackets */
+  .reticle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: rgba(103, 232, 249, 0.45);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .r-tl { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 4px; }
+  .r-tr { top: 6px; right: 6px; border-width: 1.5px 1.5px 0 0; border-top-right-radius: 4px; }
+  .r-bl { bottom: 6px; left: 6px; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 4px; }
+  .r-br { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 4px; }
+
+  /* Telemetry micro-bar */
+  .micro-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    background: rgba(4, 7, 13, 0.65);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--ink-dim);
+  }
+  .mb-left, .mb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mb-sep { opacity: 0.35; }
+  .mb-dim { color: var(--ink-faint); }
+  .presence-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+  }
+  .presence-dot.is-online {
+    background: var(--ok);
+    box-shadow: 0 0 9px rgba(34, 197, 94, 0.7);
+  }
+  .kbd-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; color: var(--ink-faint); }
+  .kbd-hint kbd, .ri-kbd, .search-kbd {
+    font-family: inherit;
+    font-size: 8px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong, var(--line));
+    background: rgba(122, 160, 210, 0.08);
+    color: var(--ink-dim);
+  }
+
+  /* Hero with pointer-reactive radial sheen */
   .pf-hero {
+    --mx: 22%;
+    --my: 40%;
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(103, 232, 249, 0.22);
+    background:
+      radial-gradient(360px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.1), transparent 70%),
+      linear-gradient(135deg, rgba(16, 22, 36, 0.72), rgba(9, 12, 22, 0.86));
   }
   .hero-id-block { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
-  .avatar-ring-wrap { position: relative; width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center; }
-  .avatar-ring { width: 100%; height: 100%; }
+  .avatar-ring-wrap {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    transition: transform 0.22s ease;
+  }
+  .avatar-ring-wrap:hover { transform: scale(1.03); }
+  .avatar-ring { width: 100%; height: 100%; overflow: visible; }
+  .ar-ticks { fill: none; stroke: rgba(103, 232, 249, 0.28); stroke-width: 1; stroke-dasharray: 1.5 6.8; }
   .ar-bg { fill: none; stroke: rgba(122, 160, 210, 0.2); stroke-width: 5; }
-  .ar-val { fill: none; stroke: var(--intel); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+  .ar-val {
+    fill: none;
+    stroke: var(--intel);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.45));
+  }
   .avatar-core {
     position: absolute;
     width: 62px;
@@ -1524,48 +2038,100 @@
     display: grid;
     place-items: center;
     font-size: 20px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(168, 85, 247, 0.22));
-    border: 1px solid rgba(103, 232, 249, 0.45);
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.24));
+    border: 1px solid rgba(103, 232, 249, 0.48);
+    box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.14);
   }
-  .hero-meta { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .pf-eyebrow { margin: 0; font-size: 9px; letter-spacing: 0.22em; color: var(--ink-faint); }
-  .pf-title { margin: 0; font-size: clamp(20px, 2.8vw, 28px); letter-spacing: 0.06em; }
-  .hero-subline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-dim); word-break: break-word; }
-  .dot-sep { opacity: 0.45; }
-  .copy-chip {
-    font-size: 9.5px;
+  .avatar-dot {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--amber);
+    border: 2px solid rgba(8, 12, 22, 0.96);
+  }
+  .avatar-dot.is-online { background: var(--ok); }
+
+  .hero-meta { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pf-eyebrow { font-size: 9px; letter-spacing: 0.22em; color: var(--ink-faint); }
+  .grade-chip {
+    font-size: 8.5px;
+    letter-spacing: 0.15em;
     padding: 2px 7px;
-    border-radius: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--gc);
+    color: var(--gc);
+    background: rgba(122, 160, 210, 0.06);
+  }
+  .pf-title { margin: 0; font-size: clamp(20px, 2.8vw, 28px); letter-spacing: 0.06em; }
+  .hero-subline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10.5px; }
+  .copy-chip {
+    font: inherit;
+    font-size: 9.5px;
+    padding: 3px 8px;
+    border-radius: 5px;
     border: 1px solid var(--line-strong, var(--line));
     background: rgba(122, 160, 210, 0.08);
-    color: var(--acc-soft, var(--intel));
+    color: var(--ink-dim);
     cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease;
   }
+  .copy-chip:hover { border-color: var(--acc); color: var(--ink-hi, var(--ink)); }
+  .copy-chip.is-accent { color: var(--acc-soft, var(--intel)); border-color: rgba(103, 232, 249, 0.35); }
+  .pill-muted { font-size: 9.5px; color: var(--ink-faint); font-style: italic; }
+
+  .method-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .m-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 8.5px;
+    letter-spacing: 0.13em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(122, 160, 210, 0.18);
+    color: var(--ink-faint);
+  }
+  .m-chip.is-on { color: var(--ink); border-color: rgba(34, 197, 94, 0.38); background: rgba(34, 197, 94, 0.07); }
+  .mc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-faint); display: inline-block; }
+  .m-chip.is-on .mc-dot { background: var(--ok); }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .toast { font-size: 10px; color: var(--ok); }
+
+  /* Optical Hairline Rule */
+  .hairline-div { display: flex; align-items: center; gap: 10px; opacity: 0.72; }
+  .hl-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.35), transparent); }
+  .hl-tag { font-size: 8px; letter-spacing: 0.24em; color: var(--ink-faint); }
 
   /* KPI Strip */
-  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
   .kpi {
     text-align: left;
-    padding: 11px 14px;
+    padding: 12px 14px;
     border-radius: 9px;
     border: 1px solid var(--line);
-    background: rgba(122, 160, 210, 0.045);
+    border-top: 2px solid var(--kc);
+    background: linear-gradient(180deg, rgba(14, 20, 34, 0.65), rgba(8, 12, 22, 0.78));
     color: var(--ink);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    transition: border-color 0.2s ease, transform 0.16s ease;
+    transition: border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
   }
-  .kpi:hover { border-color: rgba(103, 232, 249, 0.45); transform: translateY(-1px); }
+  .kpi:hover {
+    border-color: var(--kc);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  }
   .kpi-k { font-size: 8.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
-  .kpi-v { font-size: 18px; color: var(--ink-hi, var(--ink)); font-variant-numeric: tabular-nums; }
-  .kpi-v small { font-size: 10px; color: var(--ink-dim); }
+  .kpi-v { font-size: 20px; color: var(--ink-hi, var(--ink)); font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 9px; color: var(--ink-dim); }
 
-  /* Body layout */
-  .pf-body { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 18px; align-items: start; }
+  /* Layout */
+  .pf-body { display: grid; grid-template-columns: 206px minmax(0, 1fr); gap: 18px; align-items: start; }
   .pf-rail {
     position: sticky;
     top: 20px;
@@ -1575,19 +2141,20 @@
     padding: 10px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: rgba(8, 12, 22, 0.72);
+    background: rgba(8, 12, 22, 0.76);
   }
   .rail-item {
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 9px 11px;
+    padding: 9px 10px;
     border-radius: 7px;
     border: 1px solid transparent;
+    border-left: 2px solid transparent;
     background: transparent;
     color: var(--ink-dim);
     font-size: 10px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     cursor: pointer;
     text-align: left;
     transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -1595,17 +2162,29 @@
   .rail-item:hover { color: var(--ink-hi, var(--ink)); background: rgba(122, 160, 210, 0.08); }
   .rail-item.is-active {
     color: var(--ink-hi, var(--ink));
-    border-color: rgba(0, 229, 255, 0.48);
-    background: rgba(0, 229, 255, 0.12);
+    border-color: rgba(0, 229, 255, 0.3);
+    border-left-color: var(--acc);
+    background: rgba(0, 229, 255, 0.11);
   }
   .rail-toggle { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; }
   .ri-icon { width: 14px; text-align: center; color: var(--acc-soft, var(--intel)); }
+  .ri-label { flex: 1; }
 
-  .pf-workspace { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .pf-workspace { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
   .ws-sec { display: flex; flex-direction: column; gap: 14px; }
   .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .sec-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .sec-idx {
+    font-size: 10px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(103, 232, 249, 0.35);
+    color: var(--acc-soft, var(--intel));
+    background: rgba(0, 229, 255, 0.07);
+  }
   .sec-title { margin: 0; font-size: 16px; letter-spacing: 0.12em; }
   .sub-t { margin: 0; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
+  .tiny-lbl { font-size: 9.5px; color: var(--ink-faint); }
   .clickable { cursor: pointer; }
 
   .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
@@ -1614,7 +2193,7 @@
     padding: 15px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: rgba(10, 15, 26, 0.65);
+    background: rgba(10, 15, 26, 0.68);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1623,10 +2202,42 @@
   .box.is-err { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); }
   .box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .dim { margin: 0; font-size: 11px; color: var(--ink-dim); line-height: 1.5; }
+  .is-dim { color: var(--ink-faint); font-style: italic; }
 
-  .kv-grid { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; font-size: 11px; }
-  .kv-grid dt { color: var(--ink-faint); letter-spacing: 0.1em; }
+  /* Subtle static skeleton bars (no new @keyframes) */
+  .skel {
+    height: 11px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, rgba(122, 160, 210, 0.1), rgba(122, 160, 210, 0.2), rgba(122, 160, 210, 0.1));
+  }
+  .w-45 { width: 45%; }
+  .w-60 { width: 60%; }
+  .w-70 { width: 70%; }
+  .w-85 { width: 85%; }
+
+  .kv-grid { margin: 0; display: grid; grid-template-columns: 124px 1fr; gap: 7px 10px; font-size: 11px; align-items: center; }
+  .kv-grid dt { color: var(--ink-faint); letter-spacing: 0.1em; font-size: 9.5px; }
   .kv-grid dd { margin: 0; word-break: break-word; }
+  .kv-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 10px;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 1px 5px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .kv-copy:hover { border-color: rgba(103, 232, 249, 0.45); background: rgba(0, 229, 255, 0.06); }
+  .kv-copy-tag { font-size: 8px; letter-spacing: 0.12em; color: var(--acc-soft, var(--intel)); }
+
+  .meter-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .m-seg { height: 5px; border-radius: 999px; background: rgba(122, 160, 210, 0.16); transition: background 0.25s ease; }
+  .m-seg.is-on { background: var(--mc); box-shadow: 0 0 8px rgba(0, 229, 255, 0.22); }
 
   .posture-list { display: flex; flex-direction: column; gap: 7px; }
   .posture-row {
@@ -1639,11 +2250,12 @@
     background: rgba(122, 160, 210, 0.04);
     font-size: 11.5px;
   }
-  .posture-row.is-done { border-color: rgba(34, 197, 94, 0.35); }
+  .posture-row.is-done { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.04); }
   .p-dot { color: var(--amber); font-weight: 700; width: 16px; text-align: center; }
   .posture-row.is-done .p-dot { color: var(--ok); }
   .p-lbl { flex: 1; }
   .done-tag { font-size: 9px; letter-spacing: 0.14em; color: var(--ok); }
+  .passkey-wrap { padding-top: 6px; border-top: 1px solid var(--line); }
 
   /* Controls */
   .pf-btn {
@@ -1655,17 +2267,24 @@
     background: rgba(122, 160, 210, 0.08);
     color: var(--ink-hi, var(--ink));
     cursor: pointer;
-    transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
   }
   .pf-btn:hover:not(:disabled) { border-color: var(--acc); transform: translateY(-1px); }
+  .pf-btn:active:not(:disabled) { transform: translateY(0); }
   .pf-btn-accent { border-color: var(--acc); background: rgba(0, 229, 255, 0.16); }
+  .pf-btn-accent:hover:not(:disabled) { box-shadow: 0 0 16px rgba(0, 229, 255, 0.25); }
   .pf-btn-danger { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); background: rgba(239, 68, 68, 0.08); }
+  .pf-btn-danger.is-armed, .mini-btn.is-danger.is-armed {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: var(--alert);
+    color: var(--ink-hi, var(--ink));
+  }
   .pf-btn-quiet { background: transparent; color: var(--ink-dim); }
   .pf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .mini-btn {
-    font-size: 9px;
-    letter-spacing: 0.14em;
+    font-size: 8.5px;
+    letter-spacing: 0.13em;
     padding: 4px 8px;
     border-radius: 5px;
     border: 1px solid rgba(103, 232, 249, 0.45);
@@ -1673,7 +2292,9 @@
     color: var(--acc-soft, var(--intel));
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.16s ease, border-color 0.16s ease;
   }
+  .mini-btn:hover:not(:disabled) { background: rgba(0, 229, 255, 0.12); }
   .mini-btn.is-danger { border-color: rgba(239, 68, 68, 0.5); color: var(--alert); }
   .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -1682,32 +2303,64 @@
     padding: 8px 10px;
     border-radius: 6px;
     border: 1px solid var(--line-strong, var(--line));
-    background: rgba(4, 8, 15, 0.82);
+    background: rgba(4, 8, 15, 0.85);
     color: var(--ink-hi, var(--ink));
     font-size: 11.5px;
+    transition: border-color 0.16s ease;
   }
+  .field:focus { border-color: var(--acc); }
   .field-sm { width: auto; min-width: 150px; padding: 5px 9px; font-size: 10.5px; }
+  .field-code { letter-spacing: 0.28em; text-align: center; font-size: 14px; }
   .form-stack { display: flex; flex-direction: column; gap: 8px; }
   .row-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .row-inline .field { flex: 1; min-width: 150px; }
   .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .check-row { display: inline-flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--ink-dim); }
+  .check-row { display: inline-flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--ink-dim); cursor: pointer; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-  .pw-meter { display: flex; align-items: center; gap: 10px; font-size: 10px; }
-  .pw-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(122, 160, 210, 0.16); overflow: hidden; }
-  .pw-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .pw-input-wrap { position: relative; display: flex; align-items: center; }
+  .pw-input-wrap .field { padding-right: 54px; }
+  .pw-eye {
+    position: absolute;
+    right: 6px;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: rgba(122, 160, 210, 0.08);
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .pw-strength-wrap { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .pw-label { font-size: 9.5px; letter-spacing: 0.1em; }
+  .pw-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; font-size: 9.5px; color: var(--ink-faint); }
+  .pw-rules .is-ok { color: var(--ok); }
+
+  .mfa-steps { display: flex; gap: 6px; font-size: 8.5px; letter-spacing: 0.12em; }
+  .mfa-steps span {
+    flex: 1;
+    text-align: center;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    color: var(--ink-faint);
+  }
+  .mfa-steps .is-step-on { border-color: rgba(0, 229, 255, 0.45); color: var(--acc-soft, var(--intel)); background: rgba(0, 229, 255, 0.08); }
+  .copy-row { display: flex; gap: 8px; align-items: center; }
+  .copy-row .secret-box { flex: 1; }
 
   .seg-group { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
   .seg-btn {
     font: inherit;
-    font-size: 9px;
-    letter-spacing: 0.12em;
+    font-size: 8.5px;
+    letter-spacing: 0.11em;
     padding: 5px 9px;
     border: none;
     background: transparent;
     color: var(--ink-dim);
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
   }
   .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
   .seg-btn.is-active { background: rgba(0, 229, 255, 0.18); color: var(--ink-hi, var(--ink)); }
@@ -1723,14 +2376,27 @@
     border: 1px solid var(--line);
     background: rgba(122, 160, 210, 0.035);
     font-size: 10.5px;
+    transition: border-color 0.15s ease;
+  }
+  .item-row:hover { border-color: rgba(103, 232, 249, 0.28); }
+  .sess-client { font-weight: 600; color: var(--ink-hi, var(--ink)); }
+  .ir-pill {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: rgba(122, 160, 210, 0.07);
+    color: var(--ink-dim);
   }
   .ir-main { font-weight: 600; color: var(--ink-hi, var(--ink)); }
-  .ir-sub { flex: 1; color: var(--ink-dim); min-width: 120px; word-break: break-word; }
+  .ir-sub { flex: 1; color: var(--ink-dim); min-width: 110px; word-break: break-word; font-size: 10px; }
   .ir-ts { color: var(--ink-faint); font-size: 9.5px; }
+  .event-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--intel); flex-shrink: 0; }
+  .scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 
   .badge {
     font-size: 8.5px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     padding: 2px 7px;
     border-radius: 4px;
     border: 1px solid var(--line-strong, var(--line));
@@ -1738,6 +2404,7 @@
   }
   .badge.is-ok { border-color: rgba(34, 197, 94, 0.5); color: var(--ok); }
   .badge.is-amber { border-color: rgba(245, 158, 11, 0.5); color: var(--amber); }
+  .badge.is-alert { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); }
 
   .secret-box, .url-box, .root-line {
     padding: 8px 10px;
@@ -1779,11 +2446,13 @@
     gap: 4px;
   }
   .rep-tile span { font-size: 8.5px; letter-spacing: 0.16em; color: var(--ink-faint); }
-  .rep-tile strong { font-size: 20px; word-break: break-word; }
+  .rep-tile strong { font-size: 19px; word-break: break-word; font-variant-numeric: tabular-nums; }
+  .ratio-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(122, 160, 210, 0.14); overflow: hidden; }
+  .ratio-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--intel), var(--ok)); transition: width 0.4s ease; }
   .json-mini { margin: 0; padding: 10px; border-radius: 6px; background: rgba(4, 7, 13, 0.85); border: 1px solid var(--line); font-size: 10px; overflow-x: auto; max-height: 260px; color: var(--ink-dim); }
 
   /* Preferences */
-  .pref-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(122, 160, 210, 0.1); }
+  .pref-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(122, 160, 210, 0.1); }
   .pref-item:last-child { border-bottom: none; }
   .pref-name { font-size: 12.5px; font-weight: 600; }
   .pref-sub { font-size: 9.5px; color: var(--ink-faint); }
@@ -1806,7 +2475,7 @@
     height: 16px;
     border-radius: 50%;
     background: var(--ink-dim);
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
   }
   .switch.is-on { background: rgba(34, 197, 94, 0.25); border-color: var(--ok); }
   .switch.is-on span { transform: translateX(20px); background: var(--ok); }
@@ -1815,24 +2484,32 @@
   .engine-chip { font-size: 9.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); }
   .engine-chip.is-live { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); }
   .labs-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .lab-search { flex: 1; min-width: 210px; }
+  .search-wrap { position: relative; flex: 1; min-width: 210px; display: flex; align-items: center; }
+  .lab-search { padding-right: 28px; }
+  .search-kbd { position: absolute; right: 8px; pointer-events: none; }
   .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .cat-pill {
     font: inherit;
     font-size: 8.5px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     padding: 5px 10px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: transparent;
     color: var(--ink-dim);
     cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
   }
   .cat-pill.is-active { border-color: var(--acc); background: rgba(0, 229, 255, 0.14); color: var(--ink-hi, var(--ink)); }
+  .empty-labs { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 
   .labs-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .labs-wrap.is-list { grid-template-columns: 1fr; }
   .lab-card {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    overflow: hidden;
     text-align: left;
     display: flex;
     gap: 12px;
@@ -1841,7 +2518,9 @@
     border-radius: 10px;
     border: 1px solid var(--line);
     border-top: 2px solid var(--la);
-    background: linear-gradient(180deg, rgba(14, 20, 34, 0.72), rgba(8, 12, 22, 0.8));
+    background:
+      radial-gradient(220px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.08), transparent 72%),
+      linear-gradient(180deg, rgba(14, 20, 34, 0.76), rgba(8, 12, 22, 0.84));
     color: var(--ink);
     cursor: pointer;
     transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
@@ -1849,18 +2528,18 @@
   .lab-card:hover, .lab-card:focus-visible {
     border-color: var(--la);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
     outline: none;
   }
   .lc-icon {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     display: grid;
     place-items: center;
     font-size: 16px;
     color: var(--la);
-    border: 1px solid rgba(122, 160, 210, 0.22);
+    border: 1px solid rgba(122, 160, 210, 0.24);
     background: rgba(122, 160, 210, 0.06);
     flex-shrink: 0;
   }
@@ -1878,11 +2557,15 @@
   }
   .lc-badge.is-live { border-color: rgba(34, 197, 94, 0.5); color: var(--ok); }
   .lc-desc { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-dim); }
+  .lc-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
   .lc-meta { font-size: 9px; color: var(--ink-faint); }
+  .lc-arrow { font-size: 11px; color: var(--la); transition: transform 0.18s ease; }
+  .lab-card:hover .lc-arrow { transform: translate(2px, -2px); }
 
   .tone-intel { color: var(--intel); }
   .tone-ok { color: var(--ok); }
   .tone-amber { color: var(--amber); }
+  .tone-alert { color: var(--alert); }
   .tone-proof { color: var(--proof, var(--harmos)); }
 
   .pf-foot {
@@ -1893,23 +2576,47 @@
     padding-top: 12px;
     border-top: 1px solid var(--line);
     font-size: 9px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
     color: var(--ink-faint);
+  }
+
+  .float-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 300;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 197, 94, 0.55);
+    background: rgba(6, 12, 18, 0.94);
+    color: var(--ok);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
   }
 
   @media (max-width: 960px) {
     .pf-body { grid-template-columns: 1fr; }
     .pf-rail { position: static; flex-direction: row; flex-wrap: wrap; }
     .rail-toggle { margin-top: 0; border-top: 1px solid transparent; border-radius: 7px; }
+    .ri-kbd { display: none; }
   }
-  @media (max-width: 560px) {
-    .kv-grid { grid-template-columns: 1fr; }
-  }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
+  @media (max-width: 640px) {
+    .mb-hide-sm { display: none; }
+    .kv-grid { grid-template-columns: 1fr; gap: 3px; }
+    .pw-rules { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ar-val, .kpi, .rail-item, .pf-btn, .pw-fill, .switch, .switch span, .lab-card { transition: none; animation: none; }
+    .avatar-ring-wrap, .ar-val, .kpi, .rail-item, .pf-btn, .mini-btn, .copy-chip, .kv-copy, .m-seg, .field, .seg-btn, .item-row, .ratio-fill, .switch, .switch span, .cat-pill, .lab-card, .lc-arrow {
+      transition: none;
+      animation: none;
+    }
   }
 </style>
