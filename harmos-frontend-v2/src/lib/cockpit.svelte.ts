@@ -78,7 +78,7 @@ export const MODULES: readonly ModuleDef[] = [
   },
 ];
 
-export const CONCLAVE_ID = "review vote";
+export const CONCLAVE_ID = "conclave";
 export const SYSTEM_DECK = ["operator", "ledger", "economy", "channels"] as const;
 export type SystemDeckId = (typeof SYSTEM_DECK)[number];
 

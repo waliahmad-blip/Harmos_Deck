@@ -48,7 +48,7 @@
   import RailTelemetry from "../components/RailTelemetry.svelte";
   import VerdictFeed from "../components/VerdictFeed.svelte";
   import EconomyFlow from "../components/EconomyFlow.svelte";
-  import { MODULES, MODULE_MAP, cockpit, focusModule } from "../lib/cockpit.svelte";
+  import { CONCLAVE_ID, MODULES, MODULE_MAP, cockpit, focusModule } from "../lib/cockpit.svelte";
   import { startLive, connectionSummary, sessionUptimeLabel, feedRateLabel } from "../lib/live.svelte";
   import { startModuleStats } from "../lib/moduleStats.svelte";
   import { startTour } from "../lib/tutorial.svelte";
@@ -213,7 +213,7 @@
 
   <!-- Phase 11 HUD widgets: orb + desktop float stack + truth ribbon -->
   <QuickActionOrb
-    onEvaluate={() => focusModule("review vote")}
+    onEvaluate={() => focusModule(CONCLAVE_ID)}
     onRefresh={() => window.location.reload()}
     onVeto={() => focusModule("synod")}
     onFullscreen={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen(); }}
