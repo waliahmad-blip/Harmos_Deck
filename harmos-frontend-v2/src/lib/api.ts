@@ -985,6 +985,7 @@ export const gateway = {
     createApiKey: (b: Any = {}) => api.request<Any>("/v1/auth/api-keys", { method: "POST", body: JSON.stringify(b) }),
     sessions: () => api.request<Any>("/v1/auth/sessions"),
     deleteSession: (id: string) => api.request<Any>(`/v1/auth/sessions/${id}`, { method: "DELETE" }),
+    revokeOthers: (b: Any = {}) => api.request<Any>("/v1/auth/sessions/revoke-others", { method: "POST", body: JSON.stringify(b) }),
     permissions: () => api.request<Any>("/v1/auth/permissions"),
     auditLog: () => api.request<Any>("/v1/auth/audit-log"),
   },

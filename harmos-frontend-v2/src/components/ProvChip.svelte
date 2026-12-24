@@ -1,7 +1,7 @@
 <script lang="ts">
   import { link } from "../lib/live.svelte";
 
-  type ProvSource = "live" | "sim" | "mock";
+  type ProvSource = "live" | "sim" | "mock" | "error";
 
   let {
     source,
@@ -12,14 +12,16 @@
   } = $props();
 
   const resolved = $derived<ProvSource>(source ?? (link.gatewayUp ? "live" : "mock"));
-  const text = $derived(resolved === "live" ? "LIVE" : resolved === "sim" ? "SIM" : "MOCK");
+  const text = $derived(resolved === "live" ? "LIVE" : resolved === "sim" ? "SIM" : resolved === "error" ? "ERR" : "MOCK");
   const tip = $derived(
     title ??
       (resolved === "live"
         ? "Live gateway"
         : resolved === "sim"
           ? "Checking gateway"
-          : "Offline — no mock evidence"),
+          : resolved === "error"
+            ? "Request failed — retry"
+            : "Offline — no mock evidence"),
   );
 </script>
 
@@ -34,5 +36,10 @@
     vertical-align: middle;
     white-space: nowrap;
     flex: none;
+  }
+  .prov-chip.chip-error {
+    color: var(--alert);
+    background: var(--alert-dim, rgba(255, 77, 94, 0.14));
+    border: 1px solid rgba(255, 77, 94, 0.45);
   }
 </style>
