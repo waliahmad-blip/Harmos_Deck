@@ -1058,7 +1058,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-claim { margin-top: 10px; padding: 10px 12px; border-left: 2px solid rgba(251,113,133,0.4); background: rgba(251,113,133,0.04); border-radius: 0 8px 8px 0; font-size: 9.5px; line-height: 1.6; color: rgba(168,200,240,0.7); }
   .vd-claim-label { display: block; font-size: 7px; letter-spacing: 0.18em; color: rgba(251,113,133,0.6); margin-bottom: 4px; }
 
-  .vd-evpool { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-height: 160px; overflow-y: auto; }
+  .vd-evpool { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-height: 224px; overflow-y: auto; }
   .vd-ev { display: grid; grid-template-columns: 60px 90px 60px 1fr; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; color: rgba(122,160,210,0.6); }
   .vd-ev-kind { color: rgba(220,230,245,0.6); }
   .vd-ev-w { color: var(--aegis); }

@@ -39,7 +39,7 @@
 
 <style>
   .le {
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    position: relative; flex-shrink: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;
     margin: 10px 0; padding: 24px 18px 19px; text-align: center; overflow: hidden;
     border-radius: var(--r-lg, 8px);
     border: 1px solid color-mix(in srgb, var(--le-accent) 24%, transparent);

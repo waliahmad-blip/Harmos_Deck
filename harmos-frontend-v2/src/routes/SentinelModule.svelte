@@ -275,6 +275,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       : null
   );
   const dmsStateText = $derived(!wdKnown ? "UNKNOWN" : wd!.tripped ? "TRIPPED" : pulseStale ? "OVERDUE" : "PULSE SEEN");
+  const dmsDialLabel = $derived.by(() => {
+    if (!wdKnown) return "STATE UNKNOWN";
+    if (wd!.tripped) return "RE-ARM NEEDED";
+    if (wd!.seconds_since_pulse > wd!.timeout_s) return "OVERDUE";
+    return `${wd!.seconds_since_pulse.toFixed(1)}s AGO`;
+  });
   const dmsLabel = $derived(pulseLabel);
   const posture = $derived.by(() => {
     if ((dmsVerified && dmsTripped) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
@@ -596,8 +602,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               <circle cx="60" cy="34" r="2.4" fill={pulseColor}/>
               <text x="60" y="56" text-anchor="middle" fill={!wdKnown ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.2" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!wdKnown ? "UNKNOWN" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
               <line x1="33" y1="61.5" x2="87" y2="61.5" stroke="rgba(148,182,226,0.18)" stroke-width="0.8"/>
-              <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.7" font-weight="700" letter-spacing="0.05em" font-family="JetBrains Mono">
-                {pulseLabel}</text>
+              <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.8" font-weight="700" letter-spacing="0.06em" font-family="JetBrains Mono">
+                {dmsDialLabel}</text>
             </svg>
             {#if permsChecked && canContain && !isOwner}
           <p class="mono" style="font-size:.68rem;opacity:.8;color:var(--amber)">CONTAINMENT CONTROLS REQUIRE A TENANT THAT OWNS A REALM.</p>

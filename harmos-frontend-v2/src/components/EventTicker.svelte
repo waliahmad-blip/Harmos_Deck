@@ -369,8 +369,17 @@
     mask-image: none;
     -webkit-mask-image: none;
   }
+  .stream.expanded .ev {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   /* ── Event rows — clickable evidence frames ─────────────────────────── */
   .ev {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     background: none;
     border: none;

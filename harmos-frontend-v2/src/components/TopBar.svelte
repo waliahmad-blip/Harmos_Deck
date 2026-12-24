@@ -195,7 +195,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 0 18px;
     background: linear-gradient(to bottom, rgba(5,7,12,0.92) 0%, rgba(5,7,12,0.6) 70%, transparent 100%);
     pointer-events: auto;
@@ -226,20 +226,34 @@ import ThemeToggle from "./ThemeToggle.svelte";
   .badge-alert .pulse-dot { background: var(--alert); box-shadow: 0 0 8px rgba(255,77,94,0.7); }
   @keyframes spark-dot { from { opacity: 0.4; } to { opacity: 1; } }
   @media (max-width: 1199px) { .stat { display: none; } }
+  @media (max-width: 1080px) {
+    .topbar { padding: 0 12px; gap: 8px; }
+    .edition, .palette-hint, .controls [aria-label="Toggle fullscreen"], .controls :global(.audio-toggle) { display: none; }
+    .controls { gap: 4px; }
+    .controls .ctl { padding: 5px 7px; font-size: 9px; letter-spacing: 0.09em; }
+    .brand { gap: 8px; }
+    .brand-logo { width: 28px; height: 28px; }
+    .wordmark { font-size: 13px; letter-spacing: 0.08em; }
+    .op-label { display: none; }
+  }
   @media (max-width: 991px) { .spark-box, .patent { display: none; } }
   @media (max-width: 767px) {
     .edition { display: none; }
     .mobile-only { display: flex; }
-    .topbar { padding: 0 12px; }
+    .topbar { padding: 0 10px; gap: 6px; }
     .palette-hint, .operator { display: none; }
     /* small screens: the bar cannot carry every control — keep brand,
        status badge, tour and the menu; the rest lives in the menu */
-    .controls { gap: 6px; }
+    .controls { gap: 2px; }
+    .controls .ctl { padding: 5px 6px; }
     .controls a.ctl, .controls [aria-label="Toggle fullscreen"], .controls :global(.audio-toggle) { display: none; }
-    .brand { gap: 8px; }
-    .brand-logo { width: 28px; height: 28px; }
-    .wordmark { font-size: 12px; letter-spacing: 0.08em; }
-    .badge { flex: none; }
+    .brand { gap: 6px; }
+    .brand-logo { width: 24px; height: 24px; }
+    .wordmark { font-size: 11.5px; letter-spacing: 0.05em; }
+    .badge { flex: none; padding: 2px 6px; font-size: 8.5px; }
+  }
+  @media (max-width: 460px) {
+    .wordmark .spectral-text { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
   @media print { .topbar { background: var(--paper); position: static; } .controls, .spark-box { display: none; } }
