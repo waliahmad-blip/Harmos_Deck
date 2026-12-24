@@ -814,3 +814,12 @@ Historical sections above remain unchanged for audit continuity. Current fronten
 - **KUN plain-language scan:** `src/routes/KunClaims.svelte` has `0` errors (`27` `inline-english` warnings). Repo total before Step 54: `210` files, `102` errors, `1,690` warnings.
 - **`PublicReceipt.svelte`:** delegates loading to `loadReceipt(receiptId)` with `verify.loading`/`verify.error`, `<ProvChip/>`, and loading/error views.
 - **Step 54 (this commit):** Generalized `SynodModule.svelte:721` footer count (`16 PANELS · 16 ENDPOINTS` → `SYNOD PANELS · MAPPED ENDPOINTS`) and synced this matrix through Step 53.
+
+---
+
+## Step 55 Verified Snapshot (2026-12-24, baseline `62a04d71`)
+
+- **`src/lib/api.ts` (`stamp` plane):** Added all 19 previously unwrapped `/v1/stamp/*` wrappers (`cross-border/sanctions-check`, `cross-border/tariffs`, `escrow/history`, `escrow/{id}/multisig-simulate`, `escrow/{id}/signatures`, `fx/locks`, `fx/locks/{id}/release`, `fx/quotes/{pair}`, `health`, `metrics`, `mirror-statement/{id}`, `mirror-statement/{id}/stake/top-up`, `puf/certificates`, `puf/certificates/{id}`, `puf/challenge`, `puf/verify-response`, `twins/{id}/certificate`, `twins/{id}/provenance`, `twins/{id}/transfer`) → `stamp` coverage **`34/34`**.
+- **`src/routes/VerifyHome.svelte`:** Added paste-JSON conservation statement checker calling `POST /v1/verify/conservation` (`gateway.verify.conservation`) with required-field check, `<ProvChip/>`, and loading/error/JSON result display.
+- **`src/routes/OperatorProfile.svelte`:** Added shareable `#/profile?section=<tab>` deep-linking (via `route.raw` + `go()`), upgraded Bazar deal links to `#/bazar/deal/<id>`, and surfaced live `gateway.bazar.engineHealth()` status inside `Labs`.
+- **Intentional carry-overs / backend-owned:** `:8002` restart for live `GET /v1/kun/claim-status`, `POST /v1/auth/sessions/revoke-others`, presenter service docs refresh, `API_PLANES` `"review vote"` check, `schemaReport` admin helper, and `App.svelte` global focus/disabled CSS warnings.

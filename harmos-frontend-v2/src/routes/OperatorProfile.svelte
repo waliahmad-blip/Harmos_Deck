@@ -8,7 +8,7 @@
   import { link } from "../lib/live.svelte";
   import { liveStats } from "../lib/moduleStats.svelte";
   import { passkeysSupported } from "../lib/passkey";
-  import { go } from "../lib/router.svelte";
+  import { go, route } from "../lib/router.svelte";
   import { gate } from "../lib/gateState.svelte";
 
   type Any = Record<string, unknown>;
@@ -115,6 +115,8 @@
   let bzProfile = $state<Any | null>(null);
   let bzProfileProv = $state<ProvSource>("mock");
   let bzProfileErr = $state("");
+  let bzEngineStatus = $state("not reported");
+  let bzEngineProv = $state<ProvSource>("mock");
   let keys = $state<ApiKey[]>([]);
   let sessions = $state<Session[]>([]);
   let loading = $state(true);
@@ -470,6 +472,15 @@
       proofSummaryProv = "mock";
       proofSummaryErr = e instanceof Error ? e.message : "Proof summary unavailable.";
     }
+
+    try {
+      const eng = asObj(await gateway.bazar.engineHealth());
+      bzEngineStatus = strField(eng, ["status", "engine", "state"]) || "reachable";
+      bzEngineProv = "live";
+    } catch {
+      bzEngineStatus = "unavailable";
+      bzEngineProv = "mock";
+    }
   }
 
   async function refreshAll(): Promise<void> {
@@ -482,10 +493,23 @@
     ]);
   }
 
+  const VALID_SECTIONS: readonly SectionId[] = ["identity", "security", "activity", "reputation", "preferences", "labs"];
+
+  function applyQuerySection(): void {
+    const q = route.raw.split("?")[1] ?? "";
+    const sec = new URLSearchParams(q).get("section");
+    if (sec && (VALID_SECTIONS as readonly string[]).includes(sec)) {
+      activeSection = sec as SectionId;
+      queueMicrotask(() => {
+        document.getElementById(`prof-${sec}`)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
+
   function jumpTo(sec: SectionId): void {
     activeSection = sec;
-    const el = document.getElementById(`prof-${sec}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    go(`/profile?section=${sec}`);
+    document.getElementById(`prof-${sec}`)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   }
 
   async function onChangePassword(e: Event): Promise<void> {
@@ -670,6 +694,7 @@
     passkeySupportedNow = passkeysSupported();
     bzSignedIn = Boolean(bzToken());
     loadPrefs();
+    applyQuerySection();
     void refreshAll();
   });
 </script>
@@ -959,7 +984,7 @@
                 <li>
                   <span>{strField(d, ["title", "listing_title", "deal_id", "id"]) || "Deal"} · {strField(d, ["state", "status"]) || "open"}</span>
                   {#if did}
-                    <button data-nav class="mini-link" type="button" onclick={() => go(`/bazar`)}>OPEN</button>
+                    <button data-nav class="mini-link" type="button" onclick={() => go(`/bazar/deal/${encodeURIComponent(did)}`)}>OPEN</button>
                   {/if}
                 </li>
               {/each}
@@ -1129,7 +1154,8 @@
     <section id="prof-labs" class="op-section" aria-label="Labs and Operator console">
       <div class="sec-head">
         <h2 class="op-title mono">LABS · OPERATOR CONSOLE</h2>
-        <ProvChip source={link.gatewayUp ? "sim" : "mock"} title="Operator tools moved out of primary nav; live only where backend responds" />
+        <span class="mono sec-hint">Bazar engine: {bzEngineStatus}</span>
+        <ProvChip source={bzEngineProv} title="Bazar engine health via /v1/bazar/meta/engine" />
       </div>
       <p class="mono text-faint">
         Primary navigation now stays focused on Bazar, Agora, Verify, and KUN. All remaining modules remain reachable here and by direct deep link, badged <strong>BETA · SIM</strong> when live data is not yet confirmed.

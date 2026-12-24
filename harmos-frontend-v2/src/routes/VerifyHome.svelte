@@ -256,6 +256,88 @@
     el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
     el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
   }
+
+  const CONSERVATION_REQUIRED = [
+    "schema_version",
+    "alg_id",
+    "alg_version",
+    "key_class",
+    "key_id",
+    "fips204_context",
+    "digest_algorithm",
+    "arithmetic_domain",
+    "input_root_source",
+    "inputs_merkle_root",
+    "leaf_count",
+    "input_leaves",
+    "output_allocations",
+    "public_residual",
+    "invariant_digest",
+    "evidence_label",
+    "signature",
+    "public_key",
+  ] as const;
+
+  let consJson = $state("");
+  let consBusy = $state(false);
+  let consErr = $state("");
+  let consMissing = $state<string[]>([]);
+  let consResult = $state("");
+  let consProv = $state<"live" | "sim" | "mock">("mock");
+
+  async function runConservation(): Promise<void> {
+    consErr = "";
+    consMissing = [];
+    consResult = "";
+    const raw = consJson.trim();
+    if (!raw) {
+      consErr = "Paste a JSON ConservationStatement first.";
+      consProv = "mock";
+      return;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      consErr = "Invalid JSON syntax.";
+      consProv = "mock";
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      consErr = "Expected a single JSON object.";
+      consProv = "mock";
+      return;
+    }
+    const obj = parsed as Record<string, unknown>;
+    const missing = CONSERVATION_REQUIRED.filter((k) => !(k in obj));
+    if (missing.length > 0) {
+      consMissing = [...missing];
+      consErr = "Required fields are missing from the statement.";
+      consProv = "mock";
+      return;
+    }
+    consBusy = true;
+    consProv = "sim";
+    try {
+      const res = await gateway.verify.conservation(obj);
+      consResult = JSON.stringify(res ?? {}, null, 2);
+      consProv = "live";
+    } catch (e) {
+      consErr = e instanceof Error && e.message ? e.message : "Could not reach conservation verifier.";
+      consProv = "mock";
+    } finally {
+      consBusy = false;
+    }
+  }
+
+  function clearConservation(): void {
+    consJson = "";
+    consErr = "";
+    consMissing = [];
+    consResult = "";
+    consProv = "mock";
+  }
+
 </script>
 
 <svelte:window onkeydown={onWindowKey} />
@@ -540,7 +622,43 @@
         </div>
       </div>
     </section>
-  </main>
+  
+  <section class="cons-panel" aria-label="Conservation statement verifier">
+    <div class="cons-head">
+      <div>
+        <h2 class="cons-title mono">CONSERVATION STATEMENT CHECK</h2>
+        <p class="cons-sub">Paste a signed statement JSON to submit directly to /v1/verify/conservation (no login required).</p>
+      </div>
+      <ProvChip source={consProv} title="Conservation verification endpoint status" />
+    </div>
+    <textarea
+      class="cons-input mono"
+      rows="6"
+      bind:value={consJson}
+      placeholder="Paste ConservationStatement JSON object here…"
+      aria-label="Conservation statement JSON"
+    ></textarea>
+    <div class="cons-actions">
+      <button type="button" class="cons-btn mono" onclick={() => void runConservation()} disabled={consBusy}>
+        {consBusy ? "CHECKING…" : "VERIFY STATEMENT"}
+      </button>
+      <button type="button" class="cons-btn is-ghost mono" onclick={clearConservation} disabled={consBusy}>
+        CLEAR
+      </button>
+    </div>
+    {#if consErr}
+      <div class="cons-msg is-err mono" role="alert">
+        {consErr}
+        {#if consMissing.length > 0}
+          <div class="cons-missing">Missing: {consMissing.join(", ")}</div>
+        {/if}
+      </div>
+    {/if}
+    {#if consResult}
+      <pre class="cons-out mono" role="status" aria-live="polite">{consResult}</pre>
+    {/if}
+  </section>
+</main>
 
   <!-- ══ FOOTER ══ -->
   <footer class="vh-foot">
@@ -917,4 +1035,88 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .cons-panel {
+    margin: 22px auto 0;
+    max-width: 960px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-card, var(--bg));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cons-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .cons-title {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--ink-hi, var(--ink));
+  }
+  .cons-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+  .cons-input {
+    width: 100%;
+    padding: 10px;
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--bg-raise, var(--bg));
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 4px;
+    resize: vertical;
+  }
+  .cons-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cons-btn {
+    padding: 7px 14px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-hi, var(--ink));
+    background: var(--bg-raise, var(--bg-card));
+    border: 1px solid var(--harmos, var(--intel));
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .cons-btn.is-ghost {
+    border-color: var(--line-strong, var(--line));
+    color: var(--ink-dim);
+  }
+  .cons-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cons-msg.is-err {
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--alert);
+    border: 1px solid var(--alert);
+    border-radius: 4px;
+    word-break: break-word;
+  }
+  .cons-missing {
+    margin-top: 6px;
+    color: var(--ink-dim);
+    font-size: 10.5px;
+  }
+  .cons-out {
+    margin: 0;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--ok, var(--intel));
+    background: var(--bg-raise, var(--bg));
+    border: 1px solid var(--ok, var(--intel));
+    border-radius: 4px;
+    overflow-x: auto;
+  }
+
 </style>
