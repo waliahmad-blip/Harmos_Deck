@@ -12,6 +12,7 @@
 // Keep KUN numeric constants strictly inside this file.
 
 export const QUERY_CAP = 4096;
+export const CLASSICAL_LINE_BITS = 1024;
 export const KUN_DIGEST_CARD =
   "HARMOS-W2304 — 44 lanes, state 2816, capacity 2304, classical 1152, quantum 768 (BHT), 12 rounds, rotation by 13, output 256 B";
 export const KUN_LANE_SUMMARY = KUN_DIGEST_CARD;

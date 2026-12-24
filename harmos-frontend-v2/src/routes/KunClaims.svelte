@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   import { gateway } from "../lib/api";
-  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION, KUN_DIGEST_CARD } from "../lib/kunNumbers";
+  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION, KUN_DIGEST_CARD, CLASSICAL_LINE_BITS } from "../lib/kunNumbers";
 
   type KunTab = "overview" | "matrix" | "profiles" | "payload";
   type BarMode = "all" | "figure" | "ceilings";
@@ -404,10 +404,10 @@
   );
 
   const gaugeRatio = $derived.by(() => {
-    if (typeof displayedFigureBits !== "number" || !Number.isFinite(displayedFigureBits) || maxBarVal <= 0) {
+    if (typeof displayedFigureBits !== "number" || !Number.isFinite(displayedFigureBits) || CLASSICAL_LINE_BITS <= 0) {
       return 0;
     }
-    return Math.max(0.04, Math.min(1, displayedFigureBits / maxBarVal));
+    return Math.max(0.04, Math.min(1, displayedFigureBits / CLASSICAL_LINE_BITS));
   });
 
   const gaugeDashOffset = $derived(GAUGE_C * (1 - gaugeRatio));
