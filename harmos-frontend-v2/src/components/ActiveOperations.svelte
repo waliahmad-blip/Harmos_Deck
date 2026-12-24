@@ -129,7 +129,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
         next.push({
           cls: "VERIFY",
           ref: `${String(r.receipt_id ?? r.id ?? "rcpt").slice(0, 12)} · receipt`,
-          counterparty: String(r.agent_id ?? r.agent ?? "review vote").slice(0, 18),
+          counterparty: String(r.agent_id ?? r.agent ?? "conclave").slice(0, 18),
           amount: "—",
           status: String(r.verdict ?? "").toUpperCase() || "UNREPORTED",
           tone: "intel",

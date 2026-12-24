@@ -22,7 +22,7 @@
   let open = $state(false);
 
   const COMMANDS = [
-    { code: "EVAL", label: "RUN EVALUATE",    sub: "review vote · 5-agent pipeline", cls: "c-eval", fn: () => act(onEvaluate) },
+    { code: "EVAL", label: "RUN EVALUATE",    sub: "conclave · 5-agent pipeline", cls: "c-eval", fn: () => act(onEvaluate) },
     { code: "RFSH", label: "REFRESH FEEDS",   sub: "reload live telemetry",       cls: "c-ref",  fn: () => act(onRefresh) },
     { code: "FULL", label: "FULLSCREEN",      sub: "immersive command mode",      cls: "c-full", fn: () => act(onFullscreen) },
     { code: "VETO", label: "EMERGENCY VETO",  sub: "halt · route to synod",       cls: "c-veto", fn: () => act(onVeto) },

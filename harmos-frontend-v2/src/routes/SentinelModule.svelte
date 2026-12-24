@@ -99,7 +99,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // ── Constants ────────────────────────────────────────────────────────
   const ACCENT = "#ef4444";
-  const SUBSYSTEMS = ["review vote", "synod", "oracle", "fleet", "citadel", "conduit"];
+  const SUBSYSTEMS = ["conclave", "synod", "oracle", "fleet", "citadel", "conduit"];
   const ANOMALY_TYPES = ["replay", "entropy", "egress", "timing", "consensus", "identity"];
   const BREAKER_COLOR: Record<BreakerState, string> = {
     closed: "#22c55e", "half-open": "#f59e0b", open: "#ef4444",
