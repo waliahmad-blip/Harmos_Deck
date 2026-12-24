@@ -539,7 +539,14 @@
       <span class="foot-line">POST-QUANTUM · NO ACCOUNT NEEDED VERIFICATION · ZERO CLOUD</span>
       <span class="foot-keys">KEYS [1–5] · ARROWS SLEW · ENTER LAUNCH</span>
     </div>
-    <button class="foot-waitlist mono" data-nav onclick={() => go("/waitlist")} type="button">JOIN THE WAITLIST →</button>
+    <nav class="foot-primary mono" aria-label="Primary destinations">
+        <button class="foot-nav-btn" data-nav onclick={() => go("/bazar")} type="button">BAZAR</button>
+        <button class="foot-nav-btn" data-nav onclick={() => go("/agora")} type="button">AGORA</button>
+        <button class="foot-nav-btn" data-nav onclick={() => go("/verify")} type="button">VERIFY</button>
+        <button class="foot-nav-btn" data-nav onclick={() => go("/kun")} type="button">KUN</button>
+        <button class="foot-nav-btn foot-prof" data-nav onclick={() => go("/profile")} type="button">PROFILE · LABS</button>
+      </nav>
+      <button class="foot-waitlist mono" data-nav onclick={() => go("/waitlist")} type="button">JOIN THE WAITLIST →</button>
   </footer>
 </div>
 
@@ -1074,4 +1081,33 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .foot-primary {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .foot-nav-btn {
+    font: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    padding: 5px 10px;
+    color: var(--ink-dim);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .foot-nav-btn:hover,
+  .foot-nav-btn:focus-visible {
+    color: var(--ink-hi, var(--ink));
+    border-color: var(--acc);
+    outline: none;
+  }
+  .foot-nav-btn.foot-prof {
+    border-color: var(--line-strong, var(--line));
+    color: var(--ink);
+  }
 </style>

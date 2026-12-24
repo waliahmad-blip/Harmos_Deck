@@ -28,7 +28,6 @@
   //   existing deck animation are untouched by this component.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
-  import { MODULES, focusModule } from "../lib/cockpit.svelte";
   import { liveStats } from "../lib/moduleStats.svelte";
   import { link } from "../lib/live.svelte";
   import { go } from "../lib/router.svelte";
@@ -50,70 +49,55 @@
   /** Route-owning modules get their icon/role from the retired grid
    *  (identical accents, so muscle memory survives the swap). CORE and
    *  REALM are rail-only surfaces — they open the FocusOverlay instead. */
-  const ITEMS: DockItem[] = [
-    // BAZAR leads the strip — the marketplace plane, hex-coin identity,
-    // deliberately larger than the 12px glyph standard so it stands apart.
-    { id: "synod",     name: "SYNOD",     icon: "◈", accent: "var(--harmos)",  hasRoute: true },
-    { id: "oracle",    name: "ORACLE",    icon: "◉", accent: "var(--noorix)",  hasRoute: true },
-    { id: "genesis",   name: "GENESIS",   icon: "◆", accent: "var(--aegis)",   hasRoute: true },
-    { id: "citadel",   name: "CITADEL",   icon: "▣", accent: "var(--harmos)",  hasRoute: true },
-    { id: "core",      name: "CORE",      icon: "⬡", accent: "var(--intel)",   hasRoute: false },
-    { id: "sentinel",  name: "SENTINEL",  icon: "◎", accent: "var(--alert)",   hasRoute: true },
-    { id: "stamp",     name: "STAMP",     icon: "✦", accent: "var(--harmos)",  hasRoute: true },
-    { id: "chronicle", name: "CHRONICLE", icon: "✧", accent: "var(--aegis)",   hasRoute: false },
-    { id: "conduit",   name: "CONDUIT",   icon: "◊", accent: "var(--noorix)",  hasRoute: true },
-    { id: "realm",     name: "REALM",     icon: "◍", accent: "var(--intel)",   hasRoute: false },
-    { id: "machina",   name: "MACHINA",   icon: "⚙", accent: "var(--aegis)",   hasRoute: true },
-    { id: "fleet",     name: "FLEET",     icon: "❖", accent: "var(--noorix)",  hasRoute: true },
-    { id: "verdict",   name: "VERDICT",   icon: "⚖", accent: "var(--alert)",   hasRoute: true },
-    { id: "custodian", name: "CUSTODIAN", icon: "⬡", accent: "var(--aegis)",   hasRoute: true },
-    { id: "herald",    name: "HERALD",    icon: "⌁", accent: "var(--harmos)",  hasRoute: true },
-    { id: "agora",     name: "AGORA",     icon: "⬢", accent: "var(--noorix)",  hasRoute: true },
-    { id: "kun",       name: "KUN",       icon: "⟁", accent: "var(--alert)",   hasRoute: true },
+  const PRIMARY_ITEMS: DockItem[] = [
+    { id: "bazar",  name: "BAZAR",  icon: "⬡", accent: "var(--aegis)",  hasRoute: true, svg: true, big: true },
+    { id: "agora",  name: "AGORA",  icon: "⬢", accent: "var(--noorix)", hasRoute: true },
+    { id: "verify", name: "VERIFY", icon: "◈", accent: "var(--intel)",  hasRoute: true },
+    { id: "kun",    name: "KUN",    icon: "⟁", accent: "var(--alert)",  hasRoute: true },
   ];
 
-  // CHRONICLE has no dedicated route page either — the FocusOverlay owns
-  // its deep surface (DAG explorer), same as CORE and REALM.
-  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora", "kun"]);
+  const PROFILE_ENTRY: DockItem = {
+    id: "profile",
+    name: "PROFILE · LABS",
+    icon: "◉",
+    accent: "var(--harmos)",
+    hasRoute: true,
+  };
 
-  /** Honest per-item status: live pull landed / gateway up / offline. */
   function status(id: string): "live" | "sim" | "mock" {
-    if (liveStats[id]) return "live";
+    if ((liveStats as Record<string, unknown>)[id]) return "live";
     return link.gatewayUp ? "sim" : "mock";
   }
 
   function launch(item: DockItem): void {
-    if (ROUTE_SET.has(item.id)) go("/" + item.id);
-    else focusModule(item.id);
+    go("/" + item.id);
   }
 </script>
 
-<nav data-tour="dock" class="dock" aria-label="Module dock: all feature surfaces">
+<nav data-tour="dock" class="dock" aria-label="Primary deck navigation">
   <div class="dock-head mono">
-    <span class="dh-label">MODULE DOCK · ALL FEATURES</span>
-    <span class="dh-count">{ITEMS.length} SURFACES</span>
+    <span class="dh-label">PRIMARY NAVIGATION</span>
+    <span class="dh-count">OPERATOR MODULES MOVED TO PROFILE → LABS</span>
   </div>
   <div class="dock-strip hud-panel">
-    {#each ITEMS as item (item.id)}
+    {#each PRIMARY_ITEMS as item (item.id)}
       {@const s = status(item.id)}
       <button
         type="button"
         data-nav
         class="dock-item"
         onclick={() => launch(item)}
-        aria-label="{item.name} — {item.hasRoute ? 'open module page' : 'focus module surface'}"
-        title="{item.name} · {item.hasRoute ? 'OPEN PAGE' : 'FOCUS OVERLAY'} · {s.toUpperCase()}"
+        aria-label="{item.name} — open primary surface"
+        title="{item.name} · {s.toUpperCase()}"
       >
         <span class="di-icon" class:big={item.big} style="color:{item.accent}">
           {#if item.svg}
-            <!-- BAZAR hex-coin — gold ring, cyan hex seal, white shine;
-                 inline SVG so it can outsize the glyph vocabulary -->
             <svg viewBox="0 0 96 96" width="18" height="18" aria-hidden="true">
               <circle cx="48" cy="48" r="32" fill="none" stroke="currentColor" stroke-width="5"/>
               <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
-              <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
-              <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
-              <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+              <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="var(--intel)" stroke-width="4.5"/>
+              <circle cx="48" cy="48" r="4.5" fill="var(--intel)"/>
+              <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="var(--ink-hi, var(--ink))" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
             </svg>
           {:else}
             {item.icon}
@@ -129,6 +113,18 @@
         ></span>
       </button>
     {/each}
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button
+      type="button"
+      data-nav
+      class="dock-item dock-profile"
+      onclick={() => launch(PROFILE_ENTRY)}
+      aria-label="Profile account menu and Labs console"
+      title="Identity, Security, Activity, Reputation, Preferences & Labs"
+    >
+      <span class="di-icon" style="color:{PROFILE_ENTRY.accent}">{PROFILE_ENTRY.icon}</span>
+      <span class="di-name mono">{PROFILE_ENTRY.name}</span>
+    </button>
   </div>
 </nav>
 
@@ -197,4 +193,15 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .dock-sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 6px;
+    background: var(--line);
+    flex-shrink: 0;
+  }
+  .dock-profile {
+    border-color: var(--line-strong, var(--line));
+  }
 </style>

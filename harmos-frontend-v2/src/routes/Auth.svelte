@@ -277,7 +277,7 @@
     <header class="auth-topbar hud-in">
       <div class="top-left">
         <button data-nav type="button" class="nav-pill mono" onclick={() => go("/")}>← PORTAL</button>
-        <button data-nav type="button" class="nav-pill mono" onclick={() => go("/modules")}>☰ DIRECTORY</button>
+        <button data-nav type="button" class="nav-pill mono" onclick={() => go("/profile")}>◉ PROFILE · LABS</button>
       </div>
       <div class="top-right">
         <span class="chip chip-{level}" data-prov={level} title="Gateway reachability">
@@ -531,7 +531,7 @@
               <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/profile")}>
                 MANAGE KEYS & SESSIONS
               </button>
-              <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/modules")}>
+              <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/profile")}>
                 OPEN DIRECTORY
               </button>
               <button class="btn-ghost btn-sm danger-soft" type="button" onclick={signOutReset}>

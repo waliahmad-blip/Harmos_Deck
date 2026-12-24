@@ -1,28 +1,135 @@
 <script lang="ts">
-  import ProvChip from "../components/ProvChip.svelte";
-  // OperatorProfile — MANAGE ACCESS · the post-login identity surface.
-  // TOTP 2FA setup/verify (RFC 6238, SHA1 possession factor = PROTOCOL_MANDATED),
-  // API-key vault (PROD/DEV class badges, raw key shown once), active sessions,
-  // and ML-DSA-87 proof-of-possession agent attestation. Fail-closed: a 401
-  // clears the bearer and this surface refuses until re-authentication.
   import { onMount } from "svelte";
+  import ProvChip from "../components/ProvChip.svelte";
+  import PasskeySignIn from "../components/PasskeySignIn.svelte";
+  import ThemeToggle from "../components/ThemeToggle.svelte";
   import { gateway, api } from "../lib/api";
+  import { bzToken } from "../lib/bazar.svelte";
+  import { link } from "../lib/live.svelte";
+  import { liveStats } from "../lib/moduleStats.svelte";
+  import { passkeysSupported } from "../lib/passkey";
   import { go } from "../lib/router.svelte";
   import { gate } from "../lib/gateState.svelte";
 
   type Any = Record<string, unknown>;
-  interface Me { tenant_id: string; role: string; plan: string; clearance: string; mfa_enabled: boolean; is_active: boolean; auth_method: string; elevated_clearance?: string; elevation_expires_in_seconds?: number }
-  interface ApiKey { key_id: string; label: string; fingerprint: string; scopes: string[]; is_test: boolean; created_at: number; expires_at: number; last_used_at: number | null; is_active: boolean }
-  interface Session { session_id: string; client_ip: string; user_agent: string; created_at: number; last_active_at: number; is_revoked: boolean }
+  type ProvSource = "live" | "sim" | "mock";
+  type SectionId = "identity" | "security" | "activity" | "reputation" | "preferences" | "labs";
 
+  interface Me {
+    tenant_id: string;
+    role: string;
+    plan: string;
+    clearance: string;
+    mfa_enabled: boolean;
+    is_active: boolean;
+    auth_method: string;
+    display_name?: string;
+    handle?: string;
+    email?: string;
+    created_at?: number;
+    elevated_clearance?: string;
+    elevation_expires_in_seconds?: number;
+  }
+  interface ApiKey {
+    key_id: string;
+    label: string;
+    fingerprint: string;
+    scopes: string[];
+    is_test: boolean;
+    created_at: number;
+    expires_at: number;
+    last_used_at: number | null;
+    is_active: boolean;
+  }
+  interface Session {
+    session_id: string;
+    client_ip: string;
+    user_agent: string;
+    created_at: number;
+    last_active_at: number;
+    is_revoked: boolean;
+  }
+  interface Prefs {
+    notifications: boolean;
+    language: string;
+    voiceAutoRead: boolean;
+    voiceRate: string;
+  }
+  interface LabEntry {
+    id: string;
+    name: string;
+    path: string;
+    statKey?: string;
+    desc: string;
+    group: "Governance & Defense" | "Infrastructure & Security" | "Operations & Economy" | "Workbench & Proofs";
+  }
+
+  const PREFS_KEY = "harmos.profile.prefs";
+  const DEFAULT_PREFS: Prefs = {
+    notifications: true,
+    language: "en",
+    voiceAutoRead: false,
+    voiceRate: "1.0",
+  };
+
+  const LAB_GROUPS: LabEntry["group"][] = [
+    "Governance & Defense",
+    "Infrastructure & Security",
+    "Operations & Economy",
+    "Workbench & Proofs",
+  ];
+
+  const LAB_ITEMS: LabEntry[] = [
+    { id: "synod", name: "Synod", path: "/synod", statKey: "synod", group: "Governance & Defense", desc: "Three-agent review council, quorum rules, and veto log." },
+    { id: "oracle", name: "Oracle", path: "/oracle", statKey: "oracle", group: "Governance & Defense", desc: "Policy engine, thresholds, and simulated evaluation traces." },
+    { id: "sentinel", name: "Sentinel", path: "/sentinel", statKey: "sentinel", group: "Governance & Defense", desc: "Threat monitoring, alerts, watchdogs, and account holds." },
+    { id: "verdict", name: "Verdict", path: "/verdict", statKey: "verdict", group: "Governance & Defense", desc: "Dispute rulings, appeals, evidence pools, and precedents." },
+
+    { id: "genesis", name: "Genesis", path: "/genesis", statKey: "genesis", group: "Infrastructure & Security", desc: "Process-isolated agent runtime (WASM runtime IN BUILD)." },
+    { id: "citadel", name: "Citadel", path: "/citadel", statKey: "citadel", group: "Infrastructure & Security", desc: "Software key vault (hardware custody & PUF IN BUILD)." },
+    { id: "conduit", name: "Conduit", path: "/conduit", statKey: "conduit", group: "Infrastructure & Security", desc: "Service routing, transport policy, and traffic monitors." },
+    { id: "custodian", name: "Custodian", path: "/custodian", statKey: "custodian", group: "Infrastructure & Security", desc: "Escrow holds, settlements, ledger statements, and payouts." },
+
+    { id: "machina", name: "Machina", path: "/machina", statKey: "machina", group: "Operations & Economy", desc: "Compute metering, runtime quotas, and execution telemetry." },
+    { id: "stamp", name: "Stamp", path: "/stamp", statKey: "stamp", group: "Operations & Economy", desc: "Asset certificates, provenance records (PUF binding IN BUILD)." },
+    { id: "fleet", name: "Fleet", path: "/fleet", statKey: "fleet", group: "Operations & Economy", desc: "Node health, rollouts, scheduling, and kill switches." },
+    { id: "herald", name: "Herald", path: "/herald", statKey: "herald", group: "Operations & Economy", desc: "Alerts, published notices, and verification broadcasts." },
+    { id: "marketplace", name: "Marketplace Admin", path: "/marketplace", group: "Operations & Economy", desc: "Operator administration for marketplace lanes and queues." },
+
+    { id: "studio", name: "Studio", path: "/studio", group: "Workbench & Proofs", desc: "Agent builder, draft rule previews, and test runs." },
+    { id: "explorer", name: "Explorer", path: "/explorer", group: "Workbench & Proofs", desc: "Receipt and event ledger explorer." },
+    { id: "trees", name: "Trees", path: "/trees", group: "Workbench & Proofs", desc: "Merkle tree list, consistency checks, and inclusion paths." },
+    { id: "forge", name: "Proof Forge", path: "/forge", group: "Workbench & Proofs", desc: "Local SHA-512 digest and batch Merkle proof builder." },
+    { id: "proofcheck", name: "Proof Check", path: "/proofcheck", group: "Workbench & Proofs", desc: "Direct receipt number lookup and revocation status check." },
+    { id: "ask", name: "Ask", path: "/ask", group: "Workbench & Proofs", desc: "Public sourced question and answer surface." },
+    { id: "watchtower", name: "Watchtower", path: "/watchtower", group: "Workbench & Proofs", desc: "Public Ask watches and appeal records." },
+    { id: "codex", name: "Codex", path: "/codex", group: "Workbench & Proofs", desc: "Platform reference guide and architecture handbook." },
+    { id: "cockpit", name: "Q-Deck", path: "/cockpit", statKey: "realm", group: "Workbench & Proofs", desc: "Operator command deck and live telemetry rails." },
+    { id: "waitlist", name: "Waitlist", path: "/waitlist", group: "Workbench & Proofs", desc: "Early access request form." },
+    { id: "modules", name: "Full Module Index", path: "/modules", group: "Workbench & Proofs", desc: "Classic searchable directory table (kept for deep links)." },
+  ];
+
+  // Identity & Security state
+  let activeSection = $state<SectionId>("identity");
   let me = $state<Me | null>(null);
+  let bzProfile = $state<Any | null>(null);
+  let bzProfileProv = $state<ProvSource>("mock");
+  let bzProfileErr = $state("");
   let keys = $state<ApiKey[]>([]);
   let sessions = $state<Session[]>([]);
   let loading = $state(true);
   let err = $state("");
   let expired = $state(false);
   let permissions = $state<string[]>([]);
-  let auditRows = $state<Record<string, unknown>[]>([]);
+  let auditRows = $state<Any[]>([]);
+  let auditLoading = $state(false);
+  let auditErr = $state("");
+  let auditProv = $state<ProvSource>("mock");
+  let showPasskey = $state(false);
+  let bzSignedIn = $state(false);
+  let passkeySupportedNow = $state(false);
+
+  // Password form
   let oldPass = $state("");
   let newPass = $state("");
   let confirmPass = $state("");
@@ -31,17 +138,20 @@
   let passErr = $state("");
   let passBusy = $state(false);
 
+  // MFA
   let mfaSetup = $state<{ secret: string; otpauth_url: string; backup_codes: string[] } | null>(null);
   let mfaCode = $state("");
   let mfaBusy = $state(false);
   let mfaMsg = $state("");
 
+  // API keys
   let keyLabel = $state("");
   let keyTest = $state(false);
   let newRawKey = $state("");
   let keyBusy = $state(false);
   let keyMsg = $state("");
 
+  // Agent PoP attestation (advanced security)
   let popAgent = $state("");
   let popEnclave = $state("");
   let popNonce = $state("");
@@ -50,76 +160,407 @@
   let popMsg = $state("");
   let popBusy = $state(false);
 
-  function fmtTs(t: number | null): string {
-    if (!t) return "—";
+  // Activity state (Bazar deals, Agora orders, receipts, disputes)
+  let deals = $state<Any[]>([]);
+  let dealsLoading = $state(false);
+  let dealsErr = $state("");
+  let dealsProv = $state<ProvSource>("mock");
+
+  let orders = $state<Any[]>([]);
+  let ordersLoading = $state(false);
+  let ordersErr = $state("");
+  let ordersProv = $state<ProvSource>("mock");
+
+  let receipts = $state<Any[]>([]);
+  let receiptsLoading = $state(false);
+  let receiptsErr = $state("");
+  let receiptsProv = $state<ProvSource>("mock");
+
+  let disputes = $state<Any[]>([]);
+  let disputesLoading = $state(false);
+  let disputesErr = $state("");
+  let disputesProv = $state<ProvSource>("mock");
+
+  // Reputation / Standing (gateway.conclave.merkleStatus + gateway.proof.summary)
+  let merkleInfo = $state<Any | null>(null);
+  let merkleLoading = $state(false);
+  let merkleErr = $state("");
+  let merkleProv = $state<ProvSource>("mock");
+
+  let proofSummary = $state<Any | null>(null);
+  let proofSummaryErr = $state("");
+  let proofSummaryProv = $state<ProvSource>("mock");
+
+  // Local Preferences
+  let prefs = $state<Prefs>({ ...DEFAULT_PREFS });
+  let prefsMsg = $state("");
+
+  function asList(raw: unknown, keysToTry: string[]): Any[] {
+    if (Array.isArray(raw)) return raw.filter((x): x is Any => Boolean(x) && typeof x === "object");
+    if (raw && typeof raw === "object") {
+      const rec = raw as Any;
+      for (const k of keysToTry) {
+        if (Array.isArray(rec[k])) {
+          return (rec[k] as unknown[]).filter((x): x is Any => Boolean(x) && typeof x === "object");
+        }
+      }
+    }
+    return [];
+  }
+
+  function asObj(raw: unknown): Any | null {
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Any) : null;
+  }
+
+  function strField(obj: Any | null | undefined, keysToTry: string[]): string {
+    if (!obj) return "";
+    for (const k of keysToTry) {
+      const v = obj[k];
+      if (typeof v === "string" && v.trim().length > 0) return v.trim();
+      if (typeof v === "number" && Number.isFinite(v)) return String(v);
+    }
+    return "";
+  }
+
+  function fmtTs(t: number | null | undefined): string {
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return "not reported";
     return new Date(t * 1000).toISOString().replace("T", " ").slice(0, 16);
   }
 
+  function accountAgeLabel(createdAt: number | undefined): string {
+    if (typeof createdAt !== "number" || !Number.isFinite(createdAt) || createdAt <= 0) {
+      return "not reported";
+    }
+    const ms = createdAt > 1e12 ? createdAt : createdAt * 1000;
+    const days = Math.max(0, Math.floor((Date.now() - ms) / 86400000));
+    return days === 0 ? "today" : `${days}d`;
+  }
+
+  const displayName = $derived(
+    strField(me as unknown as Any, ["display_name", "name"]) ||
+      strField(bzProfile, ["display_name", "name", "handle"]) ||
+      (me?.tenant_id ? `Operator ${me.tenant_id.slice(0, 8)}` : "Guest Visitor"),
+  );
+  const handle = $derived(
+    strField(me as unknown as Any, ["handle", "username"]) ||
+      strField(bzProfile, ["handle", "username"]) ||
+      (me ? me.tenant_id : "not signed in"),
+  );
+  const email = $derived(
+    strField(me as unknown as Any, ["email"]) ||
+      strField(bzProfile, ["email"]) ||
+      "not reported",
+  );
+  const avatarInitials = $derived(
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("") || "OP",
+  );
+  const signInMethods = $derived.by(() => {
+    const methods: string[] = [];
+    if (me?.auth_method) methods.push(me.auth_method);
+    if (me?.mfa_enabled) methods.push("TOTP MFA");
+    if (passkeySupportedNow) methods.push("Passkey ready");
+    if (bzSignedIn) methods.push("Bazar OTP");
+    return methods.length > 0 ? methods.join(" · ") : "none active";
+  });
+
+  const verifiedReceiptsCount = $derived.by(() => {
+    const ps = proofSummary;
+    if (ps) {
+      const n = ps.verified_count ?? ps.total_verified ?? ps.total_receipts ?? ps.count;
+      if (typeof n === "number" && Number.isFinite(n)) return String(n);
+    }
+    if (receiptsProv === "live") return String(receipts.length);
+    return "not reported";
+  });
+  const disputedCount = $derived(disputesProv === "live" ? String(disputes.length) : "not reported");
+
+  function labStatus(entry: LabEntry): { source: ProvSource; badge: string } {
+    const hasStat = entry.statKey ? Boolean((liveStats as Record<string, unknown>)[entry.statKey]) : false;
+    if (hasStat) return { source: "live", badge: "LIVE" };
+    if (link.gatewayUp) return { source: "sim", badge: "BETA · SIM" };
+    return { source: "mock", badge: "BETA · SIM" };
+  }
+
+  function loadPrefs(): void {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<Prefs>;
+      prefs = {
+        notifications: typeof parsed.notifications === "boolean" ? parsed.notifications : DEFAULT_PREFS.notifications,
+        language: typeof parsed.language === "string" && parsed.language ? parsed.language : DEFAULT_PREFS.language,
+        voiceAutoRead: typeof parsed.voiceAutoRead === "boolean" ? parsed.voiceAutoRead : DEFAULT_PREFS.voiceAutoRead,
+        voiceRate: typeof parsed.voiceRate === "string" && parsed.voiceRate ? parsed.voiceRate : DEFAULT_PREFS.voiceRate,
+      };
+      if (typeof document !== "undefined") document.documentElement.lang = prefs.language;
+    } catch {
+      prefs = { ...DEFAULT_PREFS };
+    }
+  }
+
+  function savePrefs(): void {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      if (typeof document !== "undefined") document.documentElement.lang = prefs.language;
+      prefsMsg = "Saved locally in this browser.";
+    } catch {
+      prefsMsg = "Storage blocked — preferences not saved.";
+    }
+  }
+
   async function loadAll(): Promise<void> {
-    if (!api.hasToken()) { expired = true; loading = false; return; }
-    loading = true; err = "";
+    if (!api.hasToken()) {
+      expired = true;
+      loading = false;
+      return;
+    }
+    loading = true;
+    err = "";
+    expired = false;
     try {
       me = (await gateway.auth.me()) as unknown as Me;
       const k = (await gateway.auth.apiKeys()) as unknown;
-      keys = Array.isArray(k) ? (k as ApiKey[]) : (((k as Any).keys ?? []) as ApiKey[]);
+      keys = asList(k, ["keys", "api_keys"]) as unknown as ApiKey[];
       const s = (await gateway.auth.sessions()) as Any;
-      sessions = (s.sessions ?? []) as Session[];
+      sessions = asList(s, ["sessions"]) as unknown as Session[];
     } catch (e) {
       if (!api.hasToken()) expired = true;
-      else err = e instanceof Error ? e.message : "LOAD FAILED";
-    } finally { loading = false; }
+      else err = e instanceof Error ? e.message : "Could not load operator profile.";
+    } finally {
+      loading = false;
+    }
   }
 
   async function loadExtras(): Promise<void> {
-    try { const p = await gateway.auth.permissions(); const r = (p as Record<string, unknown>).permissions; permissions = Array.isArray(r) ? r.map(String) : []; } catch { permissions = []; }
-    try { const a = await gateway.auth.auditLog(); const r = (a as Record<string, unknown>).events ?? (a as Record<string, unknown>).logs ?? []; auditRows = Array.isArray(r) ? (r as Record<string, unknown>[]).slice(0, 20) : []; } catch { auditRows = []; }
+    if (!api.hasToken()) {
+      permissions = [];
+      auditRows = [];
+      auditProv = "mock";
+      return;
+    }
+    try {
+      const p = await gateway.auth.permissions();
+      const r = (p as Any)?.permissions;
+      permissions = Array.isArray(r) ? r.map(String) : [];
+    } catch {
+      permissions = [];
+    }
+    auditLoading = true;
+    auditErr = "";
+    try {
+      const a = await gateway.auth.auditLog();
+      auditRows = asList(a, ["events", "logs", "items"]).slice(0, 20);
+      auditProv = "live";
+    } catch (e) {
+      auditRows = [];
+      auditProv = "mock";
+      auditErr = e instanceof Error ? e.message : "Audit log unavailable.";
+    } finally {
+      auditLoading = false;
+    }
   }
+
+  async function loadBazarIdentityAndDeals(): Promise<void> {
+    const t = bzToken();
+    bzSignedIn = Boolean(t);
+    if (!t) {
+      bzProfile = null;
+      bzProfileProv = "mock";
+      deals = [];
+      dealsProv = "mock";
+      return;
+    }
+    bzProfileErr = "";
+    try {
+      bzProfile = asObj(await gateway.bazar.heraldMe(t));
+      bzProfileProv = "live";
+    } catch (e) {
+      bzProfile = null;
+      bzProfileProv = "mock";
+      bzProfileErr = e instanceof Error ? e.message : "Bazar profile unavailable.";
+    }
+
+    dealsLoading = true;
+    dealsErr = "";
+    try {
+      const raw = await gateway.bazar.dealsInbox(t);
+      deals = asList(raw, ["deals", "items"]).slice(0, 12);
+      dealsProv = "live";
+    } catch (e) {
+      deals = [];
+      dealsProv = "mock";
+      dealsErr = e instanceof Error ? e.message : "Bazar deals unavailable.";
+    } finally {
+      dealsLoading = false;
+    }
+  }
+
+  async function loadActivity(): Promise<void> {
+    ordersLoading = true;
+    ordersErr = "";
+    try {
+      const raw = await gateway.agora.orders();
+      orders = asList(raw, ["orders", "items"]).slice(0, 12);
+      ordersProv = "live";
+    } catch (e) {
+      orders = [];
+      ordersProv = "mock";
+      ordersErr = e instanceof Error ? e.message : "Agora orders unavailable.";
+    } finally {
+      ordersLoading = false;
+    }
+
+    receiptsLoading = true;
+    receiptsErr = "";
+    try {
+      const raw = await gateway.conclave.receipts();
+      receipts = asList(raw, ["receipts", "items"]).slice(0, 12);
+      receiptsProv = "live";
+    } catch (e) {
+      receipts = [];
+      receiptsProv = "mock";
+      receiptsErr = e instanceof Error ? e.message : "Receipts unavailable.";
+    } finally {
+      receiptsLoading = false;
+    }
+
+    disputesLoading = true;
+    disputesErr = "";
+    try {
+      const raw = await gateway.verdict.disputes();
+      disputes = asList(raw, ["disputes", "items"]).slice(0, 12);
+      disputesProv = "live";
+    } catch (e) {
+      disputes = [];
+      disputesProv = "mock";
+      disputesErr = e instanceof Error ? e.message : "Disputes unavailable.";
+    } finally {
+      disputesLoading = false;
+    }
+  }
+
+  async function loadReputation(): Promise<void> {
+    merkleLoading = true;
+    merkleErr = "";
+    try {
+      // Calls gateway.conclave.merkleStatus() (/v1/merkle/status) on the gateway seam.
+      const raw = await gateway.conclave.merkleStatus();
+      merkleInfo = asObj(raw);
+      merkleProv = "live";
+    } catch (e) {
+      merkleInfo = null;
+      merkleProv = "mock";
+      merkleErr = e instanceof Error ? e.message : "Merkle ledger status unavailable.";
+    } finally {
+      merkleLoading = false;
+    }
+
+    proofSummaryErr = "";
+    try {
+      const raw = await gateway.proof.summary();
+      proofSummary = asObj(raw);
+      proofSummaryProv = "live";
+    } catch (e) {
+      proofSummary = null;
+      proofSummaryProv = "mock";
+      proofSummaryErr = e instanceof Error ? e.message : "Proof summary unavailable.";
+    }
+  }
+
+  async function refreshAll(): Promise<void> {
+    await Promise.all([
+      loadAll(),
+      loadExtras(),
+      loadBazarIdentityAndDeals(),
+      loadActivity(),
+      loadReputation(),
+    ]);
+  }
+
+  function jumpTo(sec: SectionId): void {
+    activeSection = sec;
+    const el = document.getElementById(`prof-${sec}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function onChangePassword(e: Event): Promise<void> {
-    e.preventDefault(); passErr = ""; passMsg = "";
+    e.preventDefault();
+    passErr = "";
+    passMsg = "";
     if (newPass !== confirmPass) { passErr = "New passwords do not match."; return; }
     passBusy = true;
     try {
       await gateway.auth.changePassword({ old_password: oldPass, new_password: newPass });
       oldPass = ""; newPass = ""; confirmPass = "";
       passMsg = "Password updated.";
-      if (revokeOthersOnChange) { await gateway.auth.logoutAll({}).catch(() => undefined); passMsg += " All sessions revoked — sign in again."; }
-    } catch (ex) { passErr = ex instanceof Error ? ex.message : "Password change failed."; }
-    finally { passBusy = false; }
-  }
-  async function onSignOut(): Promise<void> {
-    await gateway.auth.logout({}).catch(() => undefined);
-    api.clearToken(); gate.unlocked = false; go("/auth");
+      if (revokeOthersOnChange) {
+        await gateway.auth.logoutAll({}).catch(() => undefined);
+        api.clearToken();
+        gate.unlocked = false;
+        expired = true;
+        passMsg += " All sessions revoked — sign in again.";
+      }
+    } catch (ex) {
+      passErr = ex instanceof Error ? ex.message : "Password change failed.";
+    } finally {
+      passBusy = false;
+    }
   }
 
-  onMount(() => { void loadExtras(); void loadAll(); });
+  async function onSignOut(): Promise<void> {
+    await gateway.auth.logout({}).catch(() => undefined);
+    api.clearToken();
+    gate.unlocked = false;
+    go("/auth");
+  }
 
   async function setupMfa(): Promise<void> {
     mfaBusy = true; mfaMsg = "";
     try {
       const r = (await gateway.auth.mfaSetup()) as Any;
-      mfaSetup = { secret: String(r.secret ?? ""), otpauth_url: String(r.otpauth_url ?? ""), backup_codes: (r.backup_codes ?? []) as string[] };
-    } catch (e) { mfaMsg = e instanceof Error ? e.message : "MFA SETUP FAILED"; }
-    finally { mfaBusy = false; }
+      mfaSetup = {
+        secret: String(r.secret ?? ""),
+        otpauth_url: String(r.otpauth_url ?? ""),
+        backup_codes: Array.isArray(r.backup_codes) ? r.backup_codes.map(String) : [],
+      };
+    } catch (e) {
+      mfaMsg = e instanceof Error ? e.message : "MFA setup failed.";
+    } finally {
+      mfaBusy = false;
+    }
   }
+
   async function verifyMfa(): Promise<void> {
     if (mfaCode.trim().length !== 6) return;
     mfaBusy = true; mfaMsg = "";
     try {
       await gateway.auth.mfaVerify({ code: mfaCode.trim() });
-      mfaSetup = null; mfaCode = ""; mfaMsg = "MFA ACTIVE";
+      mfaSetup = null; mfaCode = ""; mfaMsg = "MFA active.";
       await loadAll();
-    } catch (e) { mfaMsg = e instanceof Error ? e.message : "MFA VERIFY FAILED"; }
-    finally { mfaBusy = false; }
+    } catch (e) {
+      mfaMsg = e instanceof Error ? e.message : "MFA verification failed.";
+    } finally {
+      mfaBusy = false;
+    }
   }
+
   async function disableMfa(): Promise<void> {
-    if (mfaCode.trim().length !== 6) { mfaMsg = "ENTER A CURRENT CODE TO DISABLE"; return; }
+    if (mfaCode.trim().length !== 6) { mfaMsg = "Enter a current code to disable."; return; }
     mfaBusy = true; mfaMsg = "";
     try {
       await gateway.auth.mfaDisable({ code: mfaCode.trim() });
-      mfaCode = ""; mfaMsg = "MFA DISABLED";
+      mfaCode = ""; mfaMsg = "MFA disabled.";
       await loadAll();
-    } catch (e) { mfaMsg = e instanceof Error ? e.message : "MFA DISABLE FAILED"; }
-    finally { mfaBusy = false; }
+    } catch (e) {
+      mfaMsg = e instanceof Error ? e.message : "MFA disable failed.";
+    } finally {
+      mfaBusy = false;
+    }
   }
 
   async function createKey(): Promise<void> {
@@ -127,217 +568,604 @@
     try {
       const r = (await gateway.auth.createApiKey({ label: keyLabel.trim() || undefined, is_test: keyTest, scopes: ["all"] })) as Any;
       newRawKey = String(r.api_key ?? "");
-      keyLabel = ""; keyMsg = "KEY CREATED — COPY IT NOW, IT IS SHOWN ONCE";
+      keyLabel = "";
+      keyMsg = "Key created — copy it now, it is shown once.";
       await loadAll();
-    } catch (e) { keyMsg = e instanceof Error ? e.message : "KEY CREATE FAILED"; }
-    finally { keyBusy = false; }
+    } catch (e) {
+      keyMsg = e instanceof Error ? e.message : "Key create failed.";
+    } finally {
+      keyBusy = false;
+    }
   }
+
   async function rotateKey(id: string): Promise<void> {
     keyBusy = true; keyMsg = ""; newRawKey = "";
     try {
       const r = (await gateway.auth.apiKeysRotate(id)) as Any;
       newRawKey = String(r.api_key ?? r.raw_key ?? "");
-      keyMsg = "KEY ROTATED — COPY THE NEW KEY NOW";
+      keyMsg = "Key rotated — copy the new key now.";
       await loadAll();
-    } catch (e) { keyMsg = e instanceof Error ? e.message : "ROTATE FAILED"; }
-    finally { keyBusy = false; }
+    } catch (e) {
+      keyMsg = e instanceof Error ? e.message : "Rotate failed.";
+    } finally {
+      keyBusy = false;
+    }
   }
+
   async function deleteKey(id: string): Promise<void> {
     keyBusy = true; keyMsg = "";
-    try { await gateway.auth.deleteApiKey(id); keyMsg = "KEY REVOKED"; await loadAll(); }
-    catch (e) { keyMsg = e instanceof Error ? e.message : "REVOKE FAILED"; }
-    finally { keyBusy = false; }
+    try {
+      await gateway.auth.deleteApiKey(id);
+      keyMsg = "Key revoked.";
+      await loadAll();
+    } catch (e) {
+      keyMsg = e instanceof Error ? e.message : "Revoke failed.";
+    } finally {
+      keyBusy = false;
+    }
   }
+
   async function copyRaw(): Promise<void> {
-    try { await navigator.clipboard.writeText(newRawKey); keyMsg = "COPIED"; } catch { keyMsg = "CLIPBOARD BLOCKED — SELECT AND COPY"; }
+    try {
+      await navigator.clipboard.writeText(newRawKey);
+      keyMsg = "Copied.";
+    } catch {
+      keyMsg = "Clipboard blocked — select and copy manually.";
+    }
   }
 
   async function revokeSession(id: string): Promise<void> {
     err = "";
-    try { await gateway.auth.deleteSession(id); await loadAll(); }
-    catch (e) { err = e instanceof Error ? e.message : "REVOKE FAILED"; }
+    try {
+      await gateway.auth.deleteSession(id);
+      await loadAll();
+    } catch (e) {
+      err = e instanceof Error ? e.message : "Session revoke failed.";
+    }
   }
+
   async function refreshSession(): Promise<void> {
     err = "";
     try {
       const r = (await gateway.auth.refresh()) as Any;
       if (r.access_token) api.setToken(String(r.access_token));
       await loadAll();
-    } catch (e) { if (!api.hasToken()) expired = true; else err = e instanceof Error ? e.message : "REFRESH FAILED"; }
+    } catch (e) {
+      if (!api.hasToken()) expired = true;
+      else err = e instanceof Error ? e.message : "Refresh failed.";
+    }
   }
+
   async function logoutAll(): Promise<void> {
-    try { await gateway.auth.logoutAll(); } catch { /* token already revoked server-side */ }
-    api.clearToken(); expired = true;
+    try { await gateway.auth.logoutAll(); } catch { /* token may already be revoked */ }
+    api.clearToken();
+    gate.unlocked = false;
+    expired = true;
   }
 
   async function popAttest(): Promise<void> {
-    if (popPubkey.trim().length !== 5184) { popMsg = "PUBLIC KEY MUST BE 5184 LOWERCASE HEX (ML-DSA-87)"; return; }
+    if (popPubkey.trim().length !== 5184) {
+      popMsg = "Public key must be 5184 lowercase hex (ML-DSA-87).";
+      return;
+    }
     popBusy = true; popMsg = "";
     try {
-      const r = (await gateway.auth.agentAttest({ agent_id: popAgent.trim(), enclave_id: popEnclave.trim(), nonce: popNonce.trim(), public_key_hex: popPubkey.trim(), signature_hex: popSig.trim(), pqc_algorithm: "MLDSA87" })) as Any;
-      popMsg = r.delegation_token || r.access_token ? "ATTESTED — EPHEMERAL DELEGATION ISSUED" : "ATTESTED";
-    } catch (e) { popMsg = e instanceof Error ? e.message : "ATTESTATION REFUSED"; }
-    finally { popBusy = false; }
+      const r = (await gateway.auth.agentAttest({
+        agent_id: popAgent.trim(),
+        enclave_id: popEnclave.trim(),
+        nonce: popNonce.trim(),
+        public_key_hex: popPubkey.trim(),
+        signature_hex: popSig.trim(),
+        pqc_algorithm: "MLDSA87",
+      })) as Any;
+      popMsg = r.delegation_token || r.access_token ? "Attested — ephemeral delegation issued." : "Attested.";
+    } catch (e) {
+      popMsg = e instanceof Error ? e.message : "Attestation refused.";
+    } finally {
+      popBusy = false;
+    }
   }
+
+  onMount(() => {
+    passkeySupportedNow = passkeysSupported();
+    bzSignedIn = Boolean(bzToken());
+    loadPrefs();
+    void refreshAll();
+  });
 </script>
 
-<main class="op-page" role="application" aria-label="Harmos operator access management">
+<main class="op-page" aria-label="Harmos user profile and Labs console">
   <div class="op-card hud-panel hud-in spectral-border wipe-in">
     <div class="op-head">
-      <h1 class="font-display">MANAGE <span class="spectral-text">ACCESS</span> <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} /></h1>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Manage your permissions, active devices, API keys, password, and recent activity.</p>
-
-      <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
+      <div>
+        <h1 class="font-display">
+          PROFILE & <span class="spectral-text">LABS</span>
+          <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
+        </h1>
+        <p class="harmos-plain-sub" data-plain-subtitle="1">Your account, security controls, activity, standing, preferences, and operator Labs tools in one place.</p>
+      </div>
+      <div class="head-btns">
+        <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => void refreshAll()}>REFRESH</button>
+        <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
+      </div>
     </div>
 
-    {#if expired}
-      <div class="op-expired" role="alert">
-        <span class="op-exp-icon">⚠</span>
-        <h2 class="font-display">SESSION EXPIRED</h2>
-        <p class="mono text-dim">The bearer was refused (401) and cleared. This surface fails closed — re-authenticate to continue.</p>
-        <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/auth")}>RE-AUTHENTICATE</button>
-      </div>
-    {:else if loading}
-      <div class="op-loading mono">LOADING ACCESS PROFILE…</div>
-    {:else}
-      {#if err}<div class="op-err mono" role="alert">{err}</div>{/if}
+    <nav class="prof-tabs mono" aria-label="Profile sections">
+      {#each [
+        ["identity", "IDENTITY"],
+        ["security", "SECURITY"],
+        ["activity", "ACTIVITY"],
+        ["reputation", "REPUTATION"],
+        ["preferences", "PREFERENCES"],
+        ["labs", "LABS"],
+      ] as [id, label] (id)}
+        <button
+          type="button"
+          class="prof-tab"
+          class:is-active={activeSection === id}
+          onclick={() => jumpTo(id as SectionId)}
+        >{label}</button>
+      {/each}
+    </nav>
 
-      {#if me}
-        <section class="op-section">
-          <h2 class="op-title mono">OPERATOR PROFILE</h2>
-          <div class="op-kv mono"><span>TENANT</span><b>{me.tenant_id}</b></div>
-          <div class="op-kv mono"><span>ROLE</span><b class="text-proof">{me.role}</b></div>
-          <div class="op-kv mono"><span>PLAN</span><b class="text-intel">{me.plan}</b></div>
-          <div class="op-kv mono"><span>CLEARANCE</span><b>{me.clearance}</b></div>
-          <div class="op-kv mono"><span>AUTH METHOD</span><b>{me.auth_method}</b></div>
-          {#if me.elevated_clearance}<div class="op-kv mono"><span>ELEVATED</span><b class="text-proof">{me.elevated_clearance} · {me.elevation_expires_in_seconds}s</b></div>{/if}
-          <div class="op-actions">
-            <button class="btn-ghost btn-sm" type="button" onclick={refreshSession}>REFRESH SESSION</button>
-            <button class="btn-ghost btn-sm op-danger" type="button" onclick={logoutAll}>LOG OUT ALL DEVICES</button>
-          </div>
-        </section>
+    <!-- 1 · IDENTITY -->
+    <section id="prof-identity" class="op-section" aria-label="Identity">
+      <div class="sec-head">
+        <h2 class="op-title mono">IDENTITY</h2>
+        <ProvChip source={loading ? "sim" : me ? "live" : bzProfileProv} />
+      </div>
+
+      <div class="id-banner">
+        <div class="id-avatar font-display" aria-hidden="true">{avatarInitials}</div>
+        <div class="id-meta">
+          <div class="id-name">{displayName}</div>
+          <div class="id-sub mono">@{handle} · {email}</div>
+        </div>
+        {#if !me && !loading}
+          <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/auth")}>SIGN IN</button>
+        {:else if me}
+          <button type="button" class="btn-ghost btn-sm" onclick={() => void onSignOut()}>SIGN OUT</button>
+        {/if}
+      </div>
+
+      {#if loading}
+        <p class="op-loading mono">Loading identity profile…</p>
+      {:else if err}
+        <div class="op-err mono" role="alert">{err}</div>
+      {:else if expired}
+        <p class="op-empty mono">Not signed into an operator account yet. Preferences and Labs remain accessible below.</p>
+      {:else if me}
+        <div class="op-kv mono"><span>DISPLAY NAME</span><b>{displayName}</b></div>
+        <div class="op-kv mono"><span>HANDLE</span><b>{handle}</b></div>
+        <div class="op-kv mono"><span>EMAIL</span><b>{email}</b></div>
+        <div class="op-kv mono"><span>TENANT</span><b>{me.tenant_id}</b></div>
+        <div class="op-kv mono"><span>ROLE / PLAN</span><b class="text-proof">{me.role} · {me.plan}</b></div>
+        <div class="op-kv mono"><span>CLEARANCE</span><b>{me.clearance}</b></div>
+        <div class="op-kv mono"><span>SIGN-IN METHODS</span><b>{signInMethods}</b></div>
+        <div class="op-kv mono"><span>ACCOUNT AGE</span><b>{accountAgeLabel(me.created_at)}</b></div>
+        {#if me.elevated_clearance}
+          <div class="op-kv mono"><span>ELEVATED</span><b class="text-proof">{me.elevated_clearance} · {me.elevation_expires_in_seconds ?? 0}s</b></div>
+        {/if}
       {/if}
 
-      <section class="op-section">
-        <h2 class="op-title mono">TWO-FACTOR · TOTP</h2>
-        {#if me?.mfa_enabled}
-          <div class="op-badge on mono">MFA ACTIVE · RFC 6238</div>
-          <p class="mono text-faint">Enter a current code to disable.</p>
-          <div class="op-row">
-            <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="current MFA code" />
-            <button class="btn-ghost btn-sm op-danger" type="button" disabled={mfaBusy} onclick={disableMfa}>DISABLE</button>
-          </div>
-        {:else if mfaSetup}
-          <p class="mono text-dim">Add this secret to your authenticator (SHA1 · 6 digits · 30s — the protocol-mandated possession factor), then verify to activate.</p>
-          <div class="op-secret mono">{mfaSetup.secret}</div>
-          <div class="op-url mono">{mfaSetup.otpauth_url}</div>
-          <p class="mono text-faint">Recovery codes — shown once, store them now:</p>
-          <div class="op-codes mono">{#each mfaSetup.backup_codes as c}<span>{c}</span>{/each}</div>
-          <div class="op-row">
-            <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="MFA code" />
-            <button class="btn-ghost proof btn-sm" type="button" disabled={mfaBusy || mfaCode.length !== 6} onclick={verifyMfa}>VERIFY + ACTIVATE</button>
-          </div>
+      {#if bzProfileErr}
+        <div class="op-err mono" role="alert">Bazar identity: {bzProfileErr}</div>
+      {/if}
+
+      <div class="sub-box">
+        <div class="sub-box-head">
+          <span class="mono sub-label">PASSKEY</span>
+          <button type="button" class="btn-ghost btn-sm" onclick={() => (showPasskey = !showPasskey)}>
+            {showPasskey ? "HIDE PASSKEY" : "ADD A PASSKEY"}
+          </button>
+        </div>
+        {#if showPasskey}
+          <PasskeySignIn />
         {:else}
-          <p class="mono text-faint">Protect this operator with a time-based second factor.</p>
-          <button class="btn-ghost proof btn-sm" type="button" disabled={mfaBusy} onclick={setupMfa}>{mfaBusy ? "PREPARING…" : "SET UP TOTP"}</button>
+          <p class="mono text-faint">Add or use a browser passkey without leaving your profile.</p>
         {/if}
-        {#if mfaMsg}<div class="op-msg mono">{mfaMsg}</div>{/if}
-      </section>
+      </div>
+    </section>
 
-      <section class="op-section">
-        <h2 class="op-title mono">API KEY VAULT</h2>
-        {#if newRawKey}
-          <div class="op-rawkey" role="alert">
-            <span class="mono text-faint">SHOWN ONCE — STORE IT NOW</span>
-            <code class="mono">{newRawKey}</code>
-            <button class="btn-ghost btn-sm" type="button" onclick={copyRaw}>COPY</button>
+    <!-- 2 · SECURITY -->
+    <section id="prof-security" class="op-section" aria-label="Security">
+      <div class="sec-head">
+        <h2 class="op-title mono">SECURITY</h2>
+        <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
+      </div>
+
+      {#if expired}
+        <div class="op-expired" role="alert">
+          <p class="mono text-dim">Sign in to manage password, passkeys, sessions, API keys, MFA, and audit logs.</p>
+          <div class="op-actions">
+            <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/auth")}>SIGN IN</button>
+            <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/reset-password")}>FORGOT / RESET PASSWORD</button>
           </div>
-        {/if}
-        <div class="op-row">
-          <input class="field mono" type="text" bind:value={keyLabel} placeholder="key label" aria-label="key label" />
-          <label class="op-check mono"><input type="checkbox" bind:checked={keyTest} /> DEV / TEST KEY</label>
-          <button class="btn-ghost proof btn-sm" type="button" disabled={keyBusy} onclick={createKey}>{keyBusy ? "CREATING…" : "CREATE KEY"}</button>
         </div>
-        {#if keyMsg}<div class="op-msg mono">{keyMsg}</div>{/if}
-        <div class="op-list">
-          {#each keys as k (k.key_id)}
-            <div class="op-key mono">
-              <span class="op-key-class" class:dev={k.is_test} class:prod={!k.is_test}>{k.is_test ? "DEV" : "PROD"}</span>
-              <span class="op-key-label">{k.label}</span>
-              <span class="op-key-fp">{k.fingerprint}</span>
-              <span class="op-key-exp">exp {fmtTs(k.expires_at)}</span>
-              <span class="op-key-ops">
-                <button class="btn-ghost btn-sm" type="button" disabled={keyBusy} onclick={() => rotateKey(k.key_id)}>ROTATE</button>
-                <button class="btn-ghost btn-sm op-danger" type="button" disabled={keyBusy} onclick={() => deleteKey(k.key_id)}>REVOKE</button>
-              </span>
+      {:else if loading}
+        <p class="op-loading mono">Loading security state…</p>
+      {:else}
+        <div class="sec-grid">
+          <div class="sub-box">
+            <h3 class="sub-title mono">TWO-FACTOR · TOTP</h3>
+            {#if me?.mfa_enabled}
+              <div class="op-badge on mono">MFA ACTIVE · RFC 6238</div>
+              <div class="op-row">
+                <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="current MFA code" />
+                <button class="btn-ghost btn-sm op-danger" type="button" disabled={mfaBusy} onclick={disableMfa}>DISABLE</button>
+              </div>
+            {:else if mfaSetup}
+              <p class="mono text-dim">Add this secret to your authenticator (6 digits · 30s), then verify.</p>
+              <div class="op-secret mono">{mfaSetup.secret}</div>
+              <div class="op-url mono">{mfaSetup.otpauth_url}</div>
+              <p class="mono text-faint">Recovery codes (shown once):</p>
+              <div class="op-codes mono">{#each mfaSetup.backup_codes as c (c)}<span>{c}</span>{/each}</div>
+              <div class="op-row">
+                <input class="field mono" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" aria-label="MFA code" />
+                <button class="btn-ghost proof btn-sm" type="button" disabled={mfaBusy || mfaCode.length !== 6} onclick={verifyMfa}>VERIFY + ACTIVATE</button>
+              </div>
+            {:else}
+              <p class="mono text-faint">MFA is not enabled on this account.</p>
+              <button class="btn-ghost proof btn-sm" type="button" disabled={mfaBusy} onclick={setupMfa}>{mfaBusy ? "PREPARING…" : "SET UP TOTP"}</button>
+            {/if}
+            {#if mfaMsg}<div class="op-msg mono">{mfaMsg}</div>{/if}
+          </div>
+
+          <div class="sub-box">
+            <h3 class="sub-title mono">CHANGE PASSWORD</h3>
+            <form class="op-form" onsubmit={onChangePassword}>
+              <input class="field mono" type="password" bind:value={oldPass} placeholder="Current password" autocomplete="current-password" required />
+              <input class="field mono" type="password" bind:value={newPass} placeholder="New password" autocomplete="new-password" required />
+              <input class="field mono" type="password" bind:value={confirmPass} placeholder="Confirm new password" autocomplete="new-password" required />
+              <label class="mono op-check"><input type="checkbox" bind:checked={revokeOthersOnChange} /> Revoke sessions on change</label>
+              {#if passErr}<div class="op-err mono" role="alert">{passErr}</div>{/if}
+              {#if passMsg}<div class="op-ok mono" role="status">{passMsg}</div>{/if}
+              <div class="op-actions">
+                <button type="submit" class="btn-primary btn-sm" disabled={passBusy}>{passBusy ? "SAVING…" : "UPDATE PASSWORD"}</button>
+                <button data-nav type="button" class="btn-ghost btn-sm" onclick={() => go("/reset-password")}>RESET LINK</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">ACTIVE SESSIONS · {sessions.length}</h3>
+            <div class="op-actions">
+              <button class="btn-ghost btn-sm" type="button" onclick={refreshSession}>REFRESH</button>
+              <button
+                class="btn-ghost btn-sm"
+                type="button"
+                disabled
+                title="Awaiting backend route POST /v1/auth/sessions/revoke-others"
+              >REVOKE OTHERS (UNAVAILABLE)</button>
+              <button class="btn-ghost btn-sm op-danger" type="button" onclick={logoutAll}>LOG OUT ALL</button>
             </div>
-          {:else}
-            <div class="op-empty mono">No API keys yet.</div>
-          {/each}
+          </div>
+          <p class="mono text-faint">Individual revoke and Log out all are live; “Revoke others” waits on POST /v1/auth/sessions/revoke-others.</p>
+          <div class="op-list">
+            {#each sessions as s (s.session_id)}
+              <div class="op-sess mono">
+                <span>{s.client_ip}</span>
+                <span class="op-sess-ua">{s.user_agent.slice(0, 48)}</span>
+                <span class="op-sess-ts">active {fmtTs(s.last_active_at)}</span>
+                <button class="btn-ghost btn-sm op-danger" type="button" onclick={() => revokeSession(s.session_id)}>REVOKE</button>
+              </div>
+            {:else}
+              <div class="op-empty mono">No active sessions returned.</div>
+            {/each}
+          </div>
         </div>
-        {#if keys.some((k) => k.is_test)}<div class="op-devwarn mono" role="alert">DEV KEYS PRESENT — TEST CLASS, NEVER PRODUCTION AUTHORITY.</div>{/if}
-      </section>
 
-      <section class="op-section">
-        <h2 class="op-title mono">ACTIVE SESSIONS · {sessions.length}</h2>
-        <div class="op-list">
-          {#each sessions as s (s.session_id)}
-            <div class="op-sess mono">
-              <span>{s.client_ip}</span>
-              <span class="op-sess-ua">{s.user_agent.slice(0, 40)}</span>
-              <span class="op-sess-ts">active {fmtTs(s.last_active_at)}</span>
-              <button class="btn-ghost btn-sm op-danger" type="button" onclick={() => revokeSession(s.session_id)}>REVOKE</button>
+        <div class="sub-box">
+          <h3 class="sub-title mono">API KEY VAULT</h3>
+          {#if newRawKey}
+            <div class="op-rawkey" role="alert">
+              <span class="mono text-faint">SHOWN ONCE — STORE IT NOW</span>
+              <code class="mono">{newRawKey}</code>
+              <button class="btn-ghost btn-sm" type="button" onclick={copyRaw}>COPY</button>
             </div>
+          {/if}
+          <div class="op-row">
+            <input class="field mono" type="text" bind:value={keyLabel} placeholder="key label" aria-label="key label" />
+            <label class="op-check mono"><input type="checkbox" bind:checked={keyTest} /> DEV / TEST KEY</label>
+            <button class="btn-ghost proof btn-sm" type="button" disabled={keyBusy} onclick={createKey}>{keyBusy ? "CREATING…" : "CREATE KEY"}</button>
+          </div>
+          {#if keyMsg}<div class="op-msg mono">{keyMsg}</div>{/if}
+          <div class="op-list">
+            {#each keys as k (k.key_id)}
+              <div class="op-key mono">
+                <span class="op-key-class" class:dev={k.is_test} class:prod={!k.is_test}>{k.is_test ? "DEV" : "PROD"}</span>
+                <span class="op-key-label">{k.label}</span>
+                <span class="op-key-fp">{k.fingerprint}</span>
+                <span class="op-key-exp">exp {fmtTs(k.expires_at)}</span>
+                <span class="op-key-ops">
+                  <button class="btn-ghost btn-sm" type="button" disabled={keyBusy} onclick={() => rotateKey(k.key_id)}>ROTATE</button>
+                  <button class="btn-ghost btn-sm op-danger" type="button" disabled={keyBusy} onclick={() => deleteKey(k.key_id)}>REVOKE</button>
+                </span>
+              </div>
+            {:else}
+              <div class="op-empty mono">No API keys yet.</div>
+            {/each}
+          </div>
+          {#if keys.some((k) => k.is_test)}
+            <div class="op-devwarn mono" role="alert">DEV KEYS PRESENT — test class only.</div>
+          {/if}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">RECENT AUDIT LOG ({auditRows.length})</h3>
+            <ProvChip source={auditLoading ? "sim" : auditProv} />
+          </div>
+          <div class="op-kv mono"><span>SCOPES</span><b>{permissions.length ? permissions.join(", ") : "none reported"}</b></div>
+          {#if auditLoading}
+            <p class="op-loading mono">Loading audit events…</p>
+          {:else if auditErr}
+            <div class="op-err mono" role="alert">{auditErr}</div>
+          {:else if auditRows.length === 0}
+            <p class="mono text-faint">No audit entries returned.</p>
           {:else}
-            <div class="op-empty mono">No active sessions.</div>
-          {/each}
+            <ul class="op-audit mono">
+              {#each auditRows as row, idx (idx)}
+                <li>{strField(row, ["action", "event_type"]) || "EVENT"} · {strField(row, ["timestamp", "created_at"]) || "not reported"}</li>
+              {/each}
+            </ul>
+          {/if}
         </div>
-      </section>
 
-      <section class="op-section">
-        <h2 class="op-title mono">AGENT ATTESTATION · PROOF OF POSSESSION</h2>
-        <p class="mono text-faint">Register an agent's ML-DSA-87 public key and a signature over agent:enclave:nonce. Key possession is proven; no hardware state is claimed.</p>
-        <div class="op-grid">
-          <input class="field mono" type="text" bind:value={popAgent} placeholder="agent id" aria-label="agent id" />
-          <input class="field mono" type="text" bind:value={popEnclave} placeholder="enclave id" aria-label="enclave id" />
-          <input class="field mono" type="text" bind:value={popNonce} placeholder="nonce" aria-label="nonce" />
+        <details class="sub-box">
+          <summary class="sub-title mono">ADVANCED · AGENT PROOF OF POSSESSION (ML-DSA-87)</summary>
+          <p class="mono text-faint">Register an agent public key and signature over agent:enclave:nonce. Software key possession only; no hardware state is claimed.</p>
+          <div class="op-grid">
+            <input class="field mono" type="text" bind:value={popAgent} placeholder="agent id" aria-label="agent id" />
+            <input class="field mono" type="text" bind:value={popEnclave} placeholder="enclave id" aria-label="enclave id" />
+            <input class="field mono" type="text" bind:value={popNonce} placeholder="nonce" aria-label="nonce" />
+          </div>
+          <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
+          <textarea class="field mono" bind:value={popSig} placeholder="signature hex over agent:enclave:nonce" rows="2" aria-label="signature"></textarea>
+          <button class="btn-ghost proof btn-sm" type="button" disabled={popBusy || popPubkey.length !== 5184} onclick={popAttest}>{popBusy ? "ATTESTING…" : "ATTEST AGENT"}</button>
+          {#if popMsg}<div class="op-msg mono">{popMsg}</div>{/if}
+        </details>
+      {/if}
+    </section>
+
+    <!-- 3 · ACTIVITY -->
+    <section id="prof-activity" class="op-section" aria-label="Activity">
+      <div class="sec-head">
+        <h2 class="op-title mono">ACTIVITY</h2>
+        <span class="mono sec-hint">Deals, agent contracts, receipts (linked to Verify), and disputes</span>
+      </div>
+
+      <div class="act-grid">
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">MY DEALS (BAZAR)</h3>
+            <ProvChip source={dealsLoading ? "sim" : dealsProv} />
+          </div>
+          {#if !bzSignedIn}
+            <p class="op-empty mono">No Bazar session active.</p>
+            <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/bazar")}>OPEN BAZAR</button>
+          {:else if dealsLoading}
+            <p class="op-loading mono">Loading deals…</p>
+          {:else if dealsErr}
+            <div class="op-err mono" role="alert">{dealsErr}</div>
+          {:else if deals.length === 0}
+            <p class="op-empty mono">No deals returned.</p>
+          {:else}
+            <ul class="act-list mono">
+              {#each deals as d, i (i)}
+                {@const did = strField(d, ["deal_id", "id"])}
+                <li>
+                  <span>{strField(d, ["title", "listing_title", "deal_id", "id"]) || "Deal"} · {strField(d, ["state", "status"]) || "open"}</span>
+                  {#if did}
+                    <button data-nav class="mini-link" type="button" onclick={() => go(`/bazar`)}>OPEN</button>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
         </div>
-        <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
-        <textarea class="field mono" bind:value={popSig} placeholder="signature hex over agent:enclave:nonce" rows="2" aria-label="signature"></textarea>
-        <button class="btn-ghost proof btn-sm" type="button" disabled={popBusy || popPubkey.length !== 5184} onclick={popAttest}>{popBusy ? "ATTESTING…" : "ATTEST AGENT"}</button>
-        {#if popMsg}<div class="op-msg mono">{popMsg}</div>{/if}
-      </section>
-    {/if}
 
-    <div class="op-foot mono">USPTO #63/915,788 · HARMOS Q-DECK · FAIL-CLOSED ACCESS</div>
-  
-    <section class="op-section">
-      <h2 class="op-title mono">PERMISSIONS & SESSION</h2>
-      <div class="op-kv mono"><span>SCOPES</span><b>{permissions.length ? permissions.join(", ") : "none reported"}</b></div>
-      <button type="button" class="btn-ghost btn-sm" onclick={() => void onSignOut()}>SIGN OUT</button>
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">AGENT CONTRACTS (AGORA)</h3>
+            <ProvChip source={ordersLoading ? "sim" : ordersProv} />
+          </div>
+          {#if ordersLoading}
+            <p class="op-loading mono">Loading contracts…</p>
+          {:else if ordersErr}
+            <div class="op-err mono" role="alert">{ordersErr}</div>
+          {:else if orders.length === 0}
+            <p class="op-empty mono">No Agora contracts returned.</p>
+            <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/agora")}>OPEN AGORA</button>
+          {:else}
+            <ul class="act-list mono">
+              {#each orders as o, i (i)}
+                <li>
+                  <span>{strField(o, ["title", "order_id", "id"]) || "Order"} · {strField(o, ["status", "state"]) || "active"}</span>
+                  <button data-nav class="mini-link" type="button" onclick={() => go("/agora")}>VIEW</button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">MY RECEIPTS</h3>
+            <ProvChip source={receiptsLoading ? "sim" : receiptsProv} />
+          </div>
+          {#if receiptsLoading}
+            <p class="op-loading mono">Loading receipts…</p>
+          {:else if receiptsErr}
+            <div class="op-err mono" role="alert">{receiptsErr}</div>
+          {:else if receipts.length === 0}
+            <p class="op-empty mono">No receipts returned.</p>
+            <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/verify")}>OPEN VERIFY</button>
+          {:else}
+            <ul class="act-list mono">
+              {#each receipts as rc, i (i)}
+                {@const rid = strField(rc, ["receipt_id", "id", "receipt_number"])}
+                <li>
+                  <span>{rid || "Receipt"} · {strField(rc, ["verdict", "status"]) || "recorded"}</span>
+                  {#if rid}
+                    <button data-nav class="mini-link" type="button" onclick={() => go(`/verify/${encodeURIComponent(rid)}`)}>VERIFY</button>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-box-head">
+            <h3 class="sub-title mono">MY DISPUTES</h3>
+            <ProvChip source={disputesLoading ? "sim" : disputesProv} />
+          </div>
+          {#if disputesLoading}
+            <p class="op-loading mono">Loading disputes…</p>
+          {:else if disputesErr}
+            <div class="op-err mono" role="alert">{disputesErr}</div>
+          {:else if disputes.length === 0}
+            <p class="op-empty mono">No disputes returned.</p>
+          {:else}
+            <ul class="act-list mono">
+              {#each disputes as dp, i (i)}
+                <li>
+                  <span>{strField(dp, ["title", "dispute_id", "id"]) || "Dispute"} · {strField(dp, ["status", "state"]) || "open"}</span>
+                  <button data-nav class="mini-link" type="button" onclick={() => go("/verdict")}>OPEN</button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </div>
     </section>
-    <section class="op-section">
-      <h2 class="op-title mono">CHANGE PASSWORD</h2>
-      <form class="op-form" onsubmit={onChangePassword}>
-        <input class="field mono" type="password" bind:value={oldPass} placeholder="Current password" autocomplete="current-password" required />
-        <input class="field mono" type="password" bind:value={newPass} placeholder="New password" autocomplete="new-password" required />
-        <input class="field mono" type="password" bind:value={confirmPass} placeholder="Confirm new password" autocomplete="new-password" required />
-        <label class="mono"><input type="checkbox" bind:checked={revokeOthersOnChange} /> Revoke sessions on change</label>
-        {#if passErr}<div class="op-err mono" role="alert">{passErr}</div>{/if}
-        {#if passMsg}<div class="op-ok mono" role="status">{passMsg}</div>{/if}
-        <button type="submit" class="btn-primary btn-sm" disabled={passBusy}>{passBusy ? "SAVING…" : "UPDATE PASSWORD"}</button>
-      </form>
+
+    <!-- 4 · REPUTATION / STANDING -->
+    <section id="prof-reputation" class="op-section" aria-label="Reputation and standing">
+      <div class="sec-head">
+        <h2 class="op-title mono">REPUTATION & STANDING</h2>
+        <ProvChip source={merkleLoading ? "sim" : merkleProv === "live" || proofSummaryProv === "live" ? "live" : "mock"} />
+      </div>
+
+      <div class="rep-grid mono">
+        <div class="rep-card">
+          <span class="rep-k">VERIFIED RECEIPTS</span>
+          <strong class="rep-v">{verifiedReceiptsCount}</strong>
+        </div>
+        <div class="rep-card">
+          <span class="rep-k">DISPUTES RECORDED</span>
+          <strong class="rep-v">{disputedCount}</strong>
+        </div>
+        <div class="rep-card">
+          <span class="rep-k">MERKLE TREE SIZE</span>
+          <strong class="rep-v">{strField(merkleInfo, ["tree_size", "size", "leaf_count", "leaves"]) || "not reported"}</strong>
+        </div>
+        <div class="rep-card">
+          <span class="rep-k">LEDGER ANCHOR</span>
+          <strong class="rep-v">{strField(merkleInfo, ["anchor_status", "status", "anchored"]) || "not reported"}</strong>
+        </div>
+      </div>
+
+      {#if merkleErr}
+        <div class="op-err mono" role="alert">Merkle status: {merkleErr}</div>
+      {/if}
+      {#if proofSummaryErr}
+        <div class="op-err mono" role="alert">Proof summary: {proofSummaryErr}</div>
+      {/if}
+      {#if merkleInfo}
+        <div class="op-kv mono">
+          <span>CURRENT ROOT</span>
+          <b class="mono-break">{strField(merkleInfo, ["root", "root_hash", "merkle_root"]) || "not reported"}</b>
+        </div>
+      {/if}
     </section>
-    <section class="op-section">
-      <h2 class="op-title mono">AUDIT LOG ({auditRows.length})</h2>
-      {#if auditRows.length === 0}<p class="mono text-faint">No audit entries returned.</p>
-      {:else}<ul class="op-audit mono">{#each auditRows as row, idx (idx)}<li>{String(row.action ?? row.event_type ?? "EVENT")} · {String(row.timestamp ?? row.created_at ?? "")}</li>{/each}</ul>{/if}
+
+    <!-- 5 · PREFERENCES -->
+    <section id="prof-preferences" class="op-section" aria-label="Preferences">
+      <div class="sec-head">
+        <h2 class="op-title mono">PREFERENCES</h2>
+        <ProvChip source="sim" title="Saved locally in this browser" />
+      </div>
+
+      <div class="pref-grid mono">
+        <label class="pref-row">
+          <span>NOTIFICATIONS</span>
+          <input type="checkbox" bind:checked={prefs.notifications} onchange={savePrefs} />
+        </label>
+        <label class="pref-row">
+          <span>LANGUAGE</span>
+          <select class="field mono" bind:value={prefs.language} onchange={savePrefs}>
+            <option value="en">English (en)</option>
+            <option value="ur">Urdu (ur — planned)</option>
+            <option value="ar">Arabic (ar — planned)</option>
+          </select>
+        </label>
+        <label class="pref-row">
+          <span>VOICE AUTO-READ</span>
+          <input type="checkbox" bind:checked={prefs.voiceAutoRead} onchange={savePrefs} />
+        </label>
+        <label class="pref-row">
+          <span>SPEECH RATE</span>
+          <select class="field mono" bind:value={prefs.voiceRate} onchange={savePrefs}>
+            <option value="0.9">0.9×</option>
+            <option value="1.0">1.0×</option>
+            <option value="1.15">1.15×</option>
+            <option value="1.3">1.3×</option>
+          </select>
+        </label>
+        <div class="pref-row">
+          <span>THEME</span>
+          <ThemeToggle />
+        </div>
+      </div>
+      {#if prefsMsg}<div class="op-ok mono" role="status">{prefsMsg}</div>{/if}
+      <p class="mono text-faint">Stored locally in this browser; Bazar notification delivery settings live inside Bazar.</p>
     </section>
-</div>
+
+    <!-- 6 · LABS / OPERATOR CONSOLE -->
+    <section id="prof-labs" class="op-section" aria-label="Labs and Operator console">
+      <div class="sec-head">
+        <h2 class="op-title mono">LABS · OPERATOR CONSOLE</h2>
+        <ProvChip source={link.gatewayUp ? "sim" : "mock"} title="Operator tools moved out of primary nav; live only where backend responds" />
+      </div>
+      <p class="mono text-faint">
+        Primary navigation now stays focused on Bazar, Agora, Verify, and KUN. All remaining modules remain reachable here and by direct deep link, badged <strong>BETA · SIM</strong> when live data is not yet confirmed.
+      </p>
+
+      {#each LAB_GROUPS as groupName (groupName)}
+        <div class="labs-group">
+          <h3 class="sub-title mono">{groupName.toUpperCase()}</h3>
+          <div class="labs-grid">
+            {#each LAB_ITEMS.filter((item) => item.group === groupName) as item (item.id)}
+              {@const st = labStatus(item)}
+              <button
+                type="button"
+                data-nav
+                class="lab-card"
+                onclick={() => go(item.path)}
+              >
+                <div class="lab-top">
+                  <span class="lab-name mono">{item.name}</span>
+                  <span class="lab-badge mono" class:is-live={st.source === "live"}>{st.badge}</span>
+                </div>
+                <span class="lab-desc">{item.desc}</span>
+                <span class="lab-path mono">#{item.path}</span>
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </section>
+
+    <div class="op-foot mono">USPTO #63/915,788 · HARMOS · PROFILE & LABS CONSOLE</div>
+  </div>
 </main>
 
+<p class="a11y-status" role="status" aria-live="polite">{#if err}{err}{/if}</p>
 
-<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   /* ═══ THE ACCESS VAULT — Flagship Sovereign Custody Stylesheet ═══ */
   .op-page {
@@ -1277,4 +2105,202 @@
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .op-ok{color:var(--intel);font-size:11px}.op-audit{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:10.5px}
+
+  .head-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .prof-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 0 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .prof-tab {
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .prof-tab:hover,
+  .prof-tab.is-active {
+    color: var(--ink-hi, var(--ink));
+    border-color: var(--acc);
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sec-hint { font-size: 10px; color: var(--ink-faint); }
+  .id-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(122, 160, 210, 0.05);
+    margin-bottom: 12px;
+  }
+  .id-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--ink-hi, var(--ink));
+    border: 1px solid var(--acc);
+    background: rgba(0, 229, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .id-meta { flex: 1; min-width: 180px; }
+  .id-name { font-size: 16px; font-weight: 600; color: var(--ink-hi, var(--ink)); }
+  .id-sub { font-size: 11px; color: var(--ink-dim); word-break: break-word; }
+  .sub-box {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(122, 160, 210, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sub-box-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sub-label, .sub-title {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-dim);
+  }
+  summary.sub-title { cursor: pointer; }
+  .sec-grid, .act-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .act-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .act-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .mini-link {
+    font: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    padding: 3px 8px;
+    background: transparent;
+    border: 1px solid var(--acc);
+    border-radius: 4px;
+    color: var(--acc);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .rep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .rep-card {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(122, 160, 210, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rep-k { font-size: 9.5px; letter-spacing: 0.14em; color: var(--ink-faint); }
+  .rep-v { font-size: 18px; color: var(--ink-hi, var(--ink)); word-break: break-word; }
+  .mono-break { word-break: break-all; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-dim);
+  }
+  .labs-group { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .labs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .lab-card {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(122, 160, 210, 0.03);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .lab-card:hover,
+  .lab-card:focus-visible {
+    border-color: var(--acc);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .lab-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+  .lab-name { font-size: 12px; font-weight: 600; color: var(--ink-hi, var(--ink)); }
+  .lab-badge {
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+  .lab-badge.is-live {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .lab-desc { font-size: 11px; line-height: 1.45; color: var(--ink-dim); }
+  .lab-path { font-size: 9.5px; color: var(--ink-faint); }
+
 </style>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import { api } from "../lib/api";
+  import { route } from "../lib/router.svelte";
   import { cockpit, toggleFullscreen } from "../lib/cockpit.svelte";
   import { link, connectionSummary, latency, sessionUptimeLabel } from "../lib/live.svelte";
   import { startTour } from "../lib/tutorial.svelte";
@@ -85,7 +87,26 @@ import ThemeToggle from "./ThemeToggle.svelte";
   const summary = $derived(connectionSummary());
   const badge = $derived(offline ? { short: "OFFLINE", tone: "alert" as const, label: "BROWSER OFFLINE" } : { short: summary.short, tone: summary.tone, label: summary.label });
   const p95 = $derived.by(() => { if (latency.history.length < 5) return latency.current; const sorted = [...latency.history].sort((a,b)=>a-b); return sorted[Math.min(sorted.length-1, Math.floor(sorted.length*0.95))]; });
-  const operator = $derived({ label: "GUEST", role: "UNAUTHENTICATED" });
+  let hasSession = $state(false);
+  function syncSession() { hasSession = api.hasToken(); }
+  $effect(() => {
+    syncSession();
+    window.addEventListener("harmos-auth-ok", syncSession);
+    window.addEventListener("harmos-auth-required", syncSession);
+    return () => {
+      window.removeEventListener("harmos-auth-ok", syncSession);
+      window.removeEventListener("harmos-auth-required", syncSession);
+    };
+  });
+  const PRIMARY_NAV = [
+    { href: "#/bazar", path: "/bazar", label: "BAZAR", tip: "Human marketplace: listings, deals, disputes, escrow" },
+    { href: "#/agora", path: "/agora", label: "AGORA", tip: "Agent-to-agent marketplace: profiles, capabilities, contracts" },
+    { href: "#/verify", path: "/verify", label: "VERIFY", tip: "Public proof surface: verify any receipt without login" },
+    { href: "#/kun", path: "/kun", label: "KUN", tip: "KUN claim status board and measured ceilings" },
+  ] as const;
+  function isActiveNav(path: string): boolean {
+    return route.path === path || route.path.startsWith(path + "/");
+  }
 
   function openPalette() { window.dispatchEvent(new CustomEvent("qdeck:palette")); }
   function onPaletteKey(e: KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } }
@@ -124,7 +145,29 @@ import ThemeToggle from "./ThemeToggle.svelte";
     <button class="ctl mono palette-hint" onclick={openPalette} aria-label="Open command palette">
       <span class="kbd">Ctrl</span><span class="kbd">K</span>
     </button>
-    <span class="operator mono"><span class="op-dot"></span>{operator.label}</span>
+    <nav class="primary-nav mono" aria-label="Primary navigation">
+      {#each PRIMARY_NAV as item (item.path)}
+        <a
+          class="ctl nav-item"
+          class:is-active={isActiveNav(item.path)}
+          data-nav
+          href={item.href}
+          aria-current={isActiveNav(item.path) ? "page" : undefined}
+          title={item.tip}
+        >{item.label}</a>
+      {/each}
+    </nav>
+    <a
+      class="ctl profile-pill mono"
+      class:is-active={isActiveNav("/profile")}
+      data-nav
+      href="#/profile"
+      aria-label="Profile, account settings, and Labs console"
+      title="Profile, security, activity, preferences, and Labs"
+    >
+      <span class="op-avatar" class:signed-in={hasSession} aria-hidden="true">{hasSession ? "OP" : "G"}</span>
+      <span class="op-label">{hasSession ? "PROFILE" : "PROFILE"}</span>
+    </a>
     <button class="ctl tour-btn" onclick={() => startTour(true)} aria-label="Open guided tour" title="GUIDED TOUR">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
@@ -133,11 +176,6 @@ import ThemeToggle from "./ThemeToggle.svelte";
         <circle cx="17.8" cy="6.2" r="1.1" fill="currentColor" stroke="none"/>
       </svg>
     </button>
-    <a class="ctl mono" href="#/modules" title="Command Directory & menu table">DIRECTORY</a>
-    <a class="ctl mono" href="#/kun" title="KUN claim status registry">KUN</a>
-    <a class="ctl mono" href="#/auth" title="Operator sign-in">SIGN IN</a>
-    <a class="ctl mono" href="#/codex" data-tour="codex" title="THE CODEX — operator's guide">? CODEX</a>
-    <a class="ctl mono" href="#/">LANDING</a>
     <button class="ctl" aria-label="Toggle fullscreen" onclick={toggleFullscreen}>
       {#if cockpit.isFullscreen}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>
@@ -218,4 +256,55 @@ import ThemeToggle from "./ThemeToggle.svelte";
 
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .primary-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-item {
+    text-decoration: none;
+    letter-spacing: 0.14em;
+    border: 1px solid transparent;
+  }
+  .nav-item.is-active,
+  .profile-pill.is-active {
+    border-color: var(--acc);
+    color: var(--ink-hi, var(--ink));
+  }
+  .profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    padding: 0 9px 0 5px;
+    border: 1px solid var(--line-strong, var(--line));
+    border-radius: 999px;
+  }
+  .op-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(122, 160, 210, 0.22);
+    border: 1px solid var(--line-strong, var(--line));
+  }
+  .op-avatar.signed-in {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  @media (max-width: 960px) {
+    .op-label { display: none; }
+    .profile-pill { padding: 0 5px; }
+  }
+  @media (max-width: 720px) {
+    .primary-nav { gap: 2px; }
+    .nav-item { padding: 0 6px; font-size: 9px; }
+  }
 </style>

@@ -298,7 +298,7 @@
     <div class="observer-bar mono" role="status">
       <span class="ob-dot" aria-hidden="true"></span>
       <span class="ob-text">READ-ONLY SESSION · browse freely · sign in for protected actions</span>
-      <a class="ob-forge mono" href="#/modules">DIRECTORY ▸</a>
+      <a class="ob-forge mono" href="#/profile">PROFILE · LABS ▸</a>
       <a class="ob-verify mono" href="#/auth">SIGN IN ▸</a>
     </div>
     {#if gate.lockOpen}
@@ -323,7 +323,7 @@
 <FeedHealth />
 
 <svelte:head>
-  <title>{page === "watchtower" ? "Harmos Ask | The Watchtower" : page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Operator Access" : "Harmos Q-Deck"}</title>
+  <title>{page === "watchtower" ? "Harmos Ask | The Watchtower" : page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Profile & Labs" : "Harmos Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
