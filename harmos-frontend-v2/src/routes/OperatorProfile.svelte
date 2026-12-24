@@ -348,6 +348,13 @@
     return { source: link.gatewayUp ? "sim" : "mock", badge: "BETA · SIM" };
   }
 
+  const LAB_GROUP_SHORT: Record<LabEntry["group"], string> = {
+    "Governance & Defense": "GOVERNANCE",
+    "Infrastructure & Security": "INFRASTRUCTURE",
+    "Operations & Economy": "OPERATIONS",
+    "Workbench & Proofs": "WORKBENCH",
+  };
+
   function trackSpot(e: PointerEvent): void {
     const el = e.currentTarget as HTMLElement | null;
     if (!el) return;
@@ -355,6 +362,27 @@
     if (!rect.width || !rect.height) return;
     el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
     el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+  }
+
+  function trackLabCard(e: PointerEvent): void {
+    const el = e.currentTarget as HTMLElement | null;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.setProperty("--rx", `${((0.5 - py) * 8).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
+  }
+
+  function resetLabCard(e: PointerEvent): void {
+    const el = e.currentTarget as HTMLElement | null;
+    if (!el) return;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
   }
 
   function showToast(msg: string): void {
@@ -515,6 +543,14 @@
       );
     });
   });
+
+  const groupedLabs = $derived.by(() => {
+    return LAB_GROUPS.map((group) => ({
+      group,
+      items: filteredLabs.filter((item) => item.group === group),
+    })).filter((bucket) => bucket.items.length > 0);
+  });
+  const showGroupHeaders = $derived(labGroup === "all" && labView === "grid" && !labQuery.trim());
 
   const verifiedReceiptsNum = $derived.by(() => {
     if (proofSummary) {
@@ -1784,13 +1820,13 @@
 
         <!-- 6 · LABS / OPERATOR CONSOLE -->
         {#if showAllSections || activeSection === "labs"}
-          <section id="prof-labs" class="ws-sec" aria-label="Labs and Operator console">
+          <section id="prof-labs" class="ws-sec labs-sec" aria-label="Labs and Operator console">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">06</span>
                 <div>
                   <h2 class="sec-title font-display">LABS · <span class="spectral-text">OPERATOR CONSOLE</span></h2>
-                  <span class="dim mono">Secondary modules kept reachable by deep link; badged BETA · SIM when not live.</span>
+                  <span class="dim mono">Secondary modules kept reachable by deep link.</span>
                 </div>
               </div>
               <div class="filter-row">
@@ -1799,42 +1835,103 @@
               </div>
             </div>
 
-            <div class="labs-toolbar mono">
-              <div class="search-wrap">
-                <input
-                  bind:this={labSearchEl}
-                  type="search"
-                  class="field lab-search mono"
-                  bind:value={labQuery}
-                  placeholder="Search Labs modules, routes, or descriptions…"
-                  aria-label="Search Labs modules"
-                />
-                <kbd class="search-kbd">/</kbd>
-              </div>
-              <div class="seg-group">
-                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "all"} onclick={() => (labStatusFilter = "all")}>ALL ({LAB_ITEMS.length})</button>
-                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "live"} onclick={() => (labStatusFilter = "live")}>LIVE ({liveLabsCount})</button>
-                <button type="button" class="seg-btn" class:is-active={labStatusFilter === "sim"} onclick={() => (labStatusFilter = "sim")}>BETA · SIM ({simLabsCount})</button>
-              </div>
-              <div class="seg-group">
-                <button type="button" class="seg-btn" class:is-active={labView === "grid"} onclick={() => (labView = "grid")}>GRID</button>
-                <button type="button" class="seg-btn" class:is-active={labView === "list"} onclick={() => (labView = "list")}>LIST</button>
-              </div>
-            </div>
+            <div class="labs-deck mono">
+              <div class="labs-toolbar">
+                <div class="search-wrap">
+                  <span class="search-glyph" aria-hidden="true">⌕</span>
+                  <input
+                    bind:this={labSearchEl}
+                    type="search"
+                    class="field lab-search mono"
+                    bind:value={labQuery}
+                    placeholder="Filter modules or routes…"
+                    aria-label="Search Labs modules"
+                  />
+                  <kbd class="search-kbd">/</kbd>
+                </div>
 
-            <div class="cat-pills mono">
-              <button type="button" class="cat-pill" class:is-active={labGroup === "all"} onclick={() => (labGroup = "all")}>ALL ({LAB_ITEMS.length})</button>
-              {#each LAB_GROUPS as g (g)}
-                <button type="button" class="cat-pill" class:is-active={labGroup === g} onclick={() => (labGroup = g)}>
-                  {g.toUpperCase()} ({LAB_ITEMS.filter((i) => i.group === g).length})
+                <div class="labs-toolbar-right">
+                  <div class="seg-group" role="group" aria-label="Filter by status">
+                    <button type="button" class="seg-btn" class:is-active={labStatusFilter === "all"} aria-pressed={labStatusFilter === "all"} onclick={() => (labStatusFilter = "all")}>ALL <span>{LAB_ITEMS.length}</span></button>
+                    <button type="button" class="seg-btn" class:is-active={labStatusFilter === "live"} aria-pressed={labStatusFilter === "live"} onclick={() => (labStatusFilter = "live")}>LIVE <span>{liveLabsCount}</span></button>
+                    <button type="button" class="seg-btn" class:is-active={labStatusFilter === "sim"} aria-pressed={labStatusFilter === "sim"} onclick={() => (labStatusFilter = "sim")}>SIM <span>{simLabsCount}</span></button>
+                  </div>
+
+                  <div class="seg-group" role="group" aria-label="Layout mode">
+                    <button type="button" class="seg-btn view-btn" class:is-active={labView === "grid"} aria-label="Grid view" aria-pressed={labView === "grid"} title="Showcase grid" onclick={() => (labView = "grid")}>⊞</button>
+                    <button type="button" class="seg-btn view-btn" class:is-active={labView === "list"} aria-label="List view" aria-pressed={labView === "list"} title="Compact list" onclick={() => (labView = "list")}>☰</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lab-tabs" role="group" aria-label="Filter by category">
+                <button type="button" class="lab-tab" class:is-active={labGroup === "all"} aria-pressed={labGroup === "all"} onclick={() => (labGroup = "all")}>
+                  ALL <sup>{LAB_ITEMS.length}</sup>
                 </button>
-              {/each}
+                {#each LAB_GROUPS as g (g)}
+                  <button type="button" class="lab-tab" class:is-active={labGroup === g} aria-pressed={labGroup === g} onclick={() => (labGroup = g)}>
+                    {LAB_GROUP_SHORT[g]} <sup>{LAB_ITEMS.filter((i) => i.group === g).length}</sup>
+                  </button>
+                {/each}
+              </div>
             </div>
 
             {#if filteredLabs.length === 0}
               <div class="box empty-labs mono">
                 <span class="dim">No Labs modules match your current filter.</span>
                 <button type="button" class="mini-btn mono" onclick={resetLabFilters}>RESET FILTERS</button>
+              </div>
+            {:else if showGroupHeaders}
+              <div class="labs-clusters">
+                {#each groupedLabs as bucket (bucket.group)}
+                  <div class="lab-cluster">
+                    <div class="cluster-head mono">
+                      <span class="cluster-title">{bucket.group.toUpperCase()}</span>
+                      <span class="cluster-line" aria-hidden="true"></span>
+                      <span class="cluster-count">{bucket.items.length}</span>
+                    </div>
+                    <div class="labs-wrap">
+                      {#each bucket.items as item (item.id)}
+                        {@const st = labStatus(item)}
+                        <button
+                          data-nav
+                          type="button"
+                          class="lab-card"
+                          style="--la: {item.accent};"
+                          onpointermove={trackLabCard}
+                          onpointerleave={resetLabCard}
+                          onclick={() => go(item.path)}
+                        >
+                          <span class="lc-sheen" aria-hidden="true"></span>
+                          <span class="lc-beam" aria-hidden="true"></span>
+                          <span class="lc-corner c-tl" aria-hidden="true"></span>
+                          <span class="lc-corner c-br" aria-hidden="true"></span>
+
+                          <div class="lc-top">
+                            <div class="lc-orb" aria-hidden="true">
+                              <span class="lc-ring"></span>
+                              <span class="lc-glyph">{item.icon}</span>
+                            </div>
+                            <span class="lc-badge mono" class:is-live={st.source === "live"}>
+                              <i class="lc-dot breathe" aria-hidden="true"></i>
+                              {st.badge}
+                            </span>
+                          </div>
+
+                          <div class="lc-body">
+                            <span class="lc-name font-display">{item.name}</span>
+                            <p class="lc-desc">{item.desc}</p>
+                          </div>
+
+                          <div class="lc-foot mono">
+                            <span class="lc-route">#{item.path}</span>
+                            <span class="lc-launch">OPEN <i aria-hidden="true">→</i></span>
+                          </div>
+                        </button>
+                      {/each}
+                    </div>
+                  </div>
+                {/each}
               </div>
             {:else}
               <div class="labs-wrap" class:is-list={labView === "list"}>
@@ -1845,20 +1942,44 @@
                     type="button"
                     class="lab-card"
                     style="--la: {item.accent};"
-                    onpointermove={trackSpot}
+                    onpointermove={trackLabCard}
+                    onpointerleave={resetLabCard}
                     onclick={() => go(item.path)}
                   >
-                    <div class="lc-icon" aria-hidden="true">{item.icon}</div>
+                    <span class="lc-sheen" aria-hidden="true"></span>
+                    <span class="lc-beam" aria-hidden="true"></span>
+                    {#if labView !== "list"}
+                      <span class="lc-corner c-tl" aria-hidden="true"></span>
+                      <span class="lc-corner c-br" aria-hidden="true"></span>
+                    {/if}
+
+                    <div class="lc-top">
+                      <div class="lc-orb" aria-hidden="true">
+                        <span class="lc-ring"></span>
+                        <span class="lc-glyph">{item.icon}</span>
+                      </div>
+                      {#if labView !== "list"}
+                        <span class="lc-badge mono" class:is-live={st.source === "live"}>
+                          <i class="lc-dot breathe" aria-hidden="true"></i>
+                          {st.badge}
+                        </span>
+                      {/if}
+                    </div>
+
                     <div class="lc-body">
-                      <div class="lc-top">
-                        <span class="lc-name font-display">{item.name}</span>
-                        <span class="lc-badge mono" class:is-live={st.source === "live"}>{st.badge}</span>
-                      </div>
+                      <span class="lc-name font-display">{item.name}</span>
                       <p class="lc-desc">{item.desc}</p>
-                      <div class="lc-foot mono">
-                        <span class="lc-meta">#{item.path} · {item.group}</span>
-                        <span class="lc-arrow" aria-hidden="true">↗</span>
-                      </div>
+                    </div>
+
+                    <div class="lc-foot mono">
+                      {#if labView === "list"}
+                        <span class="lc-badge mono" class:is-live={st.source === "live"}>
+                          <i class="lc-dot breathe" aria-hidden="true"></i>
+                          {st.badge}
+                        </span>
+                      {/if}
+                      <span class="lc-route">#{item.path}</span>
+                      <span class="lc-launch">OPEN <i aria-hidden="true">→</i></span>
                     </div>
                   </button>
                 {/each}
@@ -2480,87 +2601,393 @@
   .switch.is-on { background: rgba(34, 197, 94, 0.25); border-color: var(--ok); }
   .switch.is-on span { transform: translateX(20px); background: var(--ok); }
 
-  /* Labs */
-  .engine-chip { font-size: 9.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); }
-  .engine-chip.is-live { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); }
-  .labs-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .search-wrap { position: relative; flex: 1; min-width: 210px; display: flex; align-items: center; }
-  .lab-search { padding-right: 28px; }
-  .search-kbd { position: absolute; right: 8px; pointer-events: none; }
-  .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .cat-pill {
-    font: inherit;
-    font-size: 8.5px;
-    letter-spacing: 0.13em;
-    padding: 5px 10px;
+  /* Labs — Showcase Gallery & Fluid Interactive Cards */
+  .labs-sec { gap: 18px; }
+  .engine-chip {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: transparent;
     color: var(--ink-dim);
-    cursor: pointer;
-    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    background: rgba(122, 160, 210, 0.05);
   }
-  .cat-pill.is-active { border-color: var(--acc); background: rgba(0, 229, 255, 0.14); color: var(--ink-hi, var(--ink)); }
+  .engine-chip.is-live { color: var(--ok); border-color: rgba(34, 197, 94, 0.42); background: rgba(34, 197, 94, 0.08); }
+
+  .labs-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px 0;
+    border-radius: 12px;
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    background: linear-gradient(180deg, rgba(12, 18, 30, 0.62), rgba(6, 10, 18, 0.56));
+  }
+  .labs-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .labs-toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 420px; display: flex; align-items: center; }
+  .search-glyph { position: absolute; left: 11px; font-size: 13px; color: var(--ink-faint); pointer-events: none; }
+  .lab-search { padding: 7px 30px 7px 30px; border-radius: 8px; background: rgba(4, 8, 15, 0.68); }
+  .search-kbd { position: absolute; right: 9px; pointer-events: none; }
+  .seg-btn span { opacity: 0.6; font-size: 8px; margin-left: 2px; }
+  .view-btn { padding: 5px 10px; font-size: 12px; }
+
+  .lab-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    border-top: 1px solid rgba(122, 160, 210, 0.1);
+    padding-top: 2px;
+  }
+  .lab-tab {
+    position: relative;
+    font: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    padding: 9px 2px 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+  .lab-tab sup {
+    font-size: 7.5px;
+    margin-left: 2px;
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+  }
+  .lab-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lab-tab:hover { color: var(--ink); }
+  .lab-tab.is-active { color: var(--ink-hi, var(--ink)); }
+  .lab-tab.is-active::after { transform: scaleX(1); }
+
   .empty-labs { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 
-  .labs-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-  .labs-wrap.is-list { grid-template-columns: 1fr; }
+  .labs-clusters { display: flex; flex-direction: column; gap: 26px; }
+  .lab-cluster { display: flex; flex-direction: column; gap: 12px; }
+  .cluster-head { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
+  .cluster-title { font-size: 9px; letter-spacing: 0.24em; color: var(--ink-dim); flex-shrink: 0; }
+  .cluster-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(103, 232, 249, 0.25), rgba(122, 160, 210, 0.06)); }
+  .cluster-count {
+    font-size: 8.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(122, 160, 210, 0.2);
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .labs-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 16px;
+    perspective: 1100px;
+  }
+  .labs-wrap.is-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
   .lab-card {
     --mx: 50%;
-    --my: 0%;
+    --my: 15%;
+    --rx: 0deg;
+    --ry: 0deg;
     position: relative;
     overflow: hidden;
+    isolation: isolate;
     text-align: left;
     display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 13px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--la);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 176px;
+    padding: 20px 20px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(122, 160, 210, 0.16);
     background:
-      radial-gradient(220px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.08), transparent 72%),
-      linear-gradient(180deg, rgba(14, 20, 34, 0.76), rgba(8, 12, 22, 0.84));
+      radial-gradient(190px circle at 14% 0%, color-mix(in srgb, var(--la) 16%, transparent), transparent 70%),
+      radial-gradient(280px circle at var(--mx) var(--my), color-mix(in srgb, var(--la) 20%, transparent), transparent 68%),
+      linear-gradient(160deg, rgba(16, 22, 38, 0.82), rgba(7, 10, 20, 0.92));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 6px 20px rgba(0, 0, 0, 0.26);
     color: var(--ink);
     cursor: pointer;
-    transition: border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.26s ease,
+      box-shadow 0.3s ease;
+    will-change: transform;
   }
-  .lab-card:hover, .lab-card:focus-visible {
-    border-color: var(--la);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  .lab-card:hover,
+  .lab-card:focus-visible {
+    border-color: color-mix(in srgb, var(--la) 62%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--la) 35%, transparent),
+      0 18px 38px rgba(0, 0, 0, 0.48),
+      0 0 28px color-mix(in srgb, var(--la) 18%, transparent);
     outline: none;
   }
-  .lc-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+  .lab-card:active:not(:disabled) {
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.98);
+    transition-duration: 0.1s;
+  }
+
+  /* Diagonal holographic glass sheen sweeping across on hover */
+  .lc-sheen {
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.09) 48%,
+      color-mix(in srgb, var(--la) 18%, transparent) 52%,
+      transparent 62%
+    );
+    transform: translateX(-115%) skewX(-16deg);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lab-card:hover .lc-sheen,
+  .lab-card:focus-visible .lc-sheen {
+    transform: translateX(115%) skewX(-16deg);
+  }
+
+  /* Luminous expanding bottom laser beam */
+  .lc-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--la), transparent);
+    opacity: 0.35;
+    transform: scaleX(0.22);
+    transform-origin: center;
+    box-shadow: 0 0 12px var(--la);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+  .lab-card:hover .lc-beam,
+  .lab-card:focus-visible .lc-beam {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  /* Drifting micro corner reticles */
+  .lc-corner {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--la) 40%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c-tl { top: 8px; left: 8px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 3px; transform: translate(3px, 3px); }
+  .c-br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 3px; transform: translate(-3px, -3px); }
+  .lab-card:hover .lc-corner,
+  .lab-card:focus-visible .lc-corner {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .lc-top,
+  .lc-body,
+  .lc-foot { position: relative; z-index: 1; }
+
+  .lc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+  /* Sculpted floating icon medallion + rotating orbital ring */
+  .lc-orb {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    font-size: 16px;
+    background:
+      radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--la) 28%, transparent), rgba(8, 12, 24, 0.85) 75%);
+    border: 1px solid color-mix(in srgb, var(--la) 35%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 6px 14px rgba(0, 0, 0, 0.3);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.3s ease;
+  }
+  .lc-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 15px;
+    border: 1px dashed color-mix(in srgb, var(--la) 42%, transparent);
+    opacity: 0;
+    transform: rotate(-35deg) scale(0.86);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    pointer-events: none;
+  }
+  .lc-glyph {
+    font-size: 18px;
+    line-height: 1;
     color: var(--la);
-    border: 1px solid rgba(122, 160, 210, 0.24);
-    background: rgba(122, 160, 210, 0.06);
-    flex-shrink: 0;
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--la) 45%, transparent));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .lc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .lc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .lc-name { font-size: 12px; letter-spacing: 0.08em; color: var(--ink-hi, var(--ink)); }
+  .lab-card:hover .lc-orb,
+  .lab-card:focus-visible .lc-orb {
+    transform: translateY(-3px) scale(1.06);
+    border-color: color-mix(in srgb, var(--la) 78%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 10px 22px color-mix(in srgb, var(--la) 24%, transparent);
+  }
+  .lab-card:hover .lc-ring,
+  .lab-card:focus-visible .lc-ring {
+    opacity: 1;
+    transform: rotate(90deg) scale(1.05);
+  }
+  .lab-card:hover .lc-glyph,
+  .lab-card:focus-visible .lc-glyph {
+    transform: scale(1.1);
+  }
+
+  /* Quiet status pill with living pulse dot */
   .lc-badge {
-    font-size: 8px;
-    letter-spacing: 0.12em;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    color: var(--amber);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 7.5px;
+    letter-spacing: 0.15em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    background: rgba(245, 158, 11, 0.06);
+    color: color-mix(in srgb, var(--amber) 82%, var(--ink-dim));
+    opacity: 0.78;
+    transition: opacity 0.22s ease, border-color 0.22s ease;
     flex-shrink: 0;
   }
-  .lc-badge.is-live { border-color: rgba(34, 197, 94, 0.5); color: var(--ok); }
-  .lc-desc { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-dim); }
-  .lc-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
-  .lc-meta { font-size: 9px; color: var(--ink-faint); }
-  .lc-arrow { font-size: 11px; color: var(--la); transition: transform 0.18s ease; }
-  .lab-card:hover .lc-arrow { transform: translate(2px, -2px); }
+  .lc-badge.is-live {
+    border-color: rgba(34, 197, 94, 0.38);
+    background: rgba(34, 197, 94, 0.08);
+    color: var(--ok);
+    opacity: 0.95;
+  }
+  .lab-card:hover .lc-badge,
+  .lab-card:focus-visible .lc-badge {
+    opacity: 1;
+  }
+  .lc-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    display: inline-block;
+  }
+  .lc-badge.is-live .lc-dot {
+    background: var(--ok);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+  }
+
+  .lc-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .lc-name {
+    font-size: 13.5px;
+    letter-spacing: 0.09em;
+    color: var(--ink-hi, var(--ink));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+  }
+  .lab-card:hover .lc-name { transform: translateX(2px); }
+  .lc-desc {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .lc-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(122, 160, 210, 0.1);
+  }
+  .lc-route {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    transition: color 0.2s ease;
+  }
+  .lab-card:hover .lc-route { color: var(--ink-dim); }
+  .lc-launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    color: var(--la);
+    opacity: 0.55;
+    transform: translateX(-4px);
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lc-launch i { font-style: normal; display: inline-block; transition: transform 0.24s ease; }
+  .lab-card:hover .lc-launch,
+  .lab-card:focus-visible .lc-launch {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .lab-card:hover .lc-launch i { transform: translateX(3px); }
+
+  /* Compact List Layout */
+  .labs-wrap.is-list .lab-card {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    padding: 13px 16px;
+    gap: 16px;
+    transform: translateX(0);
+  }
+  .labs-wrap.is-list .lab-card:hover,
+  .labs-wrap.is-list .lab-card:focus-visible {
+    transform: translateX(4px);
+  }
+  .labs-wrap.is-list .lc-orb { width: 38px; height: 38px; border-radius: 10px; }
+  .labs-wrap.is-list .lc-glyph { font-size: 16px; }
+  .labs-wrap.is-list .lc-body { flex: 1; gap: 2px; }
+  .labs-wrap.is-list .lc-desc { -webkit-line-clamp: 1; line-clamp: 1; font-size: 11px; }
+  .labs-wrap.is-list .lc-foot { padding-top: 0; border-top: none; flex-shrink: 0; gap: 12px; }
+  .labs-wrap.is-list .lc-beam {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, transparent, var(--la), transparent);
+    transform: scaleY(0.24);
+  }
+  .labs-wrap.is-list .lab-card:hover .lc-beam { transform: scaleY(1); }
 
   .tone-intel { color: var(--intel); }
   .tone-ok { color: var(--ok); }
@@ -2612,9 +3039,12 @@
     .mb-hide-sm { display: none; }
     .kv-grid { grid-template-columns: 1fr; gap: 3px; }
     .pw-rules { grid-template-columns: 1fr; }
+    .labs-wrap { grid-template-columns: 1fr; }
+    .labs-wrap.is-list .lab-card { flex-direction: column; align-items: stretch; gap: 10px; }
+    .labs-wrap.is-list .lc-foot { padding-top: 8px; border-top: 1px solid rgba(122, 160, 210, 0.1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .avatar-ring-wrap, .ar-val, .kpi, .rail-item, .pf-btn, .mini-btn, .copy-chip, .kv-copy, .m-seg, .field, .seg-btn, .item-row, .ratio-fill, .switch, .switch span, .cat-pill, .lab-card, .lc-arrow {
+    .avatar-ring-wrap, .ar-val, .kpi, .rail-item, .pf-btn, .mini-btn, .copy-chip, .kv-copy, .m-seg, .field, .seg-btn, .item-row, .ratio-fill, .switch, .switch span, .lab-tab, .lab-tab::after, .lab-card, .lc-sheen, .lc-beam, .lc-corner, .lc-orb, .lc-ring, .lc-glyph, .lc-badge, .lc-dot, .lc-name, .lc-route, .lc-launch, .lc-launch i {
       transition: none;
       animation: none;
     }
