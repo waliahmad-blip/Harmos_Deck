@@ -792,3 +792,25 @@ Historical sections above remain unchanged for audit continuity. Current fronten
 - **Step 49A (`168ea1d4`):** Added live `figure` block parsing to `KunClaims.svelte` and moved `src/lib/kunNumbers.ts` fallback to L7 `28dcd2d0`.
 - **Step 51 (`836926cb`):** Tightened primary nav (`TopBar`, `ModuleDock`, `Landing` quick strip) to `Bazar · Agora · Verify · KUN` + `Profile`; rebuilt `OperatorProfile.svelte` with `Identity`, `Security`, `Activity`, `Reputation & Standing`, `Preferences`, and `Labs · Operator Console` (`BETA · SIM` badges when not live; deep links preserved); wired `gateway.conclave.merkleStatus()`; cached `bzToken()` out of Svelte 5 derivations/templates.
 - **Step 52 (this commit):** Filled `src/lib/kunNumbers.ts` fallback with confirmed `28dcd2d0` values (`HARMOS-W2048-v1`, `256`-byte roots, `num_queries: 130`, `proximity_bits: 1040.0`, `fs_bits: 1081.888725`, `commit_bits: 992.0`, `challenge_bits: 1073.888725`, `hash_bits: 1024`, `end_to_end_bits: 992.0`, ceilings `526.15` / `682`, `claim_withdrawn: true`); rendered exact withdrawn-claim copy and the compact breakdown panel in `KunClaims.svelte` reading live endpoint values first with `LAST KNOWN · backend not running` fallback only when unreachable or omitted.
+
+---
+
+## Step 53–54 Verified Snapshot (2026-12-24, baseline `4599e7ac`)
+
+- **Step 53 prefix-aware OpenAPI verification (`:8002`):**
+  - `bazar`: `50/50` (`src/lib/api.ts:1403` uses `${DISPUTE_API_PREFIX}/bazar/stats/public${qs(...)}`)
+  - `agora`: `41/41`
+  - `trees`: `3/3` (`src/lib/api.ts:1430, 1433, 1435`)
+  - `proof`: `1/1`
+  - `verify`: `3/3` (`src/lib/api.ts:1451` handles `revocation-status`)
+  - `presenter`: `4/4`
+  - `ask`: `18/18` (`meta/health`, `meta/policy`, `query/{id}/evidence` present)
+  - `merkle`: `1/1` (called via `gateway.conclave.merkleStatus()`)
+  - `receipts`: `8/8` (`14` caller files)
+  - `auth`: `24/26` (unmatched: retired `/v1/auth/glyph/check`, `/v1/auth/glyph/verify`)
+  - `stamp`: `15/34` (`19` unwrapped routes queued for Step 55)
+  - `kun`: `0/0` on live `:8002` pending backend restart (`KunClaims.svelte` reads live `figure.*` once served)
+- **Raw `fetch()` audit:** `0` real raw `fetch()` calls outside `src/lib/api.ts` and `src/lib/ask.api.ts` (`CommandPalette.svelte:489` is a comment).
+- **KUN plain-language scan:** `src/routes/KunClaims.svelte` has `0` errors (`27` `inline-english` warnings). Repo total before Step 54: `210` files, `102` errors, `1,690` warnings.
+- **`PublicReceipt.svelte`:** delegates loading to `loadReceipt(receiptId)` with `verify.loading`/`verify.error`, `<ProvChip/>`, and loading/error views.
+- **Step 54 (this commit):** Generalized `SynodModule.svelte:721` footer count (`16 PANELS · 16 ENDPOINTS` → `SYNOD PANELS · MAPPED ENDPOINTS`) and synced this matrix through Step 53.

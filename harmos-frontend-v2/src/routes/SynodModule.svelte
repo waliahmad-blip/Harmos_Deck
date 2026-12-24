@@ -718,7 +718,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>16 PANELS · 16 ENDPOINTS</span><span class="m-sep">|</span><span>ML-DSA-87 RECEIPTS</span></div>
+  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>SYNOD PANELS · MAPPED ENDPOINTS</span><span class="m-sep">|</span><span>ML-DSA-87 RECEIPTS</span></div>
   {/if}
 </div>
 
