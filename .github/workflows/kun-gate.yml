@@ -28,7 +28,12 @@ defaults:
 jobs:
   kun:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 60, not 20. Measured on run 51839551656, job 160266896812: the two liboqs
+    # builds alone take 2m34s + 5m35s before any test runs, the Rust lib tests
+    # then pass in 20s, and the KUN Python suite was cut at 10m45s when the
+    # 20-minute cap hit. The suite duration is not yet measured end to end;
+    # 60 is a bound, to be tightened once it prints a full run.
+    timeout-minutes: 60
     env:
       HARMOS_PQC_PRIVATE_KEY: "abababababababababababababababababababababababababababababababab"
       HARMOS_VERIFY_CACHE_MAX_ENTRIES: "1000"
