@@ -8,6 +8,7 @@
 
 export const DOMAIN_LEAF = new TextEncoder().encode("harmos/merkle/leaf/v2-sha512\x00");
 export const DOMAIN_NODE = new TextEncoder().encode("harmos/merkle/node/v2-sha512\x00");
+export const DOMAIN_EMPTY = new TextEncoder().encode("harmos/merkle/empty/v2-sha512\x00");
 export const SIG_HEX_LEN = 9254;
 export const PK_HEX_LEN = 5184;
 
@@ -201,8 +202,9 @@ export function signatureLengthsValid(sigHex: string, pkHex: string): boolean {
 }
 
 /**
- * Re-computes the RFC 6962 path from one receipt digest up to the expected
- * root: leaves are hashed with the 0x00 prefix, internal nodes with 0x01.
+ * Re-computes the HARMOS v2 SHA-512 Merkle path from one receipt digest up
+ * to the expected root using NUL-terminated domain tags (DOMAIN_LEAF / DOMAIN_NODE;
+ * empty trees hash DOMAIN_EMPTY, never empty bytes).
  * HARMOS inclusion paths list each level's sibling hash with the running
  * digest always as the left operand.
  *

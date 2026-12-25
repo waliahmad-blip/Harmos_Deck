@@ -12,8 +12,13 @@
   let now = $state(Date.now());
   let polledAt = $state(Date.now());
   async function poll(): Promise<void> {
-    p = await loadProofSummary();
-    polledAt = Date.now();
+    try {
+      p = await loadProofSummary();
+    } catch {
+      // Keep last known provenance summary on transient network failure.
+    } finally {
+      polledAt = Date.now();
+    }
   }
   onMount(() => {
     void poll();

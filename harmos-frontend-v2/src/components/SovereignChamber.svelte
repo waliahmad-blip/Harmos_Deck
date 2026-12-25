@@ -307,7 +307,7 @@
         <span class="term-cursor" class:blink={!busy}>▮</span>
       </div>
       <button class="btn-primary ch-run" onclick={() => void run()} disabled={busy}>
-        {busy ? "DELIBERATING…" : "⚡ SUMMON REVIEW VOTE"}
+        {busy ? "DELIBERATING…" : "⚡ SUMMON CONCLAVE"}
       </button>
     </div>
 

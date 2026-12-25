@@ -23,12 +23,12 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: ".chamber-root",
     title: "SOVEREIGN CHAMBER",
-    body: "The deliberation core. Choose a scenario tile — PAY AN INVOICE, VERIFY A CONTRACT, MINT A PASSPORT, AUDIT THE LEDGER, CONTAIN A THREAT — or type a command, then SUMMON REVIEW VOTE to run the 5-agent pipeline: Worker → Red Team → Compliance → Reality Checker → Arbiter.",
+    body: "The deliberation core. Choose a scenario tile — PAY AN INVOICE, VERIFY A CONTRACT, MINT A PASSPORT, AUDIT THE LEDGER, CONTAIN A THREAT — or type a command, then SUMMON CONCLAVE to run the 5-agent pipeline: Worker → Red Team → Compliance → Reality Checker → Arbiter.",
   },
   {
     target: "[data-tour='dock']",
     title: "MODULE DOCK — ALL MODULES",
-    body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET · VERDICT · CUSTODIAN · HERALD · AGORA — plus REVIEW VOTE and the COMMAND DECK at center. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
+    body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET · VERDICT · CUSTODIAN · HERALD · AGORA — plus CONCLAVE and the COMMAND DECK at center. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
   },
   {
     target: "[data-tour='widgets']",

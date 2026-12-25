@@ -73,17 +73,17 @@
     "capacity-2304 sponge margin": {
       area: "HASH & SPONGE LAYER",
       summary: "Evaluates whether the sponge capacity leaves an acceptable security margin under quantum adversaries.",
-      blocker: "Open audit check — margin proof not yet closed in the registry.",
+      blocker: "Open audit check - margin proof not yet closed in the registry.",
     },
     "v4 query-index derivation audit": {
       area: "FIAT-SHAMIR DERIVATION",
       summary: "Audits how v4 derives query indices from the transcript to rule out correlation or grinding biases.",
-      blocker: "Open audit check — derivation audit still pending sign-off.",
+      blocker: "Open audit check - derivation audit still pending sign-off.",
     },
     "batched-layer proofs": {
       area: "COMPOSITION LAYER",
       summary: "Verifies soundness across batched folding/opening layers without losing tightness against the end-to-end bound.",
-      blocker: "Open audit check — batched-layer soundness proofs remain open.",
+      blocker: "Open audit check - batched-layer soundness proofs remain open.",
     },
   };
 
@@ -284,7 +284,7 @@
   const digestCardCopy = $derived(
     displayedDigest === KUN_LAST_KNOWN.digest || !displayedDigest
       ? KUN_DIGEST_CARD
-      : `${displayedDigest} — ${fmtBytes(displayedDigestBytes)}, classical ${fmtInt(displayedHashBits)}, quantum ${fmtBits(digestQuantumBits)}`,
+      : `${displayedDigest} - ${fmtBytes(displayedDigestBytes)}, classical ${fmtInt(displayedHashBits)}, quantum ${fmtBits(digestQuantumBits)}`,
   );
 
   const allBars = $derived.by((): BarEntry[] => [
@@ -299,7 +299,7 @@
         ? "Binding minimum term in end-to-end equation"
         : "Query-phase soundness term",
       detail: bindingTermId === "proximity"
-        ? "Binding term among proximity, Fiat-Shamir, and commit bounds — directly caps the published end-to-end figure."
+        ? "Binding term among proximity, Fiat-Shamir, and commit bounds - directly caps the published end-to-end figure."
         : "Derived across the published query count (figure.num_queries).",
       bottleneck: bindingTermId === "proximity",
     },
@@ -327,7 +327,7 @@
         ? "Binding minimum term in end-to-end equation"
         : "Commitment-layer soundness term",
       detail: bindingTermId === "commit"
-        ? "Binding term among proximity, Fiat-Shamir, and commit bounds — directly caps the published end-to-end figure."
+        ? "Binding term among proximity, Fiat-Shamir, and commit bounds - directly caps the published end-to-end figure."
         : "Merkle commitment soundness bound (hash_bits - 2*log2(QUERY_CAP)).",
       bottleneck: bindingTermId === "commit",
     },
@@ -358,7 +358,7 @@
       group: "ceilings",
       value: measuredQuantumCeiling,
       accent: "var(--alert)",
-      role: "Conservative measured ceiling — not certified",
+      role: "Conservative measured ceiling - not certified",
       detail: "Published v4 measured quantum ceiling from registry ceilings.v4_measured_quantum_ceiling_bits.",
     },
     {
@@ -379,7 +379,7 @@
       value: measuredCommitPhase,
       accent: "var(--amber)",
       role: measuredCommitPhaseField.missingField
-        ? `Not reported — missing ${measuredCommitPhaseField.missingField}`
+        ? `Not reported - missing ${measuredCommitPhaseField.missingField}`
         : "Measured commit-phase ceiling",
       detail: measuredCommitPhaseField.missingField
         ? `Missing payload field: ${measuredCommitPhaseField.missingField}. Displayed with ProvChip (sim) until the endpoint reports it.`
@@ -525,7 +525,7 @@
       copyMsg = "Copied snapshot JSON.";
       setTimeout(() => (copyMsg = ""), 1800);
     } catch {
-      copyMsg = "Clipboard blocked — select text manually.";
+      copyMsg = "Clipboard blocked - select text manually.";
     }
   }
 
@@ -580,7 +580,7 @@
       </div>
     </header>
     <div class="kun-params mono" aria-label="KUN parameters and derivation">
-      <span>figure <strong>{displayedFigureBits !== null ? displayedFigureBits.toFixed(1) : "—"}</strong></span>
+      <span>figure <strong>{displayedFigureBits !== null ? displayedFigureBits.toFixed(1) : "-"}</strong></span>
       <span>{KUN_DERIVATION}</span>
       <span>QUERY_CAP = <strong>{QUERY_CAP}</strong> (the largest query count any verifier accepts)</span>
       <span>{KUN_LANE_SUMMARY}</span>
@@ -619,7 +619,7 @@
         </div>
 
         <p class="dossier-lead">
-          Figure published: <strong>{fmtFixed1(displayedFigureBits)} bits end-to-end</strong>. Claim withdrawn: the capacity-2304 sponge margin, the v4 query-index derivation audit and the batched-layer proofs are open.
+          Figure published: <strong>{fmtFixed1(displayedFigureBits)} bits end-to-end</strong>. 512-bit quantum claim WITHDRAWN (open obligations: H1, H2a, H2b, H3); Q300 remains NOT_CERTIFIABLE / "claim withdrawn" while capacity-2304 sponge margin, v4 query-index derivation audit, and batched-layer proofs stay open.
         </p>
 
         <div class="hero-equation mono">
@@ -658,7 +658,7 @@
     {#if isStaleFallback && error}
       <div class="fallback-strip mono" role="alert">
         <span class="fb-dot" aria-hidden="true"></span>
-        <span><strong>{fallbackLabel}</strong> — {error}. Displaying snapshot commit {KUN_LAST_KNOWN.commit} ({KUN_LAST_KNOWN.landing}); click REFRESH once the gateway restarts.</span>
+        <span><strong>{fallbackLabel}</strong> - {error}. Displaying snapshot commit {KUN_LAST_KNOWN.commit} ({KUN_LAST_KNOWN.landing}); click REFRESH once the gateway restarts.</span>
       </div>
     {:else if loading}
       <div class="fallback-strip is-loading mono" role="status" aria-busy="true">
@@ -847,7 +847,7 @@
 
         {#if !isLive}
           <div class="empty-box mono">
-            {fallbackLabel} — live profile rows load once {endpointLabel} responds. Snapshot commit: {KUN_LAST_KNOWN.commit}.
+            {fallbackLabel} - live profile rows load once {endpointLabel} responds. Snapshot commit: {KUN_LAST_KNOWN.commit}.
           </div>
         {:else if filteredProfiles.length === 0}
           <div class="empty-box mono">No profiles match your filter.</div>
