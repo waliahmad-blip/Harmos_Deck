@@ -110,7 +110,26 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
-      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio hypothesis==6.170.17
+      # A (10 tests): markdown-it-py is imported by every test_advisor_render_is_clean.
+      # It is declared nowhere in pyproject.toml today. Installed here beside pytest
+      # and hypothesis, which is the pattern this file already uses, so uv.lock is
+      # not touched. Declaring it properly and relocking is a separate landing.
+      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio hypothesis==6.170.17 markdown-it-py
+      # B (25 tests): the parity tests shell out to harmos-kun-rs/target/debug/<cli>.
+      # kun-gate builds them; this job had no Rust at all. Debug on purpose: the
+      # tests assert the debug path. Same step shape as kun-gate.yml.
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the KUN differential CLIs
+        working-directory: harmos-kun-rs
+        run: cargo build --quiet --bins
+      # C (5 errors): the gateway does not start without a signed revocation bundle.
+      # test_identity_funnel.py is PARKED and is not edited: CI provides what the
+      # gateway requires, using the step seal-gate already runs.
+      - name: Generate revocation bundle
+        run: |
+          .venv/bin/python dev/ci/gen_revocation_bundle.py
+          echo "HARMOS_REVOCATION_LIST_PATH=/tmp/harmos-ci-bundle/revocation_bundle.json" >> $GITHUB_ENV
+          echo "HARMOS_REVOCATION_GENESIS_PUBKEY=$(grep -oP '(?<==).*' /tmp/harmos-ci-bundle/pqc.env)" >> $GITHUB_ENV
       # Full suite is a real gate. The phase3/phase4a files this step
       # once named are absent from the tree; naming them made pytest
       # exit 4 (usage error) rather than run the suite.
