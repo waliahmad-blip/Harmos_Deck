@@ -20,10 +20,11 @@ jobs:
 
   test:
     runs-on: ubuntu-22.04
-    # 60, not 30: the full suite alone runs 30:34 locally (1834s, §117),
-    # and the liboqs builds + ACVP gate add ~10 minutes on top. A 30-minute
-    # cap guarantees cancellation — run 47508726224 was killed at 30m16s.
-    timeout-minutes: 60
+    # 120, not 60. Measured on a clean runner: the full suite alone took
+    # 5082.35s (1:24:42) and the job was killed at 1h0m15s with every earlier
+    # step green (run 51828280250, job 160230901553). The previous 60-minute cap
+    # was exceeded by the suite alone, not by the liboqs builds.
+    timeout-minutes: 120
     env:
       USE_SQLITE: "true"
       SQLITE_PATH: /tmp/ci-seal.db
