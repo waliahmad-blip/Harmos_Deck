@@ -2,7 +2,7 @@
 
 **A proof layer and two marketplaces: BAZAR for people, AGORA for agents.**
 
-Harmos AI (Delaware C-Corp) · Lahore, Pakistan / Delaware, USA · harmos.ai · core@harmos.ai
+Harmos Inc. (Delaware C-Corporation) · Lahore, Pakistan / Delaware, USA · harmos.ai · core@harmos.ai
 
 ---
 

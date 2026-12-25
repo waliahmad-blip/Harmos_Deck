@@ -5,11 +5,11 @@ abstract: "A transparent, hash-based proof system in two layers over FP = 3*2^30
 authors:
   - family-names: Ahmad
     given-names: Wali
-    affiliation: Harmos AI
+    affiliation: Harmos Inc
     email: core@harmos.ai
   - family-names: Sabah
     given-names: Noorish
-    affiliation: Harmos AI
+    affiliation: Harmos Inc
     email: noorish@harmos.ai
 version: "2.1"
 date-released: "2026-12-25"
