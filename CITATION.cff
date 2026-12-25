@@ -16,6 +16,8 @@ date-released: "2026-12-25"
 license: other
 license-url: "https://github.com/waliahmad-blip/Harmos_Deck/blob/main/LICENSE"
 repository-code: "https://github.com/waliahmad-blip/Harmos_Deck"
+doi: "10.5281/zenodo.25637120"
+url: "https://doi.org/10.5281/zenodo.25637120"
 keywords:
   - post-quantum
   - zero-knowledge

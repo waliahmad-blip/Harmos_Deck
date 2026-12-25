@@ -8,6 +8,8 @@ Lahore, Pakistan / Delaware, USA · harmos.ai · core@harmos.ai
 
 ---
 
+**DOI:** https://doi.org/10.5281/zenodo.25637120
+
 ## The numbers
 
 | | |
@@ -17,7 +19,7 @@ Lahore, Pakistan / Delaware, USA · harmos.ai · core@harmos.ai
 | commitment digest | **HARMOS-W2304** — 44 lanes, capacity 2304, 256-byte roots |
 | quantum collision bound (BHT) | 768 bits |
 | deterministic gate | **62/62** |
-| tests, whole repository | 7,378 collected; 7,320 passed, 46 skipped, 8 xfailed, 1 deselected (documented CUDA) |
+| tests, whole repository | 7,378 collected; 7,323 passed, 46 skipped, 8 xfailed, 1 deselected (documented CUDA) |
 | tests, gating suite (KUN selection) | 210 files, 2,040 tests |
 | Rust library tests | 274+ |
 | Python / Rust parity | byte-identical |
@@ -108,6 +110,8 @@ Open, named in the open:
 8. A2: the quantum-random-oracle loss bound is assumed (L <= 28.944) or must be insured.
 
 ## Documents
+
+- Zenodo record (DOI): https://doi.org/10.5281/zenodo.25637120
 
 - `KUN-Whitepaper-Wali-Ahmad.md` (pdf/docx) — the paper
 - `KUN-EXECUTIVE-SUMMARY.md` — two pages
