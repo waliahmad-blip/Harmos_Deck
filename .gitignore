@@ -55,3 +55,15 @@ Thumbs.db
 *.bak-*
 *.orig
 *.rej
+
+# ---------------------------------------------------------------- local runtime state
+*.db-shm
+*.db-wal
+*.sqlite
+*.so
+harmos-presenter/store/
+harmos-presenter/voice/*.mp3
+harmos-presenter/voice/*.wav
+
+# ---------------------------------------------------------------- compiled binaries (build these, do not commit them)
+harmos-kun-go/kun_hash_diff
