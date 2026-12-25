@@ -67,3 +67,6 @@ harmos-presenter/voice/*.wav
 
 # ---------------------------------------------------------------- compiled binaries (build these, do not commit them)
 harmos-kun-go/kun_hash_diff
+# presenter voice transcripts (local runtime state)
+*.transcript.txt
+harmos-presenter/voice/*.txt
