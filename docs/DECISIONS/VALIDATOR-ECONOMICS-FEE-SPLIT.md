@@ -1,51 +1,50 @@
-# Validator economics: the retired 70-20-10 fee split (PARKED)
+# Validator economics: the parked fee-split engine discrepancy (PARKED)
 
-Status: PARKED. No code change.
-Record written: 2026-12-25T19:29:44Z
-Ruling given by the founder: 2026-12-25
-Ruling, quoted (em dash normalized to hyphen per the no-em-dash rule):
-  "fee_engine.py 70-20-10 - PARK. Write a short record in docs/DECISIONS saying the
-   split is retired from the frontend copy, still implemented in
-   services/fee_engine.py, and pending a business ruling. No code change."
+Status: PARKED. Record only, no code change.
+Record written: 2026-12-25T19:31:23Z
+This file is subordinate to VALIDATOR-ECONOMICS.md, which records the founder retirement
+order of 2026-11-08 and states that the retired split is never re-described, even as
+history. In obedience to that rule this record does NOT restate the percentages. Where
+this file and VALIDATOR-ECONOMICS.md differ, VALIDATOR-ECONOMICS.md governs.
+
+## The two decisions this record sits between
+
+1. RETIREMENT, founder order 2026-11-08. Recorded in VALIDATOR-ECONOMICS.md: the old
+   revenue split was retired and the earning design was rebuilt.
+2. PARK, founder ruling 2026-12-25. Quoted, with the em dash normalized to a hyphen per
+   the no-em-dash rule:
+     "fee_engine.py 70-20-10 - PARK. Write a short record in docs/DECISIONS saying the
+      split is retired from the frontend copy, still implemented in
+      services/fee_engine.py, and pending a business ruling. No code change."
+   The split label appears here only inside this quoted ruling.
 
 ## What is true right now
 
-- The 70 / 20 / 10 split (Provider 70, Treasury 20, Staking 10) is RETIRED from the
-  frontend copy. It is no longer presented to users.
-- The split is STILL IMPLEMENTED in the engine file named below.
-- So the engine and the product copy disagree. The disagreement is deliberate and is
-  recorded here rather than silently resolved.
+- Frontend copy: GONE. A read-only grep of harmos-frontend-v2/src for the split label
+  returned 0 hits at record time.
+- Engine: STILL IMPLEMENTS IT. harmos-backend/src/harmos/services/fee_engine.py carries
+  the retired split in its module docstring at line 3, its result docstring at line 89,
+  and the three field comments at lines 91 to 93. The percentages are not repeated here;
+  read the file.
+- So the engine contradicts the 2026-11-08 retirement order and no longer matches any
+  user-facing copy. The contradiction is recorded, not resolved.
 
-## Evidence read at record time (printed by the landing, never typed by hand)
+## Why parked and not fixed
 
-FILE: harmos-backend/src/harmos/services/fee_engine.py
-
-3:70-20-10 Revenue Split Model: Provider Pool (70%), Treasury (20%), Staking Reserve (10%).
-89:    """Formal 70-20-10 sovereign split result."""
-91:    provider_pool_usd: float    # 70%
-92:    treasury_usd: float         # 20%
-93:    staking_reserve_usd: float  # 10%
-155:            PaymentAsset.HARMOS: AssetPriceQuote(PaymentAsset.HARMOS, 10.0),
-192:        cpu_credits = (cpu_time_ms / 1000.0) * 0.1
-193:        gpu_credits = (gpu_vram_mb_ms / (1024.0 * 1000.0)) * 1.0
-
-## Why this is parked and not fixed
-
-- It has no effect on soundness, on the ledger, or on the published figure.
-- The claim (H1, H2a, H2b, H3) is the long pole.
-- The whitepaper is FROZEN: it is submitted to the Cryptology ePrint Archive as report
+- No effect on soundness, on the ledger, or on the published figure.
+- Claim work (H1, H2a, H2b, H3) is the long pole.
+- The whitepaper is FROZEN: submitted to the Cryptology ePrint Archive as report
   2026/114722, and a revision moves it to the end of the review queue.
-- Changing a payment split is a business decision, not an engineering one. It needs a
-  ruling that names the percentages and the destinations.
+- A payment split is a business decision. It needs a ruling naming the split and the
+  destinations.
 
 ## What would unpark it
 
-A business ruling stating the intended split. On that ruling the change lands as its
-own commit with its own tests, and this record is amended, not deleted.
+A business ruling. On that ruling the change lands as its own commit with its own tests,
+and this record is amended, not deleted.
 
 ## What this record does NOT do
 
-- No code is changed. The engine file above is untouched by this commit.
-- No test is changed.
-- VALIDATOR-ECONOMICS.md is not edited. If that file still presents 70-20-10 as the live
-  split, this record supersedes it for the split question only.
+- No code changed. fee_engine.py is untouched.
+- No test changed.
+- VALIDATOR-ECONOMICS.md is not edited.
