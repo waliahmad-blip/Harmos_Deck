@@ -1,107 +1,57 @@
-# Byte-compiled / optimized / DLL files
+# ---------------------------------------------------------------- Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-/lib/          # Python packaging lib/ at repo ROOT ONLY — never src/lib
-/lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual environments & secrets
+.venv/
 venv/
-env/
-ENV/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.db
+*.sqlite3
+
+# ---------------------------------------------------------------- Rust
+target/
+**/target/
+*.rlib
+*.rmeta
+
+# ---------------------------------------------------------------- Node / frontend
+node_modules/
+harmos-frontend-v2/node_modules/
+dist/
+build/
+.svelte-kit/
+.vite/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------- secrets and environment (never commit)
 .env
 .env.*
 !.env.example
 *.pem
 *.key
-*.pfx
-*.p12
 *.crt
-*.cer
-id_rsa*
-id_ed25519*
-secrets.json
-credentials.json
+*.p12
+*.pfx
+harmos_ci_env*.sh
+*_env.master.sh
 
-# SQLite databases & runtime persistence
-*.db
-*.sqlite
-*.sqlite3
-*.db-journal
-*.sqlite-journal
-apps/gateway/harmos.db
-
-# IDE & Editor settings
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Node / Web dependencies (if generated)
-node_modules/
-.npm
-npm-debug.log*
-
-# OS Generated
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-$RECYCLE.BIN/
-.DS_Store
-
-src.backup-*/
-.venv/
-
-# Pre-baseline git histories (renamed at Phase A, kept on disk)
-.git.pre-baseline
-
-# Runtime artifacts, archives, and stray env files
-harmos.db.*
+# ---------------------------------------------------------------- local state, logs, editor
 *.log
-*.tar.gz
-*.enc
-*.zip
-backups/phase*/
-keys/
-*.env.fix_backups/
-reports/
-.bazar-backup-*
+logs/
+tmp/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
 
-*.env
-.fix_backups/
-harmos.db-*
-# Record mutators — never committed
-harmos-backend/scripts/ledger_fix_*.py
-harmos-backend/scripts/ledger_amend_*.py
-harmos-backend/scripts/state_update_*.py
-# Draft and staging artefacts
-harmos-backend/staging/
-# Editor and agent backups
+# ---------------------------------------------------------------- local backups
+*.bak
 *.bak-*
-
-# One-off patch specifications, not source
-harmos-backend/fixes_*.json
-
-.pytest_cache/
-.ruff_cache/
-harmos-presenter/voice/
-.claude/settings.local.json
+*.orig
+*.rej
