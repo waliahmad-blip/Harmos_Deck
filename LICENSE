@@ -1,0 +1,38 @@
+Business Source License 1.1
+
+Licensor:              Harmos AI (Wali Ahmad, on behalf of Harmos AI)
+Licensed Work:         The HARMOS / KUN repository, all files in this tree
+Additional Use Grant:  None. Production use requires a negotiated commercial licence.
+Change Date:           1 January 2031
+Change License:        Apache License, Version 2.0
+
+For commercial licensing, contact core@harmos.ai.
+
+---
+
+The Business Source License 1.1 is a source-available licence. The canonical text is
+published at https://mariadb.com/bsl11/ and the text below reproduces its terms in
+substance; where this file and the canonical text differ, the canonical text governs.
+
+1. Grant and limitations. The Licensor grants you the right to copy, modify and
+   redistribute the Licensed Work, in source and object form, for any purpose that is
+   not "Production Use". "Production Use" means any use of the Licensed Work in a
+   commercial product or service, whether hosted or distributed, including any use for
+   which you receive a fee or which supports a fee-earning activity. Production Use
+   requires a separate written licence from the Licensor.
+
+2. Non-production use. Use for evaluation, research, teaching, security review,
+   verification of published claims, and non-commercial development is permitted
+   without charge, provided this licence and the copyright notices remain in place.
+
+3. Change Date. On the Change Date the Licensed Work is distributed under the Change
+   License, and this licence no longer applies.
+
+4. Change Licence. From the Change Date the Licensed Work is licensed under the Apache
+   License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+5. No trademark rights, no patent grant beyond what the Change License grants, and no
+   warranty: the Licensed Work is provided "as is", without warranty of any kind, and
+   the Licensor is not liable for any damages arising from its use.
+
+Copyright (c) 2026 Wali Ahmad and Harmos AI. All rights reserved.

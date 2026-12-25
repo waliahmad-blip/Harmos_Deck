@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, cite the paper and this repository."
+title: "KUN: A Hash-Based Post-Quantum Proof System with a Measured Soundness Ledger"
+abstract: "A transparent, hash-based proof system in two layers over FP = 3*2^30+1 and the degree-34 extension field, with a published measured soundness figure of 1040.0 bits and an explicit, recomputable ledger."
+authors:
+  - family-names: Ahmad
+    given-names: Wali
+    affiliation: Harmos AI
+    email: core@harmos.ai
+  - family-names: Sabah
+    given-names: Noorish
+    affiliation: Harmos AI
+    email: noorish@harmos.ai
+version: "2.1"
+date-released: "2026-12-25"
+license: other
+license-url: "https://github.com/waliahmad-blip/Harmos_Deck/blob/main/LICENSE"
+repository-code: "https://github.com/waliahmad-blip/Harmos_Deck"
+keywords:
+  - post-quantum
+  - zero-knowledge
+  - FRI
+  - DEEP-FRI
+  - soundness ledger
+  - hash-based proof system
