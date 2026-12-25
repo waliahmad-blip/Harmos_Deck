@@ -11,10 +11,10 @@
   "rejection_probability_bits": -480.415,
   "sample_rho_base_len": 34,
   "sample_rho_base_prefix": [
-    "0x3bd73c1c",
-    "0x734ac288",
-    "0x5d7234b8",
-    "0x910fb357"
+    "0x7b6c38a6",
+    "0x0f2ea473",
+    "0x30a95ddc",
+    "0x1849beb5"
   ],
   "scope": "width-34 exact-uniform draw added; width-11 production path untouched until the swap landing",
   "tags": {
