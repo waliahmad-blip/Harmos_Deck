@@ -461,9 +461,23 @@ def verify_configured(proof: FriProof, config) -> bool:
     return verify_legacy(proof, config=config)
 
 
-def deep_statement_commitment(evals) -> bytes:
-    """192-byte external statement commitment over base-domain evals (HARMOS-W1536)."""
+def deep_statement_commitment_base(evals) -> bytes:
+    """Base-field statement commitment over base-domain evals (legacy twin body)."""
     return _sha(DEEP_STATEMENT_PREFIX + b"".join(leaf_hash(int(v)) for v in evals))
+
+
+def deep_statement_commitment(evals) -> bytes:
+    """External statement commitment over base-domain evals.
+
+    Under the installed lifted path (kun_fl_install.ON) this is the commitment the
+    lifted prover and verifier use (fri_lifted_deep.deep_statement_commitment_ext,
+    DIGEST_BYTES long); otherwise the base-field commitment is returned.
+    """
+    from harmos.lib.kun import kun_fl_install as _inst
+    if _inst.ON:
+        from harmos.lib.kun import fri_lifted_deep as _D
+        return _D.deep_statement_commitment_ext(evals)
+    return deep_statement_commitment_base(evals)
 
 
 def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: bytes | None = None) -> FriProof:
@@ -488,8 +502,8 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
             raise ValueError(f"evaluation {v} outside field")
     if statement_root is not None:
         if len(statement_root) != DIGEST_BYTES:
-            raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
-        if deep_statement_commitment(evals) != statement_root:
+            raise ValueError(f"statement_root must be DIGEST_BYTES; got {len(statement_root)}")
+        if deep_statement_commitment_base(evals) != statement_root:
             raise ValueError("statement_root does not match deep_statement_commitment(evals)")
     m = s * n0
     coeffs = _lagrange_coeffs(evals, n0)
@@ -593,7 +607,7 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
     if statement_root is not None:
         if len(statement_root) != DIGEST_BYTES or proof.deep_statement != statement_root:
             return False
-        if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
+        if deep_statement_commitment_base(list(proof.deep_evals)) != statement_root:
             return False
     elif proof.deep_statement:
         return False
@@ -875,8 +889,8 @@ def prove_deep_legacy(evals: list[int], num_queries: int, s: int = 16, statement
             raise ValueError(f"evaluation {v} outside field")
     if statement_root is not None:
         if len(statement_root) != DIGEST_BYTES:
-            raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
-        if deep_statement_commitment(evals) != statement_root:
+            raise ValueError(f"statement_root must be DIGEST_BYTES; got {len(statement_root)}")
+        if deep_statement_commitment_base(evals) != statement_root:
             raise ValueError("statement_root does not match deep_statement_commitment(evals)")
     m = s * n0
     coeffs = _lagrange_coeffs(evals, n0)
@@ -977,7 +991,7 @@ def verify_deep_legacy(proof: FriProof, min_queries: int | None = None, statemen
     if statement_root is not None:
         if len(statement_root) != DIGEST_BYTES or proof.deep_statement != statement_root:
             return False
-        if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
+        if deep_statement_commitment_base(list(proof.deep_evals)) != statement_root:
             return False
     elif proof.deep_statement:
         return False

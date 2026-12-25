@@ -9,7 +9,7 @@ def _wrong(root: bytes) -> bytes:
 
 def test_bound_proof_verifies_only_with_statement():
     evals = F.poly_evals([1, 2, 3, 5], 16)
-    root = F.deep_statement_commitment(evals)
+    root = F.deep_statement_commitment_base(evals)
     proof = F.prove_deep(evals, 8, s=2, statement_root=root)
     assert proof.deep_statement == root
     assert F.verify_deep(proof, statement_root=root)
@@ -19,7 +19,7 @@ def test_bound_proof_verifies_only_with_statement():
 
 def test_prover_rejects_lying_statement_root():
     evals = F.poly_evals([1, 2, 3, 5], 16)
-    root = F.deep_statement_commitment(evals)
+    root = F.deep_statement_commitment_base(evals)
     with pytest.raises(ValueError):
         F.prove_deep(evals, 8, s=2, statement_root=_wrong(root))
 
@@ -29,7 +29,7 @@ def test_legacy_unbound_proof_still_verifies_without_statement():
     proof = F.prove_deep(evals, 8, s=2)
     assert proof.deep_statement == b""
     assert F.verify_deep(proof)
-    assert F.verify_deep(proof, statement_root=F.deep_statement_commitment(evals)) is False
+    assert F.verify_deep(proof, statement_root=F.deep_statement_commitment_base(evals)) is False
 
 
 # --- KUN-FL L2b-2: pin this file to the BASE-FIELD legacy entry points ---

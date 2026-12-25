@@ -72,7 +72,7 @@ def test_query_indices_transcript_bound():
     n0, s = 64, 16
     m = s * n0
     evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
-    stmt = F.deep_statement_commitment(evals)
+    stmt = F.deep_statement_commitment_base(evals)
     pr = F.prove_deep(evals, 8, s=s, statement_root=stmt)
     assert F.verify_deep(pr, min_queries=8, statement_root=stmt) is True
 
@@ -134,7 +134,7 @@ def test_query_count_enforced_by_complete_verifier():
     rnd = random.Random(3)
     n0, s = 64, 16
     evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
-    stmt = F.deep_statement_commitment(evals)
+    stmt = F.deep_statement_commitment_base(evals)
     pr8 = F.prove_deep(evals, 8, s=s, statement_root=stmt)
     assert F.verify_deep(pr8, min_queries=8, statement_root=stmt) is True
     assert F.verify_deep(pr8, min_queries=9, statement_root=stmt) is False
@@ -199,7 +199,7 @@ def test_degree_bounds_match_actual_polynomials():
     evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
     coeffs = F._lagrange_coeffs(evals, n0)
     assert len(coeffs) <= n0
-    stmt = F.deep_statement_commitment(evals)
+    stmt = F.deep_statement_commitment_base(evals)
     pr = F.prove_deep(evals, 8, s=s, statement_root=stmt)
     assert F.verify_deep(pr, min_queries=8, statement_root=stmt) is True
     ev2 = evals[:-1] + [(evals[-1] + 1) % F.FP]

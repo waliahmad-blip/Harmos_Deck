@@ -54,7 +54,7 @@ def _leaf(v) -> bytes:
 
 
 def deep_statement_commitment_ext(evals) -> bytes:
-    """192-byte external statement commitment over the base-domain evals (v5)."""
+    """External statement commitment over the base-domain evals (lifted, DIGEST_BYTES long)."""
     return _hash_digest(
         DEEP_STATEMENT_PREFIX + b"".join(_leaf(int(v)) for v in evals),
         DIGEST_DOMAIN,

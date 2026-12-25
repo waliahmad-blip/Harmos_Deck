@@ -421,3 +421,65 @@ the capacity-2048 sponge (HARMOS-W1536 has ZERO quantum margin), the v4
 query-index derivation audit, and the batched-layer proofs (1.5 transcript-order
 argument, Link-3 delta, Lever A, recursion gating) are open.
 <!-- I300-FIGURE-CORRECTION-LIFT-END -->
+
+<!-- I300-FIGURE-CORRECTION-W2048-LADDER-BEGIN -->
+## CORRECTION 6 - the ladder: q 51 -> 95, figure 736.0 bits
+
+L6 (`174caf84`): `num_queries` 51 -> 95. eps_prox = 8q = 760; the commitment term
+binds at 736 (W1536, hash_bits 768 - 32).
+
+    q = 95    eps_prox 760.00 | eps_FS 1081.889 | eps_commit 736.00 -> 736.00 (eps_commit)
+
+Note the tie: at q = 92 proximity and commitment both equal 736, and the union bound
+gives 735.0, not 736. q = 95 avoids it.
+
+<!-- I300-FIGURE-CORRECTION-W2048-LADDER-END -->
+
+<!-- I300-FIGURE-CORRECTION-W2048-DIGEST-BEGIN -->
+## CORRECTION 7 - the digest is HARMOS-W2048: figure 760.0 bits
+
+S1..S2c (`d555ea97` W2048 primitive, `a7e5fa82` Rust mirror, `23f1473c` indirection,
+`a1ee5e3b` the flip, `85b227e1` the accounting): capacity 2048, hash_bits 1024,
+roots 192 -> 256 bytes. eps_commit 736 -> 992; proximity 760 binds again.
+
+    q = 95    eps_prox 760.00 | eps_FS 1081.889 | eps_commit 992.00 -> 760.00 (eps_prox)
+
+<!-- I300-FIGURE-CORRECTION-W2048-DIGEST-END -->
+
+<!-- I300-FIGURE-CORRECTION-L7-992-BEGIN -->
+## CORRECTION 8 - L7: q 95 -> 130, figure 992.0 bits
+
+L7 (`28dcd2d0`): `num_queries` 130. eps_prox = 1040; the commitment term (992) binds.
+
+    q = 130   eps_prox 1040.00 | eps_FS 1081.889 | eps_commit 992.00 -> 992.00 (eps_commit)
+
+<!-- I300-FIGURE-CORRECTION-L7-992-END -->
+
+<!-- I300-FIGURE-CORRECTION-A1-CAP-BEGIN -->
+## CORRECTION 9 - the query cap: the 32-bit term is derived, figure 1000.0 bits
+
+A1 (`7d1a54ab`): no shipped verifier bounded q from above; every entry point enforced a
+floor and took q from the proof. `QUERY_CAP = 4096` is now enforced in three Python and
+three Rust verifiers, so the commitment term is `hash_bits - 2*log2(4096) = 1024 - 24`.
+
+    q = 130   eps_prox 1040.00 | eps_FS 1081.889 | eps_commit 1000.00 -> 1000.00 (eps_commit)
+
+<!-- I300-FIGURE-CORRECTION-A1-CAP-END -->
+
+<!-- I300-FIGURE-CORRECTION-W2304-BEGIN -->
+## CORRECTION 10 - the sponge is HARMOS-W2304: figure 1040.0 bits
+
+The wider sponge (`1fdd2068` primitive, `c8880cee` Rust mirror, `4cba99e9` the flip):
+44 lanes (the quarter rounds act on groups of four), capacity 2304, hash_bits 1152,
+rotation by 13 (order 44), measured avalanche 50.8 %, quantum collision 768 (BHT).
+eps_commit 1128; proximity 1040 binds again; the batched layer is FS-bound at 1081.889.
+
+    q = 130   eps_prox 1040.00 | eps_FS 1081.889 | eps_commit 1128.00 -> 1040.00 (eps_prox)
+
+The 1024-classical line for a 512-bit quantum claim is crossed by 16 bits. Gate 62/62
+(D16d W2304, D27 distinct query sampling); 2 040 tests. The 512-bit claim is stated with
+its hypotheses (H1 quantum accounting, H2a transcript order, H2b index derivation - closed
+in code - and H3 proximity gap) in the whitepaper; the figure is a measurement, not a
+theorem.
+
+<!-- I300-FIGURE-CORRECTION-W2304-END -->

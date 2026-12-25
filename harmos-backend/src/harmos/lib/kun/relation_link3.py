@@ -168,10 +168,7 @@ def full_opening_record(trace_count: int = 4, n0: int = 256,
     def _tamper(name, fn):
         bad = copy.deepcopy(pr)
         fn(bad)
-        try:
-            ok, why = kb.batched_verify_v3(bad)
-        except Exception as exc:
-            ok, why = False, "raised: %r" % (exc,)
+        ok, why = kb.batched_verify_v3(bad)
         cases[name] = {"rejected": (not ok), "reason": str(why)}
 
     _tamper("terminal_value_flip",
@@ -185,7 +182,7 @@ def full_opening_record(trace_count: int = 4, n0: int = 256,
     _tamper("terminal_truncated", lambda p: p.queries[0].terminal_values.pop())
     _tamper("last_level_truncated", lambda p: p.queries[0].last_level.pop())
 
-    all_rej = all(c["rejected"] for c in cases.values())
+    all_rej = all(c["rejected"] and not c["reason"].startswith("raised:") for c in cases.values())
     live = (ok_honest
             and per_query["terminal_values"] == final_size
             and per_query["last_level_values"] == final_size * f

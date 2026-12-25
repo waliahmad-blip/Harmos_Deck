@@ -64,7 +64,7 @@ chk("A8 batched last_level root check",
 chk("A9 batched full tail fold check",
     "_fold(qp.last_level, alpha_last, f) != qp.terminal_values" in bat_src)
 chk("A10 deep statement binding present",
-    "deep_statement_commitment(list(proof.deep_evals)) != statement_root" in fri_src)
+    "deep_statement_commitment_base(list(proof.deep_evals)) != statement_root" in fri_src)
 chk("A11 deep S14 folded constancy present",
     "any(v != proof.folded_values[0] for v in proof.folded_values)" in fri_src)
 

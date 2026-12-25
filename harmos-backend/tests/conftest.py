@@ -43,7 +43,7 @@ def g3_bundle(g3_genesis: PQCSigner) -> dict[str, RevocationList]:
     return {
         plane: RevocationList.issue(
             g3_genesis, key_class=key_class, plane=plane, sequence=1,
-            issued_at=now, expires_at=now + 3600, entries=[])
+            issued_at=now, expires_at=now + 6 * 3600, entries=[])
         for plane in sorted(REQUIRED_PLANES)
     }
 
