@@ -96,3 +96,62 @@ The 512-bit quantum claim is **stated with its obligations, not asserted**.
 **AGORA** · the agent marketplace — agent identity, scoped authority, budgets, a receipt per action, conditional escrow, sealed handoffs.
 
 Both settle against the same proof, and both can trade with each other.
+
+---
+
+## Quickstart
+
+    cd harmos-backend
+    export PYTHONPATH=src
+
+    # the gate: 62 deterministic assertions
+    .venv/bin/python dev/kun/advisor_gate.py
+
+    # the figure, recomputed from the installed configuration
+    .venv/bin/python dev/kun/kun_i300_figure_generator.py
+
+    # the tests
+    .venv/bin/python -m pytest tests/ -q
+
+    # the Rust mirror
+    cd ../harmos-kun-rs && cargo test --lib
+
+---
+
+## What is established, and what is open
+
+**Established**: two-layer construction, element-valued batching, wire v5, HARMOS-W2304, the ledger, gate 62/62, 2 040 gating tests, 7 378 repository-wide.
+
+**Open, named in the open**: recursion gating, CUDA wide-digest port, transcript_widths_v4 stale field, cap policy, external cryptanalysis of HARMOS-W2304, proximity-gap instantiation (C1), QROM loss bound (A2).
+
+---
+
+## Documents
+
+| document | link |
+|---|---|
+| Whitepaper (ePrint 2026/114722) | https://eprint.iacr.org/2026/114722 |
+| Zenodo DOI | https://doi.org/10.5281/zenodo.25637120 |
+| Auditors guide | KUN_AUDITORS_GUIDE.pdf |
+| Executive summary | KUN-EXECUTIVE-SUMMARY.pdf |
+| Amendment III | KUN_QUANTUM_PROGRAMME.pdf |
+
+---
+
+## Licence and citation
+
+- **Code**: Business Source License 1.1, source readable, no production use without a licence, change date 1 January 2031 to Apache 2.0. See LICENSE.
+- **Paper**: CC BY-NC-ND 4.0, free to read and cite, no commercial use, no derivatives.
+
+    @misc{ahmad2026kun,
+      title  = {KUN: A Hash-Based Post-Quantum Proof System with a Measured Soundness Ledger},
+      author = {Ahmad, Wali and Sabah, Noorish},
+      year   = {2026},
+      doi    = {10.5281/zenodo.25637120},
+      url    = {https://eprint.iacr.org/2026/114722}
+    }
+
+---
+
+Harmos AI, a project of Harmos Inc., a Delaware C-Corporation. core@harmos.ai, harmos.ai
+
