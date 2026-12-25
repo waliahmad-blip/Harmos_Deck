@@ -41,7 +41,7 @@
 | commitment digest | **HARMOS-W2304** · 44 lanes · capacity 2304 · 256-byte roots |
 | quantum collision bound (BHT) | **768 bits** |
 | deterministic gate | **62/62** |
-| tests, whole repository | **7 378 collected** · 7 323 passed · 46 skipped · 8 xfailed · 1 deselected |
+| tests, whole repository | **7 378 collected** · **7 044 passed** · 326 skipped · 8 xfailed · 0 failed (clean GitHub runner, CI run 51839551593) |
 | tests, gating suite (KUN selection) | 210 files · **2 040 tests** |
 | Rust library tests | 274+ |
 | Python / Rust parity | **byte-identical** |
