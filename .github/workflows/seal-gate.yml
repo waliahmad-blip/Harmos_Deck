@@ -20,11 +20,13 @@ jobs:
 
   test:
     runs-on: ubuntu-22.04
-    # 120, not 60. Measured on a clean runner: the full suite alone took
-    # 5082.35s (1:24:42) and the job was killed at 1h0m15s with every earlier
-    # step green (run 51828280250, job 160230901553). The previous 60-minute cap
-    # was exceeded by the suite alone, not by the liboqs builds.
-    timeout-minutes: 120
+    # 180. Run 51839551619, job 160266896574: cancelled at the 120-minute cap with
+    # Full suite still running; every step before it was green. Job 160266896941 in
+    # ci.yml measured the same suite at 5082s (1:24:42). This job additionally builds
+    # liboqs 0.13 and 0.16, runs the seal-rs tests and the ACVP gate first.
+    # Three cap raises in a row (20 -> 60 -> 120 -> 180) is a smell: the real fix is
+    # to split Full suite across two jobs so no job sits near the ceiling.
+    timeout-minutes: 180
     env:
       USE_SQLITE: "true"
       SQLITE_PATH: /tmp/ci-seal.db
