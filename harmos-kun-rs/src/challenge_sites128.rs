@@ -51,3 +51,20 @@ mod tests {
         assert_eq!(&v[..8], &[134397699, 1043770482, 297844692, 295822411, 1977660624, 480800626, 360923082, 1982756844][..]);
     }
 }
+
+/// alpha as an element (128 coefficients), domain kun2000/alpha
+pub fn alpha_elem(chain_root: &[u8], k: u32) -> [u64; 128] {
+    let kb = k.to_be_bytes();
+    let v = draw(b"kun2000/alpha", &[chain_root, &kb]);
+    let mut e = [0u64; 128];
+    e.copy_from_slice(&v[..128]);
+    e
+}
+
+/// rho_base as an element
+pub fn rho_base_elem(root0: &[u8]) -> [u64; 128] {
+    let v = draw(b"kun2000/rho", &[root0]);
+    let mut e = [0u64; 128];
+    e.copy_from_slice(&v[..128]);
+    e
+}

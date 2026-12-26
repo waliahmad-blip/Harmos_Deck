@@ -14,6 +14,10 @@ pub fn one() -> Elem {
     o
 }
 
+pub fn is_zero(a: &Elem) -> bool {
+    a.iter().all(|v| *v == 0)
+}
+
 pub fn add(a: &Elem, b: &Elem) -> Elem {
     let mut o = [0u64; DEG];
     for i in 0..DEG {
@@ -30,11 +34,28 @@ pub fn neg(a: &Elem) -> Elem {
     o
 }
 
+pub fn sub(a: &Elem, b: &Elem) -> Elem {
+    add(a, &neg(b))
+}
+
+pub fn scalar(c: u64, a: &Elem) -> Elem {
+    let c = c % FP;
+    let mut o = [0u64; DEG];
+    for i in 0..DEG {
+        o[i] = (((c as u128 * a[i] as u128) % FP as u128) as u64);
+    }
+    o
+}
+
 pub fn mul(a: &Elem, b: &Elem) -> Elem {
     let mut r = [0i128; 2 * DEG - 1];
     for i in 0..DEG {
-        if a[i] == 0 { continue; }
-        for j in 0..DEG { r[i + j] += (a[i] as i128) * (b[j] as i128); }
+        if a[i] == 0 {
+            continue;
+        }
+        for j in 0..DEG {
+            r[i + j] += (a[i] as i128) * (b[j] as i128);
+        }
     }
     for k in (DEG..(2 * DEG - 1)).rev() {
         let c = r[k].rem_euclid(FP as i128);
@@ -44,58 +65,37 @@ pub fn mul(a: &Elem, b: &Elem) -> Elem {
         }
     }
     let mut o = [0u64; DEG];
-    for i in 0..DEG { o[i] = r[i].rem_euclid(FP as i128) as u64; }
+    for i in 0..DEG {
+        o[i] = r[i].rem_euclid(FP as i128) as u64;
+    }
     o
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn inv_roundtrip() {
-        let mut a = [0u64; DEG];
-        a[0] = 3;
-        for i in 1..DEG { a[i] = 7; }
-        let inv_a = inv(&a);
-        assert_eq!(mul(&a, &inv_a), one());
-    }
-
-    #[test]
-    fn reduction_x128_is_minus_c1_x_minus_c0() {
-        let mut x = [0u64; DEG];
-        x[1] = 1;
-        let mut acc = one();
-        for _ in 0..DEG { acc = mul(&acc, &x); }
-        let mut expect = [0u64; DEG];
-        expect[0] = FP - MOD_C0 as u64;
-        expect[1] = FP - MOD_C1 as u64;
-        assert_eq!(acc, expect);
-    }
-
-    #[test]
-    fn one_times_one_is_one() {
-        let mut one = [0u64; DEG]; one[0] = 1;
-        assert_eq!(mul(&one, &one), one);
-    }
 }
 
 fn pow_mod(mut b: u64, mut e: u64, m: u64) -> u64 {
     let mut r: u64 = 1;
     b %= m;
     while e > 0 {
-        if e & 1 == 1 { r = ((r as u128 * b as u128) % m as u128) as u64; }
+        if e & 1 == 1 {
+            r = ((r as u128 * b as u128) % m as u128) as u64;
+        }
         b = ((b as u128 * b as u128) % m as u128) as u64;
         e >>= 1;
     }
     r
 }
 
-fn trim(v: &mut Vec<u64>) { while v.last() == Some(&0) { v.pop(); } }
+fn trim(v: &mut Vec<u64>) {
+    while v.last() == Some(&0) {
+        v.pop();
+    }
+}
 
 fn pmul(a: &[u64], b: &[u64]) -> Vec<u64> {
     let mut r = vec![0u64; a.len() + b.len()];
     for (i, ai) in a.iter().enumerate() {
-        if *ai == 0 { continue; }
+        if *ai == 0 {
+            continue;
+        }
         for (j, bj) in b.iter().enumerate() {
             r[i + j] = (r[i + j] + ((*ai as u128 * *bj as u128) % FP as u128) as u64) % FP;
         }
@@ -136,6 +136,16 @@ fn pdivmod(a: &[u64], b: &[u64]) -> (Vec<u64>, Vec<u64>) {
     (q, r)
 }
 
+/// The modulus as a polynomial: DEG + 1 coefficients (a degree-DEG polynomial needs
+/// DEG + 1 of them - a [u64; DEG] array is one degree short and silently becomes x^127).
+pub const MOD: [u64; DEG + 1] = {
+    let mut m = [0u64; DEG + 1];
+    m[0] = 241093507;
+    m[1] = 1630978588;
+    m[DEG] = 1;
+    m
+};
+
 pub fn inv(a: &Elem) -> Elem {
     let mut old_r: Vec<u64> = a.to_vec();
     trim(&mut old_r);
@@ -160,15 +170,67 @@ pub fn inv(a: &Elem) -> Elem {
     o
 }
 
-/// The modulus as a polynomial: DEG + 1 coefficients (a degree-DEG polynomial needs
-/// DEG + 1 of them - a [u64; DEG] array is one degree short and silently becomes x^127).
-pub const MOD: [u64; DEG + 1] = {
-    let mut m = [0u64; DEG + 1];
-    m[0] = 241093507;
-    m[1] = 1630978588;
-    m[DEG] = 1;
-    m
-};
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    fn dense(v: u64) -> Elem {
+        let mut a = [0u64; DEG];
+        for i in 0..DEG {
+            a[i] = (v + i as u64) % FP;
+        }
+        a
+    }
 
+    #[test]
+    fn one_times_one_is_one() {
+        assert_eq!(mul(&one(), &one()), one());
+    }
 
+    #[test]
+    fn add_neg_roundtrip() {
+        let a = dense(3);
+        assert_eq!(add(&a, &neg(&a)), ZERO);
+    }
+
+    #[test]
+    fn inv_roundtrip() {
+        let a = dense(3);
+        assert_eq!(mul(&a, &inv(&a)), one());
+    }
+
+    #[test]
+    fn inv_of_x_is_at_index_127() {
+        let mut x = [0u64; DEG];
+        x[1] = 1;
+        let xi = inv(&x);
+        let nz: Vec<usize> = xi.iter().enumerate().filter(|(_, v)| **v != 0).map(|(i, _)| i).collect();
+        assert_eq!(nz, vec![0, 127]);
+    }
+
+    #[test]
+    fn distributive_law() {
+        let (a, b, c) = (dense(3), dense(11), dense(29));
+        assert_eq!(mul(&a, &add(&b, &c)), add(&mul(&a, &b), &mul(&a, &c)));
+    }
+
+    #[test]
+    fn scalar_agrees_with_repeated_add() {
+        let a = dense(7);
+        assert_eq!(scalar(3, &a), add(&add(&a, &a), &a));
+    }
+
+    #[test]
+    fn reduction_x128_is_minus_c1_x_minus_c0() {
+        let mut x = [0u64; DEG];
+        x[1] = 1;
+        let mut acc = one();
+        for _ in 0..DEG {
+            acc = mul(&acc, &x);
+        }
+        let mut expect = [0u64; DEG];
+        expect[0] = FP - MOD_C0 as u64;
+        expect[1] = FP - MOD_C1 as u64;
+        assert_eq!(acc, expect);
+    }
+}

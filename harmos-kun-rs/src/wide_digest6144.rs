@@ -3,6 +3,7 @@ pub const LANES: usize = 104;
 pub const RATE_LANES: usize = 8;
 pub const RATE_BYTES: usize = 64;
 pub const OUT_BYTES: usize = 768;
+pub const CAPACITY_BITS: usize = LANES * 64 - RATE_LANES * 64;   // 6144, computed not typed
 pub const ROUNDS: usize = 12;
 pub const LANE_SHIFT: usize = 11;
 const MASK: u64 = u64::MAX;
