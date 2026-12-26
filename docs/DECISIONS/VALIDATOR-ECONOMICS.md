@@ -115,7 +115,7 @@ conclave seals acts; the receipt loop carries all of it.
 | C9 enforcement | a replica's cosign or claim attempt fails |
 | payout math | payout ≤ realized pool balance, always; zero revenue → zero payout |
 | tawātur check | the founder's constants satisfy k > log(V/C)/log(1/p) and honest-out-earns-collusion |
-| retired-split absence | repo-wide grep returns only retirement notes KNOWN EXCEPTION: the parked engine services/fee_engine.py still names the retired split; recorded in docs/DECISIONS/VALIDATOR-ECONOMICS-FEE-SPLIT.md |
+| retired-split absence | repo-wide grep returns only retirement notes. KNOWN EXCEPTION: the parked engine services/fee_engine.py still names the retired split; recorded in docs/DECISIONS/VALIDATOR-ECONOMICS-FEE-SPLIT.md |
 
 ## 9 · Where this lives
 
