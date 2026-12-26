@@ -157,7 +157,7 @@ chk("D8 KUN-Q300-EXP claim WITHDRAWN on the PROOFS (numeric shortfall closed); v
     and _blk is not None
     and pr.V4_MEASURED_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
     and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 1052.3) < 0.01
-    and pr.V4_DIGEST_QUANTUM_BITS == 768.0,
+    and abs(pr.V4_DIGEST_QUANTUM_BITS - 2048.0 / 3.0) < 0.01,   # 2026-12-27: output 2048 caps it
     "withdrawn=%s entries=%d blocker=%s measured_ceiling=%s"
     % (pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
        len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
@@ -218,9 +218,9 @@ chk("D13 512-bit QUANTUM (T=1024): d=34 minimal over FP, exactly expressible, di
        _cand["digest_requirement"]["gap_bits"]))
 
 _ef34_rec = json.loads((BACKEND / "dev" / "kun" / "ext_field34_record.json").read_text(encoding="utf-8"))
-chk("D14 ext_field34: axioms hold, x^34 + x + 2, order = 34*log2(FP)",
+chk("D14 ext_field34: axioms hold, x^34 + x + 106, order = 34*log2(FP)",
     _ef34.DEG == 34 and len(_ef34.MOD) == 35
-    and _ef34.MOD[0] == 2 and _ef34.MOD[1] == 1 and _ef34.MOD[34] == 1
+    and _ef34.MOD[0] == 106 and _ef34.MOD[1] == 1 and _ef34.MOD[34] == 1   # irreducible modulus, 2026-12-27
     and _ef34_rec["all_axioms_hold"] is True
     and abs(_ef34_rec["log2_order"] - 34 * math.log2(3221225473)) < 0.01
     and _ef34.FP == 3221225473,
@@ -474,6 +474,33 @@ for dlt in (0.05, 0.1, 0.2):
             rej += 1
     p = rej / 4000
     chk("C1 paired support delta=%.2f reject~delta" % dlt, abs(p - dlt) < 0.03, "%.4f" % p)
+
+# ---- KUN-2000 profile (floor 2000 quantum bits) ----
+try:
+    from harmos.lib.kun import profile_kun2000 as _p2k
+    from harmos.lib.kun import wide_digest6144 as _w6144
+    from harmos.lib.kun import ext_field128 as _e128
+    import importlib.util as _ilu, json as _json
+    _disk = _json.loads((BACKEND / "dev" / "kun" / "kun2000_profile_record.json").read_text())
+    chk("K1 KUN-2000 record on disk equals the module", _disk == _p2k.record(), "record match")
+    _t = _p2k.ledger_terms()
+    chk("K2 KUN-2000 quantum floor met", _t["quantum"] >= 2000, "quantum=%.1f" % _t["quantum"])
+    _spec = _ilu.spec_from_file_location("field_irreducibility", BACKEND / "dev" / "kun" / "field_irreducibility.py")
+    _fi = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_fi)
+    _cert = _fi.rabin_certificate(list(_e128.MOD), _e128.FP)
+    chk("K3 KUN-2000 modulus irreducible (computed live)", _cert["irreducible"], "frobenius=%s" % _cert["frobenius_x_pow_pn_equals_x"])
+    chk("K4 KUN-2000 sponge shape", (_w6144.LANES == 104 and _w6144.CAPACITY_BITS == 6144 and _w6144.OUT_BYTES == 768 and _w6144._perm_order() == 104 and _w6144.LANE_SHIFT == 11), "lanes=104 cap=6144 sqz=12 order=104")
+    _legacy = {b"kun/fri/deep/v4", b"HARMOS-FRI-LEAF\x00", b"HARMOS-FRI-NODE\x00"}
+    _mine = {_p2k.DEEP_DOMAIN, _p2k.LEAF_PREFIX, _p2k.NODE_PREFIX}
+    chk("K5 KUN-2000 domain tags disjoint from legacy", _mine.isdisjoint(_legacy), "disjoint")
+except Exception as _exc:
+    for _n in ("K1 KUN-2000 record on disk equals the module",
+               "K2 KUN-2000 quantum floor met",
+               "K3 KUN-2000 modulus irreducible (computed live)",
+               "K4 KUN-2000 sponge shape",
+               "K5 KUN-2000 domain tags disjoint from legacy"):
+        chk(_n, False, str(_exc))
+
 
 npass = sum(1 for _, ok in res if ok)
 print()
