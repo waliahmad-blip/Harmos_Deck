@@ -70,7 +70,7 @@ Q300_QUANTUM_TARGET_BITS = 300
 
 V4_COMMIT_PHASE_CEILING_BITS = 1052.30   # F_{FP^34}, S43
 V4_DIGEST_QUANTUM_BITS = 768.0            # HARMOS-W2304: 2304/3 (BHT); was 682.0 with W2048, 512.0 with W1536
-V4_QUANTUM_CEILING_BITS = 526.15          # min(1052.30/2, 682) = the commit-phase cap; was 512.0 (capped by W1536)
+V4_QUANTUM_CEILING_BITS = 526.15          # min(1052.30/2, V4_DIGEST_QUANTUM_BITS); the digest term does not bind (768.0 under HARMOS-W2304, was 682.0 under W2048)
 # ASSUMED-FIELD numbers above are reachable only after KUN-FL. The MEASURED
 # field is |F| = FP, where the commit-phase term 3*|L^(0)|/|F| is 2^-10.0.
 V4_MEASURED_COMMIT_PHASE_BITS = 1052.3  # KUN-FL L5: measured on the INSTALLED alphabet; 10.0 at |F| = FP, plus 33*log2(FP)
