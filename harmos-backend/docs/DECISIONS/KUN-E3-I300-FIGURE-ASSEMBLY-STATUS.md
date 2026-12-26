@@ -483,3 +483,22 @@ in code - and H3 proximity gap) in the whitepaper; the figure is a measurement, 
 theorem.
 
 <!-- I300-FIGURE-CORRECTION-W2304-END -->
+<!-- I300-OBLIGATION-STATUS-2026-12-26-BEGIN -->
+## Status of the obligations named in CORRECTION 5 (2026-12-26)
+
+CORRECTION 5 named three open items beside the batched-layer proofs. Their status now:
+
+  - **Lever A: CLOSED.** The lever was "flip the DEEP digest from R4 to a wide digest".
+    The deep digest left R4 at `a1ee5e3b` (HARMOS-W2048) and is HARMOS-W2304 since
+    `4cba99e9` (256-byte roots); the deep-layer sha in fri.py resolves through
+    kun_digest.hash_digest, the live digest.
+  - **recursion gating: CLOSED as a gate.** `3b7badea` makes
+    batched_r1cs.witness_from_query refuse lifted F_{p^34} elements with a named error:
+    the witness layout holds 11 coefficients per value, the lifted element is 34.
+    Widening the layout from 11 to 34 is the remaining open piece.
+  - **Link-3 delta: OPEN.** relation_link3_record.json records
+    delta_conclusion_delivered = False: the level-wide proximity conclusion needs the
+    full-opening batched profile.
+
+The figure is unchanged by this note: 1040.0 bits, gate 62/62.
+<!-- I300-OBLIGATION-STATUS-2026-12-26-END -->
