@@ -397,6 +397,7 @@ pub mod wide_digest6144;
 pub mod ext_field34;
 pub mod ext_field128;
 pub mod challenge_sites_ext34;
+pub mod challenge_sites128;
 pub mod batched_v4;
 pub mod batched_v4_lifted;
 pub mod fri_ext;
