@@ -5,7 +5,7 @@ import pathlib
 from harmos.lib.kun import batched_v4 as V
 from harmos.lib.kun import challenge_sites as CS
 from harmos.lib.kun import ext_field34 as E
-from harmos.lib.kun.wide_digest1536 import OUT_BYTES
+from harmos.lib.kun.wide_digest2304 import OUT_BYTES
 
 JSON_PATH = pathlib.Path(__file__).resolve().parents[1] / "dev" / "kun" / "transcript_order.json"
 
@@ -26,8 +26,8 @@ def test_v4_field_and_digest_match_code():
     v4 = _v4()
     assert v4["field"]["fp"] == E.FP == 3221225473
     assert v4["field"]["degree"] == E.DEG == 34
-    assert v4["digest"]["root_bytes"] == OUT_BYTES == 192
-    assert v4["digest"]["capacity_bits"] == 1536
+    assert v4["digest"]["root_bytes"] == OUT_BYTES == 256
+    assert v4["digest"]["capacity_bits"] == 2304
 
 
 def test_v4_wire_magic_matches_batched_v4():
