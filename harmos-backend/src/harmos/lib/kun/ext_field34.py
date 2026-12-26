@@ -5,14 +5,14 @@ and does not rest on KoalaBear, Poseidon2 or a cited FRI theorem. This module is
 plain polynomial arithmetic over the Harmos field FP with the certified
 irreducible polynomial
 
-    f(x) = x^34 + x + 2
+    f(x) = x^34 + x + 106
 
 Frobenius certificate (dev/kun/k6_q512_field_candidate.json):
     x^(p^34) == x mod f
     gcd(x^(p^17) - x, f) = 1   (q = 2)
     gcd(x^(p^2)  - x, f) = 1   (q = 17)
 
-Elements are 34-tuples of ints in [0, FP). Reduction: x^34 = -(x + 2).
+Elements are 34-tuples of ints in [0, FP). Reduction: x^34 = -(x + 106).
 API mirrors ext_field11 (ZERO, ONE, add, sub, neg, mul, inv, DEG, MOD).
 """
 from __future__ import annotations
@@ -21,7 +21,8 @@ import math
 
 FP = 3221225473
 DEG = 34
-MOD = (2, 1) + (0,) * (DEG - 2) + (1,)
+MOD = (106, 1) + (0,) * (DEG - 2) + (1,)
+assert all(m == 0 for m in MOD[2:DEG]), "fast reduction assumes a trinomial modulus"
 ZERO = (0,) * DEG
 ONE = (1,) + (0,) * (DEG - 1)
 
@@ -104,11 +105,12 @@ def mul(a, b):
         if ai:
             for j in range(DEG):
                 r[i + j] += ai * b[j]
+    c0, c1 = MOD[0], MOD[1]
     for k in range(2 * DEG - 2, DEG - 1, -1):
         c = r[k] % FP
         if c:
-            r[k - DEG + 1] -= c
-            r[k - DEG] -= 2 * c
+            r[k - DEG + 1] -= c1 * c
+            r[k - DEG] -= c0 * c
     return tuple(x % FP for x in r[:DEG])
 
 
