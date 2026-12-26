@@ -188,7 +188,7 @@ jobs:
         run: |
           FILES=$(.venv/bin/python dev/ci/shard.py ${{ matrix.shard }} 4)
           echo "shard ${{ matrix.shard }}: $(echo "$FILES" | wc -w) test files"
-          .venv/bin/python -m pytest -q -p no:warnings --tb=short $FILES
+          .venv/bin/python -m pytest -q -p no:warnings --tb=short --durations=50 $FILES
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
