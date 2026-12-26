@@ -190,3 +190,37 @@ mod tests {
         assert!(!verify(&pr));
     }
 }
+
+#[cfg(test)]
+mod bench {
+    use super::*;
+    #[test]
+    fn bench_q501() {
+        let vals: Vec<E::Elem> = (0..N0)
+            .map(|i| {
+                let mut e = [0u64; E::DEG];
+                e[0] = (i + 1) as u64;
+                for j in 1..E::DEG { e[j] = (i % 7) as u64; }
+                e
+            })
+            .collect();
+        let t0 = std::time::Instant::now();
+        let pr = prove(vals);
+        let tp = t0.elapsed();
+        let t1 = std::time::Instant::now();
+        let ok = verify(&pr);
+        let tv = t1.elapsed();
+        let mut elem_bytes: usize = 0;
+        let mut path_bytes: usize = 0;
+        for (_, chain) in &pr.queries {
+            for st in chain {
+                elem_bytes += 2 * E::DEG * 4;
+                path_bytes += st.path.iter().map(|p| p.len()).sum::<usize>();
+            }
+        }
+        println!("RUST bench q={} prove={:?} verify={:?} ok={}", Q, tp, tv, ok);
+        println!("RUST proof elements={:.2} MB paths={:.2} MB total={:.2} MB",
+                 elem_bytes as f64 / 1e6, path_bytes as f64 / 1e6,
+                 (elem_bytes + path_bytes) as f64 / 1e6);
+    }
+}
