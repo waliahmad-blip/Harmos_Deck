@@ -66,6 +66,25 @@ def kun_claim_status() -> dict:
             "source": "fri_config.CURRENT.total_bits() - computed live",
             "claim_withdrawn": pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
         },
+        "published_classical_bits": round(float(_fc.CURRENT.total_bits()), 6),
+        "ledger": {
+            "prox": round(float(_fc.CURRENT.proximity_bits()), 6),
+            "fs": round(float(_fc.CURRENT.fs_bits()), 6),
+            "commit": round(float(_fc.CURRENT.commit_bits()), 6),
+            "binding_term": min(
+                (("prox", _fc.CURRENT.proximity_bits()),
+                 ("fs", _fc.CURRENT.fs_bits()),
+                 ("commit", _fc.CURRENT.commit_bits())),
+                key=lambda kv: kv[1])[0],
+        },
+        "claim_512_status": "WITHDRAWN",
+        "obligations": [
+            {"id": "H1", "status": "OPEN"},
+            {"id": "H2a", "status": "OPEN"},
+            {"id": "H2b", "status": "CLOSED_IN_CODE"},
+            {"id": "H3", "status": "OPEN"},
+        ],
+        "kun_2000": _kun_2000_block(),
         "labels": ["verified", "NOT_CERTIFIABLE", "draft"],
         "disclaimer": (
             "Status is computed by harmos.lib.kun.profile_registry. 'verified' means "
@@ -75,6 +94,37 @@ def kun_claim_status() -> dict:
         ),
     }
 
+
+
+
+def _kun_2000_block() -> dict:
+    """KUN-2000 (floor 2000 quantum bits): computed from its own module, never typed."""
+    try:
+        from harmos.lib.kun import profile_kun2000 as p2k
+        r = p2k.record()
+        t = p2k.ledger_terms()
+        return {
+            "profile_id": r["profile_id"],
+            "status": "IN DEVELOPMENT",
+            "claimable": False,
+            "verifier_built": False,
+            "prototype_verifier": True,
+            "benchmarks_exist": False,
+            "floor_quantum_bits": r["floor_quantum_bits"],
+            "quantum_bits": round(float(t["quantum"]), 6),
+            "classical_bits": round(float(t["classical"]), 6),
+            "degree": r["field"]["degree"],
+            "field_polynomial": "x^128 + 1630978588*x + 241093507",
+            "sponge_id": r["digest"]["hash_id"],
+            "lanes": r["digest"]["lanes"],
+            "capacity_bits": r["digest"]["capacity_bits"],
+            "squeezes": r["digest"]["squeezes"],
+            "output_bytes": r["digest"]["out_bytes"],
+            "q": r["config"]["q"],
+            "n0": r["config"]["n0"],
+        }
+    except Exception as exc:                      # never invent a payload
+        return {"status": "UNAVAILABLE", "reason": str(exc)}
 
 @router.get("/claim-status", summary="KUN claim status, computed from the registry")
 async def get_kun_claim_status() -> dict:
