@@ -91,7 +91,8 @@ def test_config_r5_terms():
     # 2026-12: the deep challenge is CONSUMED at base-field width (measured),
     # so eps_FS = 31.584963 + 24 - 16 = 39.584963 binds; eps_commit is 736
     # after the W1536 digest flip, not 224.
-    assert abs(total - 1040.0) < 1e-6, f"total_bits={total}"
+    # 2026-12-27: total is 1000.0 (commit = min(2304,2048)/2 - 24; grinding = 0)
+    assert abs(total - 1000.0) < 1e-6, f"total_bits={total}"
 
 
 def test_deep_rejects_plain_proof():

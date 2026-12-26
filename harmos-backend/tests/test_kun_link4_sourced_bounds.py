@@ -22,7 +22,9 @@ def test_folding_bound_is_the_live_fri_config_total():
     # deep_blowup=16. eps_prox=2^-408, eps_commit=2^-736-path (768-bit digest
     # -> 736). After the R6 ladder (q 95) proximity is 760.0 and the COMMIT term binds:
     # the union bound rounds to 736.0. History: 224.0 was commit-bound under the pre-flip R4 digest.
-    assert abs(CURRENT.total_bits() - 1040.0) < 0.005, CURRENT.total_bits()
+    # 2026-12-27: the commitment term is min(capacity 2304, output 2048)/2 - 24 = 1000 and
+    # the grinding credit is 0 (no nonce), so the total is 1000.0, not 1040.0.
+    assert abs(CURRENT.total_bits() - 1000.0) < 0.005, CURRENT.total_bits()
 
 def test_batching_bound_is_schwartz_zippel_koalabear():
     b = bind_sourced_bounds(CURRENT)
