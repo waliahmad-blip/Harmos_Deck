@@ -46,8 +46,9 @@ def prove(vals, q=Q):
     roots, levels, leaves_all = [], [], []
     while True:
         leaves = [leaf(e) for e in cur]
-        r = M.root(leaves)
-        roots.append(r); levels.append(cur); leaves_all.append(leaves)
+        tree = M.build(leaves)
+        r = tree[-1][0]
+        roots.append(r); levels.append(cur); leaves_all.append(tree)
         if len(cur) == 1:
             break
         cur = F.fold(cur, _alpha(roots, len(roots)), 2)
@@ -59,7 +60,7 @@ def prove(vals, q=Q):
         for l in range(len(levels) - 1):
             j0 = j & ~1                      # canonical order: even index first
             pair = (levels[l][j0], levels[l][j0 + 1])
-            pth = M.path(leaves_all[l], j0)   # the path belongs to the EVEN index
+            pth = M.path_from(leaves_all[l], j0)   # O(log n) lookup in the prebuilt tree
             chain.append((j, pair, pth))
             j //= 2
         queries.append((i, chain))

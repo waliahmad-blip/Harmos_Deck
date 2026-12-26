@@ -56,3 +56,41 @@ def verify(root_hex: bytes, leaf: bytes, index: int, path_: list[bytes], count: 
         h = node(sib, h) if i & 1 else node(h, sib)
         i >>= 1
     return h == root_hex
+
+
+def build(leaves):
+    """All hash levels of the tree, computed ONCE (paths become O(log n) lookups)."""
+    levels = [list(leaves)]
+    cur = list(leaves)
+    while len(cur) > 1:
+        cur = [node(cur[i], cur[i + 1]) for i in range(0, len(cur), 2)]
+        levels.append(cur)
+    return levels
+
+
+def path_from(levels, index):
+    p = []
+    i = index
+    for lvl in levels[:-1]:
+        p.append(lvl[i ^ 1])
+        i //= 2
+    return p
+
+
+def build(leaves):
+    """All hash levels of the tree, computed ONCE (paths become O(log n) lookups)."""
+    levels = [list(leaves)]
+    cur = list(leaves)
+    while len(cur) > 1:
+        cur = [node(cur[i], cur[i + 1]) for i in range(0, len(cur), 2)]
+        levels.append(cur)
+    return levels
+
+
+def path_from(levels, index):
+    p = []
+    i = index
+    for lvl in levels[:-1]:
+        p.append(lvl[i ^ 1])
+        i //= 2
+    return p
