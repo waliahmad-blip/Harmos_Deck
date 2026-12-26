@@ -71,8 +71,8 @@ _WIDE_A = b"KUN-FRI-WIDE-A-V1"
 _WIDE_B = b"KUN-FRI-WIDE-B-V1"
 
 def _sha(b: bytes) -> bytes:
-    """Deep-layer digest: HARMOS-W1536 (192-byte roots, 768 classical collision
-    bits, 512 quantum under BHT). Domain-separated from the batched layer."""
+    """Deep-layer digest: HARMOS-W2304 (256-byte roots, 1152 classical collision
+    bits, 768 quantum under BHT). Domain-separated from the batched layer."""
     from harmos.lib.kun.kun_digest import hash_digest
     return hash_digest(b, DEEP_DOMAIN)
 

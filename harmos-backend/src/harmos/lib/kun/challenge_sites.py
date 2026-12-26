@@ -134,7 +134,7 @@ LIMIT_512_FP = ((1 << 512) // _FP34) * _FP34
 
 
 def _ext34_draw(tag: bytes, *parts: bytes) -> tuple:
-    """Exact-uniform F_{FP^34} challenge via HARMOS-W1536 plus rejection.
+    """Exact-uniform F_{FP^34} challenge via HARMOS-W2304 plus rejection.
 
     Each coefficient comes from a 512-bit chunk of the 2048-bit sponge output
     and is rejected unless it lies below floor(2^512/FP)*FP, then reduced mod

@@ -560,8 +560,8 @@ LevelQueryV3 = LevelQuery
 # FLIP (founder ruling, S51): v4 is the production default.
 # The three entry points below dispatch to the 512-bit QUANTUM path:
 #   field   F_{FP^34} over the Harmos field (not KoalaBear)
-#   draws   width-34 exact-uniform on HARMOS-W1536
-#   digest  HARMOS-W1536, 192-byte roots
+#   draws   width-34 exact-uniform on HARMOS-W2304
+#   digest  HARMOS-W2304, 256-byte roots
 # The v3 implementation above is retained for the legacy path and for the
 # tests that exercise its helpers directly (_challenge, _fold, _combine_ext,
 # merkle_levels, P, derived_q are NOT flipped here).

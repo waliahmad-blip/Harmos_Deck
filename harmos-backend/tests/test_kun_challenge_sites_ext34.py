@@ -1,6 +1,6 @@
 """Pin the width-34 exact-uniform challenge draw (S47).
 
-34 coefficients in F_FP, each drawn from a 512-bit chunk of HARMOS-W1536 with
+34 coefficients in F_FP, each drawn from a 512-bit chunk of HARMOS-W2304 with
 rejection at floor(2^512/FP)*FP. Challenge space = 1073.889 bits.
 """
 from harmos.lib.kun import challenge_sites as cs

@@ -6,9 +6,9 @@ v4 swaps the three load-bearing pieces:
   challenge field  F_{FP^34} over the Harmos field FP = 3*2^30 + 1
                    (ext_field34, x^34 + x + 2, Frobenius-certified)
   challenge draws  challenge_sites.rho_base_ext34 / rho_q_ext34 / alpha_ext34
-                   (exact-uniform: 512-bit chunks of HARMOS-W1536 + rejection)
-  digest           HARMOS-W1536, 1536-bit output, 1536-bit capacity
-                   (classical collision 2^768, quantum BHT 2^512)
+                   (exact-uniform: 512-bit chunks of HARMOS-W2304 + rejection)
+  digest           HARMOS-W2304, 2048-bit output, 2304-bit capacity
+                   (classical collision 2^1152, quantum BHT 2^768)
 
 The v3 path is untouched. This module is the migration target.
 """

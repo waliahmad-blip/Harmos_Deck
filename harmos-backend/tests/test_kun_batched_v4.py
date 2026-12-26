@@ -1,6 +1,6 @@
 """Pin the v4 (512-bit quantum) batched path.
 
-v4 = ext_field34 over the Harmos field + width-34 draws + HARMOS-W1536.
+v4 = ext_field34 over the Harmos field + width-34 draws + HARMOS-W2304.
 The v3 path is untouched; this test only drives v4.
 """
 import copy
