@@ -85,5 +85,40 @@
     "gap_bits": 512
   },
   "status": "CANDIDATE ONLY -- not adopted; the production field swap and digest widening are separate landings",
-  "figure_or_gate_change": "none"
+  "figure_or_gate_change": "none",
+  "certificate_computed_2026_12_27": {
+    "installed_modulus": {
+      "degree": 34,
+      "field_prime": 3221225473,
+      "frobenius_x_pow_pn_equals_x": false,
+      "gcd_conditions": {
+        "2": {
+          "degree": 0,
+          "coprime": true
+        },
+        "17": {
+          "degree": 0,
+          "coprime": true
+        }
+      },
+      "irreducible": false
+    },
+    "candidate_modulus_x34_x_106": {
+      "degree": 34,
+      "field_prime": 3221225473,
+      "frobenius_x_pow_pn_equals_x": true,
+      "gcd_conditions": {
+        "2": {
+          "degree": 0,
+          "coprime": true
+        },
+        "17": {
+          "degree": 0,
+          "coprime": true
+        }
+      },
+      "irreducible": true
+    },
+    "note": "computed by dev/kun/field_irreducibility.py; the earlier certificate block asserted three true values that a factorisation disproved"
+  }
 }
