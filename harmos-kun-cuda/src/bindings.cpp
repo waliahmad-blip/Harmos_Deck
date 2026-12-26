@@ -59,11 +59,23 @@ py::bytes permute2304(py::bytes state) {
     return py::bytes(std::string((const char*)out.data(0), 44 * 8));
 }
 
+extern "C" int cuda_hash6144(const uint8_t*, int, const uint8_t*, int, uint8_t*);
+
+py::bytes hash6144(py::bytes data, py::bytes dom) {
+    std::string d = data, m = dom;
+    auto out = py::array_t<uint8_t>(768);
+    int rc = cuda_hash6144((const uint8_t*)d.data(), (int)d.size(),
+                           (const uint8_t*)m.data(), (int)m.size(), out.mutable_data(0));
+    if (rc != 0) throw std::runtime_error("hash6144 failed: " + std::to_string(rc));
+    return py::bytes(std::string((const char*)out.data(0), 768));
+}
+
 PYBIND11_MODULE(harmos_cuda, m) {
     m.doc() = "Harmos K4 CUDA kernels — FRI fold rounds + Merkle tree";
     m.def("fold_round", &fold_round, "FRI fold round (GPU)");
     m.def("leaf_hash", &leaf_hash, "Merkle leaf hashing (GPU)");
     m.def("merkle_root", &merkle_root, "Merkle root (GPU)");
     m.def("hash2304", &hash2304, "HARMOS-W2304 sponge (GPU)");
+    m.def("hash6144", &hash6144, "HARMOS-W6144 sponge (GPU)");
     m.def("permute2304", &permute2304, "HARMOS-W2304 permutation (GPU)");
 }
