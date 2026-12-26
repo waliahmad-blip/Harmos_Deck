@@ -20,7 +20,7 @@
   "rate_bits": 512,
   "record": "generated, never typed",
   "rounds": 12,
-  "scope": "S1 Python reference + KAT; NOT wired; Rust mirror pending",
+  "scope": "INSTALLED: HARMOS-W2304 is the live digest since 4cba99e9; Rust mirror landed in c8880cee with byte parity; KAT pinned by the gate (D16c/D16d)",
   "state_bits": 2816,
-  "throughput_hashes_per_s": 2456.3
+  "throughput_hashes_per_s": 2459.7
 }

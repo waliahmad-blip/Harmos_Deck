@@ -139,5 +139,5 @@ def security_record() -> dict:
             "empty_domain_kat": hash2304(b"", b"kat").hex(),
             "abc_domain_kat": hash2304(b"abc", b"kat").hex(),
         },
-        "scope": "S1 Python reference + KAT; NOT wired; Rust mirror pending",
+        "scope": "INSTALLED: HARMOS-W2304 is the live digest since 4cba99e9; Rust mirror landed in c8880cee with byte parity; KAT pinned by the gate (D16c/D16d)",
     }
