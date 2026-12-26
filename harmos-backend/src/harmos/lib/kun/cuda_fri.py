@@ -57,12 +57,12 @@ def fold_round(evals: list[int], domain: list[int], alpha: int) -> list[int]:
 
 
 def merkle_root(leaves: list[bytes]) -> bytes:
-    """Merkle root over R4 128-byte leaves. GPU when available, CPU otherwise."""
+    """Merkle root over HARMOS-W2304 256-byte leaves. GPU when available, CPU otherwise."""
     lib = _load()
     if lib is None:
         return fri.merkle_root(leaves)
     import numpy as np
-    arr = np.frombuffer(b"".join(leaves), dtype=np.uint8).reshape(len(leaves), 128)
+    arr = np.frombuffer(b"".join(leaves), dtype=np.uint8).reshape(len(leaves), 256)
     out = lib.merkle_root(arr)
     return bytes(out.tobytes())
 

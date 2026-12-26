@@ -102,7 +102,7 @@ def test_fri_pow2_domain_enforced():
 
 
 def test_fri_cuda_cpu_byte_match():
-    lv = [fri.leaf_hash(k) for k in range(8)]  # R4 128-byte leaves (cuda_fri contract)
+    lv = [fri.leaf_hash(k) for k in range(8)]  # HARMOS-W2304 256-byte leaves (cuda_fri contract)
     assert fri.merkle_root(lv) == cuda_fri.merkle_root(lv), (
         "cuda_fri CPU path must byte-match fri.merkle_root")
 
