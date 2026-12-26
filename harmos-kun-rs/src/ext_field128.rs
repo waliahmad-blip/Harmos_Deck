@@ -6,6 +6,30 @@ pub const MOD_C0: i128 = 241093507;
 pub const MOD_C1: i128 = 1630978588;
 pub type Elem = [u64; DEG];
 
+pub const ZERO: Elem = [0u64; DEG];
+
+pub fn one() -> Elem {
+    let mut o = [0u64; DEG];
+    o[0] = 1;
+    o
+}
+
+pub fn add(a: &Elem, b: &Elem) -> Elem {
+    let mut o = [0u64; DEG];
+    for i in 0..DEG {
+        o[i] = (a[i] + b[i]) % FP;
+    }
+    o
+}
+
+pub fn neg(a: &Elem) -> Elem {
+    let mut o = [0u64; DEG];
+    for i in 0..DEG {
+        o[i] = if a[i] == 0 { 0 } else { FP - a[i] };
+    }
+    o
+}
+
 pub fn mul(a: &Elem, b: &Elem) -> Elem {
     let mut r = [0i128; 2 * DEG - 1];
     for i in 0..DEG {
@@ -28,8 +52,123 @@ pub fn mul(a: &Elem, b: &Elem) -> Elem {
 mod tests {
     use super::*;
     #[test]
+    fn inv_roundtrip() {
+        let mut a = [0u64; DEG];
+        a[0] = 3;
+        for i in 1..DEG { a[i] = 7; }
+        let inv_a = inv(&a);
+        assert_eq!(mul(&a, &inv_a), one());
+    }
+
+    #[test]
+    fn reduction_x128_is_minus_c1_x_minus_c0() {
+        let mut x = [0u64; DEG];
+        x[1] = 1;
+        let mut acc = one();
+        for _ in 0..DEG { acc = mul(&acc, &x); }
+        let mut expect = [0u64; DEG];
+        expect[0] = FP - MOD_C0 as u64;
+        expect[1] = FP - MOD_C1 as u64;
+        assert_eq!(acc, expect);
+    }
+
+    #[test]
     fn one_times_one_is_one() {
         let mut one = [0u64; DEG]; one[0] = 1;
         assert_eq!(mul(&one, &one), one);
     }
 }
+
+fn pow_mod(mut b: u64, mut e: u64, m: u64) -> u64 {
+    let mut r: u64 = 1;
+    b %= m;
+    while e > 0 {
+        if e & 1 == 1 { r = ((r as u128 * b as u128) % m as u128) as u64; }
+        b = ((b as u128 * b as u128) % m as u128) as u64;
+        e >>= 1;
+    }
+    r
+}
+
+fn trim(v: &mut Vec<u64>) { while v.last() == Some(&0) { v.pop(); } }
+
+fn pmul(a: &[u64], b: &[u64]) -> Vec<u64> {
+    let mut r = vec![0u64; a.len() + b.len()];
+    for (i, ai) in a.iter().enumerate() {
+        if *ai == 0 { continue; }
+        for (j, bj) in b.iter().enumerate() {
+            r[i + j] = (r[i + j] + ((*ai as u128 * *bj as u128) % FP as u128) as u64) % FP;
+        }
+    }
+    trim(&mut r);
+    r
+}
+
+fn psub(a: &[u64], b: &[u64]) -> Vec<u64> {
+    let n = a.len().max(b.len());
+    let mut r = vec![0u64; n];
+    for i in 0..n {
+        let x = if i < a.len() { a[i] } else { 0 };
+        let y = if i < b.len() { b[i] } else { 0 };
+        r[i] = (x + FP - y % FP) % FP;
+    }
+    trim(&mut r);
+    r
+}
+
+fn pdivmod(a: &[u64], b: &[u64]) -> (Vec<u64>, Vec<u64>) {
+    let mut r = a.to_vec();
+    trim(&mut r);
+    let db = b.len() - 1;
+    let invb = pow_mod(b[db], FP - 2, FP);
+    let mut q = vec![0u64; if r.len() >= b.len() { r.len() - b.len() + 1 } else { 0 }];
+    while r.len() >= b.len() && !r.is_empty() {
+        let sh = r.len() - b.len();
+        let c = ((r[r.len() - 1] as u128 * invb as u128) % FP as u128) as u64;
+        q[sh] = c;
+        for i in 0..b.len() {
+            let sub = ((c as u128 * b[i] as u128) % FP as u128) as u64;
+            r[sh + i] = (r[sh + i] + FP - sub) % FP;
+        }
+        trim(&mut r);
+    }
+    trim(&mut q);
+    (q, r)
+}
+
+pub fn inv(a: &Elem) -> Elem {
+    let mut old_r: Vec<u64> = a.to_vec();
+    trim(&mut old_r);
+    let mut r: Vec<u64> = MOD.to_vec();
+    let mut old_s: Vec<u64> = vec![1];
+    let mut s: Vec<u64> = vec![0];
+    while !r.is_empty() {
+        let (q, rem) = pdivmod(&old_r, &r);
+        old_r = r.clone();
+        r = rem;
+        let ns = psub(&old_s, &pmul(&q, &s));
+        old_s = s;
+        s = ns;
+    }
+    assert_eq!(old_r.len(), 1, "element is not invertible");
+    let k = pow_mod(old_r[0], FP - 2, FP);
+    let mut o = [0u64; DEG];
+    for i in 0..DEG {
+        let v = if i < old_s.len() { old_s[i] } else { 0 };
+        o[i] = ((v as u128 * k as u128) % FP as u128) as u64;
+    }
+    o
+}
+
+/// The modulus as a polynomial: DEG + 1 coefficients (a degree-DEG polynomial needs
+/// DEG + 1 of them - a [u64; DEG] array is one degree short and silently becomes x^127).
+pub const MOD: [u64; DEG + 1] = {
+    let mut m = [0u64; DEG + 1];
+    m[0] = 241093507;
+    m[1] = 1630978588;
+    m[DEG] = 1;
+    m
+};
+
+
+
