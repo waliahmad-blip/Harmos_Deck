@@ -42,7 +42,7 @@
 | quantum collision bound (BHT) | **768 bits** |
 | deterministic gate | **62/62** |
 | tests, whole repository | **7 378 collected** · **7 044 passed** · 326 skipped · 8 xfailed · 0 failed (clean GitHub runner, CI run 51839551593) |
-| tests, gating suite (KUN selection) | 210 files · **2 040 tests** |
+| tests, gating suite (KUN selection) | **211 files · 1 973 tests** (measured 2026-12-26 by dev/kun/gating_selection.py; 210 files / 2 040 at submission) |
 | Rust library tests | 274+ |
 | Python / Rust parity | **byte-identical** |
 
@@ -120,7 +120,7 @@ Both settle against the same proof, and both can trade with each other.
 
 ## What is established, and what is open
 
-**Established**: two-layer construction, element-valued batching, wire v5, HARMOS-W2304, the ledger, gate 62/62, 2 040 gating tests, 7 378 repository-wide.
+**Established**: two-layer construction, element-valued batching, wire v5, HARMOS-W2304, the ledger, gate 62/62, 1 973 gating (measured 2026-12-26) tests, 7 378 repository-wide.
 
 **Open, named in the open**: recursion gating, CUDA wide-digest port, transcript_widths_v4 stale field, cap policy, external cryptanalysis of HARMOS-W2304, proximity-gap instantiation (C1), QROM loss bound (A2).
 
