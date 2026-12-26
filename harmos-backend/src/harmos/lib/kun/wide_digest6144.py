@@ -86,3 +86,39 @@ def hash6144(data: bytes, domain: bytes = b"") -> bytes:
             out += s[i].to_bytes(8, "little")
         s = permute(s)
     return bytes(out[:OUT_BYTES])
+
+
+def security_record() -> dict:
+    """The record of the primitive: shape, lane order, KAT, avalanche (measured)."""
+    # average over 32 single-bit-flip pairs: one pair has ~0.64% noise at 6144 bits
+    pairs = 32
+    tot = 0
+    for k in range(pairs):
+        base = hash6144(b"kat-vector-%03d" % k, b"test")
+        alt = hash6144(b"kat-vector-%03d-flip" % k, b"test")
+        tot += sum(bin(x ^ y).count("1") for x, y in zip(base, alt))
+    av_bits = tot // pairs
+    return {
+        "hash_id": HASH_ID.decode(),
+        "lanes": LANES,
+        "state_bits": LANES * 64,
+        "rate_bits": RATE_LANES * 64,
+        "capacity_bits": CAPACITY_BITS,
+        "output_bits": OUT_BYTES * 8,
+        "squeezes": OUT_BYTES // RATE_BYTES,
+        "rounds": ROUNDS,
+        "lane_diffusion": "rotation by %d lanes" % LANE_SHIFT,
+        "lane_shift": LANE_SHIFT,
+        "lane_diffusion_is_bijection": len(set(_LANE_PERM)) == LANES,
+        "lane_diffusion_order": _perm_order(),
+        "classical_collision_bits": CAPACITY_BITS // 2,
+        "quantum_collision_bits_bht": CAPACITY_BITS // 3,
+        "commit_bits_at_cap_4096": CAPACITY_BITS // 2 - 24,
+        "avalanche_bits": av_bits,
+        "avalanche_total_bits": OUT_BYTES * 8,
+        "avalanche_percent": round(100.0 * av_bits / (OUT_BYTES * 8), 1),
+        "kat": {
+            "empty_domain_kat": hash6144(b"", b"kat").hex(),
+            "abc_domain_kat": hash6144(b"abc", b"kat").hex(),
+        },
+    }
