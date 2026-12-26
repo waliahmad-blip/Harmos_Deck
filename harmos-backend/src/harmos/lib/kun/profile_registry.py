@@ -69,7 +69,7 @@ Q300_QUANTUM_TARGET_BITS = 300
 
 
 V4_COMMIT_PHASE_CEILING_BITS = 1052.30   # F_{FP^34}, S43
-V4_DIGEST_QUANTUM_BITS = 768.0            # HARMOS-W2304: 2304/3 (BHT); was 682.0 with W2048, 512.0 with W1536
+V4_DIGEST_QUANTUM_BITS = 2048.0 / 3.0     # HARMOS-W2304: min(capacity 2304, output 2048)/3 = 682.666... the 2048-bit OUTPUT caps the quantum collision bound; 768.0 (= capacity/3) was overstated
 V4_QUANTUM_CEILING_BITS = 526.15          # min(1052.30/2, V4_DIGEST_QUANTUM_BITS); the digest term does not bind (768.0 under HARMOS-W2304, was 682.0 under W2048)
 # ASSUMED-FIELD numbers above are reachable only after KUN-FL. The MEASURED
 # field is |F| = FP, where the commit-phase term 3*|L^(0)|/|F| is 2^-10.0.
