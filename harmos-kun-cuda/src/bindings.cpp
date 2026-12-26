@@ -70,6 +70,27 @@ py::bytes hash6144(py::bytes data, py::bytes dom) {
     return py::bytes(std::string((const char*)out.data(0), 768));
 }
 
+extern "C" int cuda_leaf6144(const uint32_t*, uint8_t*, int);
+extern "C" int cuda_root6144(const uint8_t*, int, uint8_t*);
+
+py::array_t<uint8_t> leaf6144(py::array_t<uint32_t> values) {
+    auto v = values.unchecked<1>();
+    int n = v.shape(0);
+    auto out = py::array_t<uint8_t>({n, 768});
+    int rc = cuda_leaf6144(v.data(0), out.mutable_data(0), n);
+    if (rc != 0) throw std::runtime_error("leaf6144 failed: " + std::to_string(rc));
+    return out;
+}
+
+py::bytes root6144(py::array_t<uint8_t> leaves) {
+    auto l = leaves.unchecked<2>();
+    int n = l.shape(0);
+    auto out = py::array_t<uint8_t>(768);
+    int rc = cuda_root6144(l.data(0, 0), n, out.mutable_data(0));
+    if (rc != 0) throw std::runtime_error("root6144 failed: " + std::to_string(rc));
+    return py::bytes(std::string((const char*)out.data(0), 768));
+}
+
 PYBIND11_MODULE(harmos_cuda, m) {
     m.doc() = "Harmos K4 CUDA kernels — FRI fold rounds + Merkle tree";
     m.def("fold_round", &fold_round, "FRI fold round (GPU)");
@@ -77,5 +98,7 @@ PYBIND11_MODULE(harmos_cuda, m) {
     m.def("merkle_root", &merkle_root, "Merkle root (GPU)");
     m.def("hash2304", &hash2304, "HARMOS-W2304 sponge (GPU)");
     m.def("hash6144", &hash6144, "HARMOS-W6144 sponge (GPU)");
+    m.def("leaf6144", &leaf6144, "KUN-2000 Merkle leaf (GPU)");
+    m.def("root6144", &root6144, "KUN-2000 Merkle root (GPU)");
     m.def("permute2304", &permute2304, "HARMOS-W2304 permutation (GPU)");
 }

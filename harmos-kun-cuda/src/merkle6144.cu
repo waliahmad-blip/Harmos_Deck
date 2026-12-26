@@ -87,3 +87,79 @@ extern "C" int cuda_hash6144(const uint8_t* data, int dlen,
     cudaFree(d_d); cudaFree(d_m); cudaFree(d_o);
     return 0;
 }
+
+// ---- KUN-2000 leaf and node kernels (768-byte children) ----
+__global__ void leaf6144_kernel(const uint32_t* values, uint8_t* leaves, int n,
+                                const uint8_t* dom, int domlen) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    uint8_t b[25];
+    const char* p = "HARMOS-FRI-LEAF-2000";
+    for (int j = 0; j < 20; j++) b[j] = (uint8_t)p[j];
+    b[20] = 0x00;
+    b[21] = (values[i] >> 24) & 0xFF;
+    b[22] = (values[i] >> 16) & 0xFF;
+    b[23] = (values[i] >> 8) & 0xFF;
+    b[24] = values[i] & 0xFF;
+    uint8_t out[W_OUT_BYTES];
+    hash6144_gen(b, 25, dom, domlen, out);
+    for (int j = 0; j < W_OUT_BYTES; j++) leaves[i * W_OUT_BYTES + j] = out[j];
+}
+
+__global__ void node6144_kernel(const uint8_t* level_in, uint8_t* level_out, int n,
+                                const uint8_t* dom, int domlen) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n / 2) return;
+    uint8_t b[21 + 2 * W_OUT_BYTES];
+    const char* p = "HARMOS-FRI-NODE-2000";
+    for (int j = 0; j < 20; j++) b[j] = (uint8_t)p[j];
+    b[20] = 0x00;
+    size_t base = (size_t)i * 2 * W_OUT_BYTES;
+    for (int j = 0; j < W_OUT_BYTES; j++) b[21 + j] = level_in[base + j];
+    for (int j = 0; j < W_OUT_BYTES; j++) b[21 + W_OUT_BYTES + j] = level_in[base + W_OUT_BYTES + j];
+    uint8_t out[W_OUT_BYTES];
+    hash6144_gen(b, 21 + 2 * W_OUT_BYTES, dom, domlen, out);
+    for (int j = 0; j < W_OUT_BYTES; j++) level_out[i * W_OUT_BYTES + j] = out[j];
+}
+
+extern "C" int cuda_leaf6144(const uint32_t* values, uint8_t* leaves, int n) {
+    const char* dom = "kun/fri/deep/v5-2000";
+    int domlen = (int)strlen(dom);
+    uint32_t* d_v; uint8_t* d_l; uint8_t* d_dom;
+    cudaMalloc(&d_v, (size_t)n * sizeof(uint32_t));
+    cudaMalloc(&d_l, (size_t)n * W_OUT_BYTES);
+    cudaMalloc(&d_dom, (size_t)domlen);
+    cudaMemcpy(d_v, values, (size_t)n * sizeof(uint32_t), cudaMemcpyHostToDevice);
+    cudaMemcpy(d_dom, dom, (size_t)domlen, cudaMemcpyHostToDevice);
+    int threads = 128, blocks = (n + threads - 1) / threads;
+    leaf6144_kernel<<<blocks, threads>>>(d_v, d_l, n, d_dom, domlen);
+    cudaError_t err = cudaGetLastError();
+    if (err != cudaSuccess) { cudaFree(d_v); cudaFree(d_l); cudaFree(d_dom); return (int)err; }
+    cudaMemcpy(leaves, d_l, (size_t)n * W_OUT_BYTES, cudaMemcpyDeviceToHost);
+    cudaFree(d_v); cudaFree(d_l); cudaFree(d_dom);
+    return 0;
+}
+
+extern "C" int cuda_root6144(const uint8_t* leaves, int n, uint8_t* root) {
+    const char* dom = "kun/fri/deep/v5-2000";
+    int domlen = (int)strlen(dom);
+    uint8_t *d_a, *d_b, *d_dom;
+    cudaMalloc(&d_a, (size_t)n * W_OUT_BYTES);
+    cudaMalloc(&d_b, (size_t)n * W_OUT_BYTES);
+    cudaMalloc(&d_dom, (size_t)domlen);
+    cudaMemcpy(d_a, leaves, (size_t)n * W_OUT_BYTES, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_dom, dom, (size_t)domlen, cudaMemcpyHostToDevice);
+    int cur = n;
+    uint8_t *in = d_a, *out = d_b;
+    while (cur > 1) {
+        int threads = 128, blocks = (cur/2 + threads - 1) / threads;
+        node6144_kernel<<<blocks, threads>>>(in, out, cur, d_dom, domlen);
+        cudaError_t err = cudaGetLastError();
+        if (err != cudaSuccess) { cudaFree(d_a); cudaFree(d_b); cudaFree(d_dom); return (int)err; }
+        uint8_t* tmp = in; in = out; out = tmp;
+        cur /= 2;
+    }
+    cudaMemcpy(root, in, W_OUT_BYTES, cudaMemcpyDeviceToHost);
+    cudaFree(d_a); cudaFree(d_b); cudaFree(d_dom);
+    return 0;
+}
