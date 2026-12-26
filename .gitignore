@@ -70,3 +70,6 @@ harmos-kun-go/kun_hash_diff
 # presenter voice transcripts (local runtime state)
 *.transcript.txt
 harmos-presenter/voice/*.txt
+
+# compiled objects (build artefacts; the .so is ignored above)
+*.o
