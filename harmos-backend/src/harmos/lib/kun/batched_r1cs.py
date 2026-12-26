@@ -365,6 +365,32 @@ def synth_witness(T: int, f: int, r: int) -> tuple[Layout, list[int]]:
     return L, w
 
 
+def _is_elem34(v) -> bool:
+    """True when v is an F_{p^34} element (the lifted v4 value shape)."""
+    return isinstance(v, tuple) and len(v) == 34
+
+
+def _gate_lifted(qp) -> None:
+    """Recursion gate (KUN-FL L3).
+
+    This witness layout holds 11 coefficients per extension element
+    (F_{p^11}); the lifted v4 query carries 34-coefficient elements
+    (F_{p^34}, ext_field34.DEG). Indexing those as ints is not a small
+    defect to paper over: the layout has to be widened first. Until it is,
+    refuse here, loudly, rather than dying inside int() on a tuple.
+    """
+    seen = []
+    for lvl in getattr(qp, "levels", []) or []:
+        seen.extend(getattr(lvl, "values", []) or [])
+    seen.extend(getattr(qp, "last_level", []) or [])
+    seen.extend(getattr(qp, "terminal_values", []) or [])
+    if any(_is_elem34(v) for v in seen):
+        raise NotImplementedError(
+            "recursion gate (KUN-FL L3): lifted v4 elements are F_{p^34} "
+            "(34 coefficients); this witness layout holds 11 per value. "
+            "Widen the layout before wiring recursion to the lifted path.")
+
+
 def witness_from_query(pr, qp, alphas=None):
     """Build the K6-B1 witness for one query.
 
@@ -375,6 +401,8 @@ def witness_from_query(pr, qp, alphas=None):
     is retained for callers; ints are embedded as (x,0,0,0), 4-tuples pass
     through. Not authoritative when qp.chain_roots is present.
     """
+
+    _gate_lifted(qp)
     from harmos.lib.kun import batched as _kb
     from harmos.lib.kun import challenge_sites as _cs
 
