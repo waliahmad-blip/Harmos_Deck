@@ -20,6 +20,10 @@ jobs:
 
   test:
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     # 180. Run 51839551619, job 160266896574: cancelled at the 120-minute cap with
     # Full suite still running; every step before it was green. Job 160266896941 in
     # ci.yml measured the same suite at 5082s (1:24:42). This job additionally builds
@@ -177,10 +181,14 @@ jobs:
           echo "HARMOS_REVOCATION_GENESIS_PUBKEY=$(grep -oP '(?<==).*' /tmp/harmos-ci-bundle/pqc.env)" >> $GITHUB_ENV
 
       - name: ACVP gate
+        if: matrix.shard == 0
         run: .venv/bin/python -m pytest tests/test_acvp_nist.py -q -p no:warnings
 
-      - name: Full suite
-        run: .venv/bin/python -m pytest tests/ -q -p no:warnings --tb=short
+      - name: Full suite (shard ${{ matrix.shard }} of 4)
+        run: |
+          FILES=$(.venv/bin/python dev/ci/shard.py ${{ matrix.shard }} 4)
+          echo "shard ${{ matrix.shard }}: $(echo "$FILES" | wc -w) test files"
+          .venv/bin/python -m pytest -q -p no:warnings --tb=short $FILES
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
