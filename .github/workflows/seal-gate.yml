@@ -137,7 +137,7 @@ jobs:
           # (caught in run 47504519727: pytest 9.2.0 / pytest-asyncio
           # 1.5.0 installed against a lock that froze 8.4.2 / 0.26.0).
           uv pip install --python .venv/bin/python \
-            "pytest==8.4.2" "pytest-asyncio==0.26.0" hypothesis
+            "pytest==8.4.2" "pytest-asyncio==0.26.0" hypothesis markdown-it-py
           # --no-deps: the package itself only. A bare `-e .` re-resolves
           # dependencies and can drag fastapi back to 0.165.1 — the exact
           # drift this step exists to prevent.
