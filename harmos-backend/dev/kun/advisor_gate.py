@@ -534,6 +534,33 @@ try:
 except Exception as _exc:
     chk("K8 KUN-2000 H2a per-site order lemma enforced", False, str(_exc))
 
+# ---- KUN-10000 profile (floor 10000 quantum bits) ----
+try:
+    from harmos.lib.kun import profile_kun10000 as _p10k
+    from harmos.lib.kun import profile_scale as _pscale
+    _r10 = _p10k.record()
+    _t10 = _p10k.ledger_terms()
+    _g10 = _pscale.profile_for(10000)
+    _q10 = int(_r10["config"]["q"])
+    _cap10 = 1
+    while _cap10 < _q10:
+        _cap10 <<= 1
+    _deg10 = int(_r10["field"]["degree"])
+    _fp10 = int(_r10["field"]["fp"])
+    chk("K9 KUN-10000 ledger and required query cap equal profile_for(10000)",
+        (abs(_t10["quantum"] - _g10["quantum"]) < 1e-9
+         and float(_t10["classical"]) == float(_g10["commit_minus_24"])
+         and _q10 == int(_g10["q"])
+         and int(_r10["config"]["n0"]) == int(_g10["n0"])
+         and _cap10 == int(_r10["config"]["query_cap"])
+         and _deg10 >= int(_g10["degree"])
+         and _deg10 % 4 == 0
+         and (_fp10 - 1) % _deg10 == 0),
+        "q=%d required_query_cap=%d quantum=%.1f degree=%d required_degree=%d"
+        % (_q10, _cap10, _t10["quantum"], _deg10, _g10["degree"]))
+except Exception as _exc:
+    chk("K9 KUN-10000 ledger and required query cap equal profile_for(10000)", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))

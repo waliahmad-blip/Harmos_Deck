@@ -86,6 +86,7 @@ def kun_claim_status() -> dict:
             {"id": "H3", "status": "OPEN"},
         ],
         "kun_2000": _kun_2000_block(),
+        "kun_10000": _kun_10000_block(),
         "labels": ["verified", "NOT_CERTIFIABLE", "draft"],
         "disclaimer": (
             "Status is computed by harmos.lib.kun.profile_registry. 'verified' means "
@@ -116,7 +117,7 @@ def _kun_2000_block() -> dict:
             "quantum_bits": round(float(t["quantum"]), 6),
             "classical_bits": round(float(t["classical"]), 6),
             "degree": r["field"]["degree"],
-            "field_polynomial": "x^128 + 1630978588*x + 241093507",
+            "field_polynomial": _poly_str(r["field"]["modulus"]),
             "sponge_id": r["digest"]["hash_id"],
             "lanes": r["digest"]["lanes"],
             "capacity_bits": r["digest"]["capacity_bits"],
@@ -131,3 +132,60 @@ def _kun_2000_block() -> dict:
 @router.get("/claim-status", summary="KUN claim status, computed from the registry")
 async def get_kun_claim_status() -> dict:
     return kun_claim_status()
+
+
+def _poly_str(modulus: list) -> str:
+    """Render an ascending coefficient list as a polynomial string. Computed, never typed."""
+    terms = []
+    for i in range(len(modulus) - 1, -1, -1):
+        c = int(modulus[i])
+        if not c:
+            continue
+        if i == 0:
+            terms.append(str(c))
+        elif c == 1:
+            terms.append("x" if i == 1 else "x^%d" % i)
+        else:
+            terms.append("%d*x" % c if i == 1 else "%d*x^%d" % (c, i))
+    return " + ".join(terms)
+
+
+def _kun_10000_block() -> dict:
+    """KUN-10000: computed from its own module, never typed.
+
+    verifier_built and benchmarks_exist are false: there is no kun10000_pipeline module
+    and no benchmark record yet. A missing artefact reads false, never guessed.
+    """
+    try:
+        from harmos.lib.kun import profile_kun10000 as p10k
+        r = p10k.record()
+        t = p10k.ledger_terms()
+        cfg = r["config"]
+        dig = r["digest"]
+        cap = 1
+        while cap < int(cfg["q"]):
+            cap <<= 1
+        return {
+            "profile_id": r["profile_id"],
+            "status": "IN DEVELOPMENT",
+            "claimable": False,
+            "verifier_built": False,
+            "prototype_verifier": False,
+            "benchmarks_exist": False,
+            "floor_quantum_bits": r["floor_quantum_bits"],
+            "quantum_bits": round(float(t["quantum"]), 6),
+            "classical_bits": round(float(t["classical"]), 6),
+            "degree": r["field"]["degree"],
+            "field_polynomial": _poly_str(r["field"]["modulus"]),
+            "sponge_id": dig["hash_id"],
+            "lanes": dig["lanes"],
+            "capacity_bits": dig["capacity_bits"],
+            "squeezes": dig["squeezes"],
+            "output_bytes": dig["out_bytes"],
+            "q": cfg["q"],
+            "n0": cfg["n0"],
+            "query_cap": cfg["query_cap"],
+            "required_query_cap": cap,
+        }
+    except Exception as exc:
+        return {"status": "UNAVAILABLE", "reason": str(exc)}
