@@ -72,31 +72,28 @@
 
     <div class="ksp-blueprint">
       <div class="ksp-bp-rail mono">
-        <span>SPONGE ARCHITECTURE BLUEPRINT · {kun.spongeId || ref.spongeId} ({ref.digestId})</span>
-        <span class="text-amber">12-ROUND CONE: 56 / {laneTotal} LANES · DIGEST UNDER REVISION</span>
+        <span>PROFILE SPECIFICATION · {kun.spongeId || ref.spongeId} ({ref.digestId})</span>
+        <span class="text-amber">IN DEVELOPMENT, claimable: false, digest under revision</span>
       </div>
-      <svg viewBox="0 0 760 112" class="ksp-bp-svg" role="img" aria-label="Sponge lane geometry and squeeze schematic for KUN-2000">
+      <svg viewBox="0 0 760 112" class="ksp-bp-svg" role="img" aria-label="KUN-2000 specification summary schematic">
         <defs>
           <marker id="ksp-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-f59e0b))" />
           </marker>
         </defs>
 
-        <g transform="translate(22 18)">
-          <text x="0" y="10" class="ksp-bp-k">SPONGE STATE ({laneTotal} LANES · CAPACITY {kun.capacityBits} BITS)</text>
-          <rect x="0" y="18" width="320" height="34" rx="4" class="ksp-lane-bg" />
-          <rect x="0" y="18" width={coneWidth} height="34" rx="4" class="ksp-lane-cone" />
-          <line x1={coneWidth} y1="14" x2={coneWidth} y2="56" class="ksp-cone-cut" />
-          <text x="8" y="39" class="ksp-bp-v">56-LANE CONE</text>
-          <text x="312" y="39" text-anchor="end" class="ksp-bp-dim">{Math.max(0, laneTotal - coneCovered)} UNCOVERED</text>
-          <text x="0" y="70" class="ksp-bp-note">DIFFUSION LAYER UNDER STRUCTURAL REVISION (NOT CLAIMABLE)</text>
+        <g transform="translate(22 22)">
+          <rect width="320" height="62" rx="5" class="ksp-box amber" />
+          <text x="160" y="23" text-anchor="middle" class="ksp-bp-k">DIGEST RECORD · {ref.digestId}</text>
+          <text x="160" y="42" text-anchor="middle" class="ksp-bp-big amber">DIGEST UNDER REVISION</text>
+          <text x="160" y="55" text-anchor="middle" class="ksp-bp-dim">IN DEVELOPMENT · CLAIMABLE: FALSE</text>
         </g>
 
         <line x1="354" y1="53" x2="416" y2="53" class="ksp-flow-link" marker-end="url(#ksp-arrow)" />
 
         <g transform="translate(422 22)">
           <rect width="144" height="62" rx="5" class="ksp-box" />
-          <text x="72" y="22" text-anchor="middle" class="ksp-bp-k">SQUEEZE BANK</text>
+          <text x="72" y="22" text-anchor="middle" class="ksp-bp-k">PARAMETER BANK</text>
           <text x="72" y="40" text-anchor="middle" class="ksp-bp-big">{kun.squeezes} SQUEEZES</text>
           <text x="72" y="54" text-anchor="middle" class="ksp-bp-dim">DEGREE {kun.degree} · q={kun.q}</text>
         </g>

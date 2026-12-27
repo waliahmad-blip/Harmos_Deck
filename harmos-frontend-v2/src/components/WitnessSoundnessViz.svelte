@@ -14,11 +14,11 @@
   } = $props();
 
   let motionPaused = $state(false);
-  const diffusionProfiles = [
-    { name: "LEGACY W2304", digest: "wide_digest2304", coneLanes: 44, totalLanes: 44, status: "UNAFFECTED · 44 OF 44 LANES", ok: true },
-    { name: "KUN-2000 (2004)", digest: "wide_digest6144", coneLanes: 56, totalLanes: 104, status: "DIGEST UNDER REVISION · 56 OF 104 LANES", ok: false },
-    { name: "KUN-4000 (4003.29)", digest: "wide_digest12032", coneLanes: 56, totalLanes: 196, status: "DIGEST UNDER REVISION · 56 OF 196 LANES", ok: false },
-    { name: "KUN-10000-DEV (10004)", digest: "wide_digest30208", coneLanes: 56, totalLanes: 480, status: "DIGEST UNDER REVISION · 56 OF 480 LANES", ok: false },
+  const profilePostureRows = [
+    { name: "LEGACY W2304", digest: "wide_digest2304", fillPct: 100, status: "UNAFFECTED · 1000.0 CLASSICAL · 512-BIT WITHDRAWN", ok: true },
+    { name: "KUN-2000 (2004)", digest: "wide_digest6144", fillPct: 45, status: "IN DEVELOPMENT, claimable: false, digest under revision", ok: false },
+    { name: "KUN-4000 (4003.2902376484662)", digest: "wide_digest12032", fillPct: 45, status: "IN DEVELOPMENT, claimable: false, digest under revision", ok: false },
+    { name: "KUN-10000-DEV (10004)", digest: "wide_digest30208", fillPct: 45, status: "IN DEVELOPMENT, claimable: false, digest under revision", ok: false },
   ] as const;
 
   const securityTicks = [0, 256, 512, 768, 1000, 1200];
@@ -69,7 +69,7 @@
   function tickPosition(bits: number): number { return 170 + (bits / 1200) * 320; }
 </script>
 
-<section class="wsv-grid" class:motion-paused={motionPaused} aria-label="Soundness horizon, diffusion coverage, and assurance matrix">
+<section class="wsv-grid" class:motion-paused={motionPaused} aria-label="Soundness horizon, profile posture, and assurance matrix">
   <article class="wsv-card hud-panel holo-card proof glass-2 edge-hl">
     <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
     <div class="wsv-material" aria-hidden="true"></div>
@@ -119,24 +119,23 @@
 
     <div class="wsv-diffusion">
       <div class="wsv-section-title">
-        <div><div class="micro">TWELVE-ROUND DIFFUSION CONE COVERAGE</div><strong>FIFTY-SIX-LANE CONE AGAINST TOTAL SPONGE WIDTH</strong></div>
-        <span class="mono">SEGMENTED COVERAGE MAP</span>
+        <div><div class="micro">PROFILE DISCLOSURE POSTURE</div><strong>DISCLOSURE-CONTROLLED STATUS MAP</strong></div>
+        <span class="mono">SEGMENTED POSTURE</span>
       </div>
-      {#each diffusionProfiles as profile}
-        {@const percent = Math.round((profile.coneLanes / profile.totalLanes) * 100)}
-        {@const activeSegments = Math.round((percent / 100) * matrixSegments.length)}
+      {#each profilePostureRows as profile}
+        {@const activeSegments = Math.round((profile.fillPct / 100) * matrixSegments.length)}
         <div class="wsv-diff-row mono">
           <div class="wsv-diff-meta">
             <div><strong>{profile.name}</strong><span>{profile.digest}</span></div>
             <span class:text-intel={profile.ok} class:text-amber={!profile.ok}>{profile.status}</span>
           </div>
           <div class="wsv-diff-visual">
-            <div class="wsv-segments" role="img" aria-label={profile.name + " diffusion coverage " + percent + " percent"}>
+            <div class="wsv-segments" role="img" aria-label={profile.name + " status " + profile.status}>
               {#each matrixSegments as segment}
                 <i class:active={segment < activeSegments} class:ok={profile.ok} style={"transition-delay: " + segment * 8 + "ms"}></i>
               {/each}
             </div>
-            <strong class:text-intel={profile.ok} class:text-amber={!profile.ok}>{percent}%</strong>
+            <strong class:text-intel={profile.ok} class:text-amber={!profile.ok}>{profile.ok ? "HOLD" : "REV"}</strong>
           </div>
         </div>
       {/each}
