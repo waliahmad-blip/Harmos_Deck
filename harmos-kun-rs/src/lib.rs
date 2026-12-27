@@ -418,6 +418,7 @@ pub mod profile_scale;
 pub mod h1_h2a_record;
 pub mod merkle6144;
 pub mod fri2000;
+pub mod fri10000;
 pub mod fri2000_compact;
 pub mod ext_field34;
 pub mod ext_field128;

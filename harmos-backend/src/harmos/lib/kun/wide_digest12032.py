@@ -1,8 +1,13 @@
-"""HARMOS-W6144: 6656-bit-state sponge, capacity 6144, output 6144 bits (12 squeezes).
+"""HARMOS-W12032: 196-lane sponge, capacity 12032, output 12288 bits (24 squeezes).
 
-Profile KUN-2000. 104 lanes x 64 = 6656; rate 512 (64 bytes); capacity 6144;
-capacity/3 = 2048 quantum collision bits; output 6144 bits (768 bytes).
-Lane shift 11 (gcd(11, 104) = 1, order 104); 13 is NOT usable (gcd(13,104) = 13).
+State 196 x 64 = 12544 bits; rate 512 bits (64 bytes); capacity 12032 bits;
+output 12288 bits (1536 bytes).
+
+Permutation: quarter rounds on aligned blocks of 4 lanes (ChaCha style), then the
+stride ladder, then the lane rotation by LANE_SHIFT, then the round constant.
+Ladder: for each stride h in LADDER_STRIDES, s[j] ^= rotl(s[(j + h) % LANES], LADDER_ROT),
+in place and forward; the inverse runs the strides in reverse with j descending.
+Invariant: the backward dependency cone of lane 0 reaches the full state at round 1.
 """
 MASK = (1 << 64) - 1
 LANES = 196
@@ -12,7 +17,7 @@ CAPACITY_BITS = 12032
 OUT_BYTES = 1536
 ROUNDS = 12
 LANE_SHIFT = 11
-HASH_ID = b"HARMOS-W12032-v1"
+HASH_ID = b"HARMOS-W12032-v2"
 assert LANES % 4 == 0
 assert LANES * 64 - RATE_LANES * 64 == CAPACITY_BITS
 
@@ -31,6 +36,9 @@ def _mk_rc(i) -> int:
 
 ROUND_CONSTANTS = tuple(_mk_rc(i) for i in range(ROUNDS))
 _LANE_PERM = tuple((j + LANE_SHIFT) % LANES for j in range(LANES))
+
+LADDER_ROT = 17
+LADDER_STRIDES = tuple(1 << i for i in range(LANES.bit_length()) if (1 << i) < LANES)
 
 
 def _perm_order() -> int:
@@ -57,9 +65,83 @@ def permute(s) -> list:
             c = (c + d) & M
             q = b ^ c; b = ((q << 7) | (q >> 57)) & M
             s[i], s[i + 1], s[i + 2], s[i + 3] = a, b, c, d
+        _ladder(s)
         s = [s[j] for j in _LANE_PERM]
         s[0] ^= ROUND_CONSTANTS[r]
     return s
+
+
+
+def _rotr(x, n) -> int:
+    """Right rotation by n bits, the inverse of _rotl."""
+    return ((x >> n) | (x << (64 - n))) & MASK
+
+
+def _ladder(s) -> None:
+    """Stride ladder diffusion, in place and forward.
+
+    For each doubling stride h, each lane XORs a rotated copy of the lane h away.
+    Applying the strides in reverse with j descending gives the exact inverse.
+    The backward dependency cone of lane 0 reaches the full state at round 1.
+    """
+    for h in LADDER_STRIDES:
+        for j in range(LANES):
+            s[j] ^= _rotl(s[(j + h) % LANES], LADDER_ROT)
+
+
+def _ladder_inv(s) -> None:
+    """Exact inverse of _ladder."""
+    for h in reversed(LADDER_STRIDES):
+        for j in range(LANES - 1, -1, -1):
+            s[j] ^= _rotl(s[(j + h) % LANES], LADDER_ROT)
+
+
+def permute_inv(s) -> list:
+    """Exact inverse of permute, used by the round trip test."""
+    for r in range(ROUNDS - 1, -1, -1):
+        s[0] ^= ROUND_CONSTANTS[r]
+        s = [s[(j - LANE_SHIFT) % LANES] for j in range(LANES)]
+        _ladder_inv(s)
+        for i in range(0, LANES, 4):
+            a, b, c, d = s[i], s[i + 1], s[i + 2], s[i + 3]
+            b = _rotr(b, 7) ^ c
+            c = (c - d) & MASK
+            d = _rotr(d, 8) ^ a
+            a = (a - b) & MASK
+            b = _rotr(b, 12) ^ c
+            c = (c - d) & MASK
+            d = _rotr(d, 16) ^ a
+            a = (a - b) & MASK
+            s[i], s[i + 1], s[i + 2], s[i + 3] = a, b, c, d
+    return s
+
+
+def diffusion_cone(rounds: int = ROUNDS) -> list:
+    """Backward dependency cone of lane 0 at each round, computed structurally.
+
+    One entry per round. The state is fully diffused when the size equals LANES.
+    """
+    S = {0}
+    sizes = []
+    for _ in range(rounds):
+        S1 = {(j + LANE_SHIFT) % LANES for j in S}
+        for h in LADDER_STRIDES:
+            S1 = S1 | {(j + h) % LANES for j in S1}
+        out = set()
+        for j in S1:
+            base = j - (j % 4)
+            out.update(range(base, base + 4))
+        S = out
+        sizes.append(len(S))
+    return sizes
+
+
+def lead8_binding() -> int:
+    """Distinct leading 8 bytes across four different inputs. Must be 4."""
+    samples = set()
+    for data, domain in ((b"", b"kat"), (b"abc", b"kat"), (b"probe", b"domain-a"), (b"probe", b"domain-b")):
+        samples.add(hash12032(data, domain)[:8])
+    return len(samples)
 
 
 def _pad(msg, rate=RATE_BYTES) -> bytes:
@@ -111,6 +193,12 @@ def security_record() -> dict:
         "lane_shift": LANE_SHIFT,
         "lane_diffusion_is_bijection": len(set(_LANE_PERM)) == LANES,
         "lane_diffusion_order": _perm_order(),
+        "ladder_rotation": LADDER_ROT,
+        "ladder_strides": list(LADDER_STRIDES),
+        "cone_sizes_by_round": diffusion_cone(),
+        "cone_at_installed_rounds": diffusion_cone()[ROUNDS - 1],
+        "cone_full_state_round": (diffusion_cone().index(LANES) + 1) if LANES in diffusion_cone() else None,
+        "lead8_distinct_inputs": lead8_binding(),
         "classical_collision_bits": CAPACITY_BITS // 2,
         "quantum_collision_bits_bht": CAPACITY_BITS // 3,
         "commit_bits_at_cap_4096": CAPACITY_BITS // 2 - 24,

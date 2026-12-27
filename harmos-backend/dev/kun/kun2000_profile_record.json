@@ -139,7 +139,7 @@
     ]
   },
   "digest": {
-    "hash_id": "HARMOS-W6144-v1",
+    "hash_id": "HARMOS-W6144-v2",
     "lanes": 104,
     "capacity_bits": 6144,
     "rate_bits": 512,

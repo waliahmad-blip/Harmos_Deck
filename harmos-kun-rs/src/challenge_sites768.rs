@@ -33,7 +33,7 @@ pub fn draw(tag: &[u8], parts: &[&[u8]]) -> Vec<u64> {
         seed.extend_from_slice(tag);
         for p in parts { seed.extend_from_slice(p); }
         seed.extend_from_slice(&ctr.to_be_bytes());
-        let h = W::hash30208(&seed, TAG_DRAW);
+        let h = W::hash30208_prefix(&seed, TAG_DRAW, 64);
         for c in h.chunks(64) {
             if !chunk_lt_limit(c) { continue; }
             out.push(chunk_mod_fp(c));
@@ -51,7 +51,7 @@ mod tests {
     fn rho_base_head8_matches_python() {
         let r0: Vec<u8> = (0u8..64).collect();
         let v = draw(TAG_RHO, &[&r0]);
-        assert_eq!(&v[..8], &[2351693194, 2351693194, 1123689227, 1757085588, 776327611, 2596163747, 2207830607, 935515103][..]);
+        assert_eq!(&v[..8], &[1717925866, 952260671, 1113163198, 1920423661, 1598589323, 3030105512, 2455710018, 1644844017][..]);
     }
 }
 
@@ -77,10 +77,10 @@ mod kat_10000 {
     use super::*;
     #[test]
     fn rho_base_head8_matches_python() {
-        assert_eq!(&rho_base_elem(b"kat-root0-10000")[..8], &[2351693194, 2351693194, 2351693194, 2935132602, 1155963722, 2013775519, 2688678566, 1725769137]);
+        assert_eq!(&rho_base_elem(b"kat-root0-10000")[..8], &[2010007351, 1040724369, 2706634848, 1727619046, 1554343599, 2328089754, 1962923524, 652272483]);
     }
     #[test]
     fn alpha_head8_matches_python() {
-        assert_eq!(&alpha_elem(b"kat-root0-10000", 0)[..8], &[2351693194, 2351693194, 1660732768, 1116560722, 2025576761, 727679668, 621801012, 2656652100]);
+        assert_eq!(&alpha_elem(b"kat-root0-10000", 0)[..8], &[2987793242, 1641980069, 859381533, 1823168264, 2898686764, 1995922083, 1832356040, 1549274914]);
     }
 }
