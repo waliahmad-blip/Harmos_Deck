@@ -30,11 +30,11 @@ class Transcript:
         self.domain = domain
         self.S = blake3(b"HARMOS-TRANSCRIPT-V1\x00" + domain)
 
-    def absorb(self, label: bytes, msg: bytes):
+    def absorb(self, label: bytes, msg: bytes) -> None:
         self.S = blake3(b"T.A" + _u32be(len(label)) + label +
                         _u64be(len(msg)) + msg + self.S)
 
-    def absorb_scalar(self, label: bytes, scalar: int, width: int = 32):
+    def absorb_scalar(self, label: bytes, scalar: int, width: int = 32) -> None:
         assert 0 <= scalar < (1 << (8 * width))
         self.absorb(label, scalar.to_bytes(width, "big"))
 

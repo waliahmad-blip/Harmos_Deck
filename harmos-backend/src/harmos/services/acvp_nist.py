@@ -192,7 +192,7 @@ def install_zero_randombytes() -> None:
         raise Unsupported("OQS_randombytes_custom_algorithm absent")
     callback_type = ctypes.CFUNCTYPE(None, ctypes.POINTER(ctypes.c_uint8), ctypes.c_size_t)
 
-    def fill(buf, count):
+    def fill(buf, count) -> None:
         data = _RND
         if len(data) < count:
             data = data + b"\x00" * (count - len(data))

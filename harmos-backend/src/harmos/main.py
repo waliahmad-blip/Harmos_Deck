@@ -61,7 +61,7 @@ WEB_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "harmos-
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> None:
     # Refuse to start with a DEV-class key in the production environment (decision A10).
     from harmos.lib.key_class import enforce_at_startup
     enforce_at_startup()
