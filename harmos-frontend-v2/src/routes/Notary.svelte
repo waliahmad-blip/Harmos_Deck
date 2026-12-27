@@ -214,9 +214,9 @@
   }
 </script>
 
-<main class="notary-shell" aria-label="Isolated regulator receipt verifier">
+<main class="notary-shell" data-holo-route="notary" aria-label="Isolated regulator receipt verifier">
   <!-- Top Regulator Banner (Strictly Isolated: Zero Internal Nav) -->
-  <header class="n-banner hud-panel proof spectral-border edge-hl">
+  <header class="n-banner hud-panel holo-card proof spectral-border edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>
 

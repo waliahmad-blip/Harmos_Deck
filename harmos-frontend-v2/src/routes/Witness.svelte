@@ -95,8 +95,8 @@
   });
 </script>
 
-<main class="witness-page">
-  <header class="w-head hud-panel proof spectral-border">
+<main class="witness-page" data-holo-route="witness">
+  <header class="w-head hud-panel holo-card proof spectral-border">
     <div>
       <div class="micro">WITNESS · SOUNDNESS LEDGER & CRYPTANALYSIS PROVENANCE</div>
       <h1 class="w-title font-display spectral-text">SOUNDNESS & KUN-2000 SPECIFICATION</h1>

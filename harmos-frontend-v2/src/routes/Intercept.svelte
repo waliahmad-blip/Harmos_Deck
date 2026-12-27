@@ -145,8 +145,8 @@
   }
 </script>
 
-<main class="ic-page">
-  <header class="ic-head hud-panel proof spectral-border">
+<main class="ic-page" data-holo-route="intercept">
+  <header class="ic-head hud-panel holo-card proof spectral-border">
     <div>
       <div class="micro">INTERCEPT · INCOMING CHANNELS & PRE-SETTLEMENT VERIFICATION</div>
       <h1 class="ic-title font-display spectral-text">INSTRUCTION INTERCEPT & APPEALS</h1>

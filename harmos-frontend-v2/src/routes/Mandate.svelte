@@ -38,8 +38,8 @@
   });
 </script>
 
-<main class="m-page">
-  <header class="m-head hud-panel proof spectral-border">
+<main class="m-page" data-holo-route="mandate">
+  <header class="m-head hud-panel holo-card proof spectral-border">
     <div>
       <div class="micro">MANDATE · AUTHORITY POLICIES, REVOCATION & OPERATOR PROFILE</div>
       <h1 class="m-title font-display spectral-text">AUTHORITY & CUSTODY MANDATE</h1>

@@ -88,8 +88,8 @@
   });
 </script>
 
-<main class="bastion-page">
-  <section class="bastion-hero hud-panel proof spectral-border edge-hl">
+<main class="bastion-page" data-holo-route="bastion">
+  <section class="bastion-hero hud-panel holo-card proof spectral-border edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>
 
