@@ -536,6 +536,68 @@ export const PROFILE_MOTION: readonly MotionEntry[] = [
 ];
 
 /**
+ * Per-route holographic container beams (src/styles/holo-beams.css).
+ * Transform/opacity only; frozen under prefers-reduced-motion: reduce.
+ */
+export const HOLO_BEAM_MOTION: readonly MotionEntry[] = [
+  {
+    id: "holo.ambient.bastion",
+    kind: "ambient",
+    keyframes: "holo-sweep-bastion",
+    purpose: "Command sweep highlights the active Bastion telemetry container.",
+    rationale:
+      "Gives the primary command route a distinct optical signature using transform and opacity only without competing with live metrics.",
+    usedOn: ["routes/Bastion"],
+    duration: "9s",
+    easing: "linear",
+  },
+  {
+    id: "holo.ambient.witness",
+    kind: "ambient",
+    keyframes: "holo-vernier",
+    purpose: "Horizontal vernier laser glides across the Witness soundness header.",
+    rationale:
+      "Distinguishes the cryptanalysis and soundness ledger route visually from operational consoles while remaining disabled under reduced motion.",
+    usedOn: ["routes/Witness"],
+    duration: "11s",
+    easing: "linear",
+  },
+  {
+    id: "holo.ambient.intercept",
+    kind: "ambient",
+    keyframes: "holo-curtain",
+    purpose: "Vertical intercept curtain sweeps across the pre-settlement gate card.",
+    rationale:
+      "Reinforces the pre-settlement interception metaphor along a vertical axis without obscuring operator input controls.",
+    usedOn: ["routes/Intercept"],
+    duration: "8s",
+    easing: "linear",
+  },
+  {
+    id: "holo.ambient.mandate",
+    kind: "ambient",
+    keyframes: "holo-prism",
+    purpose: "Slow vault prism refraction crosses the Mandate authority header.",
+    rationale:
+      "Marks the governance and sector-mandate surface with a deliberately slower ambient cadence appropriate to policy state.",
+    usedOn: ["routes/Mandate"],
+    duration: "14s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "holo.ambient.notary",
+    kind: "ambient",
+    keyframes: "holo-reticle-rail",
+    purpose: "Archival scanline rail tracks along the isolated Notary verification header.",
+    rationale:
+      "Signals offline regulator verification mode with a restrained archival rail that stays strictly isolated from operator telemetry.",
+    usedOn: ["routes/Notary"],
+    duration: "12s",
+    easing: "linear",
+  },
+];
+
+/**
  * The complete registry.
  */
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
@@ -545,6 +607,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...POLISH_MOTION,
   ...PROOF_MOTION,
   ...PROFILE_MOTION,
+  ...HOLO_BEAM_MOTION,
 ];
 
 /**

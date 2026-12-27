@@ -9,9 +9,19 @@ export interface ProvenanceObligation {
  * commit-pinned reference records document the exact backend commits that
  * produced each verified figure and enforce forbidden-figure boundaries.
  */
+export const KUN_4000_DEV_REFERENCE = {
+  profileId: "KUN-4000",
+  digestId: "wide_digest12032",
+  quantumLedgerBits: 4003.2902376484662,
+  claimable: false,
+  status: "IN DEVELOPMENT",
+  digestStatus: "digest under revision",
+} as const;
+
 export const KUN_10000_DEV_REFERENCE = {
   profileId: "KUN-10000-DEV",
   spongeId: "W30208",
+  digestId: "wide_digest30208",
   lanes: 480,
   capacityBits: 30208,
   outputBits: 12288,
@@ -25,8 +35,33 @@ export const KUN_10000_DEV_REFERENCE = {
   quantumLedgerBits: 10004,
   claimable: false,
   status: "IN DEVELOPMENT",
+  digestStatus: "digest under revision",
   commit: "dc37752e",
 } as const;
+
+export const KUN_EXTENDED_LADDER_RUNGS = [
+  {
+    targetQ: 20000,
+    quantumLedgerBits: 20001.07374449058,
+    claimable: false,
+    status: "IN DEVELOPMENT",
+    primitiveStatus: "no primitive built",
+  },
+  {
+    targetQ: 50000,
+    quantumLedgerBits: 50004,
+    claimable: false,
+    status: "IN DEVELOPMENT",
+    primitiveStatus: "no primitive built",
+  },
+  {
+    targetQ: 100000,
+    quantumLedgerBits: 100004,
+    claimable: false,
+    status: "IN DEVELOPMENT",
+    primitiveStatus: "no primitive built",
+  },
+] as const;
 
 export const KUN_SPEC_PROVENANCE = {
   repoCommit: "93a2224e",

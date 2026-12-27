@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { contractV1, gateway, type AssuranceGateResponse } from "../lib/api";
   import { askApi } from "../lib/ask.api";
-  import { KUN_10000_DEV_REFERENCE, KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
+  import { KUN_4000_DEV_REFERENCE, KUN_10000_DEV_REFERENCE, KUN_EXTENDED_LADDER_RUNGS, KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import { normalizeClaimStatus, type NormalizedClaimStatus } from "../lib/claimStatusNormalizer";
   import KunSpecPanel from "../components/KunSpecPanel.svelte";
   import ProvChip from "../components/ProvChip.svelte";
@@ -176,7 +176,13 @@
         {/if}
       </div>
       <div class="w-gap glass mono">
-        <strong>DEV PROFILE ({KUN_10000_DEV_REFERENCE.profileId}):</strong> {KUN_10000_DEV_REFERENCE.spongeId} · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} (ledger arithmetic, {KUN_10000_DEV_REFERENCE.status}, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, NOT an established security claim).
+        <strong>DEV PROFILES (DIGEST UNDER REVISION):</strong>
+        {KUN_4000_DEV_REFERENCE.profileId} ({KUN_4000_DEV_REFERENCE.digestId}) · generator {KUN_4000_DEV_REFERENCE.quantumLedgerBits} ({KUN_4000_DEV_REFERENCE.status}, claimable: {String(KUN_4000_DEV_REFERENCE.claimable)}, {KUN_4000_DEV_REFERENCE.digestStatus}) ·
+        {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId} / {KUN_10000_DEV_REFERENCE.digestId}) · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} ({KUN_10000_DEV_REFERENCE.status}, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, {KUN_10000_DEV_REFERENCE.digestStatus}, NOT an established security claim).
+      </div>
+      <div class="w-gap glass mono">
+        <strong>EXTENDED LADDER (ARITHMETIC ONLY · NO PRIMITIVE BUILT):</strong>
+        {#each KUN_EXTENDED_LADDER_RUNGS as rung, idx}{idx > 0 ? " · " : ""}Q={rung.targetQ} → {rung.quantumLedgerBits} ({rung.status}, claimable: {String(rung.claimable)}, {rung.primitiveStatus}){/each}
       </div>
     </article>
   </section>
