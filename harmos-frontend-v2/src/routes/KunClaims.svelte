@@ -283,7 +283,7 @@
 
   const digestCardCopy = $derived(
     displayedDigest === KUN_LAST_KNOWN.digest || !displayedDigest
-      ? KUN_DIGEST_CARD
+      ? `${KUN_DIGEST_CARD.sponge_id} - ${KUN_DIGEST_CARD.capacity_bits} cap - ${KUN_DIGEST_CARD.output_bytes} B - claimable=${KUN_DIGEST_CARD.claimable}`
       : `${displayedDigest} - ${fmtBytes(displayedDigestBytes)}, classical ${fmtInt(displayedHashBits)}, quantum ${fmtBits(digestQuantumBits)}`,
   );
 
@@ -309,7 +309,7 @@
       short: "FS BITS",
       group: "figure",
       value: displayedFs,
-      accent: "var(--noorix)",
+      accent: "var(--steel-violet)",
       role: bindingTermId === "fs"
         ? "Binding minimum term in end-to-end equation"
         : "Non-interactive transform bound",

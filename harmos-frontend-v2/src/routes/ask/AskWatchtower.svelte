@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // AskWatchtower — THE WATCHTOWER (Lane 2 · #/watchtower)
+  // AskWatchtower - THE WATCHTOWER (Lane 2 · #/watchtower)
   // ─────────────────────────────────────────────────────────────────────
   // Standing obligations the oracle owes you: watches re-ask a question on
   // a cadence and flag the moment the answer changes; appeals carry a

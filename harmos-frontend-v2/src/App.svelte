@@ -1,15 +1,16 @@
 <script lang="ts">
+  import QuantumAchievementHero from "./components/QuantumAchievementHero.svelte";
   import FeedHealth from "./components/FeedHealth.svelte";
 
   // ═════════════════════════════════════════════════════════════════════
-  // APP ROOT — boot → observer deck → unlocked deck
+  // APP ROOT - boot → observer deck → unlocked deck
   // ─────────────────────────────────────────────────────────────────────
   // OBSERVER MODE (phase "deck" while !unlocked): every page renders
   // live and navigation is free, but a capture-phase gatekeeper on the
   // app shell swallows any ACTION click and summons the LockOverlay.
   // Navigation passes the gate via explicit tags only:
   //   [data-nav] · a[href^="#"] · a[target="_blank"]
-  // Default posture is LOCKED — an untagged control can never act, the
+  // Default posture is LOCKED - an untagged control can never act, the
   // worst it can do is open the lock. Deny by default, permit by tag.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, type Component } from "svelte";
@@ -80,7 +81,7 @@
               sessionStorage.setItem(key, String(Date.now()));
               window.location.reload();
             }
-          } catch { /* sessionStorage blocked — fall through to route-error */ }
+          } catch { /* sessionStorage blocked - fall through to route-error */ }
         }
       });
       loaded.set(name, p);
@@ -97,7 +98,7 @@
   const isObserver = $derived(!gate.unlocked && gate.phase !== "story" && gate.phase !== "splash");
 
   // On a successful sovereign unlock, resume the exact control the visitor
-  // clicked so they land on the page they intended — not the page they were on.
+  // clicked so they land on the page they intended - not the page they were on.
   $effect(() => {
     if (gate.unlocked && gate.pendingClick) {
       const el = gate.pendingClick;
@@ -106,8 +107,8 @@
     }
   });
 
-  // LANE 2 DOCTRINE (phase 24 audit — public-door ruling): /ask is the
-  // consumer funnel — anonymous first-class, no lock, no boot wall.
+  // LANE 2 DOCTRINE (phase 24 audit - public-door ruling): /ask is the
+  // consumer funnel - anonymous first-class, no lock, no boot wall.
   // /verify/:id stays public: a receipt must verify for anyone, anywhere.
   // Both render outside the deck shell, below.
 
@@ -150,19 +151,19 @@
         const html = await api.fetchSameOrigin("/", { cache: "no-store" }).then((r) => r.text());
         const m = html.match(/\/assets\/index-[A-Za-z0-9_-]+\.js/);
         if (m && current && m[0] !== current) location.reload();
-      } catch { /* offline — keep current */ }
+      } catch { /* offline - keep current */ }
     }
     document.addEventListener("visibilitychange", checkBuild);
     return () => document.removeEventListener("visibilitychange", checkBuild);
   });
 
   const page = $derived.by(() => {
-    // DROP 5: the Bazar is a floor, not a page — every /bazar/* sub-path
+    // DROP 5: the Bazar is a floor, not a page - every /bazar/* sub-path
     // routes into BazarApp, which owns the twenty-six-screen sub-router.
     if (route.path === "/bazar" || route.path.startsWith("/bazar/")) {
       return "bazar";
     }
-    // LANE 2: /ask and /ask/c/:id shared cards, /verify/:id receipts —
+    // LANE 2: /ask and /ask/c/:id shared cards, /verify/:id receipts -
     // routed here, rendered outside the deck shell below.
     if (route.path === "/ask" || route.path.startsWith("/ask/")) {
       return "ask";
@@ -206,7 +207,7 @@
     }
   });
 
-  // Lane 2 path params — the hash arrives raw; segments are encoded.
+  // Lane 2 path params - the hash arrives raw; segments are encoded.
   const verifyId = $derived(
     route.path.startsWith("/verify/")
       ? decodeURIComponent(route.path.split("/")[2] ?? "")
@@ -216,7 +217,7 @@
       ? decodeURIComponent(route.path.split("/")[3] ?? "")
       : "");
 
-  // A shared-card link opens the card straight into the ask store —
+  // A shared-card link opens the card straight into the ask store -
   // the same door the history rail's rows use.
   $effect(() => {
     if (page === "ask" && askCardId) void loadQuery(askCardId);
@@ -224,7 +225,7 @@
 </script>
 
 {#if page === "ask"}
-  <!-- LANE 2 — the consumer plane: no deck chrome, no observer gate,
+  <!-- LANE 2 - the consumer plane: no deck chrome, no observer gate,
        no boot wall. {#key} restarts the screen per shared-card id. -->
   {#key askCardId}
     {#await screen("ask")}
@@ -237,7 +238,7 @@
   {/key}
 {:else if page === "verify"}
   <!-- the public proof surface: an entry screen at /verify, the monument
-       at /verify/:id — both clean by design, even on a first visit -->
+       at /verify/:id - both clean by design, even on a first visit -->
   {#if verifyId}
     {#await screen("verify")}
       <div class="route-loading mono" aria-busy="true">Loading…</div>
@@ -256,7 +257,7 @@
     {/await}
   {/if}
 {:else if page === "forge"}
-    <!-- THE PROOF FORGE — public cryptographic primitive hero -->
+    <!-- THE PROOF FORGE - public cryptographic primitive hero -->
     {#await screen("forge")}
       <div class="route-loading mono" aria-busy="true">Loading…</div>
     {:then mod}
@@ -265,7 +266,7 @@
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
 {:else if page === "waitlist"}
-  <!-- PUBLIC — early-access clearance: no gate, no boot wall -->
+  <!-- PUBLIC - early-access clearance: no gate, no boot wall -->
   {#await screen("waitlist")}
     <div class="route-loading mono" aria-busy="true">Loading…</div>
   {:then mod}
@@ -274,7 +275,7 @@
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
 {:else if page === "watchtower"}
-  <!-- LANE 2 — standing Ask ledgers: the consumer's own watches and appeals,
+  <!-- LANE 2 - standing Ask ledgers: the consumer's own watches and appeals,
        rendered outside the operator deck exactly like ask and verify. -->
   {#await screen("watchtower")}
     <div class="route-loading mono" aria-busy="true">Loading…</div>
@@ -304,7 +305,7 @@
   </div>
 
   {#if isObserver}
-    <!-- The persistent observer covenant — outside the app shell, so the
+    <!-- The persistent observer covenant - outside the app shell, so the
          gatekeeper never swallows its own VERIFY summon. -->
     <div class="observer-bar mono" role="status">
       <span class="ob-dot" aria-hidden="true"></span>
@@ -322,7 +323,7 @@
   <DeckDock />
 {/if}
 
-  <!-- ASK Harmos — sovereign agent dock. Mounted OUTSIDE .app-shell so
+  <!-- ASK Harmos - sovereign agent dock. Mounted OUTSIDE .app-shell so
        the observer gatekeeper never intercepts it: talking to Harmos is
        Sandbox preview (read-only). Honest LIVE/OFFLINE badge; the
        widget refuses to fake answers when the local model is down.
@@ -355,7 +356,7 @@
   .app-shell { width: 100%; min-height: 100vh; background: rgb(var(--pal-020406)); }
   .boot-wrap { position: fixed; inset: 0; z-index: 100; }
 
-  /* Observer mode visual signature — the shell carries a faint amber
+  /* Observer mode visual signature - the shell carries a faint amber
      under-glow at the foot so the state is never ambiguous. */
   .app-shell.observer { padding-bottom: 44px; }
 
@@ -451,16 +452,10 @@
   @media (max-width: 520px) { .deck-audio-dock { bottom: 10.5rem; right: 0.75rem; } }
   @media (prefers-reduced-motion: reduce) { .deck-audio-dock { transition-duration: .001ms; } }
 
-  button:focus-visible, a:focus-visible {
-    outline: 2px solid var(--acc, #00e5ff);
-    outline-offset: 2px;
-  }
-
-  /* A disabled control must read as unavailable, not as a quiet enabled one. */
-  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
 
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 </style>
+
+<QuantumAchievementHero />

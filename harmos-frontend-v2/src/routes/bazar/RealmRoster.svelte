@@ -1,12 +1,12 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RealmRoster — 6.4A "The Muster Roll" (20/26 · #/bazar/realm/:slug/roster)
+  // RealmRoster - 6.4A "The Muster Roll" (20/26 · #/bazar/realm/:slug/roster)
   // Every member answers roll call: present souls carry a tally mark in
-  // the margin, removed souls are struck through but never erased — the
+  // the margin, removed souls are struck through but never erased - the
   // roll is a record, not a rewrite. The owner's four hammers are ink
   // marks in the same margin: remove, reinstate, set_role, verify_note.
   // Motifs unique to this screen: margin tallies, struck names, ruled
-  // roll lines. Not the ledger table (3.2A) — that is a two-page book
+  // roll lines. Not the ledger table (3.2A) - that is a two-page book
   // of entries; this is a single-column roll with a margin.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -72,7 +72,7 @@
       rowMsg = { ...rowMsg, [heraldId]:
         action === "set_role" ? `ROLE → ${res.role?.toUpperCase()}`
         : action === "verify_note" ? "NOTE PINNED"
-        : `${action.toUpperCase()}D — sealed with the stated reason` };
+        : `${action.toUpperCase()}D - sealed with the stated reason` };
       noteFor = ""; reasonFor = "";
       await sweep();
     } catch (e) {
@@ -91,7 +91,7 @@
       <h2 class="bz-title">THE MUSTER ROLL</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">People participating in this community group.</p>
 
-      <p class="bz-sub">{total} souls under this realm's law. Access actions only —
+      <p class="bz-sub">{total} souls under this realm's law. Access actions only -
         no hammer here touches a Verdict, a deal, or a ruling.</p>
     </div>
     <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
@@ -100,7 +100,7 @@
   {#if observer}
     <ObserverVeil
       plane="THE ROSTER"
-      what="Every member of this realm, their per-realm stats, and the owner's four hammers — remove, reinstate, set_role, verify_note. Access actions only: no hammer here touches a Verdict, a deal, or a ruling."
+      what="Every member of this realm, their per-realm stats, and the owner's four hammers - remove, reinstate, set_role, verify_note. Access actions only: no hammer here touches a Verdict, a deal, or a ruling."
       sees={[
         "The full member list with roles, Verdict scores, deals and vouches inside this realm",
         "Pinned verify notes: the console's word on a herald, public to the owner",
@@ -181,7 +181,7 @@
                   REINSTATE
                 </button>
               {:else}
-                <span class="bz-dim" style="font-size:9.5px; letter-spacing:1.5px">THE CROWN — UNTOUCHABLE</span>
+                <span class="bz-dim" style="font-size:9.5px; letter-spacing:1.5px">THE CROWN - UNTOUCHABLE</span>
               {/if}
             </div>
 

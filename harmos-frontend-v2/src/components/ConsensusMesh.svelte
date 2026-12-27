@@ -63,7 +63,7 @@
 
     <div class="cm-grid">
       <div class="cm-cell"><span class="cm-k mono">LAMPORT</span>
-        <span class="cm-v mono big" class:tick>{crdt?.lamport_clock?.toLocaleString() ?? "—"}</span></div>
+        <span class="cm-v mono big" class:tick>{crdt?.lamport_clock?.toLocaleString() ?? "-"}</span></div>
       <div class="cm-cell"><span class="cm-k mono">OR-SET</span>
         <span class="cm-v mono">{crdt?.or_set_active_elements ?? 0}</span></div>
       <div class="cm-cell"><span class="cm-k mono">PN-COUNTERS</span>
@@ -77,7 +77,7 @@
     <div class="cm-kad">
       <span class="cm-k mono">KADEMLIA · k={kad?.k_size ?? 0} · node {shortHex(kad?.local_node_id, 12)}</span>
       {#if contacts === 0}
-        <p class="cm-empty">No contacts in any bucket. This node knows only itself — the routing table is empty, not hidden.</p>
+        <p class="cm-empty">No contacts in any bucket. This node knows only itself - the routing table is empty, not hidden.</p>
       {:else}
         <p class="cm-contacts mono">{contacts} contact{contacts === 1 ? "" : "s"} across {(kad?.buckets ?? []).length} bucket{(kad?.buckets ?? []).length === 1 ? "" : "s"}</p>
       {/if}

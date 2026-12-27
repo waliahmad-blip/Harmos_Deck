@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // AnswerCard — the verdict card (Ask screen 1/6 · routes/ask/)
+  // AnswerCard - the verdict card (Ask screen 1/6 · routes/ask/)
   // ─────────────────────────────────────────────────────────────────────
   // THE centerpiece of Lane 2. One card, verdict-first:
   //
@@ -9,7 +9,7 @@
   //   │ grade chips: trust · evidence · freshness      │
   //   │ ───────────────────────────────────────────── │
   //   │ the answer text (settled ink, not a stream)    │
-  //   │ claim list — each with its support chip        │
+  //   │ claim list - each with its support chip        │
   //   │ action rail: evidence · repair · watch · share │
   //   └───────────────────────────────────────────────┘
   //
@@ -17,16 +17,16 @@
   // for prose, JetBrains Mono for everything that must be exact,
   // semantic tokens only.
   //
-  // NEW MOTIF (deck-clean): THE CONSTELLATION BRIEF — the checked
+  // NEW MOTIF (deck-clean): THE CONSTELLATION BRIEF - the checked
   // claims form a star map above the ledger. Each claim is a star:
-  // its position is deterministic (derived from the claim's own id —
+  // its position is deterministic (derived from the claim's own id -
   // the same claim always lands in the same sky), its size follows
   // the number of sources bound to it, its color follows its support
-  // posture. Consecutive SUPPORTED claims draw an edge — the
+  // posture. Consecutive SUPPORTED claims draw an edge - the
   // constellation is literally the support chain; unchecked stars
   // flicker; contradicted ones burn red. The answer text itself
-  // arrives with a FOCUS PULL — a slight letter-spacing contraction
-  // and settle, like a lens finding the brief — never a blur-settle,
+  // arrives with a FOCUS PULL - a slight letter-spacing contraction
+  // and settle, like a lens finding the brief - never a blur-settle,
   // never a stream. No element here is decorative: every star is a
   // claim, every edge is a support link.
   //
@@ -79,12 +79,12 @@
   const createdLabel = $derived(stampUtc(card.created_at));
   const myFeedback = $derived(cardActions.feedbackGiven[card.query_id]);
 
-  // ── answer paragraphs — the focus-pull unit is the paragraph ──────
+  // ── answer paragraphs - the focus-pull unit is the paragraph ──────
   const paragraphs = $derived(
     card.answer.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
   );
 
-  // ── CONSTELLATION BRIEF — the claims as a star map ───────────────
+  // ── CONSTELLATION BRIEF - the claims as a star map ───────────────
   // Position is deterministic: the claim's own id seeds it, so the
   // same claim always lands in the same sky (no layout lottery
   // between renders). Size = sources bound; color = support token.
@@ -120,7 +120,7 @@
     });
   });
 
-  /** The support chain — an edge between two consecutive claims ONLY
+  /** The support chain - an edge between two consecutive claims ONLY
    *  when both are supported. The constellation cannot lie: a gap in
    *  support is a gap in the sky. */
   const constellationEdges = $derived.by(() => {
@@ -136,7 +136,7 @@
     return edges;
   });
 
-  // ── receipt visibility — the three honest states ─────────────────
+  // ── receipt visibility - the three honest states ─────────────────
   // private  · only the herald; the link 404s for strangers
   // unlisted · anyone WITH the link verifies; no public surface
   // public   · eligible for public surfaces (the hall of receipts)
@@ -163,7 +163,7 @@
   };
 
   /** Cycle the seal footer's visibility chip: private → unlisted →
-   *  public → private. Unlisted is the middle stop — the link works,
+   *  public → private. Unlisted is the middle stop - the link works,
    *  the surface doesn't. */
   function cycleVisibility(): void {
     const i = VIS_CYCLE.indexOf(
@@ -172,7 +172,7 @@
     void publishReceipt(next !== "private", next);
   }
 
-  // ── grade chip label: "TRUST HIGH" — never a percentage ──────────
+  // ── grade chip label: "TRUST HIGH" - never a percentage ──────────
   function gradeChip(label: string, grade: string): string {
     return `${label} ${grade.toUpperCase()}`;
   }
@@ -258,7 +258,7 @@
     </span>
   </div>
 
-  <!-- ── 3 · the answer — focus pull, paragraph by paragraph ──────── -->
+  <!-- ── 3 · the answer - focus pull, paragraph by paragraph ──────── -->
   <div class="answer" aria-label="Answer">
     {#each paragraphs as para, i}
       <p class="brief-line" style="--settle-i: {i}">{para}</p>
@@ -282,7 +282,7 @@
         {#if card.evidence_unavailable_reason}
           <em>({card.evidence_unavailable_reason.replace(/_/g, " ")})</em>
         {/if}
-        — the verdict says UNKNOWN, and that is the honest answer.
+        - the verdict says UNKNOWN, and that is the honest answer.
       </span>
     </div>
   {/if}
@@ -297,7 +297,7 @@
 <p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Clear summary paired with confidence level and source links.</p>
 
 
-      <!-- the constellation — every star is a claim, every edge is a
+      <!-- the constellation - every star is a claim, every edge is a
            support link. Unchecked stars flicker; contradicted burn. -->
       <div class="star-map" aria-hidden="true">
         <svg class="star-map-svg" viewBox="0 0 300 120">
@@ -374,7 +374,7 @@
               title="Save this question: we re-check it and tell you if the verdict moves">
         <span class="act-glyph" aria-hidden="true">◉</span>
         {cardActions.watchCreated
-          ? "SAVED — RE-CHECK SET"
+          ? "SAVED - RE-CHECK SET"
           : "SAVE FOR RE-CHECK"}
       </button>
       <button class="act" onclick={openShare}>
@@ -410,7 +410,7 @@
     </div>
   </footer>
 
-  <!-- ── 8 · the seal footer — the receipt, made visible ──────────── -->
+  <!-- ── 8 · the seal footer - the receipt, made visible ──────────── -->
   <div class="seal">
     <span class="seal-label">SEALED</span>
     <code class="seal-hash" title={card.receipt.merkle_root}>
@@ -428,7 +428,7 @@
         data-vis={currentVisibility}
         onclick={cycleVisibility}
         disabled={cardActions.busy === "visibility"}
-        title="{VIS_FACES[currentVisibility].note} — click to change"
+        title="{VIS_FACES[currentVisibility].note} - click to change"
       >
         {VIS_FACES[currentVisibility].label}
       </button>
@@ -454,15 +454,15 @@
                 aria-label="Close">×</button>
       </header>
       <p class="pop-note">
-        The verify link shows the sealed receipt — verdict, hashes,
+        The verify link shows the sealed receipt - verdict, hashes,
         chain position. It never shows your identity.
         {#if currentVisibility === "private"}
-          The receipt is <strong>private</strong> right now — choose
+          The receipt is <strong>private</strong> right now - choose
           UNLISTED or PUBLIC below, or the link will 404 for strangers.
         {/if}
       </p>
 
-      <!-- the visibility chooser — three honest states, each with its
+      <!-- the visibility chooser - three honest states, each with its
            consequence written on the button -->
       <div class="vis-choices" role="group" aria-label="Receipt visibility">
         {#each VIS_CYCLE as vis}
@@ -504,7 +504,7 @@
       </header>
       <p class="pop-note">
         Appeals go to a real docket. If the verdict is overturned, the
-        receipt carries the reversal in the log — the chain keeps the record
+        receipt carries the reversal in the log - the chain keeps the record
         a correction.
       </p>
       <textarea
@@ -531,7 +531,7 @@
 </article>
 
 <style>
-  /* ═══ THE VERDICT MONUMENT — High-Craft Instrument Detailing ═══ */
+  /* ═══ THE VERDICT MONUMENT - High-Craft Instrument Detailing ═══ */
   .acard {
     position: relative;
     border: 1px solid rgba(103, 232, 249, 0.26);
@@ -571,7 +571,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--steel-violet), var(--aegis), transparent);
     opacity: 0.85;
   }
 

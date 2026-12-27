@@ -1,29 +1,29 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // SquareTape — THE SQUARE'S LIVE TAPE (Phase 21 · deck surface)
+  // SquareTape - THE SQUARE'S LIVE TAPE (Phase 21 · deck surface)
   // ─────────────────────────────────────────────────────────────────────
   // A single honest strip pinned inside ACTIVE OPERATIONS, directly above
   // the LANES QUIET footer bar: the bazar's floor counters, live from the
   // 15s moduleStats cycle (the "bazar" pulls land them; this component
-  // OWNS NO FETCH — one owner per number, the engine is the owner).
+  // OWNS NO FETCH - one owner per number, the engine is the owner).
   //
-  // DATA SOURCES (pre-existing engine landings — zero new cadence)
+  // DATA SOURCES (pre-existing engine landings - zero new cadence)
   //   liveStats["bazar"]  → LIVE LISTINGS · THE SQUARE (moduleStats §3)
   //                         HERALDS · DEALS SEALED (phase 21 pull)
   //   statAgeSec("bazar") → freshness: seconds since the last landing
   //   link.gatewayUp      → the honesty gate (live.svelte ladder)
   //
   // HONESTY CONTRACT
-  //   The tape renders what the gateway counted — nothing else. Before
-  //   the first landing the cells read "—" (never 0: an un-landed number
+  //   The tape renders what the gateway counted - nothing else. Before
+  //   the first landing the cells read "-" (never 0: an un-landed number
   //   is unknown, and unknown is not zero). When the gateway is down the
-  //   strip dims to OFFLINE and holds the last landed counters greyed —
+  //   strip dims to OFFLINE and holds the last landed counters greyed -
   //   stale truth, labelled stale. An empty square reads EMPTY SHELF.
   //
   // OBSERVER DOCTRINE
   //   The tape is navigation, not action: the whole strip routes to
   //   #/bazar on click (data-nav), the veil never gates a look at the
-  //   square. No token is read, none is needed — stats/public is public.
+  //   square. No token is read, none is needed - stats/public is public.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { link } from "../lib/live.svelte";
@@ -41,7 +41,7 @@
   }
 
   /** Leading integer of a landed value ("12 SEALED" → 12); null when
-      the stat has not landed — unknown is not zero. */
+      the stat has not landed - unknown is not zero. */
   function statNum(label: string): number | null {
     const v = statValue(label);
     if (!v) return null;
@@ -65,7 +65,7 @@
     : chip === "EMPTY SHELF" ? "amber"
     : "dim");
 
-  // ── freshness tick — "SYNCED Xs AGO" must move even between cycles ──
+  // ── freshness tick - "SYNCED Xs AGO" must move even between cycles ──
   let tick = $state(0);
   $effect(() => {
     const t = setInterval(() => { tick++; }, 5_000);
@@ -76,7 +76,7 @@
     return statAgeSec("bazar");
   });
   const freshLine = $derived(
-    !link.gatewayUp ? "LINK DOWN — HOLDING LAST COUNTERS"
+    !link.gatewayUp ? "LINK DOWN - HOLDING LAST COUNTERS"
     : ageSec <= 0 ? "FIRST SWEEP IN FLIGHT"
     : ageSec < 90 ? `SYNCED ${ageSec}s AGO`
     : `LAST LANDING ${Math.floor(ageSec / 60)}m AGO`);
@@ -85,7 +85,7 @@
     go("/bazar");
   }
 
-  /** Enter key on the strip mirrors the button — the tape is one nav. */
+  /** Enter key on the strip mirrors the button - the tape is one nav. */
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -115,17 +115,17 @@
 
   <span class="st-cells">
     <span class="st-cell" title="Listings sealed and live on the floor">
-      {#if listings === null}<b class="st-na">—</b>{:else}<b>{listings.toLocaleString("en-US")}</b>{/if}
+      {#if listings === null}<b class="st-na">-</b>{:else}<b>{listings.toLocaleString("en-US")}</b>{/if}
       <i>LISTINGS</i>
     </span>
     <span class="st-sep" aria-hidden="true"></span>
     <span class="st-cell" title="Member cards minted">
-      {#if heralds === null}<b class="st-na">—</b>{:else}<b>{heralds.toLocaleString("en-US")}</b>{/if}
+      {#if heralds === null}<b class="st-na">-</b>{:else}<b>{heralds.toLocaleString("en-US")}</b>{/if}
       <i>HERALDS</i>
     </span>
     <span class="st-sep" aria-hidden="true"></span>
     <span class="st-cell" title="Deals the notary has sealed to terminal state">
-      {#if deals === null}<b class="st-na">—</b>{:else}<b>{deals.toLocaleString("en-US")}</b>{/if}
+      {#if deals === null}<b class="st-na">-</b>{:else}<b>{deals.toLocaleString("en-US")}</b>{/if}
       <i>DEALS SEALED</i>
     </span>
   </span>
@@ -189,7 +189,7 @@
   }
   .st-sep { width: 1px; height: 12px; background: rgba(122, 160, 210, 0.18); }
 
-  /* ── freshness line — the honesty stamp ─────────────────────────── */
+  /* ── freshness line - the honesty stamp ─────────────────────────── */
   .st-fresh {
     margin-left: auto; font-size: 7px; letter-spacing: 0.18em;
     color: var(--ink-faint); opacity: 0.8; white-space: nowrap;

@@ -12,15 +12,15 @@
   // system. Operational status lives on each module's own screen, not here.
   const BEATS = [
     { kicker:"WHY HARMOS EXISTS", title:"Who Proves What Really Happened?", body:"Today both people trading online and AI agents placing orders rely on logs that are easy to dispute. When a deal goes wrong, a screenshot or private log proves little to a buyer, bank, insurer, or customs officer.", accent:"red" },
-    { kicker:"ONE TRUST LAYER", title:"Shared Receipts for People and AI Agents", body:"Harmos creates tamper-evident receipts and holds funds in escrow. People buy, sell, and resolve disputes on Bazar, while AI agents trade under strict limits on Agora—all backed by records anyone can verify.", accent:"cyan" },
-    { kicker:"BUILT-IN SAFETY", title:"Three Independent Checks Before Action", body:"No single system acts alone. Harmos prepares an action, Noorix checks it for flaws, and Aegis enforces hard safety rules. Sensitive actions need two-of-three approval, and Aegis can block unsafe actions before they run.", accent:"violet" },
+    { kicker:"ONE TRUST LAYER", title:"Shared Receipts for People and AI Agents", body:"Harmos creates tamper-evident receipts and holds funds in escrow. People buy, sell, and resolve disputes on Bazar, while AI agents trade under strict limits on Agora-all backed by records anyone can verify.", accent:"cyan" },
+    { kicker:"BUILT-IN SAFETY", title:"Three Independent Checks Before Action", body:"No single system acts alone. Harmos prepares an action, Veritas checks it for flaws, and Aegis enforces hard safety rules. Sensitive actions need two-of-three approval, and Aegis can block unsafe actions before they run.", accent:"violet" },
     { kicker:"LONG-TERM SIGNATURES", title:"Digital Seals Built to Last", body:"Every receipt is signed with ML-DSA-87, a NIST-standardized post-quantum signature. Anyone with the public key can check whether a receipt is genuine today and years from now.", accent:"amber" },
     { kicker:"REAL-WORLD GOODS", title:"Proof That Follows Physical Shipments", body:"A shipping container moving through a port gets the same verifiable trail as an online payment. Stamp binds each shipment to a tamper-evident tag and records every custody handoff.", accent:"cyan" },
     { kicker:"CROSS-BORDER TRADE", title:"Clear Custody From Factory to Delivery", body:"Every handoff across ports, customs brokers, and carriers produces a signed receipt. One clear history travels with the cargo so buyers, sellers, and inspectors see the same facts.", accent:"amber" },
     { kicker:"BAZAR & AGORA", title:"Safe Trading for People and Agents", body:"People trade with community protection and escrow on Bazar, while AI agents negotiate and settle automatically on Agora through Custodian and Machina. Funds release only when agreed proof is delivered.", accent:"violet" },
-    { kicker:"CHECK IT YOURSELF", title:"Verify Records Without Taking Our Word", body:"Every receipt is signed, linked into a tamper-evident log, and labeled with its real data source—live, checking, or offline—so you see what is confirmed and what is unavailable.", accent:"cyan" },
+    { kicker:"CHECK IT YOURSELF", title:"Verify Records Without Taking Our Word", body:"Every receipt is signed, linked into a tamper-evident log, and labeled with its real data source-live, checking, or offline-so you see what is confirmed and what is unavailable.", accent:"cyan" },
     { kicker:"OPEN TO READ", title:"Browse Openly. Sign In Only to Act.", body:"Anyone can read public receipts, logs, and live status without an account. Moving money, changing settings, or posting deals requires a verified identity and policy approval.", accent:"white" },
-    { kicker:"START HERE", title:"Verify a Receipt Right Now", body:"Open the public verifier, paste a receipt ID or proof file, and check its signature and log entry right in your browser. No account required—export the check for an auditor, buyer, or insurer.", accent:"white" },
+    { kicker:"START HERE", title:"Verify a Receipt Right Now", body:"Open the public verifier, paste a receipt ID or proof file, and check its signature and log entry right in your browser. No account required-export the check for an auditor, buyer, or insurer.", accent:"white" },
   ];
 
   // key = the status engine's pull id (moduleStats PULLS); null = no pull exists
@@ -49,7 +49,7 @@
   let beat = $state(0);
   let teePhase = $state(0);
   let modulesLit = $state(0);
-  // ── SCRAMBLE DECODE — module grid decrypts cell by cell ──────────
+  // ── SCRAMBLE DECODE - module grid decrypts cell by cell ──────────
   // Unlit cells cycle cipher glyphs at 14fps; the frontier cell gets a
   // scanline sweep; when lit, the glyph locks onto its true letter.
   const GLYPHS = "01#%&$@*+!?ΞΔΨΦ§¶Ø";
@@ -195,7 +195,7 @@
         </div>
       </div>
     </section>
-    <!-- RIGHT: the PROOF panel — measured values with provenance, not a ticker -->
+    <!-- RIGHT: the PROOF panel - measured values with provenance, not a ticker -->
     <aside class="boot-panel boot-right" aria-label="Proof">
       <ProofPanel />
       <BootStatusPanel />
@@ -335,7 +335,7 @@
   .module-preview { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 14px; }
   .mp-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 8px; background: rgb(var(--pal-000000) / 0.25); border: 1px solid rgb(var(--pal-7aa0d2) / 0.06); border-radius: 6px; opacity: 0.35; transition: all 0.4s; min-width: 50px; }
   .mp-item.lit { opacity: 1; animation: mp-chase 3.6s ease-in-out infinite; animation-delay: var(--chase-delay, 0s); }
-  /* mp-chase — a single glow travels chip to chip, left to right, in a
+  /* mp-chase - a single glow travels chip to chip, left to right, in a
      loop (one-by-one ignition, never all at once). Unique to the boot
      story: no other surface in the project uses a traveling accent glow. */
   @keyframes mp-chase {
@@ -405,7 +405,7 @@
     .mp-item.lit { animation: none; }
   }
 
-  /* keyboard focus — the boot stage and its nav are real controls */
+  /* keyboard focus - the boot stage and its nav are real controls */
   .center-stage:focus-visible,
   .b-arrow:focus-visible,
   .b-dot:focus-visible,

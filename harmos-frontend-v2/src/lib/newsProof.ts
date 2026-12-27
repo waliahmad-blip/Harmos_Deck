@@ -1,5 +1,5 @@
 // The news proof endpoint serves a leaf and empty day/checkpoint legs. It does
-// not serve an audit path, so inclusion cannot be recomputed — the UI must say
+// not serve an audit path, so inclusion cannot be recomputed - the UI must say
 // that instead of implying a verification it never performed.
 import { leafHash } from "./trees";
 import { missingLegFields, anchorNote, leafCheckNote, type LegFacts, type LeafCheck } from "./proofVerdict";

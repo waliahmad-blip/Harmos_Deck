@@ -61,11 +61,11 @@
       reg = res; seedStored = false; seedOpen = true;
     } catch (e) {
       const s = statusOf(e);
-      if (s === 409) { slugTaken = true; regError = "SLUG TAKEN — choose another; your other fields are kept."; }
+      if (s === 409) { slugTaken = true; regError = "SLUG TAKEN - choose another; your other fields are kept."; }
       else if (s === 503) { retry = { seconds: retrySecs(e), run: () => void register() }; }
-      else if (s === 401 || s === 403) { regError = "REGISTRATION DEMANDED SIGN-IN — this console requires an operator credential; nothing was created."; }
-      else if (s === 422) { regError = "VALIDATION REFUSED — " + msg(e, "check slug, name and realm type."); }
-      else { regError = "REGISTRATION REFUSED — " + msg(e, "the realm was not created."); }
+      else if (s === 401 || s === 403) { regError = "REGISTRATION DEMANDED SIGN-IN - this console requires an operator credential; nothing was created."; }
+      else if (s === 422) { regError = "VALIDATION REFUSED - " + msg(e, "check slug, name and realm type."); }
+      else { regError = "REGISTRATION REFUSED - " + msg(e, "the realm was not created."); }
     }
     registering = false;
   }
@@ -81,8 +81,8 @@
     } catch (e) {
       const s = statusOf(e);
       vError = s === 401 || s === 403
-        ? "VERIFY ENDPOINT DEMANDED SIGN-IN — independent verification is unavailable, so nothing was checked."
-        : "VERIFY REQUEST FAILED — " + msg(e, "the check could not run.");
+        ? "VERIFY ENDPOINT DEMANDED SIGN-IN - independent verification is unavailable, so nothing was checked."
+        : "VERIFY REQUEST FAILED - " + msg(e, "the check could not run.");
     }
     verifying = false;
   }
@@ -119,7 +119,7 @@
   {#if retry}
     <div class="mk-retry mono" role="alert" aria-live="assertive">
       <span class="mk-retry-dot" aria-hidden="true"></span>
-      <span class="mk-retry-text">SEAL SIGNER UNAVAILABLE — REGISTRATION WAS REFUSED, NOT COMMITTED · RETRY ({retry.seconds}s)</span>
+      <span class="mk-retry-text">SEAL SIGNER UNAVAILABLE - REGISTRATION WAS REFUSED, NOT COMMITTED · RETRY ({retry.seconds}s)</span>
       <button type="button" class="mk-retry-btn mono" onclick={() => { const r = retry; retry = null; r?.run(); }}>RETRY</button>
       <button type="button" class="mk-retry-dismiss mono" onclick={() => (retry = null)} aria-label="Dismiss">DISMISS</button>
     </div>
@@ -184,9 +184,9 @@
         <div class="mk-verdict mono" class:mk-ok={vRes.verified} class:mk-no={!vRes.verified} role="status" aria-live="polite">
           <div class="mk-verdict-head">{vRes.verified ? "SIGNATURE VALID" : reasonCopy(vRes)}</div>
           <div class="mk-verdict-sub">{vRes.verified ? "Verified under the registered key." : "Checked against the registered public key below."}</div>
-          <div class="mk-kv"><span>REALM</span><b>{vRes.realm_id || "—"}</b></div>
-          <div class="mk-kv"><span>KEY</span><b>{vRes.key_id || "—"}</b></div>
-          <div class="mk-kv"><span>CHECKED</span><b>{vRes.checked_at || "—"}</b></div>
+          <div class="mk-kv"><span>REALM</span><b>{vRes.realm_id || "-"}</b></div>
+          <div class="mk-kv"><span>KEY</span><b>{vRes.key_id || "-"}</b></div>
+          <div class="mk-kv"><span>CHECKED</span><b>{vRes.checked_at || "-"}</b></div>
           {#if vRes.public_key_hex}
             <div class="mk-pub"><span class="mk-label mono">PUBLIC KEY</span>
               <code class="mk-code">{vRes.public_key_hex.slice(0, 64)}…</code>
@@ -213,7 +213,7 @@
 </section>
 
 {#if seedOpen && reg}
-  <div class="mk-veil" role="dialog" aria-modal="true" aria-label="Signing seed — shown once">
+  <div class="mk-veil" role="dialog" aria-modal="true" aria-label="Signing seed - shown once">
     <div class="mk-seed">
       <div class="mk-seed-glow" aria-hidden="true"></div>
       <div class="mk-seed-eyebrow mono">SHOWN ONCE · NEVER AGAIN</div>

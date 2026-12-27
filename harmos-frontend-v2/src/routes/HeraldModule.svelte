@@ -1,9 +1,9 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // HERALD — ANNOUNCEMENT & NOTIFICATION PLANE · DEEP CONSOLE
+  // HERALD - ANNOUNCEMENT & NOTIFICATION PLANE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.herald.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
-  // Hero: DISPATCH WEB — packets travel hub→subscriber along straight
+  // Hero: DISPATCH WEB - packets travel hub→subscriber along straight
   // spokes. Unique motion: linear spoke dispatch, no sweep/radar/wave.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
@@ -90,7 +90,7 @@
       const b = (await gateway.herald.publish({ channel: bcChannel, severity: bcSeverity, title: bcTitle.trim(), body: bcBody.trim() })) as Any;
       broadcasts = [{ ...(b as unknown as Broadcast), published_at: "now" }, ...broadcasts];
     } catch (e) {
-      heraldErr = e instanceof Error ? `PUBLISH — ${e.message}` : "PUBLISH unavailable";
+      heraldErr = e instanceof Error ? `PUBLISH - ${e.message}` : "PUBLISH unavailable";
     }
     bcTitle = ""; bcBody = "";
     fireBurst();
@@ -102,14 +102,14 @@
       const s = (await gateway.herald.subscribe({ subscriber: newSubName.trim(), kind: "WEBHOOK", target: newSubTarget.trim(), channels: ["*"] })) as unknown as Sub;
       subs = [...subs, s];
     } catch (e) {
-      heraldErr = e instanceof Error ? `SUBSCRIBE — ${e.message}` : "SUBSCRIBE unavailable";
+      heraldErr = e instanceof Error ? `SUBSCRIBE - ${e.message}` : "SUBSCRIBE unavailable";
     }
     newSubName = ""; newSubTarget = "";
   }
 
   async function retryDelivery(id: string) {
     try { await gateway.herald.retryDelivery(id); await refreshDeliveries(); }
-    catch (e) { heraldErr = e instanceof Error ? `RETRY — ${e.message}` : "RETRY unavailable"; }
+    catch (e) { heraldErr = e instanceof Error ? `RETRY - ${e.message}` : "RETRY unavailable"; }
   }
 
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
@@ -168,19 +168,19 @@
   }
 
   async function runScheduled() {
-    try { await gateway.herald.runScheduled(); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `SCHEDULE — ${e.message}` : "SCHEDULE unavailable"; }
+    try { await gateway.herald.runScheduled(); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `SCHEDULE - ${e.message}` : "SCHEDULE unavailable"; }
   }
 
   async function cancelBroadcast(id: string) {
-    try { await gateway.herald.cancelBroadcast(id); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `CANCEL — ${e.message}` : "CANCEL unavailable"; }
+    try { await gateway.herald.cancelBroadcast(id); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `CANCEL - ${e.message}` : "CANCEL unavailable"; }
   }
 
   async function republish(id: string) {
-    try { await gateway.herald.republishBroadcast(id); await refreshBroadcasts(); fireBurst(); } catch (e) { heraldErr = e instanceof Error ? `REPUBLISH — ${e.message}` : "REPUBLISH unavailable"; }
+    try { await gateway.herald.republishBroadcast(id); await refreshBroadcasts(); fireBurst(); } catch (e) { heraldErr = e instanceof Error ? `REPUBLISH - ${e.message}` : "REPUBLISH unavailable"; }
   }
 
   async function showReport(id: string) {
-    try { report = (await gateway.herald.broadcastReport(id)) as Any; } catch (e) { heraldErr = e instanceof Error ? `REPORT — ${e.message}` : "REPORT unavailable"; }
+    try { report = (await gateway.herald.broadcastReport(id)) as Any; } catch (e) { heraldErr = e instanceof Error ? `REPORT - ${e.message}` : "REPORT unavailable"; }
   }
 
   async function doSearch() {
@@ -189,7 +189,7 @@
       const res = (await gateway.herald.searchBroadcasts(searchQ.trim())) as Any;
       searchHits = ((res.results ?? res.broadcasts ?? []) as Any[]).map((x) => ((x.broadcast ?? x) as unknown as Broadcast));
     } catch (e) {
-      heraldErr = e instanceof Error ? `SEARCH — ${e.message}` : "SEARCH unavailable";
+      heraldErr = e instanceof Error ? `SEARCH - ${e.message}` : "SEARCH unavailable";
     }
   }
 
@@ -199,7 +199,7 @@
       const rows = ((await gateway.herald.subscriptions()) as Any).subscriptions as Sub[];
       if (rows?.length) subs = rows;
     } catch (e) {
-      heraldErr = e instanceof Error ? `PAUSE — ${e.message}` : "PAUSE unavailable";
+      heraldErr = e instanceof Error ? `PAUSE - ${e.message}` : "PAUSE unavailable";
     }
   }
 
@@ -218,21 +218,21 @@
       whLog = "REGISTERED: secret issued once, store it";
       whSrc = "LIVE";
     } catch (e) {
-      whLog = e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER unavailable";
+      whLog = e instanceof Error ? `REGISTER - ${e.message}` : "REGISTER unavailable";
     }
     whUrl = ""; whLabel = "";
   }
 
   async function rotateSecret(id: string) {
-    try { await gateway.herald.rotateWebhookSecret(id); whLog = `secret rotated for ${id}`; } catch (e) { whLog = e instanceof Error ? `ROTATE — ${e.message}` : "ROTATE unavailable"; }
+    try { await gateway.herald.rotateWebhookSecret(id); whLog = `secret rotated for ${id}`; } catch (e) { whLog = e instanceof Error ? `ROTATE - ${e.message}` : "ROTATE unavailable"; }
   }
 
   async function testWebhookById(id: string) {
-    try { await gateway.herald.testWebhookById(id); whLog = `test delivered to ${id}`; await refreshDeliveries(); } catch (e) { whLog = e instanceof Error ? `TEST — ${e.message}` : "TEST unavailable"; }
+    try { await gateway.herald.testWebhookById(id); whLog = `test delivered to ${id}`; await refreshDeliveries(); } catch (e) { whLog = e instanceof Error ? `TEST - ${e.message}` : "TEST unavailable"; }
   }
 
   async function removeWebhook(id: string) {
-    try { await gateway.herald.deleteWebhook(id); webhooks = webhooks.filter((w) => w.webhook_id !== id); } catch (e) { whLog = e instanceof Error ? `REMOVE — ${e.message}` : "REMOVE unavailable"; }
+    try { await gateway.herald.deleteWebhook(id); webhooks = webhooks.filter((w) => w.webhook_id !== id); } catch (e) { whLog = e instanceof Error ? `REMOVE - ${e.message}` : "REMOVE unavailable"; }
   }
 
   async function batchRetryAll() {
@@ -331,9 +331,9 @@
 </script>
 
 <div class="module-page" class:ready>
-  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused - these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -352,7 +352,7 @@
       <span>GET /digest/:channel</span><span>GET /critical</span><span>GET /stats/latency</span><span>GET /stats/hourly</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Public Proofs (Herald) — published receipts anyone can check independently.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Public Proofs (Herald) - published receipts anyone can check independently.</p>
 
 
   <!-- stats strip -->
@@ -382,7 +382,7 @@
   <!-- DISPATCH WEB hero -->
   <section class="mach-panel hd-hero">
     <div class="hd-head mono">
-      <span class="m-section-title">DISPATCH WEB — {activeSubs.length} ACTIVE SPOKES</span>
+      <span class="m-section-title">DISPATCH WEB - {activeSubs.length} ACTIVE SPOKES</span>
       <span class="src-chip" class:live={subSrc === "LIVE"}>{subSrc} SUBSCRIPTIONS</span>
     </div>
     <svg class="hd-svg" viewBox="0 0 500 260" role="img" aria-label="Dispatch web hero">
@@ -454,7 +454,7 @@
             <input class="hd-input mono" type="datetime-local" bind:value={schedFor} aria-label="Schedule time" />
             <button type="button" class="hd-btn mono" onclick={scheduleNow} disabled={!bcTitle.trim() || !bcBody.trim() || !schedFor.trim()}>SCHEDULE CURRENT DRAFT</button>
           </div>
-          <span class="hd-hint mono">schedules the composer draft above for {schedFor || "—"} · cancelled broadcasts can be republished</span>
+          <span class="hd-hint mono">schedules the composer draft above for {schedFor || "-"} · cancelled broadcasts can be republished</span>
         </div>
       </section>
 
@@ -522,11 +522,11 @@
         <div class="hd-form">
           <div class="hd-form-row hd-sub-row">
             <input class="hd-input mono" type="text" bind:value={tplName} placeholder="template name" />
-            <input class="hd-input mono" type="text" bind:value={tplTitle} placeholder={"title — {{var}} slots"} />
+            <input class="hd-input mono" type="text" bind:value={tplTitle} placeholder={"title - {{var}} slots"} />
             <button type="button" class="hd-btn mono" onclick={createTemplateNow} disabled={!tplName.trim() || !tplTitle.trim() || !tplBody.trim()}>CREATE</button>
           </div>
-          <input class="hd-input mono" type="text" bind:value={tplBody} placeholder={"body — e.g. Settlement {{batch}} of {{amount}} executed"} />
-          <input class="hd-input mono" type="text" bind:value={tplVars} placeholder={'preview vars JSON — {"batch":"B-9","amount":"42"}'} />
+          <input class="hd-input mono" type="text" bind:value={tplBody} placeholder={"body - e.g. Settlement {{batch}} of {{amount}} executed"} />
+          <input class="hd-input mono" type="text" bind:value={tplVars} placeholder={'preview vars JSON - {"batch":"B-9","amount":"42"}'} />
         </div>
         <div class="hd-list" style="margin-top: 10px">
           {#if templates.length === 0}<ListEmpty icon="templates" accent="#ffb000" title="NO TEMPLATES SERVED" body="No reusable payloads. Author one to standardize broadcasts." hint="VARIABLES / PREVIEW / PUBLISH" />{/if}
@@ -542,7 +542,7 @@
               </span>
             </div>
           {/each}
-          {#if !templates.length}<span class="hd-hint mono">no templates yet — create one above</span>{/if}
+          {#if !templates.length}<span class="hd-hint mono">no templates yet - create one above</span>{/if}
         </div>
         {#if tplPreview}
           <div class="hd-report mono">
@@ -676,7 +676,7 @@
               <button type="button" class="hd-btn mono hd-retry" onclick={() => retryDelivery(d.delivery_id)}>RETRY</button>
             </div>
           {/each}
-          {#if !deadLetters.length}<span class="hd-hint mono">queue empty — exhausted deliveries land here</span>{/if}
+          {#if !deadLetters.length}<span class="hd-hint mono">queue empty - exhausted deliveries land here</span>{/if}
         </div>
       </section>
 
@@ -686,9 +686,9 @@
         <div class="hd-head mono"><span class="m-section-title">DISPATCH ANALYTICS</span></div>
         {#if latencyStats}
           <div class="hd-lat mono">
-            <span>P50 {(latencyStats as Any).p50 ?? "—"}ms</span>
-            <span>P95 {(latencyStats as Any).p95 ?? "—"}ms</span>
-            <span>P99 {(latencyStats as Any).p99 ?? "—"}ms</span>
+            <span>P50 {(latencyStats as Any).p50 ?? "-"}ms</span>
+            <span>P95 {(latencyStats as Any).p95 ?? "-"}ms</span>
+            <span>P99 {(latencyStats as Any).p99 ?? "-"}ms</span>
           </div>
         {/if}
         <div class="hd-hourly">

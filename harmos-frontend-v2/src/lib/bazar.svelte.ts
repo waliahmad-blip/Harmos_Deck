@@ -1,9 +1,9 @@
 // ═════════════════════════════════════════════════════════════════════
-// bazar.svelte.ts — HARMOS BAZAR · SESSION + SHARED VOCABULARY
+// bazar.svelte.ts - HARMOS BAZAR · SESSION + SHARED VOCABULARY
 // ─────────────────────────────────────────────────────────────────────
 // The Bazar owns its own identity: a 30-day herald bearer minted by
 // WhatsApp OTP (POST /v1/bazar/auth/otp/verify). This module is the
-// single owner of that session — every Bazar screen reads `bz` here
+// single owner of that session - every Bazar screen reads `bz` here
 // and every gateway call goes through the `bazar` group in api.ts
 // (the one-fetch-authority rule holds; this file owns NO fetch).
 //
@@ -11,7 +11,7 @@
 //   localStorage "harmos.bazar.session" = {
 //     v: 1, token, herald, expiresAt (epoch seconds)
 //   }
-//   Expired sessions are dropped on read — never silently reused.
+//   Expired sessions are dropped on read - never silently reused.
 //
 // HONESTY CONTRACT
 //   There is no bazar mock layer. A screen either gets live data or
@@ -46,7 +46,7 @@ function readStored(): BazarSession | null {
   }
 }
 
-/** The reactive session record — `bz.token` is the herald bearer. */
+/** The reactive session record - `bz.token` is the herald bearer. */
 export const bz = $state<{ session: BazarSession | null }>({
   session: readStored(),
 });
@@ -60,7 +60,7 @@ export function bzSignIn(token: string, herald: Record<string, unknown> | null,
     expiresAt: expiresInS ? Math.floor(Date.now() / 1000) + expiresInS : null,
   };
   bz.session = session;
-  try { localStorage.setItem(KEY, JSON.stringify(session)); } catch { /* private mode — session lives in memory only */ }
+  try { localStorage.setItem(KEY, JSON.stringify(session)); } catch { /* private mode - session lives in memory only */ }
 }
 
 export function bzSignOut(): void {
@@ -68,7 +68,7 @@ export function bzSignOut(): void {
   try { localStorage.removeItem(KEY); } catch { /* noop */ }
 }
 
-/** Fresh read — screens call this before an authed sweep so an expiry
+/** Fresh read - screens call this before an authed sweep so an expiry
     mid-session degrades honestly instead of looping on 401s. */
 export function bzToken(): string | null {
   const s = readStored();
@@ -77,7 +77,7 @@ export function bzToken(): string | null {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// DEAL STATE MACHINE — mirrors models/bazar.py DealState verbatim.
+// DEAL STATE MACHINE - mirrors models/bazar.py DealState verbatim.
 // DRAFT → AGREED → PROOF_SEALED → SHIPPED → DELIVERED → COMPLETED
 //                                     ↘ CANCELLED / DISPUTED → RESOLVED
 // ─────────────────────────────────────────────────────────────────────
@@ -150,7 +150,7 @@ export const CATEGORY_META: Record<ListingCategory, { label: string; hint: strin
   other:         { label: "OTHER",             hint: "anything that fits nowhere else",     group: "harmos" },
 };
 
-// Grouped rendering order for the dropdowns — same shelf order as the
+// Grouped rendering order for the dropdowns - same shelf order as the
 // pinned post, then the Harmos-native tags at the bottom.
 export const CATEGORY_GROUPS: { id: string; label: string; slugs: readonly ListingCategory[] }[] = [
   { id: "street",   label: "BUYING & SELLING",   slugs: ["general", "electronics", "vehicles", "fashion", "home", "kids_baby", "pets", "sports", "solar"] },
@@ -159,7 +159,7 @@ export const CATEGORY_GROUPS: { id: string; label: string; slugs: readonly Listi
   { id: "harmos",   label: "HARMOS NATIVE",      slugs: ["digital", "collectibles", "other"] },
 ];
 
-// Display helper — a sealed slug comes back as the street's own label;
+// Display helper - a sealed slug comes back as the street's own label;
 // anything unknown (legacy rows) passes through uppercased, never hidden.
 export function categoryLabel(slug: string): string {
   return (CATEGORY_META as Record<string, { label: string }>)[slug]?.label
@@ -168,7 +168,7 @@ export function categoryLabel(slug: string): string {
 
 export const LISTING_TYPES = ["physical", "digital", "service"] as const;
 
-// Unified 17-rail global set — mirrors schemas/bazar.py PAYMENT_METHODS
+// Unified 17-rail global set - mirrors schemas/bazar.py PAYMENT_METHODS
 // exactly (phase 17). The backend normalises legacy spellings ("bank")
 // into "bank_transfer"; new writes always use these canonical labels.
 export const PAYMENT_METHODS = [
@@ -177,7 +177,7 @@ export const PAYMENT_METHODS = [
   "venmo", "zelle", "revolut", "western_union", "other",
 ] as const;
 
-// Currency vocabulary — mirrors schemas/bazar.py CURRENCIES (20 fiat +
+// Currency vocabulary - mirrors schemas/bazar.py CURRENCIES (20 fiat +
 // 10 crypto). The sell form renders these as grouped dropdown options;
 // free-text currency entry is retired (phase 17).
 export const FIAT_CURRENCIES = [
@@ -188,7 +188,7 @@ export const CRYPTO_CURRENCIES = [
   "USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "TRX",
 ] as const;
 
-// Static pilot FX table — mirrors FxProvider.STATIC_USD_RATES on the
+// Static pilot FX table - mirrors FxProvider.STATIC_USD_RATES on the
 // backend. Rendered as REFERENCE-only in the sell form; crypto has no
 // static rate on purpose (a fixed number for a volatile token is a lie).
 export const FX_REF_USD: Record<string, number> = {
@@ -199,19 +199,19 @@ export const FX_REF_USD: Record<string, number> = {
 };
 
 // ─────────────────────────────────────────────────────────────────────
-// FORMATTING — one vocabulary for every screen
+// FORMATTING - one vocabulary for every screen
 // ─────────────────────────────────────────────────────────────────────
 
 export function fmtMoney(amount: unknown, currency: unknown): string {
   const n = typeof amount === "number" ? amount : Number(amount);
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   const cur = (typeof currency === "string" && currency) || "";
   return `${cur ? cur + " " : ""}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
 export function fmtTs(epoch: unknown): string {
   const n = typeof epoch === "number" ? epoch : Number(epoch);
-  if (!Number.isFinite(n) || n <= 0) return "—";
+  if (!Number.isFinite(n) || n <= 0) return "-";
   return new Date(n * 1000).toLocaleString(undefined, {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
@@ -219,7 +219,7 @@ export function fmtTs(epoch: unknown): string {
 
 export function fmtAgo(epoch: unknown): string {
   const n = typeof epoch === "number" ? epoch : Number(epoch);
-  if (!Number.isFinite(n) || n <= 0) return "—";
+  if (!Number.isFinite(n) || n <= 0) return "-";
   const s = Math.max(0, Date.now() / 1000 - n);
   if (s < 60) return `${Math.floor(s)}s ago`;
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
@@ -229,12 +229,12 @@ export function fmtAgo(epoch: unknown): string {
 
 export function shortId(id: unknown, head = 8): string {
   const s = typeof id === "string" ? id : "";
-  return s.length > head ? `${s.slice(0, head)}…` : s || "—";
+  return s.length > head ? `${s.slice(0, head)}…` : s || "-";
 }
 
 export function shortHash(h: unknown, head = 10): string {
   const s = typeof h === "string" ? h : "";
-  return s.length > head + 4 ? `${s.slice(0, head)}…${s.slice(-4)}` : s || "—";
+  return s.length > head + 4 ? `${s.slice(0, head)}…${s.slice(-4)}` : s || "-";
 }
 
 /** Verdict score → hue stop. 50 is birth; below bleeds amber, above seals cyan. */

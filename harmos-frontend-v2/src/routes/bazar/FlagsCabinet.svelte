@@ -1,13 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // FlagsCabinet — 7.2A "The Filing Cabinet" (25/26 · #/bazar/sentinel/flags)
+  // FlagsCabinet - 7.2A "The Filing Cabinet" (25/26 · #/bazar/sentinel/flags)
   // Ward-layer observations as manila folders standing in a drawer:
   // each folder wears its severity as the colored tab on its spine, and
   // hovering pulls the folder a finger's width out of the drawer.
-  // Newest first — the operator's queue is a stack, not an archive.
+  // Newest first - the operator's queue is a stack, not an archive.
   // Filters compose. Reads the Drop 5 route.
   // Motifs unique to this screen: folder spine tabs, the drawer pull.
-  // Not the notice wall (2.1B) — nothing is pinned; files stand in
+  // Not the notice wall (2.1B) - nothing is pinned; files stand in
   // a drawer.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -70,7 +70,7 @@
       <h2 class="bz-title">THE FILING CABINET</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Listings flagged by community members for safety review.</p>
 
-      <p class="bz-sub">{total} files — ward-layer observations, deduplicated, each
+      <p class="bz-sub">{total} files - ward-layer observations, deduplicated, each
         resolved exactly once. Until a human acts, a flag is only a file.</p>
     </div>
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/sentinel")}>THE WARDEN'S DESK</button>
@@ -79,7 +79,7 @@
   {#if observer}
     <ObserverVeil
       plane="THE FLAGS CABINET"
-      what="The moderation file cabinet — ward-layer observations, deduplicated, newest first. Until a human acts, a flag is only a file; each resolves exactly once."
+      what="The moderation file cabinet - ward-layer observations, deduplicated, newest first. Until a human acts, a flag is only a file; each resolves exactly once."
       sees={[
         "The operator's queue: open files with severity, category, and subject",
         "Filters that compose: state, category, severity",
@@ -108,7 +108,7 @@
   {:else if loading}
     <div class="bz-empty">OPENING THE CABINET…</div>
   {:else if items.length === 0}
-    <div class="bz-empty">THE CABINET IS EMPTY UNDER THIS FILTER — the ward layer
+    <div class="bz-empty">THE CABINET IS EMPTY UNDER THIS FILTER - the ward layer
       raises a file only when the record demands one.</div>
   {:else}
     <div class="fl-drawer">
@@ -117,7 +117,7 @@
                 onclick={() => go(`/bazar/sentinel/flags/${f.flag_id}`)}>
           <span class="fl-spinetab">{f.severity.toUpperCase()}</span>
           <span class="fl-cat">{f.category.replace(/_/g, " ").toUpperCase()}</span>
-          <span class="fl-summary">{f.summary ?? "—"}</span>
+          <span class="fl-summary">{f.summary ?? "-"}</span>
           <span class="fl-who bz-hash">{f.herald_id ? shortId(f.herald_id) : "platform"}</span>
           <span class="fl-status bz-state-chip"
                 style="color:{f.status === 'open' ? 'var(--amber)' : 'var(--seal)'}">

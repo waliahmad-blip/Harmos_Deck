@@ -1,6 +1,6 @@
 <script lang="ts">
   import MerkleAscent from "../components/MerkleAscent.svelte";
-    // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
+    // LANDING - THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
   // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
   // House ambient (void, aurora, grid-floor, drifting motes) preserved
@@ -586,7 +586,7 @@
     z-index: 0;
   }
 
-  /* ── house ambient — preserved verbatim ───────────────────── */
+  /* ── house ambient - preserved verbatim ───────────────────── */
   .aurora { position: fixed; inset: -20%; pointer-events: none; z-index: 0; filter: blur(90px); background:
     radial-gradient(38% 30% at 18% 22%, rgba(0,229,255,0.10), transparent 70%),
     radial-gradient(34% 28% at 82% 26%, rgba(168,85,247,0.10), transparent 70%),
@@ -613,7 +613,7 @@
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .brand-mark { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(0,229,255,0.45)); }
   .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; display: block; color: var(--sc-azure-97); }
-  .spectral { background: linear-gradient(90deg, var(--harmos), var(--noorix), var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .spectral { background: linear-gradient(90deg, var(--harmos), var(--steel-violet), var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .edition { font-size: 7.5px; letter-spacing: 0.24em; color: rgba(122,160,210,0.48); display: block; margin-top: 2px; }
   .l-top-right { display: flex; align-items: center; gap: 10px; }
   .conn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 7.5px; letter-spacing: 0.1em; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(8,12,18,0.68); color: rgba(168,200,240,0.75); }
@@ -715,7 +715,7 @@
   .n-bazar  { left: 21.3%; top: 21.3%; --nc: var(--aegis); --ng: rgba(245,158,11,0.4); }
   .n-ask    { left: 78.7%; top: 21.3%; --nc: var(--harmos); --ng: rgba(0,229,255,0.4); }
   .n-verify { left: 78.7%; top: 78.7%; --nc: var(--acc-soft); --ng: rgba(103,232,249,0.4); }
-  .n-forge  { left: 21.3%; top: 78.7%; --nc: var(--noorix); --ng: rgba(168,85,247,0.4); }
+  .n-forge  { left: 21.3%; top: 78.7%; --nc: var(--steel-violet); --ng: rgba(168,85,247,0.4); }
 
   .orbit-node:hover, .orbit-node:focus-visible, .orbit-node.is-active {
     outline: none;
@@ -791,7 +791,7 @@
   .hero-block { display: flex; flex-direction: column; gap: 8px; }
   .kicker { font-size: 9.5px; letter-spacing: 0.32em; color: var(--acc-soft); }
   .title { font-size: clamp(26px, 3.6vw, 46px); margin: 0; letter-spacing: 0.03em; line-height: 1.06; }
-  .title-accent { background: linear-gradient(92deg, var(--harmos), var(--noorix), var(--aegis), var(--harmos)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
+  .title-accent { background: linear-gradient(92deg, var(--harmos), var(--steel-violet), var(--aegis), var(--harmos)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
   @keyframes sheen { to { background-position: 220% 0; } }
   .sub { font-size: 12.5px; line-height: 1.6; color: var(--sc-slate-66); margin: 0; max-width: 54ch; }
 
@@ -946,7 +946,7 @@
   @keyframes vf-scan { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 85% { opacity: 0.85; } 100% { transform: translateY(124px); opacity: 0; } }
   @keyframes vf-ignite { 0%,20% { opacity: 0.2; } 35%,80% { opacity: 1; } 100% { opacity: 0.2; } }
 
-  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--noorix)); }
+  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--steel-violet)); }
   .fg-node.n1 { animation-delay: .2s; } .fg-node.n2 { animation-delay: .4s; } .fg-node.n3 { animation-delay: .6s; }
   .fg-node.n4 { animation-delay: .8s; } .fg-node.n5 { animation-delay: 1s; } .fg-node.n6 { animation-delay: 1.2s; }
   .fg-glow { animation: fg-glow 2s ease-in-out infinite; }

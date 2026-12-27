@@ -1,12 +1,12 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // DeckPopup — full-screen command surface shell (SystemDeck popups)
+  // DeckPopup - full-screen command surface shell (SystemDeck popups)
   // ─────────────────────────────────────────────────────────────────────
   // One shell for the four SystemDeck popup screens (OPERATOR / LEDGER /
   // MACHINE ECONOMY / CHANNELS). Full-viewport blurred backdrop, centered
   // 1060px glass modal, accent-threaded header with provenance chips,
   // ESC + backdrop + ✕ close (all three, always), and a footer that
-  // names every gateway source the surface pulled — the operator can
+  // names every gateway source the surface pulled - the operator can
   // audit where each number came from without opening devtools.
   //
   // KEYBOARD / FOCUS CONTRACT
@@ -17,7 +17,7 @@
   //
   // ANIMATION
   //   hud-in entrance (existing app.css keyframe) + accent hairline
-  //   reveal — no new infinite loops, nothing repeated from other pages.
+  //   reveal - no new infinite loops, nothing repeated from other pages.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, type Snippet } from "svelte";
@@ -63,7 +63,7 @@
   class="dp-modal hud-panel"
   role="dialog"
   aria-modal="true"
-  aria-label="{title} — {sub}"
+  aria-label="{title} - {sub}"
   style="--dp-accent:{accent}"
 >
   <span class="dp-hairline" aria-hidden="true"></span>

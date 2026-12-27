@@ -1,36 +1,36 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // PublicReceipt — the verify page (Ask screen 5/6 · #/verify/:id)
+  // PublicReceipt - the verify page (Ask screen 5/6 · #/verify/:id)
   // ─────────────────────────────────────────────────────────────────────
-  // The ONE public surface of the Ask plane. Anyone with the link —
-  // no account, no session, no door — can check the three proofs:
+  // The ONE public surface of the Ask plane. Anyone with the link -
+  // no account, no session, no door - can check the three proofs:
   //
-  //   1. SIGNATURE  — the receipt's PQC signature verifies
-  //   2. CHAIN LINK — prev_hash matches the prior receipt's seal
-  //   3. EVIDENCE   — the evidence root recomputes from the sources
+  //   1. SIGNATURE  - the receipt's PQC signature verifies
+  //   2. CHAIN LINK - prev_hash matches the prior receipt's seal
+  //   3. EVIDENCE   - the evidence root recomputes from the sources
   //
   // All three are reported SEPARATELY, never collapsed into one green
   // blob: a receipt that fails one check shows exactly which one.
   //
-  // NEW MOTIF (deck-clean): THE OBSIDIAN MONOLITH — a tapered black
+  // NEW MOTIF (deck-clean): THE OBSIDIAN MONOLITH - a tapered black
   // slab standing on a ground shadow, three runes carved down its
   // face, one per check. As the page paints, the runes IGNITE in
   // sequence top to bottom: a passing rune lights sapphire, a
   // failing one burns alert-red. If an appeal overturned the verdict
-  // the monolith itself is CRACKED — a jagged fissure runs its full
+  // the monolith itself is CRACKED - a jagged fissure runs its full
   // height and bleeds red, pulsing: the stone records the correction
-  // forever. No ring, no spokes, no gauge — the receipt is a monument.
+  // forever. No ring, no spokes, no gauge - the receipt is a monument.
   //
   // THE OVERTURN DOCTRINE
   //   If an appeal overturned this verdict, the page leads with the
-  //   reversal. The chain never deletes — it corrects, and the
+  //   reversal. The chain never deletes - it corrects, and the
   //   correction is the loudest thing on the page.
   //
   // PRIVACY DOCTRINE
   //   The page shows hashes, verdict, domain, timestamps, checks. It
   //   NEVER shows the question text, the answer text, or the herald.
-  //   A private receipt 404s for strangers — indistinguishable from
+  //   A private receipt 404s for strangers - indistinguishable from
   //   a receipt that never existed.
   // ═════════════════════════════════════════════════════════════════════
 
@@ -116,7 +116,7 @@
   // Three runes carved down the slab's face, one per check, igniting
   // in sequence (stagger = --rune-i × 0.45s). The crack path runs the
   // slab's full height and is drawn only when the verdict was
-  // overturned — the fissure is the correction, carved in stone.
+  // overturned - the fissure is the correction, carved in stone.
   const RUNE_Y = [58, 102, 146];
 
   function runeGlyph(key: string): string {
@@ -188,7 +188,7 @@
   <header class="v-mast">
     <span class="v-mark" aria-hidden="true">◈</span>
     <h1>Harmos Receipt</h1>
-    <span class="v-sub">public verification — no account needed <ProvChip source={loading ? "sim" : error ? "mock" : receipt ? "live" : "mock"} /></span>
+    <span class="v-sub">public verification - no account needed <ProvChip source={loading ? "sim" : error ? "mock" : receipt ? "live" : "mock"} /></span>
   </header>
 <p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">A clean, read-only link anyone can verify.</p>
 
@@ -211,12 +211,12 @@
       <p>{error}</p>
       <p class="miss-hint">
         Receipts are private by default. If the owner published this
-        one, check the link — one wrong character and the chain has
+        one, check the link - one wrong character and the chain has
         nothing to say.
       </p>
     </div>
   {:else if receipt}
-    <!-- ── the overturn banner — the loudest thing on the page ────── -->
+    <!-- ── the overturn banner - the loudest thing on the page ────── -->
     {#if receipt.overturned}
       <div class="overturn glass-2" role="alert">
         <span class="overturn-glyph" aria-hidden="true">⚖</span>
@@ -227,7 +227,7 @@
             {#if receipt.overturn_note}
               Resolution: {receipt.overturn_note}
             {/if}
-            The chain does not delete — it corrects. This page is the
+            The chain does not delete - it corrects. This page is the
             correction.
           </p>
         </div>
@@ -248,17 +248,17 @@
             </linearGradient>
           </defs>
 
-          <!-- the ground shadow — the slab STANDS, it does not float -->
+          <!-- the ground shadow - the slab STANDS, it does not float -->
           <ellipse class="mono-shadow" cx="100" cy="188" rx="54" ry="6" />
 
-          <!-- the slab — tapered obsidian, beveled edges -->
+          <!-- the slab - tapered obsidian, beveled edges -->
           <g class="slab" class:cracked={receipt.overturned}
              class:all-pass={allPass}>
             <path class="slab-face" d="M64 14 L136 14 L145 184 L55 184 Z" />
             <line class="slab-bevel" x1="136" y1="14" x2="145" y2="184" />
             <line class="slab-bevel left" x1="64" y1="14" x2="55" y2="184" />
 
-            <!-- the three runes — one per check, igniting in sequence -->
+            <!-- the three runes - one per check, igniting in sequence -->
             {#each checks as check, i}
               <g
                 class="rune"
@@ -274,7 +274,7 @@
               <p class="eg-empty mono">No check has run. Verification is an explicit action, not an assumption.</p>
             {/each}
 
-            <!-- the crack — carved only when an appeal overturned the
+            <!-- the crack - carved only when an appeal overturned the
                  verdict; the bleed pulses red continuously -->
             {#if receipt.overturned}
               <path
@@ -299,7 +299,7 @@
         <div class="seal-verdict">
           <span class="seal-state"
                 style="color: var(--{face?.token ?? 'proof'})">
-            {face?.label ?? "—"}
+            {face?.label ?? "-"}
           </span>
           <span class="seal-domain">
             {receipt.domain.toUpperCase()} · SEALED
@@ -338,7 +338,7 @@
       <h2>THE SEAL, FIELD BY FIELD</h2>
       <p class="ledger-note">
         Every field is a hash. The question and answer texts are never
-        on this page — only their fingerprints. Verify by recomputing;
+        on this page - only their fingerprints. Verify by recomputing;
         trust by checking, not by believing.
       </p>
       <ul class="hash-list">
@@ -383,7 +383,7 @@
         checks separately because a chain is only as honest as its
         weakest report. Sealed {humanAge(receipt.created_at)}.
       </p>
-      <!-- the how-to-verify primer — for the reader who wants to
+      <!-- the how-to-verify primer - for the reader who wants to
            recompute at home -->
       <details class="primer">
         <summary>HOW TO VERIFY THIS YOURSELF</summary>
@@ -391,7 +391,7 @@
           <li>
             Hash the question text with SHA-256. It must equal the
             QUESTION HASH above. The text itself never leaves the
-            owner's session — only its fingerprint is public.
+            owner's session - only its fingerprint is public.
           </li>
           <li>
             Hash the answer as served. It must equal the ANSWER HASH.
@@ -413,7 +413,7 @@
         </ol>
         <p class="primer-note">
           If an appeal ever overturns this verdict, this page changes
-          to say so — corrections are appended to the chain, never
+          to say so - corrections are appended to the chain, never
           overwritten.
         </p>
       </details>
@@ -483,7 +483,7 @@
     color: var(--ink-dim);
   }
 
-  /* the loading slab — the monolith's ghost, breathing while the
+  /* the loading slab - the monolith's ghost, breathing while the
      chain is checked. A slab, never a spinner. */
   .load-slab {
     width: 26px;
@@ -598,7 +598,7 @@
     justify-content: center;
   }
 
-  /* ── THE OBSIDIAN MONOLITH — this page's signature ───────────────── */
+  /* ── THE OBSIDIAN MONOLITH - this page's signature ───────────────── */
   .monolith {
     width: 190px;
     height: 194px;
@@ -611,7 +611,7 @@
     opacity: 0.55;
   }
 
-  /* the slab — obsidian gradient face, faint bevels. When every check
+  /* the slab - obsidian gradient face, faint bevels. When every check
      passes the face takes a thin sapphire rim-light: the monument
      glows only when it earns it. */
   .slab-face {
@@ -635,7 +635,7 @@
     stroke: rgba(232, 236, 241, 0.06);
   }
 
-  /* the tremor — one short shudder as the crack lands */
+  /* the tremor - one short shudder as the crack lands */
   .slab.cracked {
     transform-box: fill-box;
     transform-origin: center;
@@ -649,7 +649,7 @@
     80% { transform: translateX(-0.6px); }
   }
 
-  /* the runes — carved faint, igniting in sequence. A passing rune
+  /* the runes - carved faint, igniting in sequence. A passing rune
      lights sapphire; a failing one burns alert-red. The ignite is
      staggered by --rune-i so the checks read top to bottom, in the
      order the verifier runs them. */
@@ -702,7 +702,7 @@
     filter: drop-shadow(0 0 5px rgba(255, 77, 94, 0.5));
   }
 
-  /* the crack — the fissure draws itself down the slab, then the red
+  /* the crack - the fissure draws itself down the slab, then the red
      bleed follows into it and pulses continuously. The chain does not
      delete; the stone records the correction. */
   .crack {
@@ -968,7 +968,7 @@
   }
 
   .hash-value.sig {
-    color: var(--noorix);
+    color: var(--steel-violet);
     background: rgba(168, 85, 247, 0.1);
   }
 
@@ -996,7 +996,7 @@
     max-width: 52ch;
   }
 
-  /* the primer — collapsed by default, plain when open */
+  /* the primer - collapsed by default, plain when open */
   .primer {
     width: 100%;
     max-width: 560px;

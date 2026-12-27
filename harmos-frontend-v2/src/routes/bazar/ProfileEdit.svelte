@@ -1,11 +1,11 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // ProfileEdit — 5.3A "The Retouch Desk" (7/26 · #/bazar/me/edit)
+  // ProfileEdit - 5.3A "The Retouch Desk" (7/26 · #/bazar/me/edit)
   // Cosmetic edits only. The passport face lies on a retoucher's desk,
   // taped down at the corners; each field you touch gets a brush mark
   // beneath it, and the new face hangs on the drying line above, live.
-  // Verdict, tier, and counts are NOT settable here by design — the form
+  // Verdict, tier, and counts are NOT settable here by design - the form
   // says so on its face.
   // Motifs unique to this screen: corner tape strips, the drying-line
   // preview, per-field brush marks. No stamps (5.2A), no visa boxes
@@ -75,7 +75,7 @@
         locale: locale.trim() || undefined,
       });
       saved = true;
-      // The desk now rests on the new face — brush marks clear honestly.
+      // The desk now rests on the new face - brush marks clear honestly.
       base = {
         name: displayName.trim(), focus: tradeFocus.trim(), bio: bio.trim(),
         cur: currency.trim(), loc: locale.trim(),
@@ -98,7 +98,7 @@
 <p class="harmos-plain-sub" data-plain-subtitle="1">Keep your display name, contact info, and bio up to date.</p>
 
   <p class="bz-sub">Cosmetics only. Your Verdict, tier, and sealed counts answer to
-    the chain — not to this form.</p>
+    the chain - not to this form.</p>
 
   {#if loading}
     <div class="bz-empty">LOADING…</div>
@@ -123,27 +123,27 @@
         <div class="rt-preview-focus">{tradeFocus.trim() || "Trade focus unstated"}</div>
         {#if bio.trim()}<div class="rt-preview-bio">{bio.trim().slice(0, 120)}{bio.trim().length > 120 ? "…" : ""}</div>{/if}
         <div class="rt-preview-meta">
-          {(currency.trim() || "—").toUpperCase()} · {(locale.trim() || "—")}
+          {(currency.trim() || "-").toUpperCase()} · {(locale.trim() || "-")}
         </div>
-        {#if anyDirty}<span class="rt-preview-tag">DRYING — UNSEALED</span>{/if}
+        {#if anyDirty}<span class="rt-preview-tag">DRYING - UNSEALED</span>{/if}
       </div>
     </div>
 
     <div class="rt-field" class:rt-dirty={dirtyName}>
-      <label class="bz-label" for="rt-name">DISPLAY NAME — SHOWN ON YOUR PASSPORT</label>
+      <label class="bz-label" for="rt-name">DISPLAY NAME - SHOWN ON YOUR PASSPORT</label>
       <input id="rt-name" class="bz-input" maxlength="60" bind:value={displayName} />
       <span class="rt-brush" aria-hidden="true"></span>
     </div>
 
     <div class="rt-field" class:rt-dirty={dirtyFocus}>
-      <label class="bz-label" for="rt-focus">TRADE FOCUS — ONE LINE</label>
+      <label class="bz-label" for="rt-focus">TRADE FOCUS - ONE LINE</label>
       <input id="rt-focus" class="bz-input" maxlength="90"
              placeholder="Refurbished laptops · Lahore" bind:value={tradeFocus} />
       <span class="rt-brush" aria-hidden="true"></span>
     </div>
 
     <div class="rt-field" class:rt-dirty={dirtyBio}>
-      <label class="bz-label" for="rt-bio">BIO — THE PUBLIC PARAGRAPH</label>
+      <label class="bz-label" for="rt-bio">BIO - THE PUBLIC PARAGRAPH</label>
       <textarea id="rt-bio" class="bz-textarea" maxlength="560" bind:value={bio}></textarea>
       <span class="rt-brush" aria-hidden="true"></span>
     </div>
@@ -167,7 +167,7 @@
       </button>
       <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
     </div>
-    {#if saved}<div class="bz-ok">SAVED — the passport shows the new face immediately.</div>{/if}
+    {#if saved}<div class="bz-ok">SAVED - the passport shows the new face immediately.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}
   {/if}
 </section>

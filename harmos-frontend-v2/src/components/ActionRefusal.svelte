@@ -49,7 +49,7 @@
 
   async function copyDetail() {
     try {
-      await navigator.clipboard.writeText(label + " REFUSED — " + stateNote + "\n" + message);
+      await navigator.clipboard.writeText(label + " REFUSED - " + stateNote + "\n" + message);
       copied = true;
       copyTimer = setTimeout(() => (copied = false), 1600);
     } catch {

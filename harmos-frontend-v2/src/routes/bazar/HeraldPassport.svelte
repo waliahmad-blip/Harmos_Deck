@@ -1,14 +1,14 @@
 <script lang="ts">
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // HeraldPassport — 5.2A "Consul Stamps" (4/26)
-  // #/bazar/herald/:id — someone else's passport, examined the way a
+  // HeraldPassport - 5.2A "Consul Stamps" (4/26)
+  // #/bazar/herald/:id - someone else's passport, examined the way a
   // consul reads a foreign document: every proven counter pressed onto
   // the page as a round rubber stamp, inked at its own angle. Staking a
   // vouch presses YOUR stamp beside theirs.
   // Motifs unique to this screen: large round ink stamps in muted consular
   // colors, pressed at angles. Not the small square hallmark punches (W5),
-  // not the brass embosser (W6) — these are ink, not metal.
+  // not the brass embosser (W6) - these are ink, not metal.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -62,21 +62,21 @@
     label: string; value: string; ink: string; tilt: number;
   }
 
-  // One stamp per proven counter. Deterministic tilts, honest values —
-  // an unproven field reads "—", it is never dressed up.
+  // One stamp per proven counter. Deterministic tilts, honest values -
+  // an unproven field reads "-", it is never dressed up.
   const stamps = $derived.by((): Stamp[] => {
     if (!passport) return [];
     const p = passport;
     return [
-      { label: "SEALED DEALS", value: String(p.deal_count ?? "—"),
+      { label: "SEALED DEALS", value: String(p.deal_count ?? "-"),
         ink: pal("ffffff", 0.9), tilt: -6 },
-      { label: "KEPT WORD", value: p.kept_word_pct != null ? `${p.kept_word_pct}%` : "—",
+      { label: "KEPT WORD", value: p.kept_word_pct != null ? `${p.kept_word_pct}%` : "-",
         ink: pal("7ec8a0", 0.85), tilt: 4 },
-      { label: "VOUCHES GIVEN", value: String(p.vouches_given ?? "—"),
+      { label: "VOUCHES GIVEN", value: String(p.vouches_given ?? "-"),
         ink: pal("94a3b8", 0.8), tilt: -3 },
-      { label: "VOUCHES HELD", value: String(p.vouches_received ?? "—"),
+      { label: "VOUCHES HELD", value: String(p.vouches_received ?? "-"),
         ink: pal("a882dc", 0.85), tilt: 7 },
-      { label: "DISPUTES LOST", value: String(p.disputes_lost ?? "—"),
+      { label: "DISPUTES LOST", value: String(p.disputes_lost ?? "-"),
         ink: pal("dc6464", 0.8), tilt: -8 },
       { label: "ON THE LEDGER SINCE", value: fmtTs(p.created_at),
         ink: pal("94a3b8", 0.7), tilt: 5 },
@@ -118,7 +118,7 @@
         {/each}
       </div>
 
-      <p class="cs-note">Masked by design — no phone, no name you did not choose to
+      <p class="cs-note">Masked by design - no phone, no name you did not choose to
         show. What you see is what the chain can prove.</p>
     </section>
 
@@ -127,7 +127,7 @@
       <p class="bz-sub">+1 when their deals seal, −3 if they lose a dispute while you
         hold the stake. One stake per pair, ever.</p>
       {#if self}
-        <div class="bz-empty">THIS IS YOUR OWN PASSPORT — the vow is for others.
+        <div class="bz-empty">THIS IS YOUR OWN PASSPORT - the vow is for others.
           <br /><button class="bz-btn ghost bz-mt" data-nav onclick={() => go("/bazar/me")}>OPEN MY DESK VIEW</button>
         </div>
       {:else if !authed}
@@ -135,7 +135,7 @@
           <br /><button class="bz-btn bz-mt" data-nav onclick={() => go("/bazar/enter")}>ENTER</button>
         </div>
       {:else}
-        <label class="bz-label" for="cs-note">NOTE — OPTIONAL, PUBLIC</label>
+        <label class="bz-label" for="cs-note">NOTE - OPTIONAL, PUBLIC</label>
         <textarea id="cs-note" class="bz-textarea" maxlength="280"
                   placeholder="Why do you vouch for this member?"
                   bind:value={vouchNote}></textarea>

@@ -73,10 +73,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const v = await gateway.stamp.verify(id).catch((e) => { refusal = { label: "VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const ok = v.is_valid === true && typeof v.digest_algorithm === "string" && v.digest_algorithm.length > 0;
       verifyOk = { ...verifyOk, [id]: ok };
-      verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : v.is_valid === true ? "REFUSED — digest_algorithm missing" : `INVALID — ${String(v.message ?? "")}` };
+      verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : v.is_valid === true ? "REFUSED - digest_algorithm missing" : `INVALID - ${String(v.message ?? "")}` };
     } catch (e) {
       verifyOk = { ...verifyOk, [id]: false };
-      verifyMsg = { ...verifyMsg, [id]: (e as { status?: number }).status === 401 ? "UNVERIFIED — SIGNED OUT, SIGN IN" : "UNVERIFIED — gateway unreachable" };
+      verifyMsg = { ...verifyMsg, [id]: (e as { status?: number }).status === 401 ? "UNVERIFIED - SIGNED OUT, SIGN IN" : "UNVERIFIED - gateway unreachable" };
     }
   }
 
@@ -107,7 +107,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>{twins.length} twins</span><span>{escrows.length} escrows</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Digital Seals (Stamp) — lock shipment details, documents, or photos with a timestamped seal.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Digital Seals (Stamp) - lock shipment details, documents, or photos with a timestamped seal.</p>
 
 
   <div class="st-grid">

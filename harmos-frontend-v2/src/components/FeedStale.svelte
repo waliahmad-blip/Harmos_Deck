@@ -3,7 +3,7 @@
 
   let {
     label,
-    detail = "Showing the last known sample — not a live reading.",
+    detail = "Showing the last known sample - not a live reading.",
     onRetry,
   }: { label: string; detail?: string; onRetry?: () => void } = $props();
 

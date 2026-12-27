@@ -1,6 +1,6 @@
 // Pure judgement, no dependencies: how old a served timestamp is, and whether a
 // served state string is healthy. Kept free of the API layer so it can be unit
-// tested directly — the rule that turns a light red must itself be checked.
+// tested directly - the rule that turns a light red must itself be checked.
 
 /** Freshness from the payload's own timestamp, never from when we fetched it. */
 export function rateAge(

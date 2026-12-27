@@ -15,7 +15,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
   const SPARK_N = 40;
   let samples = $state<number[]>([]);
   let clock = $state("");
-  let uptime = $state("—");
+  let uptime = $state("-");
   let tickTimer: ReturnType<typeof setInterval> | undefined;
   let stopFrame: (() => void) | undefined;
   let ro: ResizeObserver | undefined;
@@ -108,12 +108,12 @@ import ThemeToggle from "./ThemeToggle.svelte";
     return route.path === path || route.path.startsWith(path + "/");
   }
 
-  function openPalette() { window.dispatchEvent(new CustomEvent("qdeck:palette")); }
+  function openPalette() { window.dispatchEvent(new CustomEvent("harmos:palette")); }
   function onPaletteKey(e: KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } }
   $effect(() => { window.addEventListener("keydown", onPaletteKey); return () => window.removeEventListener("keydown", onPaletteKey); });
   $effect(() => {
     const base = "HARMOS Q-DECK · Quantum Command";
-    document.title = `${offline ? "✕ OFFLINE" : badge.tone === "intel" ? "● LIVE" : "◐ SIM"} — ${base}`;
+    document.title = `${offline ? "✕ OFFLINE" : badge.tone === "intel" ? "● LIVE" : "◐ SIM"} - ${base}`;
   });
 </script>
 
@@ -130,11 +130,11 @@ import ThemeToggle from "./ThemeToggle.svelte";
     </span>
     <span class="spark-box mono" title="Gateway latency">
       <canvas bind:this={spark} class="spark" aria-hidden="true"></canvas>
-      <span class="spark-val">{samples[samples.length-1]?.toFixed(1) ?? "—"}ms</span>
+      <span class="spark-val">{samples[samples.length-1]?.toFixed(1) ?? "-"}ms</span>
       <span class="spark-dot" aria-hidden="true"></span>
     </span>
-    <span class="stat mono hidden-mobile">AVG {latency.avg || "—"}ms</span>
-    <span class="stat mono hidden-mobile">P95 {p95 || "—"}ms</span>
+    <span class="stat mono hidden-mobile">AVG {latency.avg || "-"}ms</span>
+    <span class="stat mono hidden-mobile">P95 {p95 || "-"}ms</span>
     <span class="stat mono">T+{uptime}</span>
     <span class="stat mono hidden-mobile">{clock}</span>
     <span class="mono patent hidden-mobile">USPTO #63/915,788</span>
@@ -242,7 +242,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
     .mobile-only { display: flex; }
     .topbar { padding: 0 10px; gap: 6px; }
     .palette-hint, .operator { display: none; }
-    /* small screens: the bar cannot carry every control — keep brand,
+    /* small screens: the bar cannot carry every control - keep brand,
        status badge, tour and the menu; the rest lives in the menu */
     .controls { gap: 2px; }
     .controls .ctl { padding: 5px 6px; }

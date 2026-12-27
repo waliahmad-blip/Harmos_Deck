@@ -2,7 +2,7 @@
   import { gateway } from "../lib/api";
   import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
-  // VERIFY — THE PROOF MONUMENT (v2). Architectural two-chamber public proof
+  // VERIFY - THE PROOF MONUMENT (v2). Architectural two-chamber public proof
   // entry: the 3D-faceted Obsidian Three-Rune Monolith (left) isolates
   // Signature, Chain Link and Evidence Root with live SHA-512 input
   // fingerprinting, while the Ingress Console (right) supports receipt IDs,
@@ -617,7 +617,7 @@
 
         <div class="vh-privacy">
           <span class="priv-badge mono">◈ ZERO-KNOWLEDGE PRIVACY</span>
-          <p class="vh-note mono">The receipt's question and answer text are never shown here — only hashes, verdict, timestamps and the three checks. A private receipt is indistinguishable from one that never existed.</p>
+          <p class="vh-note mono">The receipt's question and answer text are never shown here - only hashes, verdict, timestamps and the three checks. A private receipt is indistinguishable from one that never existed.</p>
         </div>
       </div>
     </section>
@@ -687,7 +687,7 @@
     z-index: 0;
   }
 
-  /* ── house ambient — continuous with Landing threshold ────── */
+  /* ── house ambient - continuous with Landing threshold ────── */
   .vh-aurora { position: fixed; inset: -20%; pointer-events: none; z-index: 0; filter: blur(90px); background:
     radial-gradient(36% 30% at 22% 24%, rgba(103,232,249,0.11), transparent 70%),
     radial-gradient(34% 28% at 80% 30%, rgba(168,85,247,0.09), transparent 70%),
@@ -707,8 +707,6 @@
 
   /* ── top HUD bar ─────────────────────────────────────────── */
   .vh-top { width: 100%; max-width: 1240px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(122,160,210,0.1); }
-  .vh-back { font: inherit; font-size: 9.5px; letter-spacing: 0.18em; color: var(--viz-6); background: rgba(8,13,22,0.65); border: 1px solid rgba(122,160,210,0.28); border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: border-color 0.2s, color 0.2s, box-shadow 0.2s; }
-  .vh-back:hover { border-color: rgba(103,232,249,0.55); color: var(--acc-soft); box-shadow: 0 0 16px rgba(103,232,249,0.18); }
   .vh-brand-wrap { text-align: center; }
   .vh-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; display: block; color: var(--sc-azure-97); }
   .vh-accent { color: var(--acc-soft); }
@@ -851,7 +849,7 @@
   .vh-intro { display: flex; flex-direction: column; gap: 7px; }
   .vh-kicker { font-size: 9.5px; letter-spacing: 0.32em; color: var(--acc-soft); }
   .vh-title { font-size: clamp(28px, 4vw, 48px); margin: 0; letter-spacing: 0.03em; line-height: 1.05; }
-  .vh-title-grad { background: linear-gradient(92deg, var(--acc-soft), var(--harmos), var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .vh-title-grad { background: linear-gradient(92deg, var(--acc-soft), var(--harmos), var(--steel-violet)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .vh-sub { font-size: 13px; line-height: 1.6; color: var(--sc-slate-66); margin: 0; max-width: 54ch; }
 
   .vh-card {

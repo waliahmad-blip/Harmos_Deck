@@ -1,11 +1,11 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // SettingsPage — 5.4A "The Switchboard" (8/26 · #/bazar/settings)
+  // SettingsPage - 5.4A "The Switchboard" (8/26 · #/bazar/settings)
   // Nine event lines run through a manual switchboard: a seated plug
   // means the dispatcher wakes you for that event; a pulled plug hangs
   // on its cord. The channel is the master line key; quiet hours are
-  // the night bell. WhatsApp is the carrier — its credentials are a
+  // the night bell. WhatsApp is the carrier - its credentials are a
   // Key Day matter, stated honestly.
   // Motifs unique to this screen: jack field, cord plugs, drooping
   // cables. Not the binding thread (W1), not the nav thread (shell).
@@ -40,7 +40,7 @@
   // instead of bouncing to the phone gate.
   const observer = !bzToken();
 
-  // How many lines are currently seated — the honest board total.
+  // How many lines are currently seated - the honest board total.
   const liveLines = $derived(EVENTS.filter((ev) => enabled[ev.key] !== false).length);
 
   onMount(async () => {
@@ -91,7 +91,7 @@
   <h2 class="bz-title">THE SWITCHBOARD <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Choose alerts, privacy controls, and display options.</p>
 
-  <p class="bz-sub">Deal events wake you over WhatsApp — once the dispatcher wires
+  <p class="bz-sub">Deal events wake you over WhatsApp - once the dispatcher wires
     in (Drop 6) and the carrier keys land (Key Day). What you set here is stored
     now and honored the moment both exist.</p>
 
@@ -156,7 +156,7 @@
     </div>
 
     <!-- the night bell -->
-    <span class="bz-label">NIGHT BELL — QUIET HOURS (HH:MM)</span>
+    <span class="bz-label">NIGHT BELL - QUIET HOURS (HH:MM)</span>
     <div class="bz-grid two">
       <div>
         <label class="bz-label" for="sw-qf">QUIET FROM</label>
@@ -172,7 +172,7 @@
       <button class="bz-btn" onclick={save} disabled={busy}>{busy ? "SAVING…" : "SAVE THE BOARD"}</button>
       <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
     </div>
-    {#if saved}<div class="bz-ok">SAVED — the dispatcher will honor this exactly.</div>{/if}
+    {#if saved}<div class="bz-ok">SAVED - the dispatcher will honor this exactly.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}
   {/if}
 </section>

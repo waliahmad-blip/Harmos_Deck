@@ -2,10 +2,10 @@
   import { reportFeed } from "../lib/feedHealth";
 
   // ═════════════════════════════════════════════════════════════════════
-  // ORACLE — EPISTEMIC RISK ENGINE · DEEP CONSOLE
+  // ORACLE - EPISTEMIC RISK ENGINE · DEEP CONSOLE
   // 26 spec'd sections, endpoints wired 1:1 to gateway.oracle.*
   // LIVE when the gateway serves; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import SignInGate from "../components/SignInGate.svelte";
@@ -59,7 +59,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (Array.isArray(hops)) {
         routeHops = hops.map((h) => {
           const o = h as Record<string, unknown>;
-          return { node: String(o.node ?? o.stage ?? "—"), risk: Number(o.risk ?? 0), note: String(o.note ?? o.detail ?? "—") };
+          return { node: String(o.node ?? o.stage ?? "-"), risk: Number(o.risk ?? 0), note: String(o.note ?? o.detail ?? "-") };
         });
       }
     } catch { /* no scripted route trace */ } finally { routeRunning = false; }
@@ -88,7 +88,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (Array.isArray(checks)) {
         egressLog = checks.map((c) => {
           const o = c as Record<string, unknown>;
-          return { check: String(o.check ?? o.name ?? "—"), ok: o.ok === true || o.passed === true };
+          return { check: String(o.check ?? o.name ?? "-"), ok: o.ok === true || o.passed === true };
         });
       }
       const verdict = String(d.verdict ?? d.state ?? "").toUpperCase();
@@ -97,7 +97,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       else { egressLog = [{ check: "the gateway returned no egress checks", ok: false }]; egressState = "FAIL"; }
     } catch (e) {
       // Fail closed: an unconfirmed egress validation is never a PASS.
-      egressLog = [{ check: `validation unavailable — ${e instanceof Error ? e.message : String(e)}`, ok: false }];
+      egressLog = [{ check: `validation unavailable - ${e instanceof Error ? e.message : String(e)}`, ok: false }];
       egressState = "FAIL";
     }
   }
@@ -157,7 +157,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (Array.isArray(steps)) {
         reasonSteps = steps.map((s, i) => {
           const o = s as Record<string, unknown>;
-          return { hop: i + 1, text: String(o.text ?? o.step ?? "—"), conf: Number(o.conf ?? o.confidence ?? 0) };
+          return { hop: i + 1, text: String(o.text ?? o.step ?? "-"), conf: Number(o.conf ?? o.confidence ?? 0) };
         });
       }
     } catch { /* no scripted reasoning trace */ } finally { reasonRunning = false; }
@@ -252,7 +252,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         driftFlags = ["the gateway returned no drift series or flags"];
       }
     } catch (e) {
-      driftFlags = [`drift scan unavailable — ${e instanceof Error ? e.message : String(e)}`];
+      driftFlags = [`drift scan unavailable - ${e instanceof Error ? e.message : String(e)}`];
     } finally { driftState = "DONE"; }
   }
 
@@ -280,13 +280,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         const st = String(o.state ?? "").toLowerCase();
         const known = st === "green" || st === "yellow" || st === "red";
         return {
-          rule: String(o.rule ?? o.id ?? "—"),
-          trigger: String(o.trigger ?? o.threshold ?? "—"),
+          rule: String(o.rule ?? o.id ?? "-"),
+          trigger: String(o.trigger ?? o.threshold ?? "-"),
           value: o.value === undefined ? "OFFLINE" : String(o.value),
           state: known ? (st as "green" | "yellow" | "red") : "unknown",
         };
       });
-    } catch { /* stays OFFLINE — never invent a detector reading */ }
+    } catch { /* stays OFFLINE - never invent a detector reading */ }
   }
 
   onMount(() => { void loadHeuristics(); });
@@ -303,9 +303,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         const c = Number(o.conf ?? o.confidence ?? o.score);
         return {
           snippet: String(o.snippet ?? o.text ?? o.content ?? ""),
-          source: String(o.source ?? o.doc ?? o.document ?? "—"),
+          source: String(o.source ?? o.doc ?? o.document ?? "-"),
           conf: Number.isFinite(c) ? c : 0,
-          related: String(o.related ?? o.tags ?? "—"),
+          related: String(o.related ?? o.tags ?? "-"),
         };
       });
     } catch { /* no fabricated snippets, sources or confidence scores */ }
@@ -415,7 +415,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 <div class="module-page ora-page" class:ready style="--m-accent:{V};--m-accent-rgb:{VA}">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -426,7 +426,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>POST /v1/oracle/route</span><span>POST /v1/oracle/epistemic-score</span><span>POST /v1/oracle/kg/pagerank</span><span>POST /v1/oracle/drift-scan</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Verified Data Feeds (Oracle) — signed external prices, timestamps, and real-world facts.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verified Data Feeds (Oracle) - signed external prices, timestamps, and real-world facts.</p>
 
 
   <!-- 24 · TELEMETRY -->
@@ -442,7 +442,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 01 · RISK ROUTE MAP -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">01 · RISK ROUTE MAP</div><p class="sp-sub">POST /v1/oracle/route — payload classification pipeline, tier-classified</p></div>
+          <div><div class="m-section-title mono">01 · RISK ROUTE MAP</div><p class="sp-sub">POST /v1/oracle/route - payload classification pipeline, tier-classified</p></div>
           <span class="src-chip mono" class:live={tiersSrc === "LIVE"}>{tiersSrc === "LIVE" ? "LIVE · /v1/oracle/risk-tiers" : "SIM · gateway offline"}</span>
         </div>
         <div class="routemap">
@@ -471,7 +471,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           <div class="tier-detail">
             <span class="td-badge mono" style="color:{tiers[activeTier].color};border-color:{tiers[activeTier].color}">{tiers[activeTier].id} · {tiers[activeTier].name}</span>
             <span class="td-desc">{tiers[activeTier].desc}</span>
-            <span class="td-policy mono">policy: {tiers[activeTier].policy} · zero-cloud: {tiers[activeTier].zeroCloud ? "ENFORCED" : "—"}</span>
+            <span class="td-policy mono">policy: {tiers[activeTier].policy} · zero-cloud: {tiers[activeTier].zeroCloud ? "ENFORCED" : "-"}</span>
           </div>
         </div>
       </section>
@@ -479,7 +479,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 03 · ROUTE SIMULATOR -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">03 · ROUTE SIMULATOR</div><p class="sp-sub">POST /v1/oracle/simulate-route — dry-run a payload through every stage</p></div>
+          <div><div class="m-section-title mono">03 · ROUTE SIMULATOR</div><p class="sp-sub">POST /v1/oracle/simulate-route - dry-run a payload through every stage</p></div>
           {#if routeRunning}<span class="src-chip mono live">ROUTING…</span>{/if}
         </div>
         <div class="rsim-wrap">
@@ -502,7 +502,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 05 · EPISTEMIC MANIFOLD -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">05 · EPISTEMIC MANIFOLD</div><p class="sp-sub">POST /v1/oracle/epistemic-score — belief distribution over candidate actions</p></div>
+          <div><div class="m-section-title mono">05 · EPISTEMIC MANIFOLD</div><p class="sp-sub">POST /v1/oracle/epistemic-score - belief distribution over candidate actions</p></div>
           <span class="src-chip mono" class:live={manifoldSrc === "LIVE"}>{manifoldSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="mani-wrap">
@@ -518,7 +518,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     {/each}
           </div>
           <div class="mani-gauges">
-            <div class="gauge"><span class="g-value mono">{entropy.toFixed(2)}</span><span class="g-label mono">ENTROPY · bits</span><span class="g-note mono">{entropy < 1.2 ? "PEAKED — confident" : entropy < 1.8 ? "MODERATE spread" : "DIFFUSE — uncertain"}</span></div>
+            <div class="gauge"><span class="g-value mono">{entropy.toFixed(2)}</span><span class="g-label mono">ENTROPY · bits</span><span class="g-note mono">{entropy < 1.2 ? "PEAKED - confident" : entropy < 1.8 ? "MODERATE spread" : "DIFFUSE - uncertain"}</span></div>
             <div class="gauge"><span class="g-value mono">{(beliefs[0].conf - beliefs[1].conf).toFixed(2)}</span><span class="g-label mono">TOP-2 MARGIN</span><span class="g-note mono">{beliefs[0].conf - beliefs[1].conf > 0.4 ? "DECISIVE lead" : "CONTESTED"}</span></div>
             <div class="gauge"><span class="g-value mono">0.047</span><span class="g-label mono">DRIFT SCORE</span><span class="g-note mono">vs 6h baseline</span></div>
           </div>
@@ -528,7 +528,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 06 · DIVERGENCE ANALYSIS -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">06 · DIVERGENCE ANALYSIS</div><p class="sp-sub">POST /v1/oracle/epistemic/divergence — compare two belief states (Jensen–Shannon)</p></div>
+          <div><div class="m-section-title mono">06 · DIVERGENCE ANALYSIS</div><p class="sp-sub">POST /v1/oracle/epistemic/divergence - compare two belief states (Jensen–Shannon)</p></div>
         </div>
         <div class="div-wrap">
           <div class="div-pickers">
@@ -558,7 +558,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 08 · DEEP REASONING -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">08 · DEEP REASONING</div><p class="sp-sub">POST /v1/oracle/deep-reasoning — multi-hop chain, every step confidence-scored</p></div>
+          <div><div class="m-section-title mono">08 · DEEP REASONING</div><p class="sp-sub">POST /v1/oracle/deep-reasoning - multi-hop chain, every step confidence-scored</p></div>
           {#if reasonRunning}<span class="src-chip mono live">HOP {reasonSteps.length}/{REASON_SCRIPT.length}</span>{/if}
         </div>
         <div class="reason-input">
@@ -574,7 +574,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                 <span class="rs-conf mono">{(s.conf * 100).toFixed(0)}%</span>
               </div>
             {/each}
-            {#if !reasonRunning}<div class="reason-final mono">ANSWER · settle at 01:00 UTC with escrow at 1.6× and Sentinel watch — composite confidence {(reasonSteps.reduce((a, s) => a + s.conf, 0) / reasonSteps.length * 100).toFixed(0)}%</div>{/if}
+            {#if !reasonRunning}<div class="reason-final mono">ANSWER · settle at 01:00 UTC with escrow at 1.6× and Sentinel watch - composite confidence {(reasonSteps.reduce((a, s) => a + s.conf, 0) / reasonSteps.length * 100).toFixed(0)}%</div>{/if}
           </div>
         {/if}
       </section>
@@ -582,7 +582,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 09 · KNOWLEDGE GRAPH + 11 · SUBGRAPH EXPLORER -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">09 · KNOWLEDGE GRAPH · 11 · SUBGRAPH EXPLORER</div><p class="sp-sub">POST /v1/oracle/kg/node · /edge · /path — pick two nodes, shortest route highlights</p></div>
+          <div><div class="m-section-title mono">09 · KNOWLEDGE GRAPH · 11 · SUBGRAPH EXPLORER</div><p class="sp-sub">POST /v1/oracle/kg/node · /edge · /path - pick two nodes, shortest route highlights</p></div>
           <label class="hop-ctl mono">N-HOPS <input type="range" min="1" max="3" bind:value={hopDepth} /> {hopDepth}</label>
         </div>
         <div class="kg-wrap">
@@ -620,11 +620,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           </svg>
           <div class="kg-side">
             <div class="kg-picks mono">
-              <span>A: <b>{KG_NODES[kgA]?.label ?? "—"}</b></span><span>B: <b>{KG_NODES[kgB]?.label ?? "—"}</b></span>
+              <span>A: <b>{KG_NODES[kgA]?.label ?? "-"}</b></span><span>B: <b>{KG_NODES[kgB]?.label ?? "-"}</b></span>
             </div>
             <div class="kg-path mono">
               {#if kgPathEdges.length}
-                {KG_NODES[kgA]?.label ?? "—"}{#each [...kgPathEdges].reverse() as [ , b] (b)} → {KG_NODES[b]?.label ?? "—"}{/each}
+                {KG_NODES[kgA]?.label ?? "-"}{#each [...kgPathEdges].reverse() as [ , b] (b)} → {KG_NODES[b]?.label ?? "-"}{/each}
                 <span class="kg-len">· {kgPathEdges.length} hops</span>
               {:else}
                 no path in {hopDepth}-hop subgraph
@@ -638,7 +638,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 12/13 · RAG PIPELINE + RERANKER -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">12 · RAG PIPELINE · 13 · RERANKER</div><p class="sp-sub">POST /v1/oracle/rag/index · /rerank — chunks, relevance, before/after ranking</p></div>
+          <div><div class="m-section-title mono">12 · RAG PIPELINE · 13 · RERANKER</div><p class="sp-sub">POST /v1/oracle/rag/index · /rerank - chunks, relevance, before/after ranking</p></div>
           <button class="rerank-btn mono" onclick={runRerank} disabled={reranked}>{reranked ? "RERANKED ✓" : "RERANK"}</button>
         </div>
         <div class="rag-q mono">query: “{ragQuery}”</div>
@@ -665,7 +665,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 14/15/16 · DRIFT SCANNER + CUSUM + PERPLEXITY -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">14 · DRIFT SCANNER · 15 · CUSUM · 16 · PERPLEXITY</div><p class="sp-sub">POST /v1/oracle/drift-scan · /cusum · /perplexity — statistical control over model behavior</p></div>
+          <div><div class="m-section-title mono">14 · DRIFT SCANNER · 15 · CUSUM · 16 · PERPLEXITY</div><p class="sp-sub">POST /v1/oracle/drift-scan · /cusum · /perplexity - statistical control over model behavior</p></div>
           <button class="drift-btn mono" class:running={driftState === "RUNNING"} onclick={runDrift} disabled={driftState === "RUNNING"}>{driftState === "RUNNING" ? "SCANNING…" : driftState === "DONE" ? "RESCAN" : "RUN DRIFT SCAN"}</button>
         </div>
         <div class="drift-grid">
@@ -696,7 +696,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 18 · KNOWLEDGE SEARCH -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">18 · KNOWLEDGE SEARCH</div><p class="sp-sub">POST /v1/oracle/search — snippet + source + confidence + related concepts</p></div>
+          <div><div class="m-section-title mono">18 · KNOWLEDGE SEARCH</div><p class="sp-sub">POST /v1/oracle/search - snippet + source + confidence + related concepts</p></div>
         </div>
         <div class="search-bar">
           <input class="search-field mono" bind:value={searchQ} placeholder="SEARCH THE SOVEREIGN CORPUS…" onkeydown={(e) => e.key === "Enter" && runSearch()} />
@@ -715,14 +715,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             {/each}
           </div>
         {:else}
-          <div class="search-empty mono">Corpus: constitution.md · escrow-policy.md · fx-lanes.md · sla-catalog.md · sentinel-runbooks.md — 4,182 chunks indexed</div>
+          <div class="search-empty mono">Corpus: constitution.md · escrow-policy.md · fx-lanes.md · sla-catalog.md · sentinel-runbooks.md - 4,182 chunks indexed</div>
         {/if}
       </section>
 
       <!-- 19 · VECTOR EMBEDDING -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">19 · VECTOR EMBEDDING</div><p class="sp-sub">POST /v1/oracle/vector/embed — 384-d vectors projected to 2-D (PCA), drifting live</p></div>
+          <div><div class="m-section-title mono">19 · VECTOR EMBEDDING</div><p class="sp-sub">POST /v1/oracle/vector/embed - 384-d vectors projected to 2-D (PCA), drifting live</p></div>
         </div>
         <svg viewBox="0 0 100 100" class="embed-svg" aria-label="embedding scatter">
           <line x1="50" y1="4" x2="50" y2="96" class="embed-axis" /><line x1="4" y1="50" x2="96" y2="50" class="embed-axis" />
@@ -739,7 +739,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 20 · VECTOR SIMILARITY -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">20 · VECTOR SIMILARITY</div><p class="sp-sub">POST /v1/oracle/vector/similarity — cosine score + nearest neighbors</p></div>
+          <div><div class="m-section-title mono">20 · VECTOR SIMILARITY</div><p class="sp-sub">POST /v1/oracle/vector/similarity - cosine score + nearest neighbors</p></div>
         </div>
         <div class="sim-wrap">
           <div class="sim-inputs">
@@ -809,7 +809,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           <div class="mh-row"><span>CALIBRATION</span><div class="mh-track"><div class="mh-fill" style="width:88%"></div></div><b>88%</b></div>
           <div class="mh-row"><span>CONTRADICTIONS</span><div class="mh-track"><div class="mh-fill bad" style="width:{Math.min(100, honesty.contradictions * 8)}%"></div></div><b>{honesty.contradictions}</b></div>
         </div>
-        <div class="mh-note mono">{honesty.contradictions} unresolved contradictions in the last 24h — both flagged to Red Team</div>
+        <div class="mh-note mono">{honesty.contradictions} unresolved contradictions in the last 24h - both flagged to Red Team</div>
       </section>
 
       <!-- 10 · PAGERANK VIEW -->
@@ -916,7 +916,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .m-glow { position: fixed; top: -20%; right: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(168,85,247,0.07), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--noorix), var(--violet-soft) 50%, var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--steel-violet), var(--violet-soft) 50%, var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(192,132,252,0.5); border: 1px solid rgba(168,85,247,0.16); background: rgba(168,85,247,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -962,14 +962,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .tier-edge { stroke-dasharray: 4 3; animation: dash-flow 24s linear infinite; opacity: 0.35; }
   .tier-edge.hot { opacity: 1; stroke: rgba(168,85,247,0.7); stroke-width: 1.8; }
   @keyframes dash-flow { to { stroke-dashoffset: -140; } }
-  .rm-node { fill: rgba(8,14,22,0.95); stroke: var(--noorix); stroke-width: 1.4; }
+  .rm-node { fill: rgba(8,14,22,0.95); stroke: var(--steel-violet); stroke-width: 1.4; }
   .rm-node.out { stroke: var(--ok); }
   .rm-label { fill: rgba(220,230,245,0.75); font-size: 7px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; letter-spacing: 0.08em; }
   .rm-tier { cursor: pointer; }
   .rm-tier-box { fill: rgba(8,14,22,0.9); stroke-width: 1.1; opacity: 0.55; transition: opacity 0.2s; }
   .rm-tier.hot .rm-tier-box { opacity: 1; filter: drop-shadow(0 0 5px rgba(168,85,247,0.5)); }
   .rm-tier .tier-name { font-size: 6.5px; text-anchor: middle; }
-  .rm-packet { fill: var(--violet-soft); filter: drop-shadow(0 0 4px var(--noorix)); }
+  .rm-packet { fill: var(--violet-soft); filter: drop-shadow(0 0 4px var(--steel-violet)); }
   .rm-packet.p2 { fill: var(--ok); filter: drop-shadow(0 0 4px var(--ok)); }
   .tier-detail { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: rgba(6,10,14,0.5); border: 1px solid rgba(168,85,247,0.15); }
   .td-badge { align-self: flex-start; font-size: 7px; letter-spacing: 0.14em; border: 1px solid; border-radius: 4px; padding: 2px 8px; }
@@ -1000,7 +1000,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .mani-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
   .mani-val { font-size: 8px; color: rgba(220,230,245,0.75); }
   .mani-track { flex: 1; width: 100%; max-width: 38px; border-radius: 5px 5px 0 0; background: rgba(122,160,210,0.06); display: flex; align-items: flex-end; overflow: hidden; }
-  .mani-fill { width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, var(--noorix), rgba(168,85,247,0.12)); box-shadow: 0 0 10px rgba(168,85,247,0.3); transition: height 0.6s ease; }
+  .mani-fill { width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, var(--steel-violet), rgba(168,85,247,0.12)); box-shadow: 0 0 10px rgba(168,85,247,0.3); transition: height 0.6s ease; }
   .mani-label { font-size: 6.5px; letter-spacing: 0.04em; color: rgba(122,160,210,0.4); text-align: center; }
   .mani-gauges { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
   .gauge { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; border-radius: 8px; background: rgba(6,10,14,0.5); border: 1px solid rgba(168,85,247,0.12); }
@@ -1025,7 +1025,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .div-row.conflict { border: 1px solid rgba(239,68,68,0.3); }
   .dr-label { font-size: 7.5px; color: rgba(122,160,210,0.5); }
   .dr-track { position: relative; height: 10px; border-radius: 3px; background: rgba(122,160,210,0.06); overflow: hidden; }
-  .dr-a { position: absolute; left: 0; top: 0; height: 4px; background: var(--noorix); border-radius: 2px; }
+  .dr-a { position: absolute; left: 0; top: 0; height: 4px; background: var(--steel-violet); border-radius: 2px; }
   .dr-b { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--ok); border-radius: 2px; }
   .dr-vals { font-size: 7px; color: rgba(122,160,210,0.45); text-align: right; }
   .div-conflict { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(239,68,68,0.8); }
@@ -1046,7 +1046,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   /* ── 09 kg ────────────────────────────────────────────────────── */
   .hop-ctl { display: flex; align-items: center; gap: 6px; font-size: 7px; letter-spacing: 0.1em; color: rgba(122,160,210,0.4); }
-  .hop-ctl input { width: 60px; accent-color: var(--noorix); }
+  .hop-ctl input { width: 60px; accent-color: var(--steel-violet); }
   .kg-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
   .kg-svg { width: 100%; display: block; }
   /* circuit board: chips + traces + vias + current pulses */
@@ -1087,7 +1087,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .cr-arrow { font-size: 8px; color: rgba(122,160,210,0.4); }
   .cr-arrow.up { color: var(--ok); } .cr-arrow.down { color: var(--bad); }
   .cr-track { flex: 1; height: 4px; border-radius: 2px; background: rgba(122,160,210,0.07); overflow: hidden; }
-  .cr-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.3), var(--noorix)); border-radius: 2px; transition: width 0.5s ease; }
+  .cr-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.3), var(--steel-violet)); border-radius: 2px; transition: width 0.5s ease; }
 
   /* ── 14-16 drift ──────────────────────────────────────────────── */
   .drift-btn { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(168,85,247,0.15)); border: 1px solid rgba(245,158,11,0.4); color: var(--aegis); font-size: 7px; letter-spacing: 0.14em; border-radius: 5px; padding: 5px 12px; cursor: pointer; }
@@ -1100,7 +1100,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .dc-limit { stroke: rgba(239,68,68,0.5); stroke-width: 0.8; stroke-dasharray: 4 3; }
   .dc-baseline { stroke: rgba(34,197,94,0.45); stroke-width: 0.8; stroke-dasharray: 4 3; }
   .dc-area { fill: rgba(168,85,247,0.1); }
-  .dc-line { fill: none; stroke: var(--noorix); stroke-width: 1.6; filter: drop-shadow(0 0 3px rgba(168,85,247,0.5)); }
+  .dc-line { fill: none; stroke: var(--steel-violet); stroke-width: 1.6; filter: drop-shadow(0 0 3px rgba(168,85,247,0.5)); }
   .dc-line.ppl { stroke: var(--aegis); filter: drop-shadow(0 0 3px rgba(245,158,11,0.5)); }
   .drift-flags { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
   .drift-flag { font-size: 8.5px; letter-spacing: 0.04em; color: rgba(245,158,11,0.85); padding: 6px 10px; border-radius: 6px; background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.18); animation: line-in 0.3s ease both; }
@@ -1148,7 +1148,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 34px; gap: 8px; align-items: center; }
   .sn-label { font-size: 9.5px; color: rgba(200,215,235,0.65); }
   .sn-track { height: 4px; border-radius: 2px; background: rgba(122,160,210,0.07); overflow: hidden; }
-  .sn-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.25), var(--noorix)); border-radius: 2px; }
+  .sn-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.25), var(--steel-violet)); border-radius: 2px; }
   .sn-d { font-size: 7.5px; color: rgba(122,160,210,0.45); text-align: right; }
 
   /* ── 02 tier cards ────────────────────────────────────────────── */
@@ -1194,7 +1194,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .pr-rank { font-size: 8px; color: rgba(245,158,11,0.7); }
   .pr-label { font-size: 8px; color: rgba(220,230,245,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pr-track { height: 5px; border-radius: 2px; background: rgba(122,160,210,0.06); overflow: hidden; }
-  .pr-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.25), var(--noorix)); border-radius: 2px; }
+  .pr-fill { height: 100%; background: linear-gradient(90deg, rgba(168,85,247,0.25), var(--steel-violet)); border-radius: 2px; }
   .pr-val { font-size: 8px; color: rgba(122,160,210,0.5); text-align: right; }
 
   /* ── 17 heuristics ────────────────────────────────────────────── */

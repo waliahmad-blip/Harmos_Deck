@@ -1,9 +1,9 @@
 <script lang="ts">
-  // DeckDock — "RETURN TO DECK" edge-rail tab (V5)
+  // DeckDock - "RETURN TO DECK" edge-rail tab (V5)
   // Fused to the left screen edge on every page except the Q-Deck itself.
   //
   // OVERLAP RULE: module pages render text from x=24px outward, so the resting
-  // state is a 20px-wide rail handle at the extreme left edge (x 0–20) — left
+  // state is a 20px-wide rail handle at the extreme left edge (x 0–20) - left
   // of every text column, over bare page background only. The full label
   // expands only while the operator is actively hovering (explicit intent).
   // Hidden on boot, lock and the deck itself.
@@ -86,7 +86,7 @@
   .deck-dock:hover .dock-chev,
   .deck-dock:focus-visible .dock-chev { transform: translateX(-2px); }
 
-  /* label hidden at rest — expands only on hover/focus, so the resting tab
+  /* label hidden at rest - expands only on hover/focus, so the resting tab
      stays inside the left margin gutter and never covers page content */
   .dock-label {
     max-width: 0;

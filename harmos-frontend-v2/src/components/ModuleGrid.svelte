@@ -638,7 +638,7 @@
           </div>
           <div class="stat-tile">
             <span class="stat-k">LATENCY</span>
-            <strong class="stat-v">{link.gatewayUp && link.latencyMs ? `${link.latencyMs}ms` : "—"}</strong>
+            <strong class="stat-v">{link.gatewayUp && link.latencyMs ? `${link.latencyMs}ms` : "-"}</strong>
           </div>
         </div>
 
@@ -888,7 +888,7 @@
     height: 42vw;
     bottom: -18vw;
     right: -12vw;
-    background: radial-gradient(circle, var(--noorix), transparent 70%);
+    background: radial-gradient(circle, var(--steel-violet), transparent 70%);
     animation: aurora-b 28s ease-in-out infinite;
   }
 
@@ -1425,7 +1425,7 @@
   }
 
   .st-local {
-    color: var(--noorix);
+    color: var(--steel-violet);
     border-color: rgba(168, 85, 247, 0.35);
     background: rgba(168, 85, 247, 0.08);
   }

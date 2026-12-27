@@ -1,4 +1,4 @@
-// mock.ts — offline fallback snapshots per module.
+// mock.ts - offline fallback snapshots per module.
 // Values are blueprint-consistent placeholders shown ONLY when the
 // gateway (:8002) is unreachable. Live data overrides when present.
 // USPTO Patent #63/915,788
@@ -7,7 +7,7 @@ export interface Stat { label: string; value: string; tone?: "intel" | "amber" |
 
 export const MOCK_STATS: Record<string, Stat[]> = {
   // Offline placeholders carry NO evidence. A simulated row must never assert
-  // an attestation, a signature count, a vote, a verification or a PQ label —
+  // an attestation, a signature count, a vote, a verification or a PQ label -
   // "OFFLINE" is the only honest offline value for a state we cannot read.
   genesis: [
     { label: "SANDBOXES", value: "OFFLINE" },
@@ -41,7 +41,7 @@ export const MOCK_STATS: Record<string, Stat[]> = {
   ],
   synod: [
     { label: "HARMOS", value: "OFFLINE" },
-    { label: "NOORIX", value: "OFFLINE" },
+    { label: "VERITAS", value: "OFFLINE" },
     { label: "AEGIS", value: "OFFLINE" },
   ],
   chronicle: [

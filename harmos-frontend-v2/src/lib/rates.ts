@@ -1,6 +1,6 @@
 // Public live rates: GET /v1/billing/currencies/quotes (no auth).
 // A price is never fabricated. If the service does not answer, the strip says
-// so and shows nothing — there is no sample rate, because an invented price on
+// so and shows nothing - there is no sample rate, because an invented price on
 // a financial surface is the most damaging kind of lie this deck could tell.
 import { api } from "./api";
 import { live, unavailable, type Prov } from "./provenance";

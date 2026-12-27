@@ -1,12 +1,12 @@
 <script lang="ts">
-  // COMMAND ORB — the Q-Deck's quick-action speed dial.
+  // COMMAND ORB - the Q-Deck's quick-action speed dial.
   // One glass orb, bottom-center. Opens UPWARD as a labeled command stack
-  // (never clipped by the viewport — the old radial fan sent two buttons
+  // (never clipped by the viewport - the old radial fan sent two buttons
   // below the fold). All animation is CSS keyframes per the sacred system.
-  //   EVAL — run the 5-agent conclave pipeline   (proof cyan)
-  //   RFSH — refresh every live feed              (intel green)
-  //   FULL — immersive fullscreen command mode    (harmos cyan)
-  //   VETO — emergency halt, routes to synod      (alert red)
+  //   EVAL - run the 5-agent conclave pipeline   (proof cyan)
+  //   RFSH - refresh every live feed              (intel green)
+  //   FULL - immersive fullscreen command mode    (harmos cyan)
+  //   VETO - emergency halt, routes to synod      (alert red)
   let {
     onEvaluate,
     onRefresh,
@@ -51,7 +51,7 @@
           style="--i:{i}"
           role="menuitem"
           onclick={c.fn}
-          aria-label="{c.label} — {c.sub}"
+          aria-label="{c.label} - {c.sub}"
         >
           <span class="cmd-code">{c.code}</span>
           <span class="cmd-text">
@@ -67,7 +67,7 @@
   <button
     class="orb-trigger"
     onclick={toggle}
-    aria-label="Command orb — quick actions"
+    aria-label="Command orb - quick actions"
     aria-expanded={open}
     aria-haspopup="menu"
   >
@@ -112,7 +112,7 @@
     box-shadow: 0 0 18px rgba(74, 239, 247, 0.25);
   }
 
-  /* ── Command stack — opens upward, always fully in viewport ────────── */
+  /* ── Command stack - opens upward, always fully in viewport ────────── */
   .orb-menu {
     position: absolute;
     bottom: 64px;               /* 14px gap above the 50px trigger */

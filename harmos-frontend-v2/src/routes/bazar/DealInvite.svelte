@@ -6,10 +6,10 @@
   // ajar, warm light spilling onto the step, and the deal's honest
   // summary hung on a shingle that sways gently.
   //
-  //   · THE SHINGLE — the preview itself, hung from two short chains,
+  //   · THE SHINGLE - the preview itself, hung from two short chains,
   //     swaying on a silk-drift curve. Everything a stranger needs is
   //     on the sign; nothing is hidden inside.
-  //   · THE DOOR — entering swings it open (rotateY on its hinges) and
+  //   · THE DOOR - entering swings it open (rotateY on its hinges) and
   //     the threshold light widens; then the route carries you through.
   //
   // The funnel's first step: a seller shares the link, a stranger lands
@@ -32,7 +32,7 @@
   function enter(): void {
     doorOpen = true;
     const dest = authed ? `/bazar/deal/${id}` : "/bazar/enter";
-    // let the door swing before the route turns — the step-through lands
+    // let the door swing before the route turns - the step-through lands
     setTimeout(() => go(dest), 420);
   }
 
@@ -61,7 +61,7 @@
       <div class="ds-door"></div>
     </div>
 
-    <!-- THE SHINGLE — the honest summary, hung on chains -->
+    <!-- THE SHINGLE - the honest summary, hung on chains -->
     <div class="ds-shingle">
       <span class="ds-chain left" aria-hidden="true"></span>
       <span class="ds-chain right" aria-hidden="true"></span>
@@ -138,7 +138,7 @@
   .ds-through .ds-door { transform: rotateY(-84deg); }   /* swings open */
   .ds-through .ds-light { opacity: 1; }
 
-  /* ── the shingle — hung on two chains, swaying gently ─────────────── */
+  /* ── the shingle - hung on two chains, swaying gently ─────────────── */
   .ds-shingle {
     position: relative;
     margin-top: 34px; padding: 18px 20px 16px;

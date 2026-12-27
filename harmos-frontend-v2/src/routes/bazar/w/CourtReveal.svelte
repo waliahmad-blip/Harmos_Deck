@@ -6,10 +6,10 @@
   // bottom, once: the upper roller holds, the body of the parchment
   // extends downward (clip-path reveal, --silk-3), the lower roller
   // travels with the leading edge, and the verdict line illuminates
-  // LAST — the court speaks after the document has fully opened.
+  // LAST - the court speaks after the document has fully opened.
   //
   // Reduced-motion: the scroll simply fades in whole, verdict lit.
-  // No hex draw, no perspective unfold — the old CourtReveal motion
+  // No hex draw, no perspective unfold - the old CourtReveal motion
   // vocabulary is retired. Owns its own keyframes; touches nothing global.
   //
   // Props (unchanged): outcome, summary, transcriptHash, ruledAt, tier.
@@ -27,7 +27,7 @@
 </script>
 
 <div class="sc" style="--oc:{tone}" role="article" aria-label="Court ruling" title="Clear outcome showing how a trade dispute was resolved." data-plain-subtitle="1">
-  <!-- the upper roller — fixed, gold-banded ends -->
+  <!-- the upper roller - fixed, gold-banded ends -->
   <div class="sc-roller" aria-hidden="true">
     <span class="sc-knob"></span><span class="sc-rod"></span><span class="sc-knob"></span>
   </div>
@@ -90,7 +90,7 @@
   }
   .sc-kicker { font-size: 9px; letter-spacing: 2.2px; color: var(--dim); }
 
-  /* the verdict line illuminates LAST — after the parchment has opened */
+  /* the verdict line illuminates LAST - after the parchment has opened */
   .sc-outcome { opacity: 1; text-shadow: 0 0 18px color-mix(in srgb, var(--oc) 55%, transparent); 
     font-size: 19px; letter-spacing: 2.5px; font-weight: 600; color: var(--oc);
     opacity: 0.25;

@@ -45,7 +45,7 @@
     try {
       loaded = await loadProof(requested);
     } catch {
-      // The injected call did not answer. That is "could not check" —
+      // The injected call did not answer. That is "could not check" -
       // never a verdict about the receipt.
       payload = null;
       pathChecked = null;

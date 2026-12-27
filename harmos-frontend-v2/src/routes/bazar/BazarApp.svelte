@@ -2,39 +2,39 @@
   import { pal } from "../../lib/palette.svelte";
   import SignInGate from "../../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // BazarApp — THE TICKER EXCHANGE · BAZAR SHELL v3 (family 1A)
+  // BazarApp - THE TICKER EXCHANGE · BAZAR SHELL v3 (family 1A)
   // ─────────────────────────────────────────────────────────────────────
   // One hash route (#/bazar/*), twenty-seven screens, one chrome.
   // Redesigned under the Ticker Exchange doctrine (bazar-exchange.css):
   //
-  //   · THE TAPE — an infinite statement ticker crowning the floor.
-  //     It prints only truths (gateway state, the market's laws) — never
+  //   · THE TAPE - an infinite statement ticker crowning the floor.
+  //     It prints only truths (gateway state, the market's laws) - never
   //     invented prices. 38s linear loop, duplicated content for a
   //     seamless wrap, gradient edge masks, killed under reduced motion.
   //
-  //   · THE QUOTE MARK — the Bazar's brand glyph: three ascending quote
+  //   · THE QUOTE MARK - the Bazar's brand glyph: three ascending quote
   //     bars over a baseline, pure white. The arch and its lantern are
   //     retired; the Bazar is an exchange now, not a bazaar.
   //
-  //   · THE TRAVELING THREAD — one white underline that slides beneath
+  //   · THE TRAVELING THREAD - one white underline that slides beneath
   //     the active plane (SQUARE / MY DESK / COURT / REALM / SENTINEL)
   //     on --silk-out. The thread is measured from the live buttons, so
   //     it never lies about position; if measurement is impossible the
   //     per-button state styling still carries the truth.
   //
-  //   · STAGE RISE — every screen change lifts the incoming screen
+  //   · STAGE RISE - every screen change lifts the incoming screen
   //     14px → 0 with a soft fade (--silk-out, --silk-2), keyed on the
   //     screen id so the animation restarts per navigation.
   //
-  //   · THE EXCHANGE FLOOR — the :global .bz-* vocabulary every screen
+  //   · THE EXCHANGE FLOOR - the :global .bz-* vocabulary every screen
   //     draws with, re-tokened to black/white/steel. EVERY legacy class
   //     name is preserved (bz-panel, bz-btn, bz-input, bz-chip, bz-grid,
   //     bz-kv, bz-empty, bz-err, bz-ok, bz-state-chip, bz-hash, bz-row,
-  //     bz-spread, bz-dim, bz-mt, bz-hr…) — screens old and new speak
+  //     bz-spread, bz-dim, bz-mt, bz-hr…) - screens old and new speak
   //     the same names; only the palette and the motion changed.
   //
   // The shell owns the sub-router (deep links land exactly), the chrome,
-  // and the design floor. HONESTY LAW unchanged: no bazar mock layer —
+  // and the design floor. HONESTY LAW unchanged: no bazar mock layer -
   // every screen is LIVE against the gateway or says exactly why not.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -117,9 +117,9 @@
   const myVerdict = $derived(
     (bz.session?.herald as { verdict_score?: number } | null)?.verdict_score);
 
-  // THE FIVE PLANES — REALM joins the nav: the old header documented five
+  // THE FIVE PLANES - REALM joins the nav: the old header documented five
   // planes but shipped four. The tab lands on /bazar/found, which itself
-  // routes existing owners onward — the nav now tells the truth.
+  // routes existing owners onward - the nav now tells the truth.
   const NAV = [
     { id: "square", label: "SQUARE", to: "/bazar", match: ["square", "listing", "sell", "edit-listing"] },
     { id: "desk", label: "MY DESK", to: "/bazar/deals", match: ["me", "profile-edit", "settings", "deals", "deal"] },
@@ -132,7 +132,7 @@
     return m.includes(screen.id);
   }
 
-  // ── THE TAPE — the exchange's statement ticker ─────────────────────
+  // ── THE TAPE - the exchange's statement ticker ─────────────────────
   // Truths only: the market's laws and the live gateway state. Rendered
   // twice in the template so the 38s translate(-50%) loop is seamless.
   const TAPE = [
@@ -146,7 +146,7 @@
   ];
 
   // ── THE TRAVELING THREAD ────────────────────────────────────────────
-  // One white underline, measured from the live buttons — never a guess.
+  // One white underline, measured from the live buttons - never a guess.
   let navBtns: HTMLButtonElement[] = $state([]);
   let threadX = $state(0);
   let threadW = $state(0);
@@ -162,7 +162,7 @@
   }
 
   // ── GATEWAY TRUTH ON DIRECT ENTRY (phase 20): startLive() is only fired
-  // by the Cockpit — a deep link or bookmark straight into #/bazar never
+  // by the Cockpit - a deep link or bookmark straight into #/bazar never
   // probes, so the chip lied OFFLINE over a live gateway and the Square
   // rendered its offline branch instead of the shelf. If nobody has probed
   // yet (lastProbe === 0), the floor probes for itself.
@@ -175,16 +175,16 @@
   });
 
   // Re-measure the thread whenever the active plane changes (fonts swap,
-  // label width differs per plane — measure after the DOM settles).
+  // label width differs per plane - measure after the DOM settles).
   $effect(() => {
     void screen.id;
     void tick().then(measureThread);
   });
 </script>
 
-<div class="bz-floor" title="Bazar — the trusted marketplace for people buying and selling together." data-plain-subtitle="1">
+<div class="bz-floor" title="Bazar - the trusted marketplace for people buying and selling together." data-plain-subtitle="1">
   <SignInGate />
-  <!-- THE TAPE — truths only; the gateway line is the one live number -->
+  <!-- THE TAPE - truths only; the gateway line is the one live number -->
   <div class="bz-tape" aria-hidden="true">
     <div class="tape-track">
       {#each [0, 1] as half (half)}
@@ -202,7 +202,7 @@
 
   <header class="bz-top">
     <button class="bz-brand" data-nav onclick={() => go("/bazar")} aria-label="Bazar square">
-      <!-- THE QUOTE MARK — three ascending quote bars over a baseline.
+      <!-- THE QUOTE MARK - three ascending quote bars over a baseline.
            The exchange's glyph: price discovery, sealed. -->
       <svg class="qmark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
         <line x1="6" y1="54" x2="58" y2="54" stroke={`${pal("f5f5f5")}`} stroke-width="3" stroke-linecap="round"/>
@@ -278,12 +278,12 @@
   <footer class="bz-foot">
     <span class="foot-rule" aria-hidden="true"></span>
     <span>Machines act. Harmos proves it.</span>
-    <span class="bz-foot-dim">Every deal, ruling, and flag seals onto the chain — nothing here is a claim, everything is a receipt.</span>
+    <span class="bz-foot-dim">Every deal, ruling, and flag seals onto the chain - nothing here is a claim, everything is a receipt.</span>
   </footer>
 </div>
 
 <style>
-  /* ── THE FLOOR CANVAS — pure black, one cold bloom at the top ────── */
+  /* ── THE FLOOR CANVAS - pure black, one cold bloom at the top ────── */
   .bz-floor {
     min-height: 100vh;
     display: flex;
@@ -293,7 +293,7 @@
       var(--bg);
   }
 
-  /* ── THE TAPE — 38s statement ticker, edge-masked, truths only ───── */
+  /* ── THE TAPE - 38s statement ticker, edge-masked, truths only ───── */
   .bz-tape {
     overflow: hidden;
     border-bottom: 1px solid var(--line);
@@ -355,7 +355,7 @@
     color: var(--bz-gold); /* fallback when clip unsupported */
   }
 
-  /* THE QUOTE MARK — the emerald tick breathes on a silk curve */
+  /* THE QUOTE MARK - the emerald tick breathes on a silk curve */
   .qmark { display: block; }
   .qmark-tick {
     animation: tick-pulse 2.6s var(--silk-in-out) infinite;
@@ -407,7 +407,7 @@
     50% { opacity: 1; transform: scale(1); }
   }
 
-  /* ── THE STAGE — full-bleed, no reveal ────────────────────────────── */
+  /* ── THE STAGE - full-bleed, no reveal ────────────────────────────── */
   .bz-stage { flex: 1; width: 100%; padding: 26px 28px 40px; }
 
   /* ── FOOTER ───────────────────────────────────────────────────────── */
@@ -425,7 +425,7 @@
   .bz-foot-dim { opacity: 0.6; letter-spacing: 0.8px; }
 
   /* ══════════════════════════════════════════════════════════════════
-     THE EXCHANGE FLOOR — :global .bz-* vocabulary, re-tokened.
+     THE EXCHANGE FLOOR - :global .bz-* vocabulary, re-tokened.
      EVERY legacy class name preserved; only palette + motion changed.
      ══════════════════════════════════════════════════════════════════ */
   :global(.bz-chip) {
@@ -486,7 +486,7 @@
     border-color: var(--bz-gold-line-hi);
     box-shadow: 0 0 0 3px var(--bz-gold-faint);
   }
-  /* Native <option> inherits the OS chrome, not the page theme — without an
+  /* Native <option> inherits the OS chrome, not the page theme - without an
      explicit dark surface the dropdown list renders white-on-white and is
      unreadable (phase 17 fix). color-scheme also darkens the arrow glyph. */
   :global(.bz-select) { color-scheme: dark; }
@@ -581,7 +581,7 @@
   :global(.bz-mt) { margin-top: 18px; }
   :global(.bz-hr) { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
 
-  /* ── FLOOR MEMBERS (additive — nothing above renamed) ─────────────── */
+  /* ── FLOOR MEMBERS (additive - nothing above renamed) ─────────────── */
   /* quote-ink headline text, sheen-filled where the clip is supported */
   :global(.bz-gold-text) {
     color: var(--bz-gold);
@@ -610,7 +610,7 @@
     .nav-thread { transition: opacity var(--silk-1) ease-out; }
   }
 
-  /* ── FORCED COLORS / PRINT — keep the truth readable ──────────────── */
+  /* ── FORCED COLORS / PRINT - keep the truth readable ──────────────── */
   @media (forced-colors: active) {
     .nav-thread { background: CanvasText; box-shadow: none; }
     .bz-tape { mask-image: none; -webkit-mask-image: none; }

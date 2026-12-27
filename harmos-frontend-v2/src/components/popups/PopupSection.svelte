@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // PopupSection — one detail block inside a DeckPopup body
+  // PopupSection - one detail block inside a DeckPopup body
   // ─────────────────────────────────────────────────────────────────────
   // The atomic section of every SystemDeck popup: a titled block with
   // label/value rows or free-form chip/list content. Rows stagger in

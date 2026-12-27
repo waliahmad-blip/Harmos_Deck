@@ -2,10 +2,10 @@
   import { reportFeed } from "../lib/feedHealth";
 
   // ═════════════════════════════════════════════════════════════════════
-  // CONDUIT — POST-QUANTUM TRANSPORT MESH · DEEP CONSOLE
+  // CONDUIT - POST-QUANTUM TRANSPORT MESH · DEEP CONSOLE
   // 30 spec'd sections, endpoints wired 1:1 to gateway.conduit.*
   // LIVE when the gateway serves; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { link } from "../lib/live.svelte";
@@ -31,7 +31,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   // ── 01 · topology force graph ──────────────────────────────────
   interface Peer { id: string; name: string; x: number; y: number; region: string; latency: number }
   let peers = $state<Peer[]>([]);
-  // ── SENTINEL RADAR (finalized topology redesign — option B) ──────
+  // ── SENTINEL RADAR (finalized topology redesign - option B) ──────
   // Polar perimeter: rings are latency bands (25/50/100/150ms), the
   // cyan beam sweeps one revolution per 5s, and each peer blip ignites
   // as the beam passes then cools until the next pass. Golden-angle
@@ -47,13 +47,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     return Math.max(0.15, 1 - d / 150);
   }
 
-  // ── VIZ ROW — compact instruments (center-80 polar variants) ──
+  // ── VIZ ROW - compact instruments (center-80 polar variants) ──
   function mx(a: number, r: number): number { return 80 + r * Math.cos(((a - 90) * Math.PI) / 180); }
   function my(a: number, r: number): number { return 80 + r * Math.sin(((a - 90) * Math.PI) / 180); }
   /** Packet-flow leg duration: faster legs for lower-latency peers. */
   function pfDur(i: number): number { return 1.6 + ((peers[i]?.latency ?? 50) / 60); }
 
-  // ── BFT round ring — live phase machine ──
+  // ── BFT round ring - live phase machine ──
   const BFT_PHASES = ["PROPOSE", "PREVOTE", "PRECOMMIT", "COMMIT"];
   let bftPhase = $state(0);
   let bftRound = $state(1042);
@@ -86,7 +86,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let syncState = $state<"IDLE" | "SYNCING" | "DONE">("IDLE");
   let syncLog = $state<string[]>([]);
   let crdtCounter = $state({ value: 0, nodeA: 0, nodeB: 0 });
-  let crdtRegister = $state({ key: "—", value: "OFFLINE", ts: "—" });
+  let crdtRegister = $state({ key: "-", value: "OFFLINE", ts: "-" });
   let vectorClock = $state<{ node: string; t: number }[]>([]);
   async function meshSyncRun(): Promise<void> {
     if (syncState !== "IDLE") return;
@@ -97,7 +97,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       syncLog = Array.isArray(log) ? log.map((l) => String(l)) : [];
       if (!syncLog.length) syncLog = ["the gateway returned no sync log"];
     } catch (e) {
-      syncLog = [`mesh sync unavailable — ${e instanceof Error ? e.message : String(e)}`];
+      syncLog = [`mesh sync unavailable - ${e instanceof Error ? e.message : String(e)}`];
     } finally { syncState = "DONE"; }
   }
 
@@ -121,7 +121,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function mapBft(r: unknown): BftRecord {
     const o = r as Record<string, unknown>;
     const st = String(o.status ?? "").toUpperCase();
-    return { id: String(o.id ?? "—"), view: Number(o.view ?? 0), proposer: String(o.proposer ?? "—"),
+    return { id: String(o.id ?? "-"), view: Number(o.view ?? 0), proposer: String(o.proposer ?? "-"),
       votes: Number(o.votes ?? 0), status: st === "COMMITTED" ? "COMMITTED" : "PENDING" };
   }
   let bftVal = $state<string[]>([]);
@@ -159,7 +159,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       sessions = sessions.filter((x) => x.id !== id);
       sessionMsg = id + " terminated";
     } catch (e) {
-      sessionMsg = e instanceof Error ? `terminate refused — ${e.message}` : "terminate refused";
+      sessionMsg = e instanceof Error ? `terminate refused - ${e.message}` : "terminate refused";
     }
     t2.push(setTimeout(() => (sessionMsg = ""), 2600));
   }
@@ -175,7 +175,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const rows = keyedRows<Peer>(p.peers, "id");
       if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; }
       registerName = ""; conduitErr = "";
-    } catch (e) { conduitErr = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable: verifier not qualified." : e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER refused"; }
+    } catch (e) { conduitErr = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable: verifier not qualified." : e instanceof Error ? `REGISTER - ${e.message}` : "REGISTER refused"; }
   }
 
   onMount(async () => {
@@ -199,9 +199,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     void tryLoad(gateway.conduit.health, () => {}, () => {});
     }
 
-    // radar beam — 5s per revolution, 50ms ticks
+    // radar beam - 5s per revolution, 50ms ticks
     timers.push(setInterval(() => { sweepAngle = (sweepAngle + 3.6) % 360; }, 50));
-    // BFT round machine — phase advances every 850ms, round on COMMIT wrap
+    // BFT round machine - phase advances every 850ms, round on COMMIT wrap
     timers.push(setInterval(() => { bftPhase = (bftPhase + 1) % 4; if (bftPhase === 0) bftRound++; }, 850));
     timers.push(setInterval(() => {
       void gateway.conduit.topology().catch((e) => { refusal = { label: "TOPOLOGY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d) => {
@@ -220,7 +220,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="module-page con-page" class:ready style="--m-accent:{V};--m-accent-rgb:168,85,247">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -231,7 +231,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/conduit/topology</span><span>POST /v1/conduit/noise/initiate</span><span>POST /v1/conduit/crdt-sync</span><span>POST /v1/conduit/bft/propose</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Secure Connections (Conduit) — encrypted links and node health across the network.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Secure Connections (Conduit) - encrypted links and node health across the network.</p>
 
   <SignInGate />
 
@@ -253,7 +253,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="topo-wrap">
           <div class="viz-stack">
             <div class="viz-row">
-              <!-- A · MINI PERIMETER RADAR — the same sweep, compact -->
+              <!-- A · MINI PERIMETER RADAR - the same sweep, compact -->
               <div class="viz-cell">
                 <div class="viz-title mono">PERIMETER SWEEP</div>
                 <svg viewBox="0 0 160 160" class="viz-svg" aria-label="mesh perimeter radar (compact)">
@@ -273,7 +273,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                 </svg>
                 <div class="viz-cap mono">{peers.length} CONTACTS · SWEEP 5s</div>
               </div>
-              <!-- B · PACKET FLOW — particles ride the mesh links -->
+              <!-- B · PACKET FLOW - particles ride the mesh links -->
               <div class="viz-cell">
                 <div class="viz-title mono">PACKET FLOW</div>
                 <svg viewBox="0 0 220 160" class="viz-svg viz-wide" aria-label="mesh packet flow">
@@ -291,7 +291,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                 </svg>
                 <div class="viz-cap mono">{mesh.throughput} · BIDIRECTIONAL</div>
               </div>
-              <!-- C · BFT ROUND RING — consensus phases as light -->
+              <!-- C · BFT ROUND RING - consensus phases as light -->
               <div class="viz-cell">
                 <div class="viz-title mono">BFT ROUND RING</div>
                 <svg viewBox="0 0 160 160" class="viz-svg" aria-label="BFT consensus round ring">
@@ -335,7 +335,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <section class="con-panel">
         <div class="sp-head"><div><div class="m-section-title mono">04 · NOISE SESSIONS</div><p class="sp-sub">POST /v1/conduit/noise/initiate · /accept · DELETE /sessions/{'{id}'}</p></div></div>
         <div class="noise-list">
-          {#if sessions.length === 0}<div class="m-empty mono">NO ACTIVE SESSIONS — the mesh is quiet.</div>{/if}
+          {#if sessions.length === 0}<div class="m-empty mono">NO ACTIVE SESSIONS - the mesh is quiet.</div>{/if}
           {#each sessions as s (s.id)}
             <div class="noise-row">
               <span class="ns-id mono">{s.id}</span>
@@ -374,7 +374,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 07/08 · MESH SYNC + CRDT -->
       <section class="con-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">07 · MESH SYNC · 08 · CRDT STATE</div><p class="sp-sub">POST /v1/conduit/sync · /crdt-sync — PN-counter, LWW-register, vector clocks</p></div>
+          <div><div class="m-section-title mono">07 · MESH SYNC · 08 · CRDT STATE</div><p class="sp-sub">POST /v1/conduit/sync · /crdt-sync - PN-counter, LWW-register, vector clocks</p></div>
           <button class="con-btn mono" class:running={syncState === "SYNCING"} onclick={meshSyncRun} disabled={syncState === "SYNCING"}>{syncState === "SYNCING" ? "SYNCING…" : syncState === "DONE" ? "SYNCED ✓" : "MESH SYNC"}</button>
         </div>
         <div class="crdt-grid">
@@ -421,7 +421,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 10 · BFT -->
       <section class="con-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">10 · BFT CONSENSUS</div><p class="sp-sub">POST /v1/conduit/bft/propose · /vote · /view-change — every record quorum-attested</p></div>
+          <div><div class="m-section-title mono">10 · BFT CONSENSUS</div><p class="sp-sub">POST /v1/conduit/bft/propose · /vote · /view-change - every record quorum-attested</p></div>
           <button class="con-btn mono" class:running={proposeState === "PROPOSING"} onclick={bftProposeRun} disabled={proposeState !== "IDLE"}>{proposeState === "PROPOSING" ? "VOTING…" : "PROPOSE"}</button>
         </div>
         <div class="bft-layout">
@@ -448,7 +448,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 11 · SANITIZER -->
       <section class="con-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">11 · SANITIZER</div><p class="sp-sub">POST /v1/conduit/sanitize · GET /sanitizer/stats — deep inspect at the edge</p></div>
+          <div><div class="m-section-title mono">11 · SANITIZER</div><p class="sp-sub">POST /v1/conduit/sanitize · GET /sanitizer/stats - deep inspect at the edge</p></div>
           <span class="mono san-stats">{sanitizerStats.scanned.toLocaleString()} scanned · {sanitizerStats.blocked} blocked · {sanitizerStats.cleanRate}% clean</span>
         </div>
         <textarea class="con-field mono san-field" bind:value={dirtyPayload} rows="2" spellcheck="false" aria-label="Sanitizer test payload"></textarea>
@@ -473,7 +473,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(168,85,247,0.07), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--noorix), var(--violet-soft) 50%, var(--harmos)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--steel-violet), var(--violet-soft) 50%, var(--harmos)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(192,132,252,0.5); border: 1px solid rgba(168,85,247,0.16); background: rgba(168,85,247,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -521,10 +521,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .viz-svg { width: 100%; max-width: 168px; height: auto; display: block; }
   .viz-cap { font-size: 7.5px; color: rgba(168,200,240,0.55); letter-spacing: 0.1em; text-align: center; }
   .pf-link { stroke: rgba(168,85,247,0.25); stroke-width: 1; stroke-dasharray: 3 4; }
-  .pf-node { fill: rgba(168,85,247,0.15); stroke: var(--noorix); stroke-width: 1; }
+  .pf-node { fill: rgba(168,85,247,0.15); stroke: var(--steel-violet); stroke-width: 1; }
   .pf-self { fill: rgba(168,85,247,0.35); stroke: var(--violet-soft); stroke-width: 1.5; }
   .pf-pkt { fill: var(--harmos); filter: drop-shadow(0 0 3px rgba(0,229,255,0.9)); }
-  .pf-pkt.ret { fill: var(--noorix); }
+  .pf-pkt.ret { fill: var(--steel-violet); }
   .bft-track { fill: none; stroke: rgba(122,160,210,0.18); stroke-width: 1; }
   .bft-val { fill: rgba(122,160,210,0.15); stroke: rgba(122,160,210,0.5); transition: fill 0.3s, stroke 0.3s; }
   .bft-val.proposer { fill: rgba(245,158,11,0.75); stroke: var(--warn-hi); }
@@ -538,7 +538,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rd-ring { fill: none; stroke: rgba(168,85,247,0.16); stroke-width: 0.8; }
   .rd-axis { stroke: rgba(122,160,210,0.1); stroke-width: 0.7; }
   .rd-beam { stroke: var(--harmos); stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(0,229,255,0.8)); }
-  .rd-self { fill: var(--noorix); }
+  .rd-self { fill: var(--steel-violet); }
   .rd-blip { fill: var(--sc-azure-53); stroke: rgba(2,4,6,0.8); stroke-width: 1; }
   @media (max-width: 720px) {
     }
@@ -582,7 +582,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .vc-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; padding: 3px 0; }
   .vc-node { font-size: 8px; color: rgba(220,230,245,0.7); }
   .vc-track { display: flex; gap: 2px; height: 8px; }
-  .vc-track i { width: 5px; border-radius: 1px; background: linear-gradient(180deg, var(--noorix), rgba(168,85,247,0.3)); }
+  .vc-track i { width: 5px; border-radius: 1px; background: linear-gradient(180deg, var(--steel-violet), rgba(168,85,247,0.3)); }
   .vc-t { font-size: 7px; color: rgba(122,160,210,0.4); text-align: right; }
   .sync-log { margin-top: 10px; display: flex; flex-direction: column; gap: 3px; }
   .sl-line { font-size: 7.5px; color: rgba(200,215,235,0.6); animation: line-in 0.3s ease both; }
@@ -593,7 +593,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .kb-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 36px; gap: 8px; align-items: center; }
   .kb-d { font-size: 7.5px; color: rgba(168,85,247,0.6); }
   .kb-track { display: flex; gap: 3px; height: 10px; }
-  .kb-track i { flex: 1; max-width: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--noorix), rgba(168,85,247,0.25)); }
+  .kb-track i { flex: 1; max-width: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--steel-violet), rgba(168,85,247,0.25)); }
   .kb-n { font-size: 7px; color: rgba(122,160,210,0.4); text-align: right; }
   .kad-lookup { display: flex; flex-direction: column; gap: 7px; }
   .kad-out { font-size: 8px; color: var(--ok); }

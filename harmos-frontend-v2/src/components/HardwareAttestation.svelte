@@ -71,13 +71,13 @@
     <div class="ha-grid">
       <div class="ha-cell">
         <span class="ha-k mono">HAMMING BIAS</span>
-        <span class="ha-v mono">{bias === null ? "—" : `${bias.toFixed(1)}%`}</span>
+        <span class="ha-v mono">{bias === null ? "-" : `${bias.toFixed(1)}%`}</span>
         <span class="ha-bar"><i style="width:{bias === null ? 0 : Math.min(100, bias * 4)}%"></i></span>
         <span class="ha-note">distance from an unbiased 0.5</span>
       </div>
       <div class="ha-cell">
         <span class="ha-k mono">INTRA-CHIP FLIP</span>
-        <span class="ha-v mono {stab}">{cal?.intra_chip_bitflip_pct === undefined ? "—" : `${cal.intra_chip_bitflip_pct.toFixed(2)}%`}</span>
+        <span class="ha-v mono {stab}">{cal?.intra_chip_bitflip_pct === undefined ? "-" : `${cal.intra_chip_bitflip_pct.toFixed(2)}%`}</span>
         <span class="ha-note">{cal?.total_crps_evaluated?.toLocaleString() ?? "0"} CRPs evaluated</span>
       </div>
       <div class="ha-cell">

@@ -64,7 +64,7 @@
     <h1 class="pc-title">Receipt proof</h1>
     <p class="pc-lede">
       Your browser recomputes the inclusion path itself. Steps this endpoint cannot supply stay
-      unestablished — they are never reported as passed.
+      unestablished - they are never reported as passed.
     </p>
   </header>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Instant signature and timestamp verification for a single receipt.</p>

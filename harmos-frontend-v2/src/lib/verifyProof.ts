@@ -209,7 +209,7 @@ export function signatureLengthsValid(sigHex: string, pkHex: string): boolean {
  * digest always as the left operand.
  *
  * Returns null when this browser has no WebCrypto, meaning the
- * re-computation could not run — never a verdict about the receipt.
+ * re-computation could not run - never a verdict about the receipt.
  * Returns false for malformed hex, a wrong digest length, or a sibling of
  * the wrong length.
  */
@@ -368,7 +368,7 @@ export function buildChain(input: ChainInput, copy: ChainCopy): ChainStep[] {
         }),
   });
 
-  // No block yet means "not yet confirmed in a Bitcoin block" — a normal
+  // No block yet means "not yet confirmed in a Bitcoin block" - a normal
   // waiting state, never a failure, so this step has no failed branch.
   const blockState: StepState = blocked
     ? 'not-yet'

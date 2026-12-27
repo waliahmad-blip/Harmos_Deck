@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ChannelsPopup — CHANNELS full-screen surface (SystemDeck cell 4)
+  // ChannelsPopup - CHANNELS full-screen surface (SystemDeck cell 4)
   // ─────────────────────────────────────────────────────────────────────
   // Websocket channel health at full detail: connected clients, per-
   // channel fan-out stats, the cockpit topology map in words, active
@@ -70,7 +70,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
         { label: "WS HEALTH", value: String(h.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
         { label: "ALERTS", value: String(h.active_alerts ?? 0), tone: Number(h.active_alerts ?? 0) > 0 ? "alert" : "intel" },
         { label: "CLIENTS", value: String(h.clients ?? link.wsChannels), tone: "proof" },
-        { label: "UPTIME", value: String(h.uptime ?? "—"), tone: undefined },
+        { label: "UPTIME", value: String(h.uptime ?? "-"), tone: undefined },
       ];
       live++;
     } catch { /* sim */ }
@@ -80,7 +80,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.clients ?? []) as Any[];
       clients = (list as Any[]).slice(0, 5).map((c) => ({
         label: String(c.name ?? c.id ?? c.kind ?? "client").slice(0, 16).toUpperCase(),
-        value: `${String(c.state ?? "CONNECTED").toUpperCase()} · ${c.channels ?? "—"} CH`,
+        value: `${String(c.state ?? "CONNECTED").toUpperCase()} · ${c.channels ?? "-"} CH`,
         tone: "intel",
       }));
       if (!clients.length) clients = [{ label: "CLIENTS", value: "0 CONNECTED", tone: "intel" }];
@@ -91,8 +91,8 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const raw = await gateway.channels.stats().catch((e) => { refusal = { label: "STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const s = (Array.isArray(raw) ? raw[0] : raw) as Any;
       chanStats = [
-        { label: "FEED EVENTS", value: `${s.events_per_min ?? s.epm ?? "—"} / MIN`, tone: "proof" },
-        { label: "FAN-OUT", value: `${s.channels ?? s.fanout ?? "—"} CHANNELS`, tone: "intel" },
+        { label: "FEED EVENTS", value: `${s.events_per_min ?? s.epm ?? "-"} / MIN`, tone: "proof" },
+        { label: "FAN-OUT", value: `${s.channels ?? s.fanout ?? "-"} CHANNELS`, tone: "intel" },
         { label: "DROPPED", value: String(s.dropped ?? 0), tone: Number(s.dropped ?? 0) > 0 ? "amber" : "intel" },
         { label: "BACKPRESSURE", value: String(s.backpressure ?? "NONE").toUpperCase(), tone: undefined },
       ];
@@ -105,7 +105,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
         { label: "HUB", value: String(raw.hub ?? "COCKPIT").toUpperCase(), tone: "proof" },
         { label: "SPOKES", value: String(raw.spokes ?? raw.modules ?? "10") + " MODULES", tone: "intel" },
         { label: "MESH", value: String(raw.mesh ?? "CONDUIT LINKED").toUpperCase(), tone: "proof" },
-        { label: "EDGES", value: String(raw.edges ?? "—"), tone: undefined },
+        { label: "EDGES", value: String(raw.edges ?? "-"), tone: undefined },
       ];
       live++;
     } catch { /* sim */ }
@@ -127,7 +127,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
 <DeckPopup
   title="CHANNELS"
   sub="WS HEALTH · CLIENTS · FAN-OUT · ALERTS · LADDER"
-  accent="var(--noorix)"
+  accent="var(--steel-violet)"
   {level}
   sources={["/v1/ws/health/overview", "/v1/ws/clients", "/v1/ws/stats/channels", "/v1/ws/topology/cockpit", "/v1/ws/alerts/active"]}
   {onclose}

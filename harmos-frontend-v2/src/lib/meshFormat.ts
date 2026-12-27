@@ -1,7 +1,7 @@
 // Pure consensus arithmetic. No imports.
 
 /** PBFT tolerates f = floor((n-1)/3) faulty replicas. One validator tolerates
- *  none — saying otherwise would sell a single node as fault-tolerant. */
+ *  none - saying otherwise would sell a single node as fault-tolerant. */
 export function bftTolerance(n: number | undefined): number {
   if (typeof n !== "number" || !Number.isFinite(n) || n < 1) return 0;
   return Math.floor((n - 1) / 3);
@@ -20,6 +20,6 @@ export function quorumFraction(threshold: number | undefined, total: number | un
 export function consensusClaim(n: number | undefined): string {
   const f = bftTolerance(n);
   if (!n || n < 1) return "No validators are registered.";
-  if (f === 0) return `${n} validator${n === 1 ? "" : "s"} — tolerates no Byzantine faults. ${replicasFor(1)} are needed for f=1.`;
-  return `${n} validators — tolerates ${f} Byzantine fault${f === 1 ? "" : "s"}.`;
+  if (f === 0) return `${n} validator${n === 1 ? "" : "s"} - tolerates no Byzantine faults. ${replicasFor(1)} are needed for f=1.`;
+  return `${n} validators - tolerates ${f} Byzantine fault${f === 1 ? "" : "s"}.`;
 }

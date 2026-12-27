@@ -1,22 +1,22 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // DeckWidgets — the three orphaned HUD widgets, mounted and wired
+  // DeckWidgets - the three orphaned HUD widgets, mounted and wired
   // ─────────────────────────────────────────────────────────────────────
   // ThreatRadar, ConsensusOrbital and ReceiptStream were imported by the
-  // Cockpit for the abandoned .ui-float-stack overlay — it covered the
+  // Cockpit for the abandoned .ui-float-stack overlay - it covered the
   // right rail, so they were never mounted. The stack is dead; the
   // widgets are not. They now live in the center column as a proper
   // three-across strip, each fed by its real endpoint family.
   //
   // ANIMATION LAW
-  //   The widget internals — radar sweep wedge, orbiting council seats,
-  //   receipt row cadence — are the ORIGINAL component animations,
+  //   The widget internals - radar sweep wedge, orbiting council seats,
+  //   receipt row cadence - are the ORIGINAL component animations,
   //   untouched. This strip only frames and feeds them.
   //
   // DATA SOURCES (pre-existing wrappers only)
   //   ThreatRadar      ← sentinel.status + sentinel.anomalies
   //   ConsensusOrbital ← synod.telemetry (veto armed state)
-  //   ReceiptStream    ← conclave.receipts(8) — sealed receipt feed
+  //   ReceiptStream    ← conclave.receipts(8) - sealed receipt feed
   //   20s cadence; every widget keeps its own honest fallback content.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -40,19 +40,19 @@ import ActionRefusal from "./ActionRefusal.svelte";
   let blips = $state<Blip[]>([]);
   let refusal = $state<{ label: string; message: string } | null>(null);
   // No invented posture. Until the gateway answers, these read unknown and
-  // a failed pull resets them — a stale GREEN is a fabricated safety claim.
-  let probes = $state("—");
-  let containment = $state("—");
+  // a failed pull resets them - a stale GREEN is a fabricated safety claim.
+  let probes = $state("-");
+  let containment = $state("-");
   let perimeter = $state("UNKNOWN");
   let radarLevel = $state<"live" | "sim" | "mock">("mock");
 
   let vetoReady = $state(false);
-  let quorum = $state("—");
-  let lastVerdict = $state("—");
+  let quorum = $state("-");
+  let lastVerdict = $state("-");
   let orbitalLevel = $state<"live" | "sim" | "mock">("mock");
 
   let receipts = $state<{ id: string; hash: string; time: string; status: "sealed" | "pending" | "breach" | "unreported" }[]>([]);
-  let sealed24h = $state("—");
+  let sealed24h = $state("-");
   let receiptLevel = $state<"live" | "sim" | "mock">("mock");
 
   async function pullRadar(): Promise<void> {
@@ -73,11 +73,11 @@ import ActionRefusal from "./ActionRefusal.svelte";
       const postureKnown = st.posture !== undefined || st.quarantine !== undefined || st.quarantined !== undefined;
       perimeter = !postureKnown ? "UNKNOWN" : (q > 0 || String(st.posture ?? "").toLowerCase().includes("contain") ? "RAISED" : "GREEN");
       const probeRaw = st.probes ?? st.watchdogs;
-      probes = probeRaw === undefined ? "—" : String(probeRaw).toUpperCase() + (String(probeRaw).match(/ACTIVE/i) ? "" : " ACTIVE");
+      probes = probeRaw === undefined ? "-" : String(probeRaw).toUpperCase() + (String(probeRaw).match(/ACTIVE/i) ? "" : " ACTIVE");
       radarLevel = "live";
     } catch {
       blips = [];
-      probes = "—"; containment = "—"; perimeter = "UNKNOWN";
+      probes = "-"; containment = "-"; perimeter = "UNKNOWN";
       radarLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-radar", radarLevel);
@@ -87,7 +87,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     try {
       const tel = await gateway.synod.telemetry().catch((e) => { refusal = { label: "TELEMETRY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       vetoReady = tel.veto_armed === true || tel.veto === true;
-      quorum = tel.quorum === undefined ? "—" : String(tel.quorum).toUpperCase();
+      quorum = tel.quorum === undefined ? "-" : String(tel.quorum).toUpperCase();
       const ts = Number(tel.last_verdict_at ?? tel.last_verdict ?? 0);
       if (ts > 0) {
         const s = Math.max(0, Math.floor(Date.now() / 1000 - (ts > 1e12 ? ts / 1000 : ts)));
@@ -95,7 +95,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       }
       orbitalLevel = "live";
     } catch {
-      vetoReady = false; quorum = "—"; lastVerdict = "—";
+      vetoReady = false; quorum = "-"; lastVerdict = "-";
       orbitalLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-orbital", orbitalLevel);
@@ -112,10 +112,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
         return {
           id: String(r.receipt_id ?? r.id ?? `r${i}`),
           hash: (() => {
-            const sig = String((r.cryptographic_attestation as Any | undefined)?.signature ?? r.hash ?? r.receipt_id ?? "—");
+            const sig = String((r.cryptographic_attestation as Any | undefined)?.signature ?? r.hash ?? r.receipt_id ?? "-");
             return sig.length > 10 ? sig.slice(0, 6) + "…" + sig.slice(-4) : sig;
           })(),
-          time: d ? d.toISOString().slice(11, 19) + "Z" : "—",
+          time: d ? d.toISOString().slice(11, 19) + "Z" : "-",
           status: (() => {
             const v = String(r.verdict ?? "").toLowerCase();
             if (!v) return "unreported" as const;
@@ -129,7 +129,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       sealed24h = receipts.length.toLocaleString("en-US");
       receiptLevel = "live";
     } catch {
-      receipts = []; sealed24h = "—";
+      receipts = []; sealed24h = "-";
       receiptLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-receipts", receiptLevel);
@@ -142,16 +142,16 @@ import ActionRefusal from "./ActionRefusal.svelte";
   });
 </script>
 
-<section data-tour="widgets" class="widgets" aria-label="Deck widgets — live">
+<section data-tour="widgets" class="widgets" aria-label="Deck widgets - live">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <div class="w-head mono">
     <span class="wh-label">DECK WIDGETS</span>
     <span class="wh-count">3 LIVE SURFACES</span>
   </div>
   <div class="w-strip">
-    <!-- THREAT RADAR — original sweep animation, live sentinel feed -->
+    <!-- THREAT RADAR - original sweep animation, live sentinel feed -->
     <div class="w-cell">
-      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--proof)" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--proof)" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar - open Sentinel" title="Open Sentinel">
         <div class="w-top">
           <ThreatRadar {blips} />
         </div>
@@ -164,13 +164,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
       </div>
     </div>
 
-    <!-- CONSENSUS ORBITAL — original orbiting seats, live synod state -->
+    <!-- CONSENSUS ORBITAL - original orbiting seats, live synod state -->
     <div class="w-cell">
-      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--noorix)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--steel-violet)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital - open Synod" title="Open Synod">
         <header class="hud-head">
-          <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
+          <span class="dot breathe" style="background:var(--steel-violet); box-shadow:0 0 8px var(--steel-violet)"></span>
           <div class="titles">
-            <h3 class="hud-title" style="color:var(--noorix)">CONSENSUS ORBITAL</h3>
+            <h3 class="hud-title" style="color:var(--steel-violet)">CONSENSUS ORBITAL</h3>
             <span class="hud-sub">SYNOD QUORUM</span>
           </div>
           <span class="chip chip-{orbitalLevel}" title="Data source: {orbitalLevel}">{orbitalLevel}</span>
@@ -186,9 +186,9 @@ import ActionRefusal from "./ActionRefusal.svelte";
       </div>
     </div>
 
-    <!-- RECEIPT STREAM — original scroll cadence, live receipt feed -->
+    <!-- RECEIPT STREAM - original scroll cadence, live receipt feed -->
     <div class="w-cell">
-      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--intel)" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--intel)" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream - open Verdict" title="Open Verdict">
         <div class="w-top">
           <ReceiptStream receipts={receipts} level={receiptLevel} />
         </div>

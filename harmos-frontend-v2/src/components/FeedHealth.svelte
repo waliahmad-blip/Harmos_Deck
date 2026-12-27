@@ -68,7 +68,7 @@
   }
 
   function clock(ms: number): string {
-    return ms === 0 ? "—" : new Date(ms).toLocaleTimeString();
+    return ms === 0 ? "-" : new Date(ms).toLocaleTimeString();
   }
 
   function say(msg: string): void {

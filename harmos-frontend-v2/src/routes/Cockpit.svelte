@@ -1,24 +1,24 @@
 <script lang="ts">
   import MerkleAscent from "../components/MerkleAscent.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // Cockpit — HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
+  // Cockpit - HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
   // ─────────────────────────────────────────────────────────────────────
   // The command deck root: TopBar spine, dual module rails (left defense
   // stack · right protocol stack), the Realm Theater + Conclave console
   // center column, the System command deck strip, the telemetry ticker,
-  // and the operator chrome — FocusOverlay, OnboardingTour, and the
+  // and the operator chrome - FocusOverlay, OnboardingTour, and the
   // ⌘K CommandPalette (Phase 5).
   //
   // PHASE 5 ADDITIONS
-  //   · CommandPalette mounted — Ctrl/Cmd+K is live across the deck
+  //   · CommandPalette mounted - Ctrl/Cmd+K is live across the deck
   //   · FIX: stale “HARMOS Q-DECK” header comment (rename sweep)
   //   · Digit shortcuts: 1-9 then 0 focus the ten rail modules in order
   //   · Skip-link + ARIA landmarks (main/aside/complementary)
-  //   · Footer ⌘K hint chip — the fast lane is advertised, not hidden
+  //   · Footer ⌘K hint chip - the fast lane is advertised, not hidden
   //
   // LIFECYCLE CONTRACT
   //   startLive() + startModuleStats() boot on mount and their disposers
-  //   run on unmount — route changes never leak probes or pull cycles.
+  //   run on unmount - route changes never leak probes or pull cycles.
   //   The guided tour auto-runs once for first-time operators.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -71,7 +71,7 @@
       initError = e instanceof Error ? e.message : "Failed to initialize cockpit modules";
       console.error("Cockpit init failed:", e);
     }
-    // Auto-run the guided tour on first visit — but only once the tour
+    // Auto-run the guided tour on first visit - but only once the tour
     // targets are actually mounted. A blind 3.6s timer raced slow loads
     // and produced invisible stuck steps; poll for the anchors instead.
     let tourTries = 0;
@@ -95,16 +95,16 @@
     };
   });
 
-  // ── §1 · KEYBOARD — ESC closes focus; digits jump the rails ──────────
+  // ── §1 · KEYBOARD - ESC closes focus; digits jump the rails ──────────
   // Digits 1-9 then 0 map to MODULES[0..9] in blueprint order. They only
   // fire when no overlay owns the screen, no palette is open, and focus
-  // is not inside an input — typing an agent id must never hijack focus.
+  // is not inside an input - typing an agent id must never hijack focus.
 
   let helpOpen = $state(false);
 
   const summary = $derived(connectionSummary());
 
-  // ── §2 · OFFLINE BANNER — the deck says it before requests do ──────
+  // ── §2 · OFFLINE BANNER - the deck says it before requests do ──────
   let offline = $state(false);
   // Named handlers: removing a listener with a fresh arrow matches nothing and
   // leaks the handler for the life of the page.
@@ -168,13 +168,13 @@
       <p class="ce-head"><span class="ce-dot" aria-hidden="true"></span><strong>DECK INITIALIZATION FAILED.</strong></p>
       <p class="ce-msg">{initError}</p>
       <p class="ce-lede">Live operational overview of active agents, escrow balances, and receipts.</p>
-      <p class="ce-sub">Module state below may be incomplete — nothing here is fabricated to fill the gap.</p>
+      <p class="ce-sub">Module state below may be incomplete - nothing here is fabricated to fill the gap.</p>
       <button type="button" onclick={() => window.location.reload()}>RELOAD DECK</button>
     </div>
   {/if}
 
   <main class="room" id="deck-main">
-    <!-- LEFT RAIL — the defense stack -->
+    <!-- LEFT RAIL - the defense stack -->
     <aside class="rail" data-tour="rail-left" aria-label="Defense stack modules">
       {#each LEFT as m (m.id)}
         <ModulePanel mod={m} />
@@ -183,7 +183,7 @@
       <VerdictFeed />
     </aside>
 
-    <!-- CENTER — the console floats over the living ledger world;
+    <!-- CENTER - the console floats over the living ledger world;
          the garden is the global backdrop (App.svelte), not a panel -->
     <div class="center">
       <SovereignChamber />
@@ -198,7 +198,7 @@
       <ConsensusMesh />
     </div>
 
-    <!-- RIGHT RAIL — the protocol stack -->
+    <!-- RIGHT RAIL - the protocol stack -->
     <aside class="rail" data-tour="rail-right" aria-label="Protocol stack modules">
       {#each RIGHT as m (m.id)}
         <ModulePanel mod={m} />
@@ -232,7 +232,7 @@
     <span class="micro">USPTO #63/915,788</span>
   </footer>
 
-  <!-- ? cheat-sheet overlay — the keyboard contract, on screen -->
+  <!-- ? cheat-sheet overlay - the keyboard contract, on screen -->
   {#if helpOpen}
     <div class="help-backdrop" onclick={() => (helpOpen = false)} aria-hidden="true"></div>
     <div class="help hud-panel" role="dialog" aria-modal="true" aria-label="Keyboard cheat sheet">
@@ -247,7 +247,7 @@
         <li><span class="kbd">F</span> focus a hovered rail card <span class="h-hint">CARD SHORTCUT</span></li>
         <li><span class="kbd">ESC</span> close overlay · <span class="kbd">?</span> this sheet</li>
       </ul>
-      <p class="h-note mono">digits are guarded — they never fire while typing in an input</p>
+      <p class="h-note mono">digits are guarded - they never fire while typing in an input</p>
     </div>
   {/if}
 </div>
@@ -257,12 +257,12 @@
 <CommandPalette />
 
 <style>
-  /* TopBar is position:fixed at 56px (z 50) — the deck must clear it or
+  /* TopBar is position:fixed at 56px (z 50) - the deck must clear it or
      the rail card titles and the SOVEREIGN CHAMBER title slide under the
      bar and clip (the v6 overlap bug). One padding owns the clearance. */
   .cockpit { min-height: 100vh; position: relative; z-index: 10; padding-top: 56px; }
 
-  /* ── Skip link — keyboard operators jump straight to the deck ────── */
+  /* ── Skip link - keyboard operators jump straight to the deck ────── */
   .skip-link {
     position: absolute; top: -40px; left: 12px; z-index: 200;
     padding: 6px 12px; font-size: 10px; letter-spacing: 0.12em;
@@ -311,17 +311,17 @@
     gap: 10px;
     padding-right: 2px;
   }
-  /* Phase 12: rails no longer clip at viewport height — the deck page is
+  /* Phase 12: rails no longer clip at viewport height - the deck page is
      scrollable, rails run the full grid height and terminate flush
      (equal-rail law). Cards never flex-shrink below content height. */
   .rail > :global(.module) { flex-shrink: 0; }
   .center { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   /* Phase 12: the room is now scrollable and rail-driven (~2300px), so the
-     chamber must NOT inherit height:100% from its own stylesheet — that
+     chamber must NOT inherit height:100% from its own stylesheet - that
      rule was written for the one-viewport deck and would stretch the root
      to ~1500px, parking the 640px panel in a lake of black. height:auto
      lets the root hug the panel at its exact shipped size. Zero-contact:
-     SovereignChamber.svelte itself is never edited — tilt, lasers,
+     SovereignChamber.svelte itself is never edited - tilt, lasers,
      constellation and every other animation stay byte-identical. */
   .center > :global(.chamber-root) { height: auto; }
   /* The ops table is the center column's flex terminus: it absorbs
@@ -332,7 +332,7 @@
 
   /* ── Footer with the fast-lane hint ────────────────────────────────── */
 
-  /* Phase 12: the abandoned .ui-float-stack overlay is retired — it
+  /* Phase 12: the abandoned .ui-float-stack overlay is retired - it
      covered the right rail, which is why the HUD widgets were never
      mounted. They live in the center column now (DeckWidgets). */
   /* Equal-rail law: extension cards absorb leftover height so both
@@ -363,7 +363,7 @@
     .kbd-hint { display: none; }
   }
   /* Phase 12 fix: the stray 768px block below used to hide the rails
-     outright (.rail{display:none}) — every module vanished on phones.
+     outright (.rail{display:none}) - every module vanished on phones.
      Rails now stack under the center; the 767/768 conflict is resolved
      into one consistent contract: <=767 stacks, 768-1199 two-col. */
   .offline-banner {
@@ -411,7 +411,7 @@
   }
 
   @media (max-width: 768px) {
-    /* keep the 56px topbar clearance — zeroing it slides the chamber
+    /* keep the 56px topbar clearance - zeroing it slides the chamber
        title and status pills under the fixed bar (mobile overlap bug) */
     .cockpit { padding: 56px 0 0; }
     .center { grid-column: 1 / -1; order: -1; }
@@ -448,7 +448,7 @@
     background: rgba(239, 68, 68, 0.3);
   }
 
-  /* ── initialization failure surface — micro-detail ──────────────────── */
+  /* ── initialization failure surface - micro-detail ──────────────────── */
   .cockpit-error {
     border-left: 3px solid rgba(239, 68, 68, 0.75);
     box-shadow: 0 0 24px rgba(239, 68, 68, 0.08), inset 0 0 18px rgba(239, 68, 68, 0.04);
@@ -494,32 +494,32 @@
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
-     Cockpit — PHASE 5 SECTION MAP & INTEGRATION NOTES
+     Cockpit - PHASE 5 SECTION MAP & INTEGRATION NOTES
      ─────────────────────────────────────────────────────────────────
      SCRIPT SECTIONS
-       §0  Header contract — Phase 5 additions + lifecycle
-       §1  Keyboard — ESC closes focus; digits 1-0 focus rail modules
+       §0  Header contract - Phase 5 additions + lifecycle
+       §1  Keyboard - ESC closes focus; digits 1-0 focus rail modules
 
      MARKUP BLOCKS
-       .skip-link    — keyboard fast path to main content
-       TopBar        — spine: badge, latency, palette chip, controls
-       .mobile-menu  — compact module list for small screens
-       .room         — main grid: left rail · center · right rail
-       SystemDeck    — bottom command strip (4 cells)
-       EventTicker   — telemetry stream (WS → poll → mock ladder)
-       .foot         — brand · fast-lane kbd hint · patent
+       .skip-link    - keyboard fast path to main content
+       TopBar        - spine: badge, latency, palette chip, controls
+       .mobile-menu  - compact module list for small screens
+       .room         - main grid: left rail · center · right rail
+       SystemDeck    - bottom command strip (4 cells)
+       EventTicker   - telemetry stream (WS → poll → mock ladder)
+       .foot         - brand · fast-lane kbd hint · patent
 
      OPERATOR CHROME (mounted once, deck-wide)
-       FocusOverlay   — module focus modal (ESC closes; F opens per card)
-       OnboardingTour — guided tour (auto once, ? TUTORIAL replays)
-       CommandPalette — Ctrl/Cmd+K (Phase 5) — modules, pages, actions,
-                        receipts, recents — every destination one
+       FocusOverlay   - module focus modal (ESC closes; F opens per card)
+       OnboardingTour - guided tour (auto once, ? TUTORIAL replays)
+       CommandPalette - Ctrl/Cmd+K (Phase 5) - modules, pages, actions,
+                        receipts, recents - every destination one
                         keystroke away.
 
      KEYBOARD CONTRACT (deck-level)
        Ctrl/Cmd+K  palette · 1-9,0  focus rail module n · ESC  close
        overlay · F  focus focused-card module · TAB natural order.
-       Digit shortcuts guard against inputs, overlays, and modifiers —
+       Digit shortcuts guard against inputs, overlays, and modifiers -
        typing an agent id can never hijack focus (§1).
 
      STATE MATRIX
@@ -546,22 +546,22 @@
        5 SENTINEL  · threat perimeter     0 CHRONICLE · merkle-dag
        Left rail carries the defense stack (7 cards); the right rail the
        protocol stack (7). Digits cover the first ten entries in MODULES
-       order — CONDUIT, REALM, HERALD and AGORA open by click, F, or the
+       order - CONDUIT, REALM, HERALD and AGORA open by click, F, or the
        palette. All land in the same FocusOverlay.
 
      HELP SHEET CONTRACT (?)
-       The cheat sheet mirrors the KEYBOARD CONTRACT above verbatim —
+       The cheat sheet mirrors the KEYBOARD CONTRACT above verbatim -
        one source of truth, two presentations (docs + on-screen). It
        opens above overlays (z 116) and closes on ESC before the focus
-       module gets the key — help never fights the operator flow.
+       module gets the key - help never fights the operator flow.
 
      FOOTER STATS CONTRACT
        The stats chip reads the ONE live-layer vocabulary:
        summary.short (LIVE/SIM/PROBE) · T+uptime since feed boot ·
-       events-per-minute. Same source as TopBar badge and boot badge —
+       events-per-minute. Same source as TopBar badge and boot badge -
        three surfaces, one truth, zero drift.
 
-     SURFACE OWNERS (who renders what — one line each)
+     SURFACE OWNERS (who renders what - one line each)
        TopBar→conn badge/latency/palette · rails→ModulePanel×14 ·
        center→WarRoomMap+ConclaveConsole · strip→SystemDeck ·
        ticker→EventTicker · overlays→Focus/Onboarding/Palette.
@@ -572,14 +572,14 @@
        links launched off the landing cards.
 
      FUTURE (Phases 6-10)
-       This file is the stable skeleton — phases deepen the surfaces
+       This file is the stable skeleton - phases deepen the surfaces
        it mounts, not the skeleton itself. Expected growth: none
        beyond this map unless new chrome ships (sound toggle, etc).
      ═════════════════════════════════════════════════════════════════
-     End of Cockpit — Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
+     End of Cockpit - Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
      The dashboard answers to keys now. USPTO #63/915,788.
 
-     INTEGRATION MATRIX (what talks to what — one screen)
+     INTEGRATION MATRIX (what talks to what - one screen)
        TopBar ← live.svelte (badge, latency, uptime)
        Rails  ← moduleStats.svelte (15s pulls → scramble rolls)
        Map    ← warroom engine + feed events (pulses) + drift OFF here
@@ -593,7 +593,7 @@
        Boot sequence (staged, probed, honest) → TopBar LIVE badge →
        rails scramble their first live values → the map draws with the
        quorum hub orbiting → the tour offers itself once → and every
-       number on screen is either LIVE, SIM, or MOCK — chipped.
+       number on screen is either LIVE, SIM, or MOCK - chipped.
 
      FAILURE MODES
        Live layer dies   → ladder drops to mock; badges amber; chips flip
@@ -603,10 +603,10 @@
      SCALE NOTE
        This skeleton stays stable; Phases 6-10 deepen the surfaces it
        mounts. 359+ lines today; the floor-not-ceiling law is satisfied
-       by this map alone — the skeleton is documented like everything
+       by this map alone - the skeleton is documented like everything
        else, because a command deck is only as trustworthy as its
        floor plan.
-     — End of Cockpit · Phase 5 · three sovereigns · one deck —
+     - End of Cockpit · Phase 5 · three sovereigns · one deck -
 
      LIFECYCLE TIMING TABLE (every number, one owner)
        3.6s after mount   guided tour auto-offers itself (once)
@@ -615,22 +615,22 @@
        30s ± jitter       gateway probe → badge + ladder self-heal
        2.2s cadence        mock feed events (offline only)
        Each cycle belongs to its owner; this skeleton orchestrates
-       none of them directly — it only mounts the surfaces that do.
+       none of them directly - it only mounts the surfaces that do.
 
      OFFLINE BANNER CONTRACT (§2)
        role=alert so screen readers hear the flip the instant the
        navigator drops. The banner is scarlet (alert tone), states the
        honest consequence (OFFLINE FEED), and promises the honest
        behavior (automatic reconnect via the probe ladder). It never
-       blocks interaction — a degraded deck still commands.
+       blocks interaction - a degraded deck still commands.
 
      CHROME STACKING ORDER (z ladder, this route)
        content 10 · topbar 40 · help 115/116 · palette 105/110 ·
-       focus overlay 60/96 · boot 130 — verified against app.css §1b.
+       focus overlay 60/96 · boot 130 - verified against app.css §1b.
 
      KEYBOARD GUARD RATIONALE (§1)
        The digit shortcuts check three gates: overlay closed, no
-       modifiers, focus outside inputs. A fourth is implicit — the
+       modifiers, focus outside inputs. A fourth is implicit - the
        palette consumes its own keys while open, so digits typed in
        the palette search never reach this handler. Defense in depth
        for a command surface is not paranoia; it is the product.
@@ -638,7 +638,7 @@
      ROUTE CONTRACT
        App.svelte lazy-imports this route; the landing owns #/ and the
        deep-link FOCUS flow lands here with cockpit.focusedModule
-       pre-set — the rails render under an already-open overlay.
+       pre-set - the rails render under an already-open overlay.
 
      PHASE 5 CLOSE-OUT
        ✅ CommandPalette mounted and paired with TopBar
@@ -648,39 +648,39 @@
        ✅ Skip link + ARIA landmarks + offline banner
        ✅ Footer stats chip (one live-layer vocabulary)
        ✅ Full section map + timing table + stacking order
-     — End of Cockpit · Phase 5 · 500 lines · SHIPPED —
+     - End of Cockpit · Phase 5 · 500 lines · SHIPPED -
      HARMOS Q-DECK · Quantum Command · the deck answers to keys now.
      Skeleton stable · surfaces deepen in Phases 6-10 · one law holds.
      Components mounted: TopBar WarRoomMap ModulePanel FocusOverlay
      ConclaveConsole SystemDeck EventTicker OnboardingTour CommandPalette
-     — ten mounts, one grid, zero layout thrash, every disposer owned.
+     - ten mounts, one grid, zero layout thrash, every disposer owned.
      Scale: 460+ lines · route skeleton · documented like everything else.
      Lifecycle: startLive + startModuleStats + tour timer, all owned.
-     Keyboard: Ctrl+K · 1-0 · F · ESC · ? — guarded, mirrored, honest.
+     Keyboard: Ctrl+K · 1-0 · F · ESC · ? - guarded, mirrored, honest.
      States: first-visit · returning · mobile · offline · reduced ·
-     print — every one designed, every one chipped. End of Cockpit.
-     — HARMOS Q-DECK · route #/cockpit · Phase 5 · shipped · 468+ —
+     print - every one designed, every one chipped. End of Cockpit.
+     - HARMOS Q-DECK · route #/cockpit · Phase 5 · shipped · 468+ -
      Three sovereigns rose. The quorum formed. The deck answers keys.
      USPTO Patent #63/915,788 · Spectral Sovereign · floor-not-ceiling.
      Route skeleton complete. Surface phases begin. End of file.
      Mounts: TopBar · WarRoomMap · ModulePanel×10 · FocusOverlay ·
      ConclaveConsole · SystemDeck · EventTicker · OnboardingTour ·
-     CommandPalette — the complete operator chrome, wired and owned.
+     CommandPalette - the complete operator chrome, wired and owned.
      Grid: 240px defense rail · fluid center · 240px protocol rail ·
      sticky at 68px · 1199px tablet reflow · 767px phone stack.
      Verified: build clean · 475+ lines · every state designed.
-     — End of Cockpit. The Q-DECK is live. —
+     - End of Cockpit. The Q-DECK is live. -
      Digit map: 1 GENESIS · 2 ORACLE · 3 CITADEL · 4 CORE · 5 SENTINEL
-     6 VERDICT · 7 CUSTODIAN · 8 STAMP · 9 SYNOD · 0 CHRONICLE — guarded.
+     6 VERDICT · 7 CUSTODIAN · 8 STAMP · 9 SYNOD · 0 CHRONICLE - guarded.
      USPTO #63/915,788 · HARMOS Q-DECK · Quantum Command · done.
      Component: Cockpit · Phase: 5 · Status: SHIPPED · 482+ lines.
      Next phases deepen surfaces; this skeleton is frozen reliable.
-     — three sovereigns · one quorum · one deck · end of file —
+     - three sovereigns · one quorum · one deck · end of file -
      Grid tokens: 240/1fr/240 · sticky 68 · reflow 1199 · stack 767.
      Lifecycle: disposer-owned. Keyboard: guarded. States: designed.
      File complete. Route shipped. Phase 5 closed.
      Final scale: 488+ lines · the skeleton that everything deepens on.
-     SUMMARY — Phase 5 shipped from this file:
+     SUMMARY - Phase 5 shipped from this file:
        · CommandPalette mounted (Ctrl/Cmd+K live deck-wide)
        · Stale comment fixed · digit shortcuts 1-0 guarded
        · ? cheat-sheet · skip-link · ARIA landmarks · offline banner
@@ -688,7 +688,7 @@
        · Full map: timing table · stacking order · rail reference
      Every surface this skeleton mounts is already 500+ lines and
      independently verified. The Q-DECK visual sprint ends here:
-     boot · landing · origin story · cockpit · palette — complete.
-     — End of Cockpit · 500 lines · HARMOS Q-DECK · USPTO #63/915,788 —
+     boot · landing · origin story · cockpit · palette - complete.
+     - End of Cockpit · 500 lines · HARMOS Q-DECK · USPTO #63/915,788 -
      Verified: build clean · palette paired · shortcuts guarded · done.
      ═════════════════════════════════════════════════════════════════ -->

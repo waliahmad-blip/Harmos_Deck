@@ -1,8 +1,8 @@
 /* ==========================================================================
    HARMOS Q-DECK · SPECTRAL SOVEREIGN DESIGN SYSTEM · v4.1
    --------------------------------------------------------------------------
-   Three AI sovereigns — HARMOS (#00E5FF) · NOORIX (#A855F7) ·
-   AEGIS (#F59E0B) — woven through every surface as the triad spectrum.
+   Three AI sovereigns - HARMOS (#00E5FF) · VERITAS (#A855F7) ·
+   AEGIS (#F59E0B) - woven through every surface as the triad spectrum.
 
    THE THREE SOVEREIGNS ARE THE INTERFACE.
    Every panel, rail, badge and transition carries a thread of the
@@ -10,7 +10,7 @@
 
    DEFENSE-GRADE CONTRACT (CODE_STANDARD.md is the law; this file obeys)
    ──────────────────────────────────────────────────────────────────────
-   1. All legacy class names & custom properties preserved — zero breaking
+   1. All legacy class names & custom properties preserved - zero breaking
       changes for every Phase 2+ consumer.
    2. Every animation is GPU-compositable: transform / opacity /
       clip-path / filter ONLY. No layout-thrashing properties.
@@ -21,8 +21,8 @@
    6. Every utility documents its 42-matrix item number where applicable.
 
    SECTION MAP
-     §1  Design tokens — core            §9  Layout helpers
-     §1b Design tokens — extended scales §10 Layout utility layer
+     §1  Design tokens - core            §9  Layout helpers
+     §1b Design tokens - extended scales §10 Layout utility layer
      §2  Base                             §11 Component base materials
      §3  Typography utilities             §12 Data-viz surface
      §4  Backdrop chrome (aurora)         §13 Entry & motion library (42)
@@ -35,7 +35,7 @@
    ========================================================================== */
 
 /* ==========================================================================
-   §1 · DESIGN TOKENS — CORE
+   §1 · DESIGN TOKENS - CORE
    These are the product decisions. Change them here, nowhere else.
    ========================================================================== */
 :root {
@@ -61,27 +61,27 @@
   --ink-dim: #93a3b4;     /* secondary text                               */
   --ink-faint: #56636f;   /* tertiary / labels                            */
 
-  /* ── Semantic signals — disciplined usage, never decorative ─────────── */
-  --intel: #3df08a;                    /* EMERALD — live / OK / verified  */
+  /* ── Semantic signals - disciplined usage, never decorative ─────────── */
+  --intel: #3df08a;                    /* EMERALD - live / OK / verified  */
   --intel-dim: rgba(61, 240, 138, 0.12);
   --intel-glow: rgba(61, 240, 138, 0.42);
-  --amber: #ffb000;                    /* AMBER — caution / sim / hold   */
+  --amber: #ffb000;                    /* AMBER - caution / sim / hold   */
   --amber-dim: rgba(255, 176, 0, 0.13);
   --amber-glow: rgba(255, 176, 0, 0.42);
-  --proof: #4aeff7;                    /* CYAN — proof / telemetry       */
+  --proof: #4aeff7;                    /* CYAN - proof / telemetry       */
   --proof-dim: rgba(74, 239, 247, 0.10);
   --proof-glow: rgba(74, 239, 247, 0.38);
-  --alert: #ff4d5e;                    /* SCARLET — threat / breach       */
+  --alert: #ff4d5e;                    /* SCARLET - threat / breach       */
   --alert-dim: rgba(255, 77, 94, 0.12);
 
-  /* ── The Synod triad — exact brand values, never approximated ───────── */
-  --harmos: #00e5ff;      /* The Engineer   — builds & executes          */
-  --noorix: #a855f7;      /* The Intelligence — reasons over evidence   */
-  --aegis: #f59e0b;      /* The Watcher    — holds unconditional veto   */
+  /* ── The Synod triad - exact brand values, never approximated ───────── */
+  --harmos: #00e5ff;      /* The Engineer   - builds & executes          */
+  --steel-violet: #a855f7;      /* The Intelligence - reasons over evidence   */
+  --aegis: #f59e0b;      /* The Watcher    - holds unconditional veto   */
 
-  /* ── The spectrum — the signature device ────────────────────────────── */
+  /* ── The spectrum - the signature device ────────────────────────────── */
   --spectrum: linear-gradient(135deg,
-    var(--harmos) 0%, var(--noorix) 48%, var(--aegis) 100%);
+    var(--harmos) 0%, var(--steel-violet) 48%, var(--aegis) 100%);
   --spectrum-soft: linear-gradient(135deg,
     rgba(0, 229, 255, 0.32), rgba(168, 85, 247, 0.24) 48%, rgba(245, 158, 11, 0.30));
 
@@ -94,19 +94,19 @@
   --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.38);
   --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px rgba(0, 0, 0, 0.5);
 
-  /* ── Back-compat aliases — DO NOT REMOVE (legacy consumers) ─────────── */
+  /* ── Back-compat aliases - DO NOT REMOVE (legacy consumers) ─────────── */
   --accent: var(--intel);
   --accent-dim: var(--intel-dim);
   --accent-glow: var(--intel-glow);
   --safe: var(--intel);
   --warn: var(--amber);
 
-  /* ── Motion (shared rhythm — Phase 2 deckClock writes data-deckbeat) ── */
+  /* ── Motion (shared rhythm - Phase 2 deckClock writes data-deckbeat) ── */
   --beat-ease: var(--ease-beat);
 }
 
 /* ==========================================================================
-   §1b · DESIGN TOKENS — EXTENDED SCALES
+   §1b · DESIGN TOKENS - EXTENDED SCALES
    One place for every ramp the product needs. Components compose ramps,
    they never hand-roll sizes or z-indexes.
    ========================================================================== */
@@ -165,12 +165,12 @@
   --elev-4: 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.62);
 
   /* ── Data-viz palette (chart series, DAG, depth, heat) ─────────────── */
-  --viz-1: #00e5ff;   /* series 1 — harmos cyan                        */
-  --viz-2: #a855f7;   /* series 2 — noorix violet                       */
-  --viz-3: #f59e0b;   /* series 3 — aegis amber                        */
-  --viz-4: #3df08a;   /* series 4 — intel emerald                       */
-  --viz-5: #ff4d5e;   /* series 5 — scarlet                             */
-  --viz-6: #7aa0d2;   /* series 6 — sapphire neutral                    */
+  --viz-1: #00e5ff;   /* series 1 - harmos cyan                        */
+  --viz-2: #a855f7;   /* series 2 - veritas violet                       */
+  --viz-3: #f59e0b;   /* series 3 - aegis amber                        */
+  --viz-4: #3df08a;   /* series 4 - intel emerald                       */
+  --viz-5: #ff4d5e;   /* series 5 - scarlet                             */
+  --viz-6: #7aa0d2;   /* series 6 - sapphire neutral                    */
   --viz-grid: rgba(122, 160, 210, 0.08);   /* chart gridlines             */
   --viz-axis: rgba(122, 160, 210, 0.22);   /* chart axes                  */
 
@@ -197,7 +197,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Global anchor base — proof-cyan thread, improved over browser default */
+/* Global anchor base - proof-cyan thread, improved over browser default */
 a {
   color: var(--proof);
   text-decoration: none;
@@ -205,10 +205,10 @@ a {
 }
 a:hover { color: var(--harmos); }
 
-/* Spectral selection — branded even at the caret level */
+/* Spectral selection - branded even at the caret level */
 ::selection { background: rgba(0, 229, 255, 0.18); color: #bfe9ff; }
 
-/* Scrollbar — a thin spectral thread on every scrollable surface */
+/* Scrollbar - a thin spectral thread on every scrollable surface */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.4); }
 ::-webkit-scrollbar-thumb {
@@ -217,7 +217,7 @@ a:hover { color: var(--harmos); }
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--harmos); }
 
-/* Keyboard operators get proof-cyan focus rings (WCAG 2.4.7) — mouse
+/* Keyboard operators get proof-cyan focus rings (WCAG 2.4.7) - mouse
    users never see them, keyboard users always do. */
 :focus-visible {
   outline: 2px solid var(--proof);
@@ -249,7 +249,7 @@ a:hover { color: var(--harmos); }
 .text-proof { color: var(--proof); }
 .text-alert { color: var(--alert); }
 
-/* Type ramp helpers — compose with tokens, never hand-roll sizes */
+/* Type ramp helpers - compose with tokens, never hand-roll sizes */
 .t-display-xl { font-size: var(--fs-display-xl); line-height: var(--lh-display-xl); }
 .t-display    { font-size: var(--fs-display);    line-height: var(--lh-display); }
 .t-h1         { font-size: var(--fs-h1);        line-height: var(--lh-h1); }
@@ -261,7 +261,7 @@ a:hover { color: var(--harmos); }
 .t-caption    { font-size: var(--fs-caption);   line-height: var(--lh-caption); }
 .t-micro      { font-size: var(--fs-micro);     line-height: var(--lh-micro); }
 
-/* [ BRACKETED ] micro-label — brackets carry the Harmos cyan thread.
+/* [ BRACKETED ] micro-label - brackets carry the Harmos cyan thread.
    Matrix #20: brief-hover slides these outward on parent hover (§13). */
 .micro {
   font-family: var(--font-mono);
@@ -284,7 +284,7 @@ a:hover { color: var(--harmos); }
 }
 
 /* ==========================================================================
-   §4 · BACKDROP CHROME — obsidian + aurora mesh + fine grid
+   §4 · BACKDROP CHROME - obsidian + aurora mesh + fine grid
    The aurora is the physical presence of the three sovereigns in the room:
    cyan & violet light from above, amber ember from below.
    ========================================================================== */
@@ -297,7 +297,7 @@ a:hover { color: var(--harmos); }
     repeating-linear-gradient(0deg, rgba(140, 180, 230, 0.018) 0px, rgba(140, 180, 230, 0.011) 1px, transparent 2px, transparent 4px),
     var(--bg-deep);
 }
-/* Aurora layer A — Harmos cyan + Noorix violet, slow volumetric drift */
+/* Aurora layer A - Harmos cyan + Veritas violet, slow volumetric drift */
 .quantum-bg::before {
   content: "";
   position: absolute;
@@ -307,7 +307,7 @@ a:hover { color: var(--harmos); }
     radial-gradient(ellipse 50% 42% at 78% 30%, rgba(168, 85, 247, 0.045), transparent 65%);
   animation: aurora-a 90s ease-in-out infinite alternate;
 }
-/* Aurora layer B — Aegis amber ember rising from below the fold */
+/* Aurora layer B - Aegis amber ember rising from below the fold */
 .quantum-bg::after {
   content: "";
   position: absolute;
@@ -326,7 +326,7 @@ a:hover { color: var(--harmos); }
   100% { transform: translate3d(-2%, -1.5%, 0) scale(1);    opacity: 1; }
 }
 
-/* Fine operational grid — 72px lattice, radially masked so edges fade */
+/* Fine operational grid - 72px lattice, radially masked so edges fade */
 .quantum-grid {
   position: fixed;
   inset: 0;
@@ -341,7 +341,7 @@ a:hover { color: var(--harmos); }
   opacity: 0.5;
 }
 /* ==========================================================================
-   §5 · HUD PANEL — dark glass + luminous corner nodes
+   §5 · HUD PANEL - dark glass + luminous corner nodes
    The atomic surface of the entire deck. Rail cards, console, deck cells,
    modals and landing cards all inherit this material.
    ========================================================================== */
@@ -359,7 +359,7 @@ a:hover { color: var(--harmos); }
     box-shadow var(--dur-base) var(--ease-beat),
     border-color var(--dur-base) var(--ease-beat);
 }
-/* Corner nodes — Harmos cyan leads (TL), Aegis amber anchors (BR).
+/* Corner nodes - Harmos cyan leads (TL), Aegis amber anchors (BR).
    The two sovereigns physically hold every panel in place. */
 .hud-panel::before,
 .hud-panel::after {
@@ -395,13 +395,13 @@ a:hover { color: var(--harmos); }
   filter: drop-shadow(0 0 6px rgba(74, 239, 247, 0.6));
   border-color: var(--proof);
 }
-/* Tone variants — recolor nodes for posture-warned panels */
+/* Tone variants - recolor nodes for posture-warned panels */
 .hud-panel.amber::before, .hud-panel.amber::after { border-color: var(--amber); }
 .hud-panel.proof::before, .hud-panel.proof::after { border-color: var(--proof); }
 .hud-panel.alert::before, .hud-panel.alert::after { border-color: var(--alert); }
 
 /* Opt-in: true spectral gradient hairline. Uses the padding-box/border-box
-   double-background technique — keeps border-radius, leaves ::before/::after
+   double-background technique - keeps border-radius, leaves ::before/::after
    free for the corner nodes. Adopted component-by-component in Phases 3–13. */
 .spectral-border {
   border: 1px solid transparent;
@@ -417,7 +417,7 @@ a:hover { color: var(--harmos); }
   -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
-/* Hover card lift — rail cards, deck cells (matrix #19, #25) */
+/* Hover card lift - rail cards, deck cells (matrix #19, #25) */
 .card-lift {
   transition:
     transform var(--dur-base) var(--ease-beat),
@@ -453,7 +453,7 @@ a:hover { color: var(--harmos); }
 /* ==========================================================================
    §6 · BADGES · SIGNALS · PROVENANCE
    Status vocabulary of the deck. Emerald lives, amber holds, scarlet
-   threatens, cyan proves — and every data surface declares its source.
+   threatens, cyan proves - and every data surface declares its source.
    ========================================================================== */
 .badge {
   display: inline-flex;
@@ -489,16 +489,16 @@ a:hover { color: var(--harmos); }
 }
 
 /* Shared deckClock heartbeat (matrix #15, #30, #41). Phase 2 JS writes
-   <html data-deckbeat="0|1"> every second — one rhythm for the TopBar
+   <html data-deckbeat="0|1"> every second - one rhythm for the TopBar
    badge, the ticker tag and the map quorum dots. Inert until wired. */
 .deck-pulse { opacity: 1; transition: opacity 1s var(--ease-beat); }
 html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 
 /* q-sync promoted to global (was component-scoped; TopBar referenced it
-   dead — now every q-sync element breathes on the free 2s rhythm) */
+   dead - now every q-sync element breathes on the free 2s rhythm) */
 .q-sync { animation: pulse-glow 2s ease-in-out infinite; }
 
-/* Data provenance chips — the honesty layer. Every data surface declares
+/* Data provenance chips - the honesty layer. Every data surface declares
    whether it is LIVE from the gateway, SIM from the blueprint routers, or
    MOCK fabricated client-side. No silent fakery anywhere in the deck. */
 .chip {
@@ -521,7 +521,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .chip-sim  { color: var(--amber);      background: var(--amber-dim);      border: 1px solid rgba(255, 176, 0, 0.3); }
 .chip-mock { color: var(--ink-faint);  background: rgba(86, 99, 111, 0.12); border: 1px solid rgba(86, 99, 111, 0.28); }
 
-/* Skeleton loading shimmer — designed loading state for first paint */
+/* Skeleton loading shimmer - designed loading state for first paint */
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -601,7 +601,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .btn-ghost.proof:hover { background: var(--proof-dim); border-color: var(--proof); }
 .btn-sm { padding: 5px 12px; font-size: 11px; font-family: var(--font-mono); letter-spacing: 0.08em; }
 
-/* Charge sweep — brightness streak travels L→R on hover (matrix #39) */
+/* Charge sweep - brightness streak travels L→R on hover (matrix #39) */
 .btn-primary, .btn-ghost { position: relative; overflow: hidden; }
 .btn-primary::after, .btn-ghost::after {
   content: "";
@@ -616,7 +616,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 
 /* ==========================================================================
    §8 · FORM FIELDS
-   Operator inputs — Harmos cyan focus thread, mono data font.
+   Operator inputs - Harmos cyan focus thread, mono data font.
    ========================================================================== */
 .field {
   width: 100%;
@@ -640,14 +640,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .field::placeholder { color: var(--ink-faint); }
 
 /* ==========================================================================
-   §9 · LAYOUT HELPERS (legacy) — kept identical for existing consumers
+   §9 · LAYOUT HELPERS (legacy) - kept identical for existing consumers
    ========================================================================== */
 .container { max-width: 1200px; margin: 0 auto; }
 .section { padding: 96px 24px; }
 .neon-text { color: var(--intel); text-shadow: 0 0 10px var(--intel-glow), 0 0 26px var(--intel-dim); }
 
 /* ==========================================================================
-   §10 · LAYOUT UTILITY LAYER — production composable primitives
+   §10 · LAYOUT UTILITY LAYER - production composable primitives
    Flex / grid / gap / overflow / text-clamp. Components compose these
    instead of hand-rolling one-off scoped rules.
    ========================================================================== */
@@ -710,7 +710,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
 }
 
-/* Keyboard key chip — command palette hints (⌘K, ESC, F1…) */
+/* Keyboard key chip - command palette hints (⌘K, ESC, F1…) */
 .kbd {
   display: inline-flex;
   align-items: center;
@@ -745,7 +745,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   .only-mobile { display: initial; }
 
   /* ── Mobile readability remap (approved) ──────────────────────────
-     The deck speaks in 8–11px mono — legible on desktop, sub-legible
+     The deck speaks in 8–11px mono - legible on desktop, sub-legible
      on phones. Layout already stacks at this breakpoint; now the TYPE
      rescales too. Desktop is untouched. */
   :root {
@@ -763,7 +763,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
    tooltips, sparkline frames.
    ========================================================================== */
 
-/* ── Data table — receipts, orderbook, invoices, sessions ────────────── */
+/* ── Data table - receipts, orderbook, invoices, sessions ────────────── */
 .hud-table {
   width: 100%;
   border-collapse: collapse;
@@ -791,7 +791,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .hud-table .pos { color: var(--intel); }
 .hud-table .neg { color: var(--alert); }
 
-/* ── Tab strip — chronicle channels, explorer views ───────────────────── */
+/* ── Tab strip - chronicle channels, explorer views ───────────────────── */
 .tab-strip {
   display: flex;
   gap: 2px;
@@ -840,7 +840,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   to { opacity: 1; transform: none; }
 }
 
-/* ── Modal base — Focus overlay & future dialogs compose these ───────── */
+/* ── Modal base - Focus overlay & future dialogs compose these ───────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -858,7 +858,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   box-shadow: var(--elev-4);
 }
 
-/* ── Progress ring gauge — credits, attestation freshness ─────────────── */
+/* ── Progress ring gauge - credits, attestation freshness ─────────────── */
 .ring-gauge {
   --p: 0;
   position: relative;
@@ -879,7 +879,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 .ring-gauge > * { position: relative; z-index: 1; }
 
-/* ── Horizontal meter — fuel, entropy pool, credit burn ───────────────── */
+/* ── Horizontal meter - fuel, entropy pool, credit burn ───────────────── */
 .meter {
   position: relative;
   height: 4px;
@@ -896,7 +896,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   transition: width var(--dur-slow) var(--ease-out);
 }
 
-/* ── Tooltip — attribute-driven, zero-JS (Phase 6+ adoption) ──────────── */
+/* ── Tooltip - attribute-driven, zero-JS (Phase 6+ adoption) ──────────── */
 .tip { position: relative; }
 .tip::after {
   content: attr(data-tip);
@@ -925,7 +925,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   transform: translateX(-50%) translateY(0);
 }
 
-/* ── Sparkline frame — module cards & TopBar telemetry ────────────────── */
+/* ── Sparkline frame - module cards & TopBar telemetry ────────────────── */
 .spark-frame {
   position: relative;
   display: inline-flex;
@@ -938,7 +938,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 
 /* ==========================================================================
-   §12 · DATA-VIZ SURFACE — Chronicle Explorer DAG, orderbook depth,
+   §12 · DATA-VIZ SURFACE - Chronicle Explorer DAG, orderbook depth,
    anomaly heat matrix, trades tape. Phase 13 consumes directly.
    ========================================================================== */
 .viz-grid-bg {
@@ -948,7 +948,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   background-size: 24px 24px;
 }
 
-/* Merkle-DAG nodes — emerald regular, cyan root, proof-lit path (Explorer) */
+/* Merkle-DAG nodes - emerald regular, cyan root, proof-lit path (Explorer) */
 .dag-node {
   position: absolute;
   width: 10px; height: 10px;
@@ -983,7 +983,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   box-shadow: 0 0 6px rgba(74, 239, 247, 0.8);
 }
 
-/* Orderbook depth bars — bids emerald from left, asks scarlet from right */
+/* Orderbook depth bars - bids emerald from left, asks scarlet from right */
 .depth-bar {
   position: relative;
   height: 5px;
@@ -994,7 +994,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 .depth-bar.ask { background: var(--viz-5); transform-origin: right center; }
 
-/* Anomaly heat matrix cells — s0 dormant → s4 critical */
+/* Anomaly heat matrix cells - s0 dormant → s4 critical */
 .heat-cell {
   width: 100%;
   aspect-ratio: 1;
@@ -1007,7 +1007,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .heat-cell.s3 { background: rgba(255, 100, 60, 0.38); }
 .heat-cell.s4 { background: rgba(255, 77, 94, 0.55); box-shadow: 0 0 8px rgba(255, 77, 94, 0.5); }
 
-/* Trades tape rows — Machina exchange feed (Phase 9 ECONOMY) */
+/* Trades tape rows - Machina exchange feed (Phase 9 ECONOMY) */
 .tape-row {
   display: flex;
   justify-content: space-between;
@@ -1020,19 +1020,19 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .tape-row.buy { color: var(--intel); }
 .tape-row.sell { color: var(--alert); }
 /* ==========================================================================
-   §13 · ENTRY & MOTION LIBRARY — the full 42-item matrix
+   §13 · ENTRY & MOTION LIBRARY - the full 42-item matrix
    Every keyframe is GPU-compositable · every utility opt-in · every one
    gated by §15. Matrix numbers cite the Feature × Animation contract.
    ========================================================================== */
 
-/* Panel entrance — clip-wipe rise (matrix #31 base) */
+/* Panel entrance - clip-wipe rise (matrix #31 base) */
 .hud-in { animation: hud-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes hud-in {
   from { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 100% 0); }
   to { opacity: 1; transform: none; clip-path: inset(0 0 0% 0); }
 }
 
-/* Scroll reveal (matrix #35) — lib/reveal.ts toggles .in */
+/* Scroll reveal (matrix #35) - lib/reveal.ts toggles .in */
 .reveal {
   opacity: 0;
   transform: translateY(26px);
@@ -1040,7 +1040,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 .reveal.in { opacity: 1; transform: none; }
 
-/* Card scanline sweep — 1px light travels down every 6s (matrix #16) */
+/* Card scanline sweep - 1px light travels down every 6s (matrix #16) */
 .sweep { position: relative; overflow: hidden; }
 .sweep::after {
   content: "";
@@ -1067,14 +1067,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   50% { opacity: 0.45; }
 }
 
-/* Boot line marker — blink twice then solid (matrix #3) */
+/* Boot line marker - blink twice then solid (matrix #3) */
 .blink-in { animation: blink-in 0.5s steps(1) both; }
 @keyframes blink-in {
   0% { opacity: 0.2; } 20% { opacity: 1; } 35% { opacity: 0.3; }
   50% { opacity: 1; } 62% { opacity: 0.4; } 100% { opacity: 1; }
 }
 
-/* Boot module line — slide-in-left + child ▸ blink (matrix #3 complete) */
+/* Boot module line - slide-in-left + child ▸ blink (matrix #3 complete) */
 .mod-in { animation: mod-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .mod-in .ok { animation: blink-in 0.5s steps(1) both; }
 @keyframes mod-in {
@@ -1095,7 +1095,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   50%, 100% { text-shadow: 0 0 30px rgba(0, 229, 255, 0.25); }
 }
 
-/* Corner bracket flash — proof-cyan flare (matrix #19 FOCUS, #25 deck) */
+/* Corner bracket flash - proof-cyan flare (matrix #19 FOCUS, #25 deck) */
 .bracket-flash::before, .bracket-flash::after {
   animation: bracket-flash 0.5s ease-out;
 }
@@ -1120,7 +1120,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   to { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(5, 7, 12, 0.75); }
 }
 
-/* Verdict hold — amber pulse ×3 (matrix #22 ESCROW/PAUSED) */
+/* Verdict hold - amber pulse ×3 (matrix #22 ESCROW/PAUSED) */
 .hold-pulse { animation: hold-pulse 1.35s ease-in-out 1 both; }
 @keyframes hold-pulse {
   0%, 100% { opacity: 1; }
@@ -1128,7 +1128,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   33%, 67% { opacity: 1; }
 }
 
-/* Value settle — amber flash → final color on data refresh (matrix #27) */
+/* Value settle - amber flash → final color on data refresh (matrix #27) */
 .settle { animation: settle 0.6s ease-out both; }
 @keyframes settle {
   0% { color: var(--amber); text-shadow: 0 0 8px rgba(255, 176, 0, 0.6); }
@@ -1149,7 +1149,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   from { left: -30%; }
   to { left: 100%; }
 }
-/* Radar tick — DOM echo of the 3D sweep (matrix #14) */
+/* Radar tick - DOM echo of the 3D sweep (matrix #14) */
 .radar-tick {
   display: inline-block;
   width: 8px; height: 8px;
@@ -1169,7 +1169,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Slow backdrop drift (matrix #42 — 60s loop) */
+/* Slow backdrop drift (matrix #42 - 60s loop) */
 .drift-slow { animation: drift-y 60s linear infinite alternate; }
 @keyframes drift-y {
   from { background-position: 0 0; }
@@ -1187,14 +1187,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .q-shimmer:hover { animation: q-shimmer 1.2s linear infinite; }
 @keyframes q-shimmer { to { background-position: -200% 0; } }
 
-/* Triad breathing in quorum order (matrix #36) — staggered via --triad-delay */
+/* Triad breathing in quorum order (matrix #36) - staggered via --triad-delay */
 .triad-breathe { animation: triad 3s ease-in-out infinite; animation-delay: var(--triad-delay, 0s); }
 @keyframes triad {
   0%, 100% { box-shadow: 0 0 8px currentColor; }
   50% { box-shadow: 0 0 22px currentColor; }
 }
 
-/* Idle pipeline packet — highlight hops stages every 8s (matrix #21) */
+/* Idle pipeline packet - highlight hops stages every 8s (matrix #21) */
 .packet-hop { animation: packet-hop 8s linear infinite; }
 @keyframes packet-hop {
   0%, 100% { box-shadow: none; }
@@ -1202,14 +1202,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   9% { box-shadow: none; }
 }
 
-/* Badge flip-settle (matrix #6 — PROBING → LIVE / OFFLINE) */
+/* Badge flip-settle (matrix #6 - PROBING → LIVE / OFFLINE) */
 .flip-in { animation: flip-in 0.45s var(--ease-spring) both; }
 @keyframes flip-in {
   0% { transform: rotateX(90deg); opacity: 0; }
   100% { transform: rotateX(0); opacity: 1; }
 }
 
-/* Typewriter — receipt IDs (matrix #23) */
+/* Typewriter - receipt IDs (matrix #23) */
 .type-on {
   overflow: hidden;
   white-space: nowrap;
@@ -1219,7 +1219,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 @keyframes type-on { from { max-width: 0; } to { max-width: 100%; } }
 
-/* Row slide-in — staggered via --row-delay (matrix #24 escrow, #26 fields) */
+/* Row slide-in - staggered via --row-delay (matrix #24 escrow, #26 fields) */
 .row-in { animation: row-in 0.35s ease-out both; animation-delay: var(--row-delay, 0s); }
 @keyframes row-in {
   from { opacity: 0; transform: translateX(-8px); }
@@ -1233,7 +1233,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   100% { letter-spacing: 0.08em; opacity: 1; }
 }
 
-/* Status blink ×2 — unreachable / hold states (matrix #33) */
+/* Status blink ×2 - unreachable / hold states (matrix #33) */
 .blink-twice { animation: blink-twice 0.9s steps(1) both; }
 @keyframes blink-twice {
   0%, 20% { opacity: 1; } 10%, 30% { opacity: 0.25; }
@@ -1249,7 +1249,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   to { clip-path: inset(0 0 0 0); opacity: 1; }
 }
 
-/* Idle hero map drift — no-WebGL fallback (matrix #34 fallback) */
+/* Idle hero map drift - no-WebGL fallback (matrix #34 fallback) */
 .idle-drift { animation: idle-drift 12s ease-in-out infinite alternate; }
 @keyframes idle-drift {
   0%, 100% { transform: translateX(-8px); }
@@ -1282,7 +1282,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .brief-hover:hover .micro::after { margin-left: 4px; }
 
 /* ==========================================================================
-   §14 · HARDENING — graceful degradation for every environment the
+   §14 · HARDENING - graceful degradation for every environment the
    Q-Deck can be operated from: legacy GL, print audits, forced-colors
    accessibility mode, reduced-transparency OS settings, small viewports.
    ========================================================================== */
@@ -1304,7 +1304,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   .quantum-bg::before, .quantum-bg::after { opacity: 0.4; }
 }
 
-/* Print — compliance-grade paper trail of any cockpit view */
+/* Print - compliance-grade paper trail of any cockpit view */
 @media print {
   .quantum-bg, .quantum-grid,
   .sweep::after, .shimmer::after { display: none; }
@@ -1320,7 +1320,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   .text-dim, .text-faint, .mono { color: #333333; }
 }
 
-/* Forced-colors (Windows high-contrast) — semantic outlines survive */
+/* Forced-colors (Windows high-contrast) - semantic outlines survive */
 @media (forced-colors: active) {
   .hud-panel, .btn-primary, .btn-ghost, .badge, .chip, .field {
     border: 1px solid CanvasText;
@@ -1330,7 +1330,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 
 /* ==========================================================================
-   §15 · REDUCED MOTION — single consolidated gate
+   §15 · REDUCED MOTION - single consolidated gate
    The universal rule zeroes all animation; the explicit list ensures
    pseudo-element generators collapse and the deckbeat never dims content.
    ========================================================================== */

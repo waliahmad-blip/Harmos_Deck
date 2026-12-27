@@ -3,13 +3,13 @@
   // DealsInbox → THE PIGEONHOLES (screen 3.3A · #/bazar/deals · batch 3)
   // ─────────────────────────────────────────────────────────────────────
   // The concierge's pigeonhole wall: every deal is a letter resting in
-  // its slot — BUYING letters in the left-hand holes, SELLING in the
+  // its slot - BUYING letters in the left-hand holes, SELLING in the
   // right. A letter with fresh activity slides out of its hole a finger's
   // width with an unread ribbon on its corner; hovering pulls it halfway
   // out. Opening a letter steps into the room.
   //
   // "Fresh" is honest: the two newest-updated letters in each column
-  // carry the ribbon — drawn from updated_at, never invented.
+  // carry the ribbon - drawn from updated_at, never invented.
   //
   // Reads the Drop 5 inbox route (GET /v1/bazar/deals). State chips
   // filter the wall. Buying and selling in one feed, newest first.
@@ -34,7 +34,7 @@
   // instead of bouncing to the phone gate.
   const observer = !bzToken();
 
-  // the two columns of holes — letters keep the feed's newest-first order
+  // the two columns of holes - letters keep the feed's newest-first order
   const buying = $derived(items.filter((d) => d.role === "buyer"));
   const selling = $derived(items.filter((d) => d.role !== "buyer"));
 
@@ -49,8 +49,8 @@
   const freshBuy = $derived(freshIds(buying));
   const freshSell = $derived(freshIds(selling));
   const columns = $derived([
-    { label: "BUYING — LETTERS TO YOU", col: buying, fresh: freshBuy },
-    { label: "SELLING — LETTERS FROM YOUR STALL", col: selling, fresh: freshSell },
+    { label: "BUYING - LETTERS TO YOU", col: buying, fresh: freshBuy },
+    { label: "SELLING - LETTERS FROM YOUR STALL", col: selling, fresh: freshSell },
   ]);
 
   async function sweep(): Promise<void> {
@@ -82,7 +82,7 @@
       <h2 class="bz-title">THE PIGEONHOLES</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Keep every offer, reply, and active trade with people in one place.</p>
 
-      <p class="bz-sub">Every room where you are buyer or seller, filed as letters —
+      <p class="bz-sub">Every room where you are buyer or seller, filed as letters -
         buying left, selling right. Pull a letter to step inside: terms,
         proofs, the chain, the court door.</p>
     </div>
@@ -114,7 +114,7 @@
   {#if loading}
     <div class="bz-empty">LOADING DEALS...</div>
   {:else if items.length === 0 && !err}
-    <div class="bz-empty">NO LETTERS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} —
+    <div class="bz-empty">NO LETTERS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} -
       the board is where the first one starts.</div>
   {:else}
     <div class="ph-wall">
@@ -122,7 +122,7 @@
         <div class="ph-col">
           <div class="ph-col-label">{c.label}</div>
           {#if c.col.length === 0}
-            <div class="ph-hole-empty">AN EMPTY HOLE — no letters on this side.</div>
+            <div class="ph-hole-empty">AN EMPTY HOLE - no letters on this side.</div>
           {:else}
             <div class="ph-holes">
               {#each c.col as d (d.deal_id)}
@@ -181,7 +181,7 @@
     background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.03), rgb(var(--pal-ffffff) / 0.01));
     border: 1px solid var(--line); border-radius: 3px;
     padding: 11px 13px;
-    /* the slot's shadow above the letter — it reads as resting IN a hole */
+    /* the slot's shadow above the letter - it reads as resting IN a hole */
     box-shadow: inset 0 6px 10px -8px rgb(var(--pal-000000) / 0.9);
     transition: transform var(--silk-2) var(--silk-out),
                 border-color var(--silk-1) var(--silk-out),

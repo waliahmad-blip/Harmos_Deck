@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // MachineEconomyPopup — MACHINE ECONOMY full-screen surface (cell 3)
+  // MachineEconomyPopup - MACHINE ECONOMY full-screen surface (cell 3)
   // ─────────────────────────────────────────────────────────────────────
   // The agent-to-agent marketplace at full detail: passport registry,
   // open payment channels, the exchange orderbook, recent trades, and
@@ -61,11 +61,11 @@ import ActionRefusal from "../ActionRefusal.svelte";
     try {
       const n = await gateway.machina.networkStats().catch((e) => { refusal = { label: "NETWORK STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       network = [
-        { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "—"), tone: "proof" },
-        { label: "CHANNELS", value: String(n.channels ?? "—"), tone: "intel" },
-        { label: "ORDERS", value: String(n.orders ?? "—"), tone: "intel" },
-        { label: "VOLUME 24H", value: n.volume != null ? `${Number(n.volume).toLocaleString("en-US")} cr` : "—", tone: "proof" },
-        { label: "MAKERS", value: String(n.makers ?? n.providers ?? "—"), tone: undefined },
+        { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "-"), tone: "proof" },
+        { label: "CHANNELS", value: String(n.channels ?? "-"), tone: "intel" },
+        { label: "ORDERS", value: String(n.orders ?? "-"), tone: "intel" },
+        { label: "VOLUME 24H", value: n.volume != null ? `${Number(n.volume).toLocaleString("en-US")} cr` : "-", tone: "proof" },
+        { label: "MAKERS", value: String(n.makers ?? n.providers ?? "-"), tone: undefined },
       ];
       live++;
     } catch { /* sim */ }
@@ -89,7 +89,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.channels ?? []) as Any[];
       channels = (list as Any[]).slice(0, 4).map((c) => ({
         label: String(c.id ?? c.channel_id ?? "ch").slice(0, 14),
-        value: `${String(c.status ?? "OPEN").toUpperCase()} · ${c.capacity != null ? c.capacity + " cr" : "—"}`,
+        value: `${String(c.status ?? "OPEN").toUpperCase()} · ${c.capacity != null ? c.capacity + " cr" : "-"}`,
         tone: String(c.status ?? "open").toLowerCase() === "open" ? "intel" : "amber",
       }));
       if (!channels.length) channels = [{ label: "CHANNELS", value: "0 OPEN", tone: "intel" }];
@@ -101,7 +101,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.orders ?? (raw as Any)?.book ?? []) as Any[];
       book = (list as Any[]).slice(0, 5).map((o) => ({
         label: `${String(o.side ?? "BID").toUpperCase()} · ${String(o.task ?? o.kind ?? "order").slice(0, 12)}`,
-        value: `${o.credits ?? o.price ?? "—"} cr${o.rate ? " / hr" : ""}`,
+        value: `${o.credits ?? o.price ?? "-"} cr${o.rate ? " / hr" : ""}`,
         tone: String(o.side ?? "bid").toLowerCase() === "ask" ? "amber" : "intel",
       }));
       live++;
@@ -112,7 +112,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.trades ?? []) as Any[];
       trades = (list as Any[]).slice(0, 5).map((t) => ({
         label: String(t.id ?? t.trade_id ?? "T").slice(0, 12).toUpperCase(),
-        value: `${t.credits ?? t.amount ?? "—"} cr · ${String(t.status ?? "SETTLED").toUpperCase()}`,
+        value: `${t.credits ?? t.amount ?? "-"} cr · ${String(t.status ?? "SETTLED").toUpperCase()}`,
         tone: "intel",
       }));
       live++;
@@ -157,6 +157,6 @@ import ActionRefusal from "../ActionRefusal.svelte";
     { label: "RATE LIMIT", value: "PER-PASSPORT", tone: "proof" },
     { label: "CIRCUIT HALT", value: "SENTINEL LINKED", tone: "amber" },
   ]} />
-  <PopupSection title="ORDERBOOK — TOP OF BOOK" rows={showBook} wide />
+  <PopupSection title="ORDERBOOK - TOP OF BOOK" rows={showBook} wide />
   <PopupSection title="RECENT TRADES" rows={showTrades} wide />
 </DeckPopup>

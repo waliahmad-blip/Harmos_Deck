@@ -4,16 +4,16 @@
   // ─────────────────────────────────────────────────────────────────────
   // The dispute as a dark-violet dossier on the tribunal's desk:
   //
-  //   · THE EXHIBITS — evidence refs are paperclipped to the folder,
+  //   · THE EXHIBITS - evidence refs are paperclipped to the folder,
   //     each one lifting off its clip a breath on hover.
-  //   · THE WINDOW BAND — while the appeal window stands, a violet band
+  //   · THE WINDOW BAND - while the appeal window stands, a violet band
   //     runs down the folder's edge; when the file carries the window's
   //     close time, the band says exactly when it shuts. No countdown
-  //     is ever faked — the band exists only while the gateway says OPEN.
-  //   · THE RULING — arrives through W2 (the Scroll): unrolls once,
+  //     is ever faked - the band exists only while the gateway says OPEN.
+  //   · THE RULING - arrives through W2 (the Scroll): unrolls once,
   //     verdict illuminates last.
   //
-  // Party-only. The violet is the tribunal's own color — it never
+  // Party-only. The violet is the tribunal's own color - it never
   // leaks into the market families.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -128,13 +128,13 @@
         <h3 class="bz-title" style="font-size:12px">THE APPEAL WINDOW IS OPEN</h3>
         <p class="bz-sub">One appeal per ruling, inside the window.
           {#if windowUntil}The gateway says it closes {fmtTs(windowUntil)}.{/if}
-          Tier-2 is the Review Panel — eight wards, blind ballots, quorum of five.</p>
+          Tier-2 is the Review Panel - eight wards, blind ballots, quorum of five.</p>
         <button class="bz-btn danger" data-nav onclick={() => go(`/bazar/appeal/${id}`)}>CARRY IT TO THE SYNOD</button>
       </section>
     {:else if appeal}
       <section class="bz-panel bz-mt">
         <div class="bz-spread">
-          <h3 class="bz-title" style="font-size:12px">APPEALED — THE SYNOD HAS IT</h3>
+          <h3 class="bz-title" style="font-size:12px">APPEALED - THE SYNOD HAS IT</h3>
           <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/synod")}>WATCH THE BENCH</button>
         </div>
         <dl class="bz-mt">
@@ -147,7 +147,7 @@
       </section>
     {/if}
   {:else}
-    <div class="bz-empty bz-mt">THE COURT IS WEIGHING THE RECORD — the ruling seals here when it lands.</div>
+    <div class="bz-empty bz-mt">THE COURT IS WEIGHING THE RECORD - the ruling seals here when it lands.</div>
   {/if}
 {/if}
 
@@ -165,7 +165,7 @@
   .cf-claim { margin-top: 14px; }
   .cf-claim p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
 
-  /* the exhibits — paperclipped to the folder */
+  /* the exhibits - paperclipped to the folder */
   .cf-ex { display: flex; flex-direction: column; gap: 8px; }
   .cf-exhibit {
     position: relative;

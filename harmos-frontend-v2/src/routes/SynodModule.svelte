@@ -2,10 +2,10 @@
   import { reportFeed } from "../lib/feedHealth";
 
   // ═════════════════════════════════════════════════════════════════════
-  // SYNOD — SOVEREIGN GOVERNANCE CHAMBER · DEEP CONSOLE
+  // SYNOD - SOVEREIGN GOVERNANCE CHAMBER · DEEP CONSOLE
   // All 16 spec'd sections, every endpoint wired 1:1 to gateway.synod.*
   // LIVE data when the gateway serves it; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { link, auth } from "../lib/live.svelte";
@@ -102,14 +102,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   // ── Invariants catalog ────────────────────────────────────────────
   interface Invariant { name: string; rule: string; severity: Sev; status: "HOLDING" | "STRAINED" | "BREACHED"; last: string }
   let invariants = $state<Invariant[]>([
-    { name: "Quorum Seal", rule: "No action without sealed 5-ward quorum", severity: "CRITICAL", status: "HOLDING", last: "—" },
-    { name: "Post-Quantum Signature Verified", rule: "Every receipt carries a post-quantum ML-DSA-87 signature", severity: "CRITICAL", status: "HOLDING", last: "—" },
+    { name: "Quorum Seal", rule: "No action without sealed 5-ward quorum", severity: "CRITICAL", status: "HOLDING", last: "-" },
+    { name: "Post-Quantum Signature Verified", rule: "Every receipt carries a post-quantum ML-DSA-87 signature", severity: "CRITICAL", status: "HOLDING", last: "-" },
     { name: "Collateral Floor", rule: "Escrow collateral ≥ 1.5× outstanding", severity: "HIGH", status: "STRAINED", last: "T+01:12:44" },
-    { name: "Veto Honor", rule: "Ward veto honored ≤ 1 round", severity: "HIGH", status: "HOLDING", last: "—" },
+    { name: "Veto Honor", rule: "Ward veto honored ≤ 1 round", severity: "HIGH", status: "HOLDING", last: "-" },
     { name: "Authority Envelope", rule: "Delegates stay inside envelopes", severity: "MEDIUM", status: "STRAINED", last: "T+00:38:02" },
-    { name: "Hourly Anchor", rule: "Roots anchor to Chronicle hourly", severity: "MEDIUM", status: "HOLDING", last: "—" },
-    { name: "Amendment Bar", rule: "Constitution amends at 4/5 wards", severity: "HIGH", status: "HOLDING", last: "—" },
-    { name: "Zeroize Window", rule: "Wipe drills finish ≤ 30s", severity: "LOW", status: "HOLDING", last: "—" },
+    { name: "Hourly Anchor", rule: "Roots anchor to Chronicle hourly", severity: "MEDIUM", status: "HOLDING", last: "-" },
+    { name: "Amendment Bar", rule: "Constitution amends at 4/5 wards", severity: "HIGH", status: "HOLDING", last: "-" },
+    { name: "Zeroize Window", rule: "Wipe drills finish ≤ 30s", severity: "LOW", status: "HOLDING", last: "-" },
   ]);
   let invSrc = $state<Src>("SIM");
 
@@ -184,10 +184,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   // ── Merkle root ───────────────────────────────────────────────────
   let merkleRoot = $state("");
   let merkleSrc = $state<Src>("SIM");
-  let merkleAt = $state("—");
+  let merkleAt = $state("-");
   let copied = $state(false);
   async function copyRoot() {
-    try { await navigator.clipboard.writeText(merkleRoot); } catch { /* clipboard blocked — still show feedback */ }
+    try { await navigator.clipboard.writeText(merkleRoot); } catch { /* clipboard blocked - still show feedback */ }
     copied = true;
     setTimeout(() => (copied = false), 1500);
   }
@@ -200,7 +200,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function runBenches() {
     if (benchRunning) return;
     benchRunning = true;
-    benches = benches.map((b) => ({ ...b, state: "RUNNING" as const, actual: "—" }));
+    benches = benches.map((b) => ({ ...b, state: "RUNNING" as const, actual: "-" }));
     benches.forEach((_, i) => {
       setTimeout(() => {
         benches = benches.map((b, j) => j === i ? { ...b, state: "PASS" as const, actual: BENCH_RESULTS[i] } : b);
@@ -249,7 +249,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       try {
         const d = await call();
         apply(d as T); mark("LIVE");
-      } catch { mark("SIM"); } // gateway offline — mock data already seeded
+      } catch { mark("SIM"); } // gateway offline - mock data already seeded
     };
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.synod.consensusMatrix, (d: Any) => {
@@ -282,7 +282,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     }, (s) => (merkleSrc = s));
     }
 
-    // live layer — clock only. Measurements and ballots come from the gateway.
+    // live layer - clock only. Measurements and ballots come from the gateway.
     timers.push(setInterval(() => {
       now = Date.now();
     }, 2000));
@@ -312,7 +312,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="module-page syn-page" class:ready style="--m-accent:#00e5ff;--m-accent-rgb:0,229,255">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -323,7 +323,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/synod/consensus-matrix</span><span>POST /v1/synod/deliberate</span><span>GET /v1/synod/transcripts</span><span>GET /v1/synod/merkle-root</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Rules & Approvals (Synod) — set policies and require group sign-off on sensitive actions.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Rules & Approvals (Synod) - set policies and require group sign-off on sensitive actions.</p>
 
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
@@ -343,7 +343,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">01 · CONSENSUS MATRIX</div>
-            <p class="sp-sub">Agent × proposal vote lattice — live flip feed every 6s</p>
+            <p class="sp-sub">Agent × proposal vote lattice - live flip feed every 6s</p>
           </div>
           <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={matrixSrc === "LIVE"}>{matrixSrc === "LIVE" ? "LIVE · /v1/synod/consensus-matrix" : "SIM · gateway offline"}</span>
         </div>
@@ -375,7 +375,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">02 · ACTIVE DELIBERATIONS</div>
-            <p class="sp-sub">POST /v1/synod/deliberate — proposals in chamber right now</p>
+            <p class="sp-sub">POST /v1/synod/deliberate - proposals in chamber right now</p>
           </div>
           <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={delibSrc === "LIVE"}>{delibSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
@@ -412,7 +412,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">09 · CHAMBER DEBATE</div>
-            <p class="sp-sub">POST /v1/synod/chamber-debate — put a motion to the wards and watch them argue</p>
+            <p class="sp-sub">POST /v1/synod/chamber-debate - put a motion to the wards and watch them argue</p>
           </div>
           {#if debateRunning}<span class="src-chip mono live">ROUND {debateRound} · LIVE</span>{/if}
         </div>
@@ -443,7 +443,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">11 · QUORUM SIMULATOR</div>
-            <p class="sp-sub">POST /v1/synod/quorum/simulate — dry-run a vote before you call it</p>
+            <p class="sp-sub">POST /v1/synod/quorum/simulate - dry-run a vote before you call it</p>
           </div>
         </div>
         <div class="quorum-wrap">
@@ -478,7 +478,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">03 · TRANSCRIPT VAULT</div>
-            <p class="sp-sub">GET /v1/synod/transcripts — deliberation records, merkle-anchored · click a row for the proof tree</p>
+            <p class="sp-sub">GET /v1/synod/transcripts - deliberation records, merkle-anchored · click a row for the proof tree</p>
           </div>
           <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={trxSrc === "LIVE"}>{trxSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
@@ -590,7 +590,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         {#if sigResult === "UNVERIFIED"}
           <div class="sig-verdict mono unverified">
             <span class="sv-badge">⚠ UNVERIFIED</span>
-            <span class="sv-hash">no live signature verifier on this gateway — never a fabricated verdict</span>
+            <span class="sv-hash">no live signature verifier on this gateway - never a fabricated verdict</span>
           </div>
         {/if}
       </section>
@@ -650,7 +650,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               <span class="viol-pulse" aria-hidden="true"></span>
               <div class="viol-body">
                 <div class="viol-top mono"><span class="v-rule">{v.rule}</span><span class="v-sev">{v.severity}</span><span class="v-ts">{v.ts}</span></div>
-                <div class="viol-detail">{v.detail} — <b>{v.agent}</b></div>
+                <div class="viol-detail">{v.detail} - <b>{v.agent}</b></div>
               </div>
             </div>
           {:else}
@@ -970,7 +970,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .heat-topics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font-size: 5.5px; letter-spacing: 0.02em; color: rgba(122,160,210,0.3); text-align: center; }
   .hist-row { display: flex; gap: 8px; align-items: flex-end; height: 52px; }
   .hist-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
-  .hist-bar { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--noorix), rgba(168,85,247,0.15)); transition: height 0.5s ease; }
+  .hist-bar { width: 100%; max-width: 26px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--steel-violet), rgba(168,85,247,0.15)); transition: height 0.5s ease; }
   .hist-col span { font-size: 6.5px; color: rgba(122,160,210,0.35); letter-spacing: 0.06em; }
   .delegate-svg { width: 100%; max-width: 220px; margin: 0 auto; display: block; }
   .dg-edge { stroke: rgba(0,229,255,0.18); stroke-width: 1; stroke-dasharray: 3 3; }

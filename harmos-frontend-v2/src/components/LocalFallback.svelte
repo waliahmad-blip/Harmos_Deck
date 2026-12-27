@@ -1,7 +1,7 @@
 <script lang="ts">
   let {
     label = "LOCAL HEURISTIC",
-    detail = "Server simulate is unavailable — this is a client-side estimate, not the engine's ruling.",
+    detail = "Server simulate is unavailable - this is a client-side estimate, not the engine's ruling.",
   }: { label?: string; detail?: string } = $props();
 </script>
 

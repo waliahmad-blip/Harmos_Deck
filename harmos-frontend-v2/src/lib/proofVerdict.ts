@@ -38,7 +38,7 @@ export function verdictFor(i: {
 export function anchorNote(status?: string, height?: number | null): string {
   const s = String(status ?? "").toLowerCase();
   if (!s) return "No anchor information was served.";
-  if (s === "pending") return "Anchor pending — nothing has been committed to an external ledger yet.";
+  if (s === "pending") return "Anchor pending - nothing has been committed to an external ledger yet.";
   if (s === "confirmed" || s === "anchored" || s === "committed")
     return typeof height === "number" ? `Anchored at block ${height.toLocaleString()}.` : "Anchored; no block height was served.";
   if (s === "failed" || s === "error") return "Anchor attempt failed.";
@@ -50,7 +50,7 @@ export function anchorNote(status?: string, height?: number | null): string {
  *  different preimage. */
 export type LeafCheck = "match" | "differs" | "uncomputable";
 export function leafCheckNote(c: LeafCheck, domain: string): string {
-  if (c === "match") return `Leaf hash recomputed from content_hash under ${domain} — matches.`;
+  if (c === "match") return `Leaf hash recomputed from content_hash under ${domain} - matches.`;
   if (c === "differs") return `Leaf hash recomputed under ${domain} does not match the served leaf_hash. The service may derive the leaf from a different preimage; this is a difference, not proof of tampering.`;
   return "content_hash or leaf_hash was not served, so the leaf cannot be recomputed.";
 }

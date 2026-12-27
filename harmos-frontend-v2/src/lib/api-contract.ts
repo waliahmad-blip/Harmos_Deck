@@ -1,4 +1,4 @@
-// Generated from docs/API_CONTRACT.md — the single source of truth. Do not edit by hand.
+// Generated from docs/API_CONTRACT.md - the single source of truth. Do not edit by hand.
 export interface ApiRoute { plane: string; method: string; path: string; auth: string }
 export const API_ROUTES: ApiRoute[] = [
   {"plane": "agent", "method": "POST", "path": "/v1/agent/chat", "auth": "public"},

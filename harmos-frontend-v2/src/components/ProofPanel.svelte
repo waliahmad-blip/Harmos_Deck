@@ -88,7 +88,7 @@
       <span class="mono pp-src">{src(f) === "live" ? `live · ${age(f!.asOf)}` : src(f)}</span>
     </header>
     {#if f?.value === null || f?.value === undefined}
-      <p class="pp-un">unavailable — {f?.reason ?? "no value"}</p>
+      <p class="pp-un">unavailable - {f?.reason ?? "no value"}</p>
     {:else}
       {@render body()}
     {/if}

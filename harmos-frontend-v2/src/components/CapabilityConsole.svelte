@@ -318,7 +318,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     <div class="cc-card">
       <div class="cc-card-head"><span class="cc-step">03</span><h4 class="cc-card-title">Spend</h4></div>
 
-      <p class="cc-note">Consumption binds the instrument to your authenticated principal and the realm above. One use only — a spent capability is refused permanently.</p>
+      <p class="cc-note">Consumption binds the instrument to your authenticated principal and the realm above. One use only - a spent capability is refused permanently.</p>
 
       <button type="button" class="cc-go cc-go-danger" onclick={() => void consume()} disabled={!canConsume}>
         {consumePhase === "working" ? "SPENDING…" : "SPEND ONCE"}

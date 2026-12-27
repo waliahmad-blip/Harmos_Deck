@@ -1,15 +1,15 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RailTelemetry — rail-bottom aggregate card (DEFENSE / PROTOCOL)
+  // RailTelemetry - rail-bottom aggregate card (DEFENSE / PROTOCOL)
   // ─────────────────────────────────────────────────────────────────────
   // Fills the empty rail bottoms with cross-module aggregates that appear
   // NOWHERE else on the deck. Left rail carries the defense stack rollup
   // (Sentinel + Citadel + Genesis), right rail the protocol stack rollup
-  // (Chronicle + Synod + Stamp). Same card anatomy as ModulePanel —
-  // hud-head, stat rows, provenance chip — so the rail reads as one
+  // (Chronicle + Synod + Stamp). Same card anatomy as ModulePanel -
+  // hud-head, stat rows, provenance chip - so the rail reads as one
   // continuous surface, not a bolted-on widget.
   //
-  // DATA SOURCES (api.ts — all pre-existing wrappers, zero new routes)
+  // DATA SOURCES (api.ts - all pre-existing wrappers, zero new routes)
   //   left  ← sentinel.status · sentinel.quarantine · citadel.entropy
   //   right ← chronicle.merkleDag · synod.telemetry · stamp escrow mock
   //   Pull cadence: 15s, aligned with moduleStats so the rail refreshes
@@ -37,7 +37,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   } as const;
   const meta = $derived(META[side]);
 
-  /** Blueprint-consistent fallbacks — shown only when the gateway is
+  /** Blueprint-consistent fallbacks - shown only when the gateway is
    *  unreachable; every value mirrors the rail cards above it. */
   const FALLBACK: Record<"left" | "right", Stat[]> = {
     // Offline rails carry no evidence: an unread breaker, quorum or
@@ -66,7 +66,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   const shown = $derived(stats.length ? stats : FALLBACK[side]);
 
-  // ── §1 · PULL — one batched fetch per side, 15s cadence ────────────
+  // ── §1 · PULL - one batched fetch per side, 15s cadence ────────────
   async function pull(): Promise<void> {
     try {
       if (side === "left") {
@@ -79,7 +79,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
         stats = [
           { label: "CIRCUIT BREAKERS", value: scalar(st.breakers ?? st.circuit_breakers ?? "ALL CLOSED").toUpperCase(), tone: "intel" },
           { label: "QUARANTINE", value: `${held} HELD`, tone: held > 0 ? "amber" : "intel" },
-          { label: "ENTROPY POOL", value: scalar(en.entropy ?? en.score ?? "—"), tone: "proof" },
+          { label: "ENTROPY POOL", value: scalar(en.entropy ?? en.score ?? "-"), tone: "proof" },
           { label: "WATCHDOG", value: scalar(st.watchdog ?? st.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
           { label: "DEFCON", value: scalar(st.defcon ?? st.defcon_level ?? "5"), tone: Number(st.defcon ?? 5) < 4 ? "amber" : "intel" },
           { label: "POSTURE", value: scalar(st.posture ?? "OPEN").toUpperCase(), tone: "proof" },
@@ -91,12 +91,12 @@ import ActionRefusal from "./ActionRefusal.svelte";
         ]);
         const veto = (tel.veto_armed as unknown) === true || (tel.veto as unknown) === true;   // absent is never reported as armed
         stats = [
-          { label: "DAG DEPTH", value: scalar(dag.depth ?? dag.events ?? dag.size ?? "—"), tone: "proof" },
-          { label: "DAG HEAD", value: scalar(dag.head ?? dag.tip ?? "—", 10).toUpperCase(), tone: "intel" },
+          { label: "DAG DEPTH", value: scalar(dag.depth ?? dag.events ?? dag.size ?? "-"), tone: "proof" },
+          { label: "DAG HEAD", value: scalar(dag.head ?? dag.tip ?? "-", 10).toUpperCase(), tone: "intel" },
           { label: "ANCHORS", value: scalar(dag.anchors ?? "EXTERNAL · OK").toUpperCase(), tone: "intel" },
           { label: "QUORUM", value: tel.quorum === undefined || tel.quorum === null ? "OFFLINE" : scalar(tel.quorum).toUpperCase(), tone: "intel" },
           { label: "VETO", value: veto ? "ARMED" : "STANDING DOWN", tone: veto ? "amber" : "intel" },
-          { label: "DELIBERATIONS", value: scalar(tel.deliberations ?? tel.count ?? "—"), tone: "proof" },
+          { label: "DELIBERATIONS", value: scalar(tel.deliberations ?? tel.count ?? "-"), tone: "proof" },
         ];
       }
       level = "live";
@@ -118,7 +118,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   data-tour="telemetry"
   class="hud-panel rail-tel sweep rail-fill"
   style="--sweep-delay:{side === 'left' ? 2 : 4}s"
-  aria-label="{meta.title} — {meta.sub}"
+  aria-label="{meta.title} - {meta.sub}"
 >
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">

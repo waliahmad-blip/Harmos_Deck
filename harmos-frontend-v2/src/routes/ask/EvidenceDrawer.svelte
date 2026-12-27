@@ -1,23 +1,23 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EvidenceDrawer — the source drawer (Ask screen 3/6 · routes/ask/)
+  // EvidenceDrawer - the source drawer (Ask screen 3/6 · routes/ask/)
   // ─────────────────────────────────────────────────────────────────────
   // The "show your work" surface. Every source the pipeline retrieved,
   // grouped on a TIER SPINE: T1 institutions at the top, community
-  // chatter at the bottom, spam excluded (it never reaches this list —
+  // chatter at the bottom, spam excluded (it never reaches this list -
   // the backend drops T5 before persistence).
   //
   // LAYOUT DOCTRINE
-  //   desktop (≥900px) — right-side drawer, 420px, slides in
-  //   mobile  (<900px) — bottom sheet, 85dvh max, rises up
+  //   desktop (≥900px) - right-side drawer, 420px, slides in
+  //   mobile  (<900px) - bottom sheet, 85dvh max, rises up
   // Same markup, two geometries, one media query seam.
   //
-  // NEW MOTIF (deck-clean): PRISM REFRACTION — at the drawer's head,
+  // NEW MOTIF (deck-clean): PRISM REFRACTION - at the drawer's head,
   // one white beam (the raw question) strikes a prism and fans out
   // into one colored ray per source tier: T1 sapphire, T2 proof-cyan,
   // T3 violet, T4 dim grey. Ray thickness follows the tier's source
   // count; T5 spam is drawn as a BLOCKED stub because the pipeline
-  // drops it before this list — doctrine, shown, not hidden. Filter
+  // drops it before this list - doctrine, shown, not hidden. Filter
   // the rack and the unselected rays dim, so the header always
   // mirrors the filtering truthfully. No spine, no shards: this
   // drawer owns refraction.
@@ -27,10 +27,10 @@
   //     publisher, tier, stance, freshness, snippet, age.
   //   · Stance is the pipeline's own judgment, labeled as such.
   //   · Clicking a source opens the real URL in a new tab, and the
-  //     click is telemetered (evidence_source_clicked) — the trust
+  //     click is telemetered (evidence_source_clicked) - the trust
   //     funnel's most important signal.
   //   · When the seam is dark, the drawer says so plainly and shows
-  //     NOTHING else — an empty drawer with an honest sentence beats
+  //     NOTHING else - an empty drawer with an honest sentence beats
   //     a padded one.
   // ═════════════════════════════════════════════════════════════════════
 
@@ -60,7 +60,7 @@
     onClose,
   }: Props = $props();
 
-  // ── tier grouping — the rack's order, top tier first ──────────────
+  // ── tier grouping - the rack's order, top tier first ──────────────
   const TIER_ORDER: SourceTier[] = ["t1", "t2", "t3", "t4"];
 
   interface TierGroup {
@@ -94,11 +94,11 @@
     return c;
   });
 
-  // ── PRISM REFRACTION — the header's ray geometry ──────────────────
+  // ── PRISM REFRACTION - the header's ray geometry ──────────────────
   // One white beam in at the left; one ray per tier out at the right.
   // Rays fan from the prism apex (116, 60) to the right edge, spread
   // evenly between y=18 and y=102 in tier order (T1 highest). Stroke
-  // width follows the tier's source count — the ray IS the tally.
+  // width follows the tier's source count - the ray IS the tally.
   interface RefractionRay {
     tier: SourceTier;
     count: number;
@@ -118,7 +118,7 @@
     }));
   });
 
-  /** A ray dims when the tier filter excludes it — the header never
+  /** A ray dims when the tier filter excludes it - the header never
    *  pretends the filter away. */
   function rayDimmed(tier: SourceTier): boolean {
     return tierFilter !== "all" && tierFilter !== tier;
@@ -147,7 +147,7 @@
     switch (tier) {
       case "t1": return "var(--intel)";
       case "t2": return "var(--proof)";
-      case "t3": return "var(--noorix)";
+      case "t3": return "var(--steel-violet)";
       default: return "var(--ink-faint)";
     }
   }
@@ -170,12 +170,12 @@
     }
   }
 
-  /** Escape closes the drawer — the veil click does too. */
+  /** Escape closes the drawer - the veil click does too. */
   function onKeydown(e: KeyboardEvent): void {
     if (e.key === "Escape" && open) onClose();
   }
 
-  // ── the filter bar — narrow the rack by tier or stance ────────────
+  // ── the filter bar - narrow the rack by tier or stance ────────────
   // Filtering is a VIEW concern only: it never hides the tally, and
   // the refraction header dims the excluded rays to match.
   let tierFilter = $state<SourceTier | "all">("all");
@@ -213,7 +213,7 @@
     stanceFilter = order[(i + 1) % order.length];
   }
 
-  // ── copy the evidence root — the receipt's second hash, visible ───
+  // ── copy the evidence root - the receipt's second hash, visible ───
   let rootCopied = $state(false);
 
   async function copyRoot(): Promise<void> {
@@ -222,10 +222,10 @@
       await navigator.clipboard.writeText(evidenceRoot);
       rootCopied = true;
       setTimeout(() => (rootCopied = false), 2000);
-    } catch { /* clipboard unavailable — the title attr still shows */ }
+    } catch { /* clipboard unavailable - the title attr still shows */ }
   }
 
-  // ── snippet expansion — clamped to 3 lines, expandable per card ───
+  // ── snippet expansion - clamped to 3 lines, expandable per card ───
   // The clamp is a reading aid, not a hiding place: the full snippet
   // is one tap away, and the HASH was bound to the full text at seal
   // time regardless of what the clamp shows.
@@ -268,7 +268,7 @@
 <p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Inspect every document, record, and timestamp behind an answer.</p>
 
 
-    <!-- ── PRISM REFRACTION — one beam in, one ray per tier out ────
+    <!-- ── PRISM REFRACTION - one beam in, one ray per tier out ────
          The raw question is the white beam; the prism splits it into
          the tiers that actually carried the answer. Ray thickness =
          source count. T5 is drawn as a blocked stub: the pipeline
@@ -276,7 +276,7 @@
     {#if available && evidence.length > 0}
       <div class="refraction" aria-hidden="true">
         <svg class="refraction-svg" viewBox="0 0 320 120">
-          <!-- the incoming beam — the question itself -->
+          <!-- the incoming beam - the question itself -->
           <line
             class="rb-beam"
             x1="6" y1="60" x2="92" y2="60"
@@ -288,7 +288,7 @@
           <line class="rb-prism-edge" x1="92" y1="36" x2="116" y2="60" />
           <line class="rb-prism-edge" x1="92" y1="84" x2="116" y2="60" />
 
-          <!-- the refracted rays — one per tier that carried sources -->
+          <!-- the refracted rays - one per tier that carried sources -->
           {#each rays as ray, i}
             <line
               class="rb-ray"
@@ -306,7 +306,7 @@
             >{ray.tier.toUpperCase()}·{ray.count}</text>
           {/each}
 
-          <!-- the blocked stub — T5 spam, dropped before this list -->
+          <!-- the blocked stub - T5 spam, dropped before this list -->
           <line
             class="rb-blocked"
             x1="116" y1="60" x2="188" y2="106"
@@ -377,7 +377,7 @@
         <div class="dark-state">
           <span class="dark-glyph" aria-hidden="true">◌</span>
           <p class="dark-line">
-            The evidence seam was dark for this query — no sources were
+            The evidence seam was dark for this query - no sources were
             retrieved, and no sources were invented.
           </p>
           {#if unavailableReason}
@@ -403,7 +403,7 @@
           <div class="sources">
             {#if filteredGroups.length === 0}
               <p class="filter-empty">
-                No sources match that filter —
+                No sources match that filter -
                 <button class="inline-clear" onclick={clearFilters}>
                   clear it
                 </button>
@@ -412,7 +412,7 @@
             {#each filteredGroups as g}
               <div class="tier-block">
                 <div class="tier-head" style="--tier-c: {tierToken(g.tier)}"
-                     title="{tierFace(g.tier).label} — {tierFace(g.tier).hint}">
+                     title="{tierFace(g.tier).label} - {tierFace(g.tier).hint}">
                   <span class="tier-ray" aria-hidden="true"></span>
                   <span class="tier-name"
                         style="color: {tierToken(g.tier)}">
@@ -431,7 +431,7 @@
                     aria-label="Open source: {item.title || item.url}"
                   >
                     <div class="source-top">
-                      <span class="publisher">{item.publisher || "—"}</span>
+                      <span class="publisher">{item.publisher || "-"}</span>
                       <span class="stance-chip"
                             style="--sc: var(--{stanceFace(item.stance).token})">
                         {stanceFace(item.stance).label}
@@ -503,7 +503,7 @@
 
 <p class="a11y-status" role="status" aria-live="polite">{#if rootCopied}Root hash copied.{/if}</p>
 <style>
-  /* ═══ THE EVIDENCE RACK — High-Craft Forensic Spectrometer Stylesheet ═══ */
+  /* ═══ THE EVIDENCE RACK - High-Craft Forensic Spectrometer Stylesheet ═══ */
   .drawer-veil {
     position: fixed;
     inset: 0;
@@ -553,7 +553,7 @@
     bottom: 28px;
     left: 0;
     width: 1.5px;
-    background: linear-gradient(180deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
+    background: linear-gradient(180deg, transparent, var(--harmos), var(--steel-violet), var(--aegis), transparent);
     opacity: 0.88;
     pointer-events: none;
   }
@@ -889,7 +889,7 @@
     border-radius: 999px;
   }
 
-  /* dark state — aperture-framed honest absence */
+  /* dark state - aperture-framed honest absence */
   .dark-state {
     position: relative;
     display: flex;

@@ -1,43 +1,43 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // VerdictStrip — THE RADAR VERDICT (Ask screen 2/6 · routes/ask/)
+  // VerdictStrip - THE RADAR VERDICT (Ask screen 2/6 · routes/ask/)
   // ─────────────────────────────────────────────────────────────────────
   // The four verdicts as a semicircular instrument dial: USE · CHECK ·
   // DO_NOT_USE · UNKNOWN, left to right as four 45° zones on the rim.
-  // A verdict IS an instrument reading — never a decoration.
+  // A verdict IS an instrument reading - never a decoration.
   //
   // DESIGN FAMILY: obsidian-sapphire canvas, glass-2 panel, Space
   // Grotesk / JetBrains Mono, semantic tokens only (var(--intel),
   // var(--amber), var(--alert), var(--proof)).
   //
   // NEW MOTIF (unique to this strip; replaces the calibration rail):
-  // THE RADAR VERDICT — while the pipeline works, the needle sweeps
+  // THE RADAR VERDICT - while the pipeline works, the needle sweeps
   // the whole dial and the four zones chase-glow around the rim. When
   // the card lands the needle swings in, HESITATES over the runner-up
-  // zone — the hold length is driven by the trust grade, so a shaky
-  // verdict visibly hesitates longer — overshoots 4°, then locks dead
+  // zone - the hold length is driven by the trust grade, so a shaky
+  // verdict visibly hesitates longer - overshoots 4°, then locks dead
   // center while ONE echo ring pulses out of the zone. No rail, no
   // bead, no sweep borrowed from anywhere else in the deck.
   //
-  // STATE × TOKEN × GLYPH — the dial's whole vocabulary:
+  // STATE × TOKEN × GLYPH - the dial's whole vocabulary:
   //   use         · var(--intel)  · ●  · "Looks good. You can use this."
   //   check       · var(--amber)  · ◐  · "Verify the details yourself."
   //   do_not_use  · var(--alert)  · ○  · "This one failed its checks."
-  //   unknown     · var(--proof)  · ◌  · "We don't know — and say so."
+  //   unknown     · var(--proof)  · ◌  · "We don't know - and say so."
   //
   // PROPS
-  //   card     — the AskCard whose verdict is rendered (null = idle)
-  //   phase    — the pipeline phase; drives the needle sweep while busy
-  //   compact  — dial + chip only (history rows, share previews)
+  //   card     - the AskCard whose verdict is rendered (null = idle)
+  //   phase    - the pipeline phase; drives the needle sweep while busy
+  //   compact  - dial + chip only (history rows, share previews)
   //
   // SUB-PARTS (top to bottom)
-  //   dial        — rim, engraved ticks, 4 zone arcs, needle, echo ring
-  //   stations    — 4 interactive chips under the dial (self-teaching)
-  //   readout     — state chip + plain-language line + flags
-  //   reasons     — two human reasons, expandable to the full list
-  //   explanation — the verdict's own paragraph
-  //   ladder      — trust / evidence / freshness mini-gauges
-  //   overturned  — the appeal-reversal banner (rendered only when set)
+  //   dial        - rim, engraved ticks, 4 zone arcs, needle, echo ring
+  //   stations    - 4 interactive chips under the dial (self-teaching)
+  //   readout     - state chip + plain-language line + flags
+  //   reasons     - two human reasons, expandable to the full list
+  //   explanation - the verdict's own paragraph
+  //   ladder      - trust / evidence / freshness mini-gauges
+  //   overturned  - the appeal-reversal banner (rendered only when set)
   // ═════════════════════════════════════════════════════════════════════
 
   import type { AskCard } from "../../lib/ask.api";
@@ -50,7 +50,7 @@
     card: AskCard | null;
     phase: PipelinePhase;
     onOpenLegend?: () => void;
-    /** Compact mode: rail + chip only — for history rows, share
+    /** Compact mode: rail + chip only - for history rows, share
      *  previews, and the WhatsApp context card. No reasons, no
      *  ladder, no legend button. */
     compact?: boolean;
@@ -58,10 +58,10 @@
 
   let { card, phase, onOpenLegend, compact = false }: Props = $props();
 
-  // ── reasons expansion — the rail shows two; the rest are a tap ───
+  // ── reasons expansion - the rail shows two; the rest are a tap ───
   let reasonsExpanded = $state(false);
 
-  // ── station hover preview — touch a station, read its meaning ────
+  // ── station hover preview - touch a station, read its meaning ────
   // Hovering (or focusing) a station swaps the readout's plain line
   // for THAT station's meaning, so the rail is self-teaching. Leaving
   // restores the active verdict's line. This is the legend, inline.
@@ -92,12 +92,12 @@
   );
   const phaseFace = $derived(PHASE_FACES[phase] ?? PHASE_FACES.idle);
 
-  // ── RADAR VERDICT — the dial geometry ────────────────────────────
+  // ── RADAR VERDICT - the dial geometry ────────────────────────────
   // Semicircle, four 45° zones in rail order: USE at the far left
   // (180°) … UNKNOWN at the far right (0°). Angles are mathematical
   // (0° = east, counter-clockwise); the needle's CSS rotation is
   // clockwise-from-north, and needleRotate() keeps the two in
-  // lockstep. Every arc is traced as a polyline — no SVG arc flags.
+  // lockstep. Every arc is traced as a polyline - no SVG arc flags.
   const DIAL_CX = 100;
   const DIAL_CY = 104;
   const DIAL_R = 84;
@@ -131,7 +131,7 @@
     return pts.join(" ");
   }
 
-  /** Zone midpoint — where the echo ring and lock pip sit. */
+  /** Zone midpoint - where the echo ring and lock pip sit. */
   function zoneMid(i: number, r: number = DIAL_R): { x: number; y: number } {
     return polar(180 - (i + 0.5) * 45, r);
   }
@@ -143,7 +143,7 @@
   }
 
   /** The hesitation point: the neighbouring zone on the sweep side.
-   *  The needle pauses over the runner-up before committing — the
+   *  The needle pauses over the runner-up before committing - the
    *  dial admits the verdict was contested. */
   function hesitateRotate(i: number): number {
     return needleRotate(i > 0 ? i - 1 : 1);
@@ -171,7 +171,7 @@
     major: i % 5 === 0,
   }));
 
-  // The verdict reasons, capped at two lines on the rail — the full
+  // The verdict reasons, capped at two lines on the rail - the full
   // list lives on the AnswerCard.
   const railReasons = $derived(
     reasonsExpanded
@@ -191,7 +191,7 @@
   }
 
   // ── the grade ladder helpers ─────────────────────────────────────
-  // Freshness is a state, not a grade — map it onto the ladder's
+  // Freshness is a state, not a grade - map it onto the ladder's
   // vocabulary so all three gauges speak the same language.
   function freshnessGrade(freshness: string): string {
     switch (freshness) {
@@ -239,7 +239,7 @@
       <path class="dial-rim" d={fullArc(99)} />
       <path class="dial-hairline" d={fullArc(76)} />
 
-      <!-- engraved rim ticks — every 9°, majors at the zone seams -->
+      <!-- engraved rim ticks - every 9°, majors at the zone seams -->
       {#each RIM_TICKS as t}
         {@const p0 = polar(t.a, t.major ? 88 : 91)}
         {@const p1 = polar(t.a, t.major ? 98 : 95)}
@@ -251,7 +251,7 @@
         />
       {/each}
 
-      <!-- the four verdict zones — 45° arcs on the rim -->
+      <!-- the four verdict zones - 45° arcs on the rim -->
       {#each STATIONS as state, i}
         <path
           class="zone-arc"
@@ -280,7 +280,7 @@
         />
       {/each}
 
-      <!-- the needle — keyed so every new verdict restarts the settle -->
+      <!-- the needle - keyed so every new verdict restarts the settle -->
       {#key `${activeState ?? "none"}-${card?.query_id ?? "idle"}-${scanning}`}
         <g
           class="needle"
@@ -308,7 +308,7 @@
       <circle class="needle-hub" cx={DIAL_CX} cy={DIAL_CY} r="4" />
     </svg>
 
-    <!-- the four stations — interactive chips under the dial.
+    <!-- the four stations - interactive chips under the dial.
          Hover (or focus) one and the readout teaches its meaning. -->
     <div class="dial-stations">
       {#each STATIONS as state, i}
@@ -316,7 +316,7 @@
         <button
           type="button"
           class="station"
-          aria-label="{f.label} — {f.simple}"
+          aria-label="{f.label} - {f.simple}"
           class:lit={i === activeIndex}
           class:dimmed={activeIndex >= 0 && i !== activeIndex}
           class:hovered={hoveredState === state}
@@ -348,7 +348,7 @@
       {#if previewFace}
         <span class="readout-simple preview"
               style="color: {tokenVar(previewFace.token)}">
-          {previewFace.label} — {previewFace.simple}
+          {previewFace.label} - {previewFace.simple}
         </span>
       {:else}
         <span class="readout-simple">{face.simple}</span>
@@ -404,12 +404,12 @@
     {/if}
   {/if}
 
-  <!-- ── the explanation — the verdict's own paragraph ────────────── -->
+  <!-- ── the explanation - the verdict's own paragraph ────────────── -->
   {#if card && !scanning && !compact && card.verdict.explanation}
     <p class="verdict-explanation">{card.verdict.explanation}</p>
   {/if}
 
-  <!-- ── the grade ladder — three mini-gauges under the rail ───────
+  <!-- ── the grade ladder - three mini-gauges under the rail ───────
        trust · evidence · freshness as instrument needles. A grade is
        a position on a 4-notch ladder, never a fake percentage bar. -->
   {#if card && !scanning && !compact}
@@ -438,7 +438,7 @@
     </div>
   {/if}
 
-  <!-- ── screen-reader full reading — the whole verdict in words ── -->
+  <!-- ── screen-reader full reading - the whole verdict in words ── -->
   {#if card && face}
     <p class="sr-only">
       Verdict {face.label}. Trust grade {card.verdict.trust}. Evidence
@@ -448,17 +448,17 @@
     </p>
   {/if}
 
-  <!-- ── overturned banner — an appeal reversed this verdict ─────── -->
+  <!-- ── overturned banner - an appeal reversed this verdict ─────── -->
   {#if card && (card as { overturned?: boolean }).overturned}
     <div class="overturned-banner" role="alert">
-      OVERTURNED ON APPEAL — this verdict was reversed. Read the
+      OVERTURNED ON APPEAL - this verdict was reversed. Read the
       receipt for the resolution note.
     </div>
   {/if}
 </section>
 
 <style>
-  /* ═══ THE VERDICT DIAL — High-Craft Optical Spectrometer Stylesheet ═══ */
+  /* ═══ THE VERDICT DIAL - High-Craft Optical Spectrometer Stylesheet ═══ */
   .vstrip {
     position: relative;
     border: 1px solid rgba(103, 232, 249, 0.26);
@@ -496,7 +496,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--steel-violet), var(--aegis), transparent);
     opacity: 0.85;
   }
 
@@ -662,7 +662,7 @@
     filter: drop-shadow(0 0 6px var(--zone-c));
   }
 
-  /* needle mechanics — preserved verbatim (geometry: center 100,104) */
+  /* needle mechanics - preserved verbatim (geometry: center 100,104) */
   .needle {
     transform-box: view-box;
     transform-origin: 100px 104px;

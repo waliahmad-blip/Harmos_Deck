@@ -1,12 +1,12 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RealmDisputes — 7.4A "Border Fires" (22/26 · #/bazar/realm/:slug/disputes)
+  // RealmDisputes - 7.4A "Border Fires" (22/26 · #/bazar/realm/:slug/disputes)
   // Every dispute touching this realm is a signal fire lit along the
   // border, watched from the owner chair: open fires burn, ruled fires
-  // are cold ash. Not yours to rule — the court rules; yours to see,
+  // are cold ash. Not yours to rule - the court rules; yours to see,
   // because pressure on your realm is your business.
   // Motifs unique to this screen: the border line, lit fires vs cold
-  // ash. No embers drifting — a fire either burns or it does not.
+  // ash. No embers drifting - a fire either burns or it does not.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -53,7 +53,7 @@
 
     <ObserverVeil
       plane="THE DISPUTE MONITOR"
-      what="Pressure on the realm — seen, not ruled. The court rules; the owner watches and keeps the house honest."
+      what="Pressure on the realm - seen, not ruled. The court rules; the owner watches and keeps the house honest."
       sees={[
         "Open and total dispute counts across the realm",
         "Every dispute file the realm's deals produce",
@@ -71,7 +71,7 @@
     <div class="bz-spread">
       <div>
         <h2 class="bz-title">BORDER FIRES</h2>
-        <p class="bz-sub">Pressure on <b class="bz-gold-text">{slug}</b> — seen,
+        <p class="bz-sub">Pressure on <b class="bz-gold-text">{slug}</b> - seen,
           not ruled. The court rules; you watch and keep your house honest.</p>
       </div>
       <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
@@ -85,18 +85,18 @@
           <span class="bf-cap">BURNING NOW</span>
         </div>
         <div class="bf-beacon">
-          <span class="bf-num">{stats.ruled_30d ?? stats.ruled ?? "—"}</span>
+          <span class="bf-num">{stats.ruled_30d ?? stats.ruled ?? "-"}</span>
           <span class="bf-cap">RULED · 30D</span>
         </div>
         <div class="bf-beacon">
-          <span class="bf-num">{stats.appeal_flip_rate_pct_30d != null ? `${stats.appeal_flip_rate_pct_30d}%` : "—"}</span>
+          <span class="bf-num">{stats.appeal_flip_rate_pct_30d != null ? `${stats.appeal_flip_rate_pct_30d}%` : "-"}</span>
           <span class="bf-cap">APPEAL FLIPS · 30D</span>
         </div>
       </div>
     {/if}
 
     {#if rows.length === 0}
-      <div class="bz-empty bz-mt">NO FIRES ON THE BORDER — a clean house, on the record.</div>
+      <div class="bz-empty bz-mt">NO FIRES ON THE BORDER - a clean house, on the record.</div>
     {:else}
       <!-- the border line: every fire, burning or cold -->
       <div class="bf-border bz-mt">

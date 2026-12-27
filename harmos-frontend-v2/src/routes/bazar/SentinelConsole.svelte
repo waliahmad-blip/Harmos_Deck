@@ -1,9 +1,9 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // SentinelConsole — 7.1A "The Warden's Desk" (24/26 · #/bazar/sentinel)
+  // SentinelConsole - 7.1A "The Warden's Desk" (24/26 · #/bazar/sentinel)
   // ─────────────────────────────────────────────────────────────────────
-  // The sentinel plane as the warden's desk at night: three drawers —
-  // realm health, the treasury, the ward uplink — each sliding open
+  // The sentinel plane as the warden's desk at night: three drawers -
+  // realm health, the treasury, the ward uplink - each sliding open
   // under its pull handle, and the eight masks (W7) standing on the
   // desktop, lit only by wards that have genuinely reported to YOU.
   //
@@ -12,7 +12,7 @@
   // picture, never a pretend-green one.
   //
   // Motifs unique to this screen: desk drawers with pull handles. No
-  // lamps, no lanterns — the warden works by the masks' light.
+  // lamps, no lanterns - the warden works by the masks' light.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -32,7 +32,7 @@
   const observer = !bzToken();
 
   // A ward "reporting" = its key is present and truthy in the uplink
-  // payload. Gray until proven — the console never lights a ward that
+  // payload. Gray until proven - the console never lights a ward that
   // has not spoken.
   const wardsReporting = $derived(
     wards ? Math.min(8, Object.values(wards).filter((v) => !!v).length) : 0);
@@ -65,7 +65,7 @@
   <div class="bz-panel">
     <div class="bz-err">{#if denied}<b>THE SENTINEL CHAIR IS NOT YOURS.</b> {/if}{err}</div>
     <p class="bz-sub">The flags plane answers to the sentinel role. Everyone else
-      sees the door, not the files — that is the plane working.</p>
+      sees the door, not the files - that is the plane working.</p>
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
   </div>
 {:else}
@@ -82,19 +82,19 @@
       <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sentinel/flags")}>THE FLAGS CABINET</button>
     </div>
 
-    <!-- THE EIGHT MASKS on the desktop — drawn for everyone, lit only
+    <!-- THE EIGHT MASKS on the desktop - drawn for everyone, lit only
          by truth. Observer or quiet uplink: 0/8, honestly idle. -->
     <div class="wd-masks">
       <WardConstellation votes={wardsReporting} quorum={5} sealed={false} />
       <p class="wd-masks-caption">
         {#if observer}
-          THE WARD LAYER, IDLE — eight masks watch the floor. An entered
+          THE WARD LAYER, IDLE - eight masks watch the floor. An entered
           sentinel sees which of them are reporting right now.
         {:else if wardsReporting === 0}
-          NO WARD HAS REPORTED TO YOU YET — the masks stay gray
+          NO WARD HAS REPORTED TO YOU YET - the masks stay gray
           on purpose. They never pretend a ward is watching when it is not.
         {:else}
-          {wardsReporting} OF 8 WARDS REPORTING — lit only by live uplinks.
+          {wardsReporting} OF 8 WARDS REPORTING - lit only by live uplinks.
         {/if}
       </p>
     </div>
@@ -103,7 +103,7 @@
   <div class="wd-grid bz-mt">
     <section class="bz-panel wd-drawer" style="--i:0">
       <div class="wd-pull" aria-hidden="true"><span></span></div>
-      <h3 class="bz-title" style="font-size:12px">REALMS — HEALTH-FLAGGED</h3>
+      <h3 class="bz-title" style="font-size:12px">REALMS - HEALTH-FLAGGED</h3>
       {#if observer}
         <ObserverVeil
           plane="REALM HEALTH"
@@ -114,7 +114,7 @@
             "The flags cabinet: every flag the ward layer has raised",
           ]} />
       {:else if realms.length === 0}
-        <div class="bz-empty">NO REALMS REPORTING — or the view is quiet tonight.</div>
+        <div class="bz-empty">NO REALMS REPORTING - or the view is quiet tonight.</div>
       {:else}
         <div class="wd-realms bz-mt">
           {#each realms as r (r.realm_id ?? r.slug)}
@@ -130,7 +130,7 @@
                 <span class="wd-health-fill"
                       style="width:{Math.max(4, heat * 100)}%; --hc:{heat > 0.5 ? 'var(--alert)' : heat > 0.2 ? 'var(--amber)' : 'var(--seal)'}"></span>
               </span>
-              <span class="wd-realm-meta bz-dim">{r.member_count ?? "—"} members · {r.deal_count ?? "—"} deals</span>
+              <span class="wd-realm-meta bz-dim">{r.member_count ?? "-"} members · {r.deal_count ?? "-"} deals</span>
             </button>
           {:else}
       <div class="hx-empty mono">NO REALMS SERVED</div>
@@ -187,9 +187,9 @@
           {/each}
         </dl>
         <p class="wd-honest">Where a ward has not reported yet the number reads gray
-          on purpose — the console never pretends a ward is watching when it is not.</p>
+          on purpose - the console never pretends a ward is watching when it is not.</p>
       {:else}
-        <div class="bz-empty">NO UPLINK — honest gray, not pretend green.</div>
+        <div class="bz-empty">NO UPLINK - honest gray, not pretend green.</div>
       {/if}
     </section>
   </div>

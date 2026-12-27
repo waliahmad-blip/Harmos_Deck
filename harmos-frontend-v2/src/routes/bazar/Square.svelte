@@ -22,21 +22,21 @@
   // ─────────────────────────────────────────────────────────────────────
   // The market floor re-set as an exchange quote board. Every listing
   // is a quoted line on the tape: type, title, seal, price, verdict,
-  // age — one row per quote, hairline-ruled, numbered like a board.
+  // age - one row per quote, hairline-ruled, numbered like a board.
   //
-  //   · THE RE-QUOTE — a sweep (search, filter, page) lifts the matching
+  //   · THE RE-QUOTE - a sweep (search, filter, page) lifts the matching
   //     quotes onto the board with a --silk-stagger cadence between
   //     siblings; rows rise, never lean. The board is a terminal, not
   //     a wall.
-  //   · THE FILTER STRIP — every active filter becomes a chip on the
+  //   · THE FILTER STRIP - every active filter becomes a chip on the
   //     strip above the board; clearing one re-quotes the board.
-  //   · THE QUOTE LINE — the search input, engraved with its "/" key.
+  //   · THE QUOTE LINE - the search input, engraved with its "/" key.
   //
   // Phase 17 detailing kept in full: skeleton quotes while the first
   // sweep is in flight · JUST SEALED flash on a new head of the board ·
   // honest result-count line · manifest-hash prefix on every quote ·
   // freshness chip · VerdictBadge · realm tag · payment mini-chips ·
-  // "/" focuses search. Every quote is live or the page says why not —
+  // "/" focuses search. Every quote is live or the page says why not -
   // no mock listings, ever. Ambience: the Ledger Snow (W4).
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -72,7 +72,7 @@
   let err = $state("");
   let searched = $state(false);
   // EMPTY-BOARD vs NO-MATCH (phase 19): "searched" only means a sweep
-  // completed — the first load is a sweep too. The enriched empty-board
+  // completed - the first load is a sweep too. The enriched empty-board
   // hero belongs to a genuinely bare square; the no-match line belongs to
   // an ACTIVE filter stack that came back dry.
   const filtering = $derived(!!(q.trim() || category || listingType
@@ -81,12 +81,12 @@
   let searchEl: HTMLInputElement | undefined;
 
   const live = $derived(link.gatewayUp);
-  // detail 3 — the count line never pretends: "24+" only when the gateway
+  // detail 3 - the count line never pretends: "24+" only when the gateway
   // itself says there is another page behind the cursor.
   const countLine = $derived(
     `${items.length}${nextCursor ? "+" : ""} ${items.length === 1 && !nextCursor ? "QUOTE" : "QUOTES"} ON THE BOARD`);
 
-  // THE FILTER STRIP — active filters, each removable with one tap.
+  // THE FILTER STRIP - active filters, each removable with one tap.
   interface Tack { id: string; label: string; clear: () => void }
   const tacks = $derived<Tack[]>([
     ...(q.trim() ? [{ id: "q", label: `“${q.trim().slice(0, 18)}”`, clear: () => { q = ""; sweep(); } }] : []),
@@ -116,7 +116,7 @@
       nextCursor = res.next_cursor ?? null;
       cursor = res.cursor ?? null;
       searched = true;
-      // detail 2 — a fresh head of the board is a seal event the eye can
+      // detail 2 - a fresh head of the board is a seal event the eye can
       // catch; flash it emerald for a few seconds, then settle.
       const head = !append && items.length ? items[0].listing_id : "";
       if (head && prevFirstId && head !== prevFirstId) {
@@ -139,7 +139,7 @@
     go(`/bazar/listing/${c.listing_id}`);
   }
 
-  // detail 5 — freshness from the seal's own timestamp
+  // detail 5 - freshness from the seal's own timestamp
   function timeAgo(ts?: number): string {
     if (!ts) return "";
     const s = Math.max(0, Date.now() / 1000 - ts);
@@ -149,12 +149,12 @@
     return `${Math.floor(s / 86400)}d AGO`;
   }
 
-  // detail 7 — realm_id "rlm_bazar_genesis" → "BAZAR GENESIS"
+  // detail 7 - realm_id "rlm_bazar_genesis" → "BAZAR GENESIS"
   function realmTag(realmId?: string): string {
     return (realmId ?? "").replace(/^rlm_/, "").replace(/_/g, " ").toUpperCase();
   }
 
-  // detail 9 — "/" focuses search, unless the operator is already typing
+  // detail 9 - "/" focuses search, unless the operator is already typing
   function onKey(e: KeyboardEvent): void {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
@@ -178,10 +178,10 @@
   <div class="nw-hero-body">
     <div class="bz-spread">
       <div>
-        <h2 class="bz-title">THE SQUARE — QUOTE BOARD</h2>
+        <h2 class="bz-title">THE SQUARE - QUOTE BOARD</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Discover listings from verified people in your Bazar community.</p>
 
-        <p class="bz-sub">Every listing quoted on the board — sealed manifests, masked sellers,
+        <p class="bz-sub">Every listing quoted on the board - sealed manifests, masked sellers,
           Verdict scores on the line. Browse freely; opening a deal room asks you to enter.</p>
       </div>
       <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ LIST AN ASSET</button>
@@ -212,7 +212,7 @@
       <span class="nw-slash" title="Press / to jump to search">/</span>
     </div>
 
-    <!-- THE FILTER STRIP — active filters as chips; tap to clear -->
+    <!-- THE FILTER STRIP - active filters as chips; tap to clear -->
     {#if tacks.length}
       <div class="nw-tackrail" aria-label="Active filters">
         <span class="nw-tackrail-label">ACTIVE FILTERS</span>
@@ -233,7 +233,7 @@
 
     {#if loading && items.length === 0}
       <!-- skeleton quotes: the shape of the answer while the gateway
-           is still answering — blank quote rows on the board -->
+           is still answering - blank quote rows on the board -->
       <div class="nw-board bz-mt" aria-busy="true">
         {#each Array(6) as _, i (i)}
           <div class="nw-skel" style="--i:{i}">
@@ -248,11 +248,11 @@
     {:else if (!err || !live) && items.length === 0}
       <div class="bz-empty">
         {#if !live}
-          GATEWAY OFFLINE — the board quotes nothing it cannot prove.
+          GATEWAY OFFLINE - the board quotes nothing it cannot prove.
         {:else if searched && filtering}
-          NO QUOTE MATCHES — clear a filter or list the first asset.
+          NO QUOTE MATCHES - clear a filter or list the first asset.
         {:else}
-          <!-- EMPTY-BOARD ENRICHMENT: a bare board still shows the work —
+          <!-- EMPTY-BOARD ENRICHMENT: a bare board still shows the work -
                what every quote will carry on its line, and the full
                20-tag street vocabulary, live from CATEGORY_GROUPS
                (never a hardcoded copy). -->
@@ -271,9 +271,9 @@
               <path d="M20 34 L34 30 L44 32" stroke="var(--dim)" stroke-width="1.2"
                     stroke-dasharray="2.5 2.5" fill="none" opacity="0.5"/>
             </svg>
-            <div class="nw-emptyhero-title">THE BOARD IS BARE — THE FIRST QUOTE IS YOURS</div>
+            <div class="nw-emptyhero-title">THE BOARD IS BARE - THE FIRST QUOTE IS YOURS</div>
             <p class="nw-emptyhero-sub">Every quote that lands here carries its
-              receipt on its line — seal hash · Verdict · realm · payment
+              receipt on its line - seal hash · Verdict · realm · payment
               rails · age. Nothing hides in a profile page.</p>
             <div class="nw-vocab">
               {#each CATEGORY_GROUPS as g (g.id)}
@@ -292,7 +292,7 @@
     {/if}
 
     {#if items.length}
-      <!-- THE QUOTE BOARD — one ruled line per listing -->
+      <!-- THE QUOTE BOARD - one ruled line per listing -->
       <div class="nw-board bz-mt">
         <div class="nw-board-head" aria-hidden="true">
           <span>TYPE / CATEGORY</span>
@@ -312,7 +312,7 @@
             <span class="nw-cell nw-main">
               <span class="nw-title">{c.title}</span>
               <span class="nw-sub">
-                <span class="nw-loc">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</span>
+                <span class="nw-loc">{[c.city, c.country].filter(Boolean).join(", ") || "-"}</span>
                 {#if realmTag(c.realm_id)}
                   <span class="nw-realm">{realmTag(c.realm_id)}</span>
                 {/if}
@@ -362,7 +362,7 @@
                 <VerdictBadge score={c.seller_verdict} size={16} />
                 <span class="nw-v" style="color:{verdictColor(c.seller_verdict)}">V{c.seller_verdict}</span>
               {:else}
-                <span class="nw-age">—</span>
+                <span class="nw-age">-</span>
               {/if}
             </span>
           </button>
@@ -385,7 +385,7 @@
   <div class="bz-grid three bz-mt">
     <div class="nw-law"><b>SEALED MANIFEST</b><p>The listing you engage against is hash-sealed. If the seller edits it later, the version you saw is provable.</p></div>
     <div class="nw-law"><b>MASKED SELLERS</b><p>Verdict score and sealed history are public; identity is not. Trust the ledger, not the stranger.</p></div>
-    <div class="nw-law"><b>ONE ROOM PER LISTING</b><p>Opening a deal reserves the listing — no bidding wars inside the notary, first come first served.</p></div>
+    <div class="nw-law"><b>ONE ROOM PER LISTING</b><p>Opening a deal reserves the listing - no bidding wars inside the notary, first come first served.</p></div>
   
   <DelegationBundle />
 </div>
@@ -538,7 +538,7 @@
   .nw-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
   .nw-law p { margin: 0; }
 
-  /* skeleton quotes — blank ruled lines, shimmer preserved */
+  /* skeleton quotes - blank ruled lines, shimmer preserved */
   .nw-skel {
     display: grid;
     grid-template-columns: 150px 1fr 150px 130px 100px;

@@ -1,11 +1,11 @@
 // ═════════════════════════════════════════════════════════════════════
-// Codex Reference — the component encyclopedia · Phase 11
+// Codex Reference - the component encyclopedia · Phase 11
 // ─────────────────────────────────────────────────────────────────────
 // Every panel on every module page, documented in four parts:
-//   what — what the panel is
-//   see  — what the visuals and animations mean
-//   act  — what you can do with it
-//   src  — provenance: the endpoint it calls, or SIM
+//   what - what the panel is
+//   see  - what the visuals and animations mean
+//   act  - what you can do with it
+//   src  - provenance: the endpoint it calls, or SIM
 //
 // Panel numbers mirror the numbered sections inside the modules
 // themselves (01 · RISK ROUTE MAP …), so this file and the UI can
@@ -22,7 +22,7 @@ export interface PanelRef {
 }
 
 export interface ModuleRef {
-  id: string; // "oracle" — used in #/codex?m=oracle
+  id: string; // "oracle" - used in #/codex?m=oracle
   glyph: string;
   name: string;
   route: string;
@@ -37,13 +37,13 @@ export const REFERENCE: ModuleRef[] = [
     name: "ORACLE",
     route: "/oracle",
     thesis:
-      "The risk classification engine. Every payload is classified into a risk tier, routed inside a zero-egress sandbox, and scored for belief quality — confidence, entropy, divergence, drift. T3 SOVEREIGN data never leaves silicon.",
+      "The risk classification engine. Every payload is classified into a risk tier, routed inside a zero-egress sandbox, and scored for belief quality - confidence, entropy, divergence, drift. T3 SOVEREIGN data never leaves silicon.",
     panels: [
       {
         num: "01",
         title: "RISK ROUTE MAP",
         what: "The classification pipeline every payload travels, from ingress to a tier-sealed output.",
-        see: "An IN node fans out to four tier boxes (T0 green → T3 scarlet) and converges on OUT. Two packet dots ride the curves endlessly — that is payload flow, not decoration. The tier you select lights its path and opens the detail strip below (description, egress policy, zero-cloud status).",
+        see: "An IN node fans out to four tier boxes (T0 green → T3 scarlet) and converges on OUT. Two packet dots ride the curves endlessly - that is payload flow, not decoration. The tier you select lights its path and opens the detail strip below (description, egress policy, zero-cloud status).",
         act: "Click any tier box: or Tab to it and press Enter: to inspect that tier's policy.",
         src: "POST /v1/oracle/route · header chip reads LIVE when /v1/oracle/risk-tiers answers, SIM when the gateway is offline",
       },
@@ -59,7 +59,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "03",
         title: "ROUTE SIMULATOR",
         what: "A dry-run: push any payload through every routing stage without executing anything.",
-        see: "Each stage lands as a numbered hop with its own risk bar — green at 35 or below, amber to 70, scarlet above. While the gateway thinks, a ROUTING… chip runs in the header. The final hop is the sealed, ML-DSA-signed output.",
+        see: "Each stage lands as a numbered hop with its own risk bar - green at 35 or below, amber to 70, scarlet above. While the gateway thinks, a ROUTING… chip runs in the header. The final hop is the sealed, ML-DSA-signed output.",
         act: "Edit the payload text, press SIMULATE ROUTE, then read the hops top to bottom.",
         src: "POST /v1/oracle/simulate-route",
       },
@@ -91,7 +91,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "07",
         title: "MIRROR HONESTY",
         what: "The Oracle auditing itself: a self-evaluation of consistency, calibration, and unresolved contradictions.",
-        see: "The big honesty index is green above 90%, amber below. Three bars break it down; the contradictions count is the one to watch — every contradiction is auto-flagged to the Red Team.",
+        see: "The big honesty index is green above 90%, amber below. Three bars break it down; the contradictions count is the one to watch - every contradiction is auto-flagged to the Red Team.",
         act: "Read-only self-report.",
         src: "LIVE / SIM chip",
       },
@@ -107,7 +107,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "09 · 11",
         title: "KNOWLEDGE GRAPH · SUBGRAPH EXPLORER",
         what: "The concept circuit board: HARMOS knowledge rendered as chips on a PCB, relations as traces.",
-        see: "Concepts are chips with pins; relations are right-angle traces with a via dot at every elbow. The amber dashed trace is the live shortest path, and a current pulse rides it. Settlement is the hub chip — larger, carrying its PageRank (pr 0.94) underneath.",
+        see: "Concepts are chips with pins; relations are right-angle traces with a via dot at every elbow. The amber dashed trace is the live shortest path, and a current pulse rides it. Settlement is the hub chip - larger, carrying its PageRank (pr 0.94) underneath.",
         act: "Click any chip to set point A, then a second chip for B: the shortest circuit between them recomputes and lights up instantly.",
         src: "GET /v1/oracle/kg/node",
       },
@@ -187,7 +187,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "23",
         title: "TOPOLOGY",
         what: "The Oracle's service bus: every subsystem on one spine, with real latencies.",
-        see: "A green dashed spine (the api bus) carries a riding pulse. Each service taps off the spine into its own chip with the latency printed inside; any tap slower than 7ms turns amber and its pulse slows — a struggling service is visible from across the room.",
+        see: "A green dashed spine (the api bus) carries a riding pulse. Each service taps off the spine into its own chip with the latency printed inside; any tap slower than 7ms turns amber and its pulse slows - a struggling service is visible from across the room.",
         act: "Read-only.",
         src: "LIVE / SIM chip",
       },
@@ -215,19 +215,19 @@ export const REFERENCE: ModuleRef[] = [
     name: "COCKPIT",
     route: "/cockpit",
     thesis:
-      "Mission control. The whole deck on one screen: the sovereign chamber at center, defense stack on the left rail, protocol stack on the right, and a layer of HUD instruments floating above. Entries here are in on-screen reading order — the Cockpit is a composition of components, not numbered panels.",
+      "Mission control. The whole deck on one screen: the sovereign chamber at center, defense stack on the left rail, protocol stack on the right, and a layer of HUD instruments floating above. Entries here are in on-screen reading order - the Cockpit is a composition of components, not numbered panels.",
     panels: [
       {
         num: "01",
         title: "TOP BAR & COMMAND PALETTE",
         what: "The persistent chrome: module menu, live/mock posture, and the ⌘K command palette.",
-        see: "The top bar never leaves. Press Ctrl K and the palette drops over everything — type to filter every page, module, action and receipt; the input is focused before your fingers arrive.",
+        see: "The top bar never leaves. Press Ctrl K and the palette drops over everything - type to filter every page, module, action and receipt; the input is focused before your fingers arrive.",
         act: "Ctrl K opens the palette from anywhere; ↑ ↓ walk results, Enter executes, ESC dismisses.",
         src: "Local UI: the palette itself fetches nothing until you search receipts",
       },
       {
         num: "02",
-        title: "MODULE RAILS — DEFENSE & PROTOCOL STACKS",
+        title: "MODULE RAILS - DEFENSE & PROTOCOL STACKS",
         what: "The two side rails: defense-stack modules on the left, protocol-stack modules on the right: every instrument as a live panel.",
         see: "Each panel carries its module glyph, name and a status summary; below the rails sit rail telemetry and a live verdict feed (left) and the economy flow (right).",
         act: "Click any module panel to fly to that module. Number keys 1–0 jump to modules directly.",
@@ -253,7 +253,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "05",
         title: "DECK WIDGETS & ACTIVE OPERATIONS",
         what: "Floating HUD instruments: deck-wide stats, and the list of operations currently in flight.",
-        see: "Widgets stack on the desktop viewport; operations show what's executing right now, empty when the deck is idle — an honest absence.",
+        see: "Widgets stack on the desktop viewport; operations show what's executing right now, empty when the deck is idle - an honest absence.",
         act: "Read-only; widgets collapse away on small screens.",
         src: "Live feed · SIM fallback",
       },
@@ -347,13 +347,13 @@ export const REFERENCE: ModuleRef[] = [
     name: "STUDIO",
     route: "/studio",
     thesis:
-      "The agent forge. Browse registered agents, create one with a name and a purpose, watch the blueprint arm itself as you type, then EXECUTE — firing a real conclave deliberation that returns a real sealed verdict. Entries follow on-screen reading order.",
+      "The agent forge. Browse registered agents, create one with a name and a purpose, watch the blueprint arm itself as you type, then EXECUTE - firing a real conclave deliberation that returns a real sealed verdict. Entries follow on-screen reading order.",
     panels: [
       {
         num: "01",
         title: "REGISTERED AGENTS",
         what: "Every agent registered on the deck: cards with name, purpose, model, tier.",
-        see: "Cards list with tier badges; selecting one loads its details. Empty means none registered yet — an honest absence, not an error.",
+        see: "Cards list with tier badges; selecting one loads its details. Empty means none registered yet - an honest absence, not an error.",
         act: "Click an agent card to inspect it.",
         src: "GET /v1/studio/agents",
       },
@@ -377,7 +377,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "04",
         title: "DEPLOY CHECKLIST",
         what: "The pre-flight list: name registered, purpose bound, tier route assigned.",
-        see: "Items check off as the form satisfies them; an unchecked item blocks nothing silently — it tells you what's missing.",
+        see: "Items check off as the form satisfies them; an unchecked item blocks nothing silently - it tells you what's missing.",
         act: "Read-only; complete the form to green the list.",
         src: "Derived locally from the form",
       },
@@ -428,7 +428,7 @@ export const REFERENCE: ModuleRef[] = [
         title: "RECEIPT DETAIL",
         what: "The full anatomy of one receipt: id, verdict, Arbiter confidence, timestamp, ML-DSA-87 attestation.",
         see: "The detail card opens beside the ledger; the PROVE INCLUSION button is the core promise made verifiable.",
-        act: "Press PROVE INCLUSION — the gateway walks the Merkle path leaf → root and answers valid or not. Emerald ✓ means anchored; scarlet ✕ means tampered or never existed.",
+        act: "Press PROVE INCLUSION - the gateway walks the Merkle path leaf → root and answers valid or not. Emerald ✓ means anchored; scarlet ✕ means tampered or never existed.",
         src: "POST /v1/chronicle/inclusion-proof · export via /v1/conclave/receipts/:id/export",
       },
       {
@@ -455,13 +455,13 @@ export const REFERENCE: ModuleRef[] = [
     name: "SYNOD",
     route: "/synod",
     thesis:
-      "The governance review. Three agents: Harmos, Noorix, Aegis: rule by 2-of-3 quorum over the consequential. Every deliberation seals with ML-DSA-87 and anchors to the Chronicle receipt ledger.",
+      "The governance review. Three agents: Harmos, Veritas, Aegis: rule by 2-of-3 quorum over the consequential. Every deliberation seals with ML-DSA-87 and anchors to the Chronicle receipt ledger.",
     panels: [
       {
         num: "01",
         title: "CONSENSUS MATRIX",
-        what: "Harmos, Noorix, and Aegis positions on the live question, side by side.",
-        see: "Cells breathe gently (cell-breathe) while deliberation is open; when a sovereign commits, its cell settles. The matrix is the quorum made visible — watch two of three align.",
+        what: "Harmos, Veritas, and Aegis positions on the live question, side by side.",
+        see: "Cells breathe gently (cell-breathe) while deliberation is open; when a sovereign commits, its cell settles. The matrix is the quorum made visible - watch two of three align.",
         act: "Read-only during deliberation.",
         src: "Live deliberation feed · SIM when offline",
       },
@@ -500,7 +500,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "10",
         title: "AGENT PROFILES",
-        what: "Harmos, Noorix, and Aegis: their roles, weights, and dispositions.",
+        what: "Harmos, Veritas, and Aegis: their roles, weights, and dispositions.",
         see: "Profile cards per agent; the voting weight on each card is what the Arbiter's math uses.",
         act: "Read-only.",
         src: "Live · SIM",
@@ -589,7 +589,7 @@ export const REFERENCE: ModuleRef[] = [
       },
       {
         num: "05 – 11",
-        title: "CHANNELS — OPEN · TRANSFER · CLOSE · DISPUTE · HTLC",
+        title: "CHANNELS - OPEN · TRANSFER · CLOSE · DISPUTE · HTLC",
         what: "Off-chain payment channels between agents, including hash-time-locked transfers.",
         see: "The channel list shows balances per side; HTLC entries carry their hashlock state. Opening a channel animates into the list; a disputed channel colors amber.",
         act: "Open a channel, transfer inside it, close it, or raise a dispute that escalates toward VERDICT.",
@@ -597,9 +597,9 @@ export const REFERENCE: ModuleRef[] = [
       },
       {
         num: "12 – 16",
-        title: "EXCHANGE — ORDERBOOK · DEPTH · SUBMIT · CANCEL · TRADES",
+        title: "EXCHANGE - ORDERBOOK · DEPTH · SUBMIT · CANCEL · TRADES",
         what: "The resource exchange: agents buying and selling compute, storage, bandwidth.",
-        see: "The orderbook lists bids and asks; the depth chart draws the walls; the trades tape prints executions as they happen (the tape keyframe — it never lies about being quiet).",
+        see: "The orderbook lists bids and asks; the depth chart draws the walls; the trades tape prints executions as they happen (the tape keyframe - it never lies about being quiet).",
         act: "Submit an order, cancel your own, watch the tape.",
         src: "Exchange routes under the module strip · LIVE/SIM",
       },
@@ -621,7 +621,7 @@ export const REFERENCE: ModuleRef[] = [
       },
       {
         num: "18 · 19 · 20",
-        title: "SLA — NEGOTIATE · BREACH · LIST",
+        title: "SLA - NEGOTIATE · BREACH · LIST",
         what: "Service-level contracts between agents, notarized by the Synod.",
         see: "The SLA list shows active terms; a breach entry is scarlet and carries its evidence reference.",
         act: "Negotiate terms, list contracts, file a breach.",
@@ -647,7 +647,7 @@ export const REFERENCE: ModuleRef[] = [
     panels: [
       {
         num: "01",
-        title: "ORDER FLOW — LIVE BOOK",
+        title: "ORDER FLOW - LIVE BOOK",
         what: "The market's heartbeat: orders streaming as they're placed.",
         see: "New orders slide in from the left (ag-in-l), state changes from the right (ag-in-r); a quiet book is a quiet market, shown honestly.",
         act: "Watch the flow; click through to any order.",
@@ -695,7 +695,7 @@ export const REFERENCE: ModuleRef[] = [
       },
       {
         num: "07",
-        title: "RATE — BUYER/SELLER FEEDBACK",
+        title: "RATE - BUYER/SELLER FEEDBACK",
         what: "Post-settlement ratings, both directions.",
         see: "Rating form per completed order; responses from the rated party appear beneath.",
         act: "Rate a completed order; respond to a rating you received.",
@@ -737,9 +737,9 @@ export const REFERENCE: ModuleRef[] = [
     panels: [
       {
         num: "01",
-        title: "THE VAULT — FIVE TUMBLERS",
+        title: "THE VAULT - FIVE TUMBLERS",
         what: "The vault metaphor made literal: five tumblers, each a custody safeguard that must seat before value moves.",
-        see: "Locked tumblers glow seated (vd-seal pulse on lock-in); the header counts them — 5/5 locked means the vault is fully armed.",
+        see: "Locked tumblers glow seated (vd-seal pulse on lock-in); the header counts them - 5/5 locked means the vault is fully armed.",
         act: "Read-only state display; the tumblers reflect real custody conditions.",
         src: "Derived from custody state · live custody mode",
       },
@@ -779,7 +779,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "06",
         title: "APPEND-ONLY LEDGER",
         what: "Every credit and debit, in order, across the ledger history.",
-        see: "Ledger rows append; nothing edits in place — that's the point.",
+        see: "Ledger rows append; nothing edits in place - that's the point.",
         act: "Read and export.",
         src: "GET /ledger/export",
       },
@@ -815,11 +815,11 @@ export const REFERENCE: ModuleRef[] = [
     name: "SENTINEL",
     route: "/sentinel",
     thesis:
-      "The watcher that never sleeps. Circuit breakers on every subsystem, the dead man's switch with a trustee escalation chain, quarantine, anomaly heatmap, watchdogs and the slashing court — the escalation ladder from first blip to full lockdown in one console.",
+      "The watcher that never sleeps. Circuit breakers on every subsystem, the dead man's switch with a trustee escalation chain, quarantine, anomaly heatmap, watchdogs and the slashing court - the escalation ladder from first blip to full lockdown in one console.",
     panels: [
       {
         num: "01",
-        title: "COMMAND BAR — I'M ALIVE · ARM SWITCH · FIRE DRILL · ACK",
+        title: "COMMAND BAR - I'M ALIVE · ARM SWITCH · FIRE DRILL · ACK",
         what: "The four verbs of the immune system, always at the top.",
         see: "✓ I'M ALIVE resets the dead man's timer; ⚠ ARM SWITCH arms the escalation chain; ⚡ FIRE DRILL runs the whole ladder as a drill; ✓ ACK ANOMALY acknowledges a matrix cell.",
         act: "Press them: the drill is safe by design, the switch requires arming first.",
@@ -885,7 +885,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "09",
         title: "IMMUNE METRIC & ESCALATION LADDER",
         what: "The single health number, and the ladder from blip to lockdown.",
-        see: "The ladder lists the rungs — detect, isolate, quarantine, lockdown — with the current rung lit; drill runs walk it visibly.",
+        see: "The ladder lists the rungs - detect, isolate, quarantine, lockdown - with the current rung lit; drill runs walk it visibly.",
         act: "FIRE DRILL walks the ladder without touching production.",
         src: "Live · SIM",
       },
@@ -905,14 +905,14 @@ export const REFERENCE: ModuleRef[] = [
     name: "CITADEL",
     route: "/citadel",
     thesis:
-      "The quantum-safe software key vault. ML-DSA-87 signatures, ML-KEM encapsulation, policy-sealed data, and NIST-audited entropy (hardware-backed custody and PUF binding IN BUILD) — every secret with a lifetime, every key with an expiry.",
+      "The quantum-safe software key vault. ML-DSA-87 signatures, ML-KEM encapsulation, policy-sealed data, and NIST-audited entropy (hardware-backed custody and PUF binding IN BUILD) - every secret with a lifetime, every key with an expiry.",
     panels: [
       { num: "01 · 02", title: "ATTESTATION QUOTE · VERIFY", what: "Proof the enclave is genuine: a signed quote of the measured state, then verification of it.", see: "The quote renders with its claims; verify answers valid or invalid.", act: "Request a quote, then verify it.", src: "GET /v1/citadel/attestation · POST /v1/citadel/attestation/verify" },
       { num: "03 · 04 · 05", title: "PCR REGISTERS · DETAIL · EVENT LOG", what: "The 24 Platform Configuration Registers: the measured DNA of the machine.", see: "A grid of register slots; click one for its detail; the event log shows every extend.", act: "Click a slot to inspect it.", src: "GET /v1/citadel/pcr-registers · /pcr/{index} · /pcr/events" },
       { num: "06 · 07 · 08", title: "REPLAY VERIFY · EXTEND · RESET", what: "PCR operations: replay the event log to prove a register's value, extend a register with new data, reset what resettable.", see: "Replay walks the log and answers match or not; extend appends; reset is restricted to resettable registers.", act: "Replay-verify a register; extend with test data; reset where allowed.", src: "POST /v1/citadel/pcr/replay-verify · /extend-pcr · /reset-pcr" },
       { num: "09", title: "ROTATE KEYS", what: "Key rotation with the old→new transition recorded and the revocation stamped.", see: "The rotation log shows the transition, not just the result.", act: "Rotate; the old key's revocation is stamped visibly.", src: "POST /v1/citadel/rotate-keys" },
       { num: "10 · 11", title: "POST-QUANTUM SIGN · VERIFY", what: "ML-DSA-87 signatures, round trip: sign a message, verify a signature.", see: "Sign produces the signature bundle; verify answers with the key id checked.", act: "Sign any text; verify any bundle.", src: "POST /v1/citadel/sign · /verify" },
-      { num: "12 · 13", title: "KEM ENCAPSULATE · DECAPSULATE", what: "ML-KEM-1024 key establishment: derive a shared secret without ever sending it.", see: "Encapsulate yields ciphertext + shared secret; decapsulate recovers the secret from the ciphertext — the two sides match or something is wrong.", act: "Run both halves and watch them agree.", src: "POST /v1/citadel/kem/encapsulate · /decapsulate" },
+      { num: "12 · 13", title: "KEM ENCAPSULATE · DECAPSULATE", what: "ML-KEM-1024 key establishment: derive a shared secret without ever sending it.", see: "Encapsulate yields ciphertext + shared secret; decapsulate recovers the secret from the ciphertext - the two sides match or something is wrong.", act: "Run both halves and watch them agree.", src: "POST /v1/citadel/kem/encapsulate · /decapsulate" },
       { num: "14 · 15 · 16", title: "SEAL · UNSEAL · VALIDATE SEAL", what: "Policy-bound encryption: data sealed to a machine state can only open in that state.", see: "Seal binds data to hardware state; unseal fails if the machine has changed.", act: "Seal a payload, unseal it, validate a seal.", src: "POST /v1/citadel/seal · /unseal · /seal/validate" },
       { num: "17", title: "SEALED POLICIES", what: "The policies seals are bound to, listed.", see: "Policy rows with their bound state.", act: "Read-only.", src: "Live · SIM" },
       { num: "18 · 19", title: "PUF CHALLENGE · VERIFY", what: "Physically Unclonable Function identity: silicon answering a challenge only this chip can answer.", see: "A challenge issues; verify runs the fuzzy decode and answers with the confidence the silicon gave.", act: "Issue a challenge, verify the response.", src: "GET /v1/citadel/puf/challenge · POST /v1/citadel/puf/verify" },
@@ -981,12 +981,12 @@ export const REFERENCE: ModuleRef[] = [
       { num: "03", title: "CERTIFICATE REVOCATION LIST", what: "The CRL: revoked certificates, published.", see: "Revoked serials list; checking against the CRL is part of every verify.", act: "Read-only.", src: "GET /v1/stamp/crl" },
       { num: "04", title: "KEY CEREMONY · KEY CUSTODY (IN BUILD)", what: "The root key's life: ceremonies and planned hardware-backed custody shares (IN BUILD; software keys today).", see: "Ceremony history with node state; custody nodes blink (s-hsm-blink) as they heartbeat.", act: "Read-only.", src: "Live · SIM" },
       { num: "05", title: "ALGORITHM DISTRIBUTION", what: "Which PQ algorithms the issued certificates actually use.", see: "Distribution across ML-DSA / SPHINCS+ and friends.", act: "Read-only.", src: "Derived from the registry" },
-      { num: "06", title: "SOVEREIGN CA — SELF-SIGNED ROOT", what: "The trust anchor: a self-signed root, its fingerprint and policy, ceremonies on record.", see: "ROOT FP is the fingerprint to compare out-of-band; POLICY states what the CA will and won't sign.", act: "Read-only.", src: "Live · SIM" },
+      { num: "06", title: "SOVEREIGN CA - SELF-SIGNED ROOT", what: "The trust anchor: a self-signed root, its fingerprint and policy, ceremonies on record.", see: "ROOT FP is the fingerprint to compare out-of-band; POLICY states what the CA will and won't sign.", act: "Read-only.", src: "Live · SIM" },
       { num: "07", title: "NOTARIZE DOCUMENT", what: "Anchor a document's hash into the Merkle tree: proof it existed, unchanged, at this time.", see: "Submit a hash; it queues for the next anchor block.", act: "Notarize a document hash.", src: "POST /v1/stamp/notarize" },
-      { num: "08", title: "LOCAL HASH TOOL", what: "Hash a document locally: deterministic, offline, nothing uploaded.", see: "The tool hashes in your browser; only the hash ever leaves for notarization.", act: "Drop in content, get the hash.", src: "Local — zero network" },
+      { num: "08", title: "LOCAL HASH TOOL", what: "Hash a document locally: deterministic, offline, nothing uploaded.", see: "The tool hashes in your browser; only the hash ever leaves for notarization.", act: "Drop in content, get the hash.", src: "Local - zero network" },
       { num: "09", title: "ANCHOR TREE · INCLUSION PROOF", what: "The Merkle tree of notarized hashes, and the proof that yours is in it.", see: "The tree view (s-chain) shows anchors; an inclusion proof walks leaf to root.", act: "Verify a hash against the tree.", src: "POST /v1/stamp/verify" },
       { num: "10", title: "TIMESTAMP AUTHORITY", what: "TSA timestamps: a trusted time seal on any hash.", see: "STAMP NOW issues a timestamp token.", act: "Timestamp a hash.", src: "POST /v1/stamp/timestamp" },
-      { num: "11", title: "ROOT KEY ROTATION", what: "Rotating the trust anchor — the heaviest operation the CA has, with ceremony records.", see: "LAST CEREMONY and NEXT DUE keep the rotation schedule honest.", act: "Rotate when due.", src: "Live · SIM" },
+      { num: "11", title: "ROOT KEY ROTATION", what: "Rotating the trust anchor - the heaviest operation the CA has, with ceremony records.", see: "LAST CEREMONY and NEXT DUE keep the rotation schedule honest.", act: "Rotate when due.", src: "Live · SIM" },
       { num: "12", title: "EXPIRY WATCH · ANCHOR BLOCKS · VERIFY HISTORY · AUDIT JOURNAL", what: "The housekeeping four: certificates nearest expiry first, the anchor block chain, every verification ever run, and the audit journal.", see: "Anchor blocks chain with their tips; the journal appends only.", act: "Read-only.", src: "Live · SIM" },
     ],
   },
@@ -998,13 +998,13 @@ export const REFERENCE: ModuleRef[] = [
     thesis:
       "The orchestration layer. Coordinated AI agents across regions: task scheduling, canary rollouts, autoscaling, circuit breakers and an ops journal, all from one console.",
     panels: [
-      { num: "01", title: "HEADLINE STATS — AGENTS ONLINE · TASKS · LOAD · WORK", what: "The four numbers that summarize the fleet, plus block height, peers and TPS in the header.", see: "Stats update with the live feed; the header strip carries BLOCK / PEERS / TPS.", act: "Read-only.", src: "GET /v1/fleet/agents · live head stats" },
+      { num: "01", title: "HEADLINE STATS - AGENTS ONLINE · TASKS · LOAD · WORK", what: "The four numbers that summarize the fleet, plus block height, peers and TPS in the header.", see: "Stats update with the live feed; the header strip carries BLOCK / PEERS / TPS.", act: "Read-only.", src: "GET /v1/fleet/agents · live head stats" },
       { num: "02", title: "FLEET MAP", what: "The twelve agents across six regions, mapped.", see: "The map (f-map-svg) plots agents by region; a pulse (f-pulse) marks live activity; unhealthy agents color.", act: "Click an agent to focus it.", src: "GET /v1/fleet/agents" },
       { num: "03", title: "TASK SCHEDULER", what: "Work into the fleet: submit tasks with priority.", see: "The queue lists scheduled work by priority.", act: "Submit a task.", src: "POST /v1/fleet/tasks" },
       { num: "04", title: "AUTOSCALER", what: "The fleet breathing: scale targets that follow load.", see: "Current policy and recent scale decisions.", act: "Adjust the autoscaler policy.", src: "PATCH /v1/fleet/autoscaler" },
       { num: "05", title: "TASK THROUGHPUT & REGION DISTRIBUTION", what: "How much work flows, and where it flows.", see: "Throughput over time; average load per region bars.", act: "Read-only.", src: "Derived from fleet stats · LIVE/SIM" },
       { num: "06", title: "AGENT ROSTER", what: "Every agent: version, attestation, tasks done, error rate, breaker state.", see: "Roster rows filter by region and status; each agent's sparkline (f-agent-spark) shows recent health; the breaker ring (f-cb-ring) shows its breaker state and blinks (f-cb-blink) when tripped.", act: "Restart or drain an agent.", src: "GET /v1/fleet/agents · /agents/{id} · POST /agents/{id}/restart · /drain" },
-      { num: "07", title: "DEPLOY · ROLLOUTS — CANARY · BLUE/GREEN · ROLLING", what: "New versions ship carefully: canary to a few, blue/green swaps, or rolling waves.", see: "Rollout rows with strategy and progress; advance or rollback per rollout.", act: "Start a rollout; advance it; roll it back.", src: "POST /v1/fleet/rollouts · /rollouts/{id}/advance · /rollback" },
+      { num: "07", title: "DEPLOY · ROLLOUTS - CANARY · BLUE/GREEN · ROLLING", what: "New versions ship carefully: canary to a few, blue/green swaps, or rolling waves.", see: "Rollout rows with strategy and progress; advance or rollback per rollout.", act: "Start a rollout; advance it; roll it back.", src: "POST /v1/fleet/rollouts · /rollouts/{id}/advance · /rollback" },
       { num: "08", title: "HEALTH DONUT", what: "Fleet health as one ring.", see: "The donut (f-health-donut) fills green; degraded segments carve out.", act: "Read-only.", src: "Derived from the roster" },
       { num: "09", title: "OPS JOURNAL", what: "Everything the fleet did, in order.", see: "Journal entries append; deploys, restarts, drains all land here.", act: "Read-only.", src: "Live · SIM" },
     ],

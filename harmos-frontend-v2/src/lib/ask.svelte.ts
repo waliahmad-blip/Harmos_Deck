@@ -1,16 +1,16 @@
 // ═════════════════════════════════════════════════════════════════════
-// ask.svelte.ts — HARMOS ASK · SESSION, STORE + SHARED VOCABULARY
+// ask.svelte.ts - HARMOS ASK · SESSION, STORE + SHARED VOCABULARY
 // ─────────────────────────────────────────────────────────────────────
 // The state half of Lane 2's lib layer. ask.api.ts owns the wire;
 // THIS file owns everything the screens remember between renders:
 // the active card, the query lifecycle, history, watches, the served
-// legend, and the honest-state chips. Built on Svelte 5 runes — the
+// legend, and the honest-state chips. Built on Svelte 5 runes - the
 // same rune discipline as bazar.svelte.ts and the deck stores.
 //
 // LAYERING LAW (same as the deck)
-//   · This file owns NO fetch — every call goes through askApi.
-//   · This file owns NO markup — screens render from the stores.
-//   · This file owns NO secrets — the herald token lives in the
+//   · This file owns NO fetch - every call goes through askApi.
+//   · This file owns NO markup - screens render from the stores.
+//   · This file owns NO secrets - the herald token lives in the
 //     Bazar session (harmos.bazar.session) and is READ, never copied
 //     into a second storage key. The machine key, when set, lives in
 //     memory only and dies with the tab.
@@ -26,7 +26,7 @@
 // HONESTY CONTRACT
 //   No mock layer. A screen either renders live gateway data or the
 //   honest empty/offline state. An expired session is dropped on read
-//   — never silently reused (same rule as the Bazar store).
+//   - never silently reused (same rule as the Bazar store).
 // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 // ═════════════════════════════════════════════════════════════════════
 
@@ -60,7 +60,7 @@ import { api } from "./api";
 
 // ─────────────────────────────────────────────────────────────────────
 // SECTION 1 · SESSION BRIDGE
-// Lane 2 does not mint identity — the Bazar does (WhatsApp OTP, 30-day
+// Lane 2 does not mint identity - the Bazar does (WhatsApp OTP, 30-day
 // bearer). This bridge reads the SAME localStorage record the Bazar
 // store writes, so a user who entered the Bazar is already signed in
 // here, and a user who hasn't can still ask anonymously.
@@ -111,7 +111,7 @@ function readBazarSession(): BridgedSession | null {
   }
 }
 
-/** The reactive identity bridge — `askSession.token` is the herald
+/** The reactive identity bridge - `askSession.token` is the herald
  *  bearer, or null (anonymous door). */
 export const askSession = $state<{
   bridged: BridgedSession | null;
@@ -121,7 +121,7 @@ export const askSession = $state<{
   machineKey: null,
 });
 
-/** Re-read the Bazar record — screens call this on focus so an expiry
+/** Re-read the Bazar record - screens call this on focus so an expiry
  *  or a fresh sign-in in another tab propagates without a reload. */
 export function refreshAskSession(): BridgedSession | null {
   askSession.bridged = readBazarSession();
@@ -129,7 +129,7 @@ export function refreshAskSession(): BridgedSession | null {
   return askSession.bridged;
 }
 
-/** Set (or clear) the machine key — door 2. Memory only. */
+/** Set (or clear) the machine key - door 2. Memory only. */
 export function setMachineKey(key: string | null): void {
   askSession.machineKey = key && key.startsWith("hmk_") ? key : null;
   pushCredentials();
@@ -151,7 +151,7 @@ export function activeDoor(): "machine" | "herald" | "deck" | "anonymous" {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 2 · THE PIPELINE STORE — one active query at a time
+// SECTION 2 · THE PIPELINE STORE - one active query at a time
 // Lane 2's center of gravity. `pipeline.card` is the AskCard the
 // AnswerCard renders; `pipeline.phase` drives the AskHome composer
 // and the VerdictStrip's scan state.
@@ -163,7 +163,7 @@ export type PipelinePhase =
   | "awaiting"     // the gateway is thinking
   | "rendering"    // card arrived, paint cascade running
   | "done"         // card painted, interactive
-  | "dark"         // evidence seam unavailable — honest UNKNOWN card
+  | "dark"         // evidence seam unavailable - honest UNKNOWN card
   | "refused"      // validator / policy refusal
   | "failed";      // transport / gateway fault
 
@@ -172,7 +172,7 @@ export interface PipelineStore {
   phaseReason: string;          // the honest "why" for non-happy phases
   card: AskCard | null;
   error: AskApiError | null;
-  startedAt: number;            // ms — drives the live latency readout
+  startedAt: number;            // ms - drives the live latency readout
   elapsedMs: number;            // ticks while awaiting
   question: string;             // the question as submitted
 }
@@ -212,7 +212,7 @@ function setPhase(phase: PipelinePhase, reason = ""): void {
 }
 
 /** THE ask. Validates, fires, lands the card, records the phase.
- *  Every screen calls this — no screen calls askApi.ask directly. */
+ *  Every screen calls this - no screen calls askApi.ask directly. */
 export async function submitQuestion(question: string, options: {
   privacy?: PrivacyMode;
   level?: VerifyLevel;
@@ -293,7 +293,7 @@ export function markCardRendered(): void {
   }
 }
 
-/** Reset to idle — the composer's clear button. */
+/** Reset to idle - the composer's clear button. */
 export function resetPipeline(): void {
   pipeline.card = null;
   pipeline.error = null;
@@ -328,7 +328,7 @@ export async function loadQuery(queryId: string): Promise<AskCard | null> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 3 · CARD ACTIONS — feedback, appeal, watch, share
+// SECTION 3 · CARD ACTIONS - feedback, appeal, watch, share
 // All operate on the ACTIVE card. Each returns a short human result
 // string for the toast lane; each throws nothing (screens never catch).
 // ─────────────────────────────────────────────────────────────────────
@@ -369,7 +369,7 @@ export async function giveFeedback(kind: AskFeedbackKind,
     track(ASK_EVENTS.FEEDBACK_GIVEN, { query_id: card.query_id, kind });
     if (kind === "repair_accepted") track(ASK_EVENTS.REPAIR_ACCEPTED,
       { query_id: card.query_id });
-    return say("Noted — thank you.");
+    return say("Noted - thank you.");
   } catch (err) {
     return say(err instanceof AskApiError ? err.detail : "Not recorded.",
       "err");
@@ -453,7 +453,7 @@ export async function publishReceipt(isPublic: boolean,
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 4 · HISTORY STORE — the herald's own ledger
+// SECTION 4 · HISTORY STORE - the herald's own ledger
 // Loaded lazily (the history rail opens → loadHistory runs). Anonymous
 // users get the honest "sign in to keep a ledger" state, not a 401
 // storm.
@@ -478,7 +478,7 @@ export async function loadHistory(limit = 30, offset = 0): Promise<void> {
   if (!askApi.hasCredential()) {
     history.error = "";
     history.rows = [];
-    return;    // the rail renders its sign-in nudge — no 401 storm
+    return;    // the rail renders its sign-in nudge - no 401 storm
   }
   history.loading = true;
   history.error = "";
@@ -506,10 +506,10 @@ export function openHistory(): void {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 5 · LEGEND STORE — served copy, never hardcoded
+// SECTION 5 · LEGEND STORE - served copy, never hardcoded
 // The verdict words are doctrine; the UI serves what the backend
 // serves. Fetched once per session, cached in-module (this is COPY,
-// not a verdict — caching it is honest).
+// not a verdict - caching it is honest).
 // ─────────────────────────────────────────────────────────────────────
 
 export const legend = $state<{
@@ -575,15 +575,15 @@ export const OFFLINE_LEGEND: Record<string, {
 };
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 6 · TRUST STRIP — the public aggregate for the landing rail
+// SECTION 6 · TRUST STRIP - the public aggregate for the landing rail
 // Impersonal numbers, fetched anonymously, cached in-module per
-// session. A dark trust strip shows nothing — never a zero.
+// session. A dark trust strip shows nothing - never a zero.
 // ─────────────────────────────────────────────────────────────────────
 
 export const trustStrip = $state<{
   stats: AskTrustStats | null;
   loading: boolean;
-  failed: boolean;   // gateway unreachable — the honest chip shows
+  failed: boolean;   // gateway unreachable - the honest chip shows
 }>({
   stats: null,
   loading: false,
@@ -602,7 +602,7 @@ export async function loadTrustStats(): Promise<void> {
   } catch {
     trustStrip.stats = null;
     trustStrip.failed = true;
-    // the honest chip paints from this flag — its showing is signal too
+    // the honest chip paints from this flag - its showing is signal too
     track(ASK_EVENTS.OFFLINE_CHIP_SEEN);
   } finally {
     trustStrip.loading = false;
@@ -610,7 +610,7 @@ export async function loadTrustStats(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 7 · WATCHES + APPEALS STORES — the herald's standing orders
+// SECTION 7 · WATCHES + APPEALS STORES - the herald's standing orders
 // ─────────────────────────────────────────────────────────────────────
 
 export const watches = $state<{
@@ -669,7 +669,7 @@ export async function loadAppeals(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 8 · VERIFY STORE — the public receipt page's state
+// SECTION 8 · VERIFY STORE - the public receipt page's state
 // Anonymous by design; the verify page works for anyone with the link.
 // ─────────────────────────────────────────────────────────────────────
 
@@ -706,7 +706,7 @@ export async function loadReceipt(receiptId: string): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 9 · SHARED VOCABULARY — the maps the screens render from
+// SECTION 9 · SHARED VOCABULARY - the maps the screens render from
 // Colors are referenced by TOKEN NAME, never by hex: the screens bind
 // these to var(--intel) etc. so the deck's theme remains the single
 // source of truth.
@@ -743,7 +743,7 @@ export const TIER_FACES: Record<string, { label: string; hint: string }> = {
   t2: { label: "T2", hint: "Wire service or broadsheet" },
   t3: { label: "T3", hint: "Industry or specialist source" },
   t4: { label: "T4", hint: "Community or forum source" },
-  t5: { label: "T5", hint: "Excluded — unreliable shape" },
+  t5: { label: "T5", hint: "Excluded - unreliable shape" },
 };
 
 export const STANCE_FACES: Record<string, {
@@ -802,10 +802,10 @@ export const APPEAL_STATUS_FACES: Record<string, {
 };
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 10 · SMALL HONEST HELPERS — formatting the screens all need
+// SECTION 10 · SMALL HONEST HELPERS - formatting the screens all need
 // ─────────────────────────────────────────────────────────────────────
 
-/** "3 hours ago" — the age line for cache badges and history rows. */
+/** "3 hours ago" - the age line for cache badges and history rows. */
 export function humanAge(epochSeconds: number): string {
   const delta = Date.now() / 1000 - epochSeconds;
   if (delta < 90) return "just now";
@@ -825,18 +825,18 @@ export function stampUtc(epochSeconds: number): string {
     return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-` +
       `${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
   } catch {
-    return "—";
+    return "-";
   }
 }
 
 /** Truncate a hash for display: 8f2ac1…9d04. Full value on title. */
 export function shortHash(hash: string, head = 8, tail = 4): string {
-  if (!hash) return "—";
+  if (!hash) return "-";
   if (hash.length <= head + tail + 1) return hash;
   return `${hash.slice(0, head)}…${hash.slice(-tail)}`;
 }
 
-/** Milliseconds → "1.4s" — the latency chip. */
+/** Milliseconds → "1.4s" - the latency chip. */
 export function msLabel(ms: number): string {
   if (ms < 1000) return `${Math.max(0, Math.round(ms))}ms`;
   return `${(ms / 1000).toFixed(1)}s`;
@@ -844,20 +844,20 @@ export function msLabel(ms: number): string {
 
 /** Rate → "12%" for the trust strip. Rounded, labeled, honest. */
 export function rateLabel(rate: number): string {
-  if (!Number.isFinite(rate)) return "—";
+  if (!Number.isFinite(rate)) return "-";
   return `${Math.round(rate * 100)}%`;
 }
 
-/** The appeal status normalizer — backend serves AppealStatus values. */
+/** The appeal status normalizer - backend serves AppealStatus values. */
 export function appealStatusFace(status: AppealStatus) {
   return APPEAL_STATUS_FACES[status] ?? APPEAL_STATUS_FACES.open;
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 11 · COMPOSER STATE — the AskHome input's draft + privacy
+// SECTION 11 · COMPOSER STATE - the AskHome input's draft + privacy
 // The composer is a screen, but its draft lives here so navigating to
 // history and back never loses a half-written question. The privacy
-// toggle persists — a zero-retention user stays zero-retention.
+// toggle persists - a zero-retention user stays zero-retention.
 // ─────────────────────────────────────────────────────────────────────
 
 const PRIVACY_KEY = "harmos.ask.privacy";
@@ -904,7 +904,7 @@ export async function submitDraft(): Promise<AskCard | null> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 12 · UI PRIMITIVES STATE — drawer, toast lane, legend overlay
+// SECTION 12 · UI PRIMITIVES STATE - drawer, toast lane, legend overlay
 // The EvidenceDrawer and the legend are app-level overlays: one store
 // key each, toggled by the card's action rail, rendered by AskHome.
 // ─────────────────────────────────────────────────────────────────────
@@ -958,7 +958,7 @@ export function closeShare(): void {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 13 · PHASE FACES — the composer's status line vocabulary
+// SECTION 13 · PHASE FACES - the composer's status line vocabulary
 // One entry per PipelinePhase: the chip text and the token. The
 // composer renders the phase line from this map; the map is the only
 // place phase words live.
@@ -972,12 +972,12 @@ export const PHASE_FACES: Record<PipelinePhase, {
   awaiting: { chip: "VERIFYING", token: "proof" },
   rendering: { chip: "SEALING", token: "proof" },
   done: { chip: "VERIFIED", token: "intel" },
-  dark: { chip: "UNVERIFIED — SEAM DARK", token: "amber" },
+  dark: { chip: "UNVERIFIED - SEAM DARK", token: "amber" },
   refused: { chip: "REFUSED", token: "amber" },
   failed: { chip: "UNREACHABLE", token: "alert" },
 };
 
-/** The await-phase rotating status lines — honest stage names, never
+/** The await-phase rotating status lines - honest stage names, never
  *  fake progress bars. The composer cycles these by elapsed time. */
 export const AWAIT_LINES: ReadonlyArray<{
   afterMs: number; line: string;
@@ -1000,9 +1000,9 @@ export function awaitLine(elapsedMs: number): string {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 14 · BOOT + TEARDOWN — the screens' lifecycle entry
+// SECTION 14 · BOOT + TEARDOWN - the screens' lifecycle entry
 // AskHome calls askBoot() on mount: refresh the session, warm the
-// trust strip, open nothing. PublicReceipt calls nothing — it only
+// trust strip, open nothing. PublicReceipt calls nothing - it only
 // needs loadReceipt(). Kept explicit so each screen's boot is one
 // readable line.
 // ─────────────────────────────────────────────────────────────────────
@@ -1013,7 +1013,7 @@ export function askBoot(): void {
   track(ASK_EVENTS.ASK_VIEW);
 }
 
-/** A fresh question clears the per-card action residue — a new card
+/** A fresh question clears the per-card action residue - a new card
  *  must never inherit the last card's watch or appeal state. */
 export function resetCardActions(): void {
   cardActions.busy = "";
@@ -1030,7 +1030,7 @@ export function resetCardActions(): void {
 // SECTION 15 · MODULE SEAL
 // Everything above is the whole vocabulary of Lane 2's state layer.
 // A screen that needs something not exported here is a screen that
-// should not exist yet — extend the store, never bypass it.
+// should not exist yet - extend the store, never bypass it.
 // ─────────────────────────────────────────────────────────────────────
 
 export const ASK_STORE_VERSION = "ask.svelte.ts@phase24";

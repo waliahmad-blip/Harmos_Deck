@@ -49,7 +49,7 @@ const SAMPLE_AS_OF = "2026-11-15T00:00:00+00:00";
 /**
  * The day tree is a public artifact. Receipt ids are therefore OPT-IN per view:
  * with them, anyone holding the payload can enumerate every receipt in the day.
- * The default call omits them, and the caller must never persist the opt-in —
+ * The default call omits them, and the caller must never persist the opt-in -
  * a deck that always asked for ids would defeat the doctrine it claims to keep.
  */
 export function loadTrees(epochDay?: number, includeReceiptIds = false): Promise<Prov<TreesPayload>> {

@@ -67,7 +67,7 @@
     <span class="pk-mark" aria-hidden="true">⬡</span>
     <div>
       <h3 class="pk-title">PASSKEY</h3>
-      <p class="pk-sub">A device-bound WebAuthn assertion. Classical, not post-quantum — the seal it produces is.</p>
+      <p class="pk-sub">A device-bound WebAuthn assertion. Classical, not post-quantum - the seal it produces is.</p>
     </div>
   </header>
 

@@ -4,18 +4,18 @@
   // ─────────────────────────────────────────────────────────────────────
   // The Synod bench as eight blank theater masks standing on a bench
   // rail. A ballot LANDS = one mask turns toward the light (rotateY,
-  // --silk-2) — the face stays BLANK, because the ballot is blind:
+  // --silk-2) - the face stays BLANK, because the ballot is blind:
   // you see that a ward has spoken, never how. When all eight have
   // turned, the bench speaks the sealed outcome beneath the rail.
   //
-  // No constellation, no stars, no ellipse — the old ward sky is
+  // No constellation, no stars, no ellipse - the old ward sky is
   // retired. Owns its own keyframes; touches nothing global.
   //
   // Props (unchanged):
-  //   votes   — number of ballots landed (0..8)
-  //   quorum  — ballots needed (5 in the pilot)
-  //   sealed  — bench sealed: masks settle into the outcome color
-  //   outcome — "uphold" | "overturn" | null (only meaningful sealed)
+  //   votes   - number of ballots landed (0..8)
+  //   quorum  - ballots needed (5 in the pilot)
+  //   sealed  - bench sealed: masks settle into the outcome color
+  //   outcome - "uphold" | "overturn" | null (only meaningful sealed)
   // ═════════════════════════════════════════════════════════════════════
   let { votes = 0, quorum = 5, sealed = false, outcome = null as string | null }:
     { votes?: number; quorum?: number; sealed?: boolean; outcome?: string | null } = $props();
@@ -37,12 +37,12 @@
     {#each WARDS as w, i (w)}
       <div class="em-seat">
         <!-- the mask turns toward the light when its ballot lands;
-             the face stays blank — the vote is never shown -->
+             the face stays blank - the vote is never shown -->
         <div class="em-mask" class:turned={i < votes}
              style="--mc:{sealed ? outcomeColor : 'var(--harmos)'}"
-             title="{w} — ballot {i < votes ? 'landed' : 'awaited'} (blind)">
+             title="{w} - ballot {i < votes ? 'landed' : 'awaited'} (blind)">
           <svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true">
-            <!-- a blank theater face: smooth brow, closed eyes, sealed mouth —
+            <!-- a blank theater face: smooth brow, closed eyes, sealed mouth -
                  deliberately featureless, because the ballot is blind -->
             <path class="em-face"
                   d="M20 3 C31 3 36 12 36 24 C36 39 29 49 20 49 C11 49 4 39 4 24 C4 12 9 3 20 3 Z"

@@ -5,23 +5,23 @@
   // ─────────────────────────────────────────────────────────────────────
   // Posting a listing as raising a market stall: every form section
   // arrives as a sliding crate, and the side preview ASSEMBLES A STALL
-  // as you complete fields — the canopy when the title lands, the
+  // as you complete fields - the canopy when the title lands, the
   // signboard when the category is chosen, the counter when the price
   // holds. The shutter stays down until the card is valid; publishing
   // rolls the shutter up and the stall opens onto the square.
   //
   // Phase 17 detailing kept in full:
-  //  10. live preview — now the assembling stall, same state
+  //  10. live preview - now the assembling stall, same state
   //  11. character counters on title + description
   //  12. photo content-hash reveal once the Notary Press seals it
   //  13. prefers-reduced-motion honoured on every animation here
-  //  14. POLISH WITH AI — paste raw marketplace text, the local model
+  //  14. POLISH WITH AI - paste raw marketplace text, the local model
   //      drafts, the seller reviews (the honest Groups-API replacement)
-  //  15. FX reference line — static pilot table, labelled REFERENCE
-  //  16. what-seals footer — the manifest contents, spelled out
+  //  15. FX reference line - static pilot table, labelled REFERENCE
+  //  16. what-seals footer - the manifest contents, spelled out
   //  17. mobile sticky mini-preview while the form scrolls
   //
-  // The conic shimmer border is retired (banned motif) — readiness is
+  // The conic shimmer border is retired (banned motif) - readiness is
   // now told by the stall itself: pieces stand or they don't.
   // ═════════════════════════════════════════════════════════════════════
   import { gateway } from "../../lib/api";
@@ -60,7 +60,7 @@
   let busy = $state(false);
   let err = $state("");
 
-  // detail 14 — polish flow state
+  // detail 14 - polish flow state
   let polishRaw = $state("");
   let polishing = $state(false);
   let polishNote = $state("");       // the model's own name, shown honestly
@@ -70,7 +70,7 @@
     title.trim().length >= 4 && Number(price) > 0 && currency.trim().length >= 3);
   const methodList = $derived(Object.keys(methods).filter((m) => methods[m]));
 
-  // THE STALL — which pieces stand, derived from the same state:
+  // THE STALL - which pieces stand, derived from the same state:
   const stall = $derived({
     canopy: title.trim().length >= 4,              // the roof goes up on a real title
     signboard: category !== "other",               // the sign is painted on a chosen aisle
@@ -79,7 +79,7 @@
     stocked: !!photoHash,                          // goods on the counter (photo sealed)
   });
 
-  // detail 15 — REFERENCE-only USD approximation from the static pilot
+  // detail 15 - REFERENCE-only USD approximation from the static pilot
   // table; crypto deliberately has no static rate (a fixed number for a
   // floating token would be a lie), so the line says so instead.
   const fxRef = $derived.by(() => {
@@ -87,7 +87,7 @@
     if (!(p > 0)) return "";
     const rate = FX_REF_USD[currency];
     if (!rate) return "NO STATIC REFERENCE FOR CRYPTO: the deal room agrees the live rate";
-    return `≈ USD ${(p / rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} · REFERENCE — STATIC PILOT RATES`;
+    return `≈ USD ${(p / rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} · REFERENCE - STATIC PILOT RATES`;
   });
 
   async function onPhotoSealed(r: { file: File; sha256: string }): Promise<void> {
@@ -109,7 +109,7 @@
     }
   }
 
-  // detail 14 — the paste flow. The model proposes into the SAME fields the
+  // detail 14 - the paste flow. The model proposes into the SAME fields the
   // seller was already editing; nothing is published by this path, ever.
   async function polish(): Promise<void> {
     const t = bzToken();
@@ -165,7 +165,7 @@
     <h2 class="bz-title">RAISE YOUR STALL <ProvChip source={err ? "mock" : undefined} /></h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Share photos, set a price, and reach buyers in Bazar.</p>
 
-    <p class="bz-sub">Post it and it's live — the pilot has no draft shelf. The
+    <p class="bz-sub">Post it and it's live - the pilot has no draft shelf. The
       manifest seals at publish; every later edit bumps the version and re-seals.</p>
 
     <!-- crate 0 · the polish chute -->
@@ -173,7 +173,7 @@
       <div class="sl-polish">
         <button class="sl-polish-head" data-nav onclick={() => (polishOpen = !polishOpen)}>
           <span>✦ POLISH WITH AI</span>
-          <span class="sl-polish-sub">{polishOpen ? "HIDE" : "PASTE A RAW POST — THE MODEL DRAFTS, YOU REVIEW"}</span>
+          <span class="sl-polish-sub">{polishOpen ? "HIDE" : "PASTE A RAW POST - THE MODEL DRAFTS, YOU REVIEW"}</span>
         </button>
         {#if polishOpen}
           <textarea class="bz-textarea" maxlength="8000" rows="4"
@@ -216,10 +216,10 @@
         <div>
           <label class="bz-label" for="sl-cur">CURRENCY</label>
           <select id="sl-cur" class="bz-select" bind:value={currency}>
-            <optgroup label="FIAT — ISO 4217">
+            <optgroup label="FIAT - ISO 4217">
               {#each FIAT_CURRENCIES as c (c)}<option value={c}>{c}</option>{/each}
             </optgroup>
-            <optgroup label="CRYPTO — TOKENS">
+            <optgroup label="CRYPTO - TOKENS">
               {#each CRYPTO_CURRENCIES as c (c)}<option value={c}>{c}</option>{/each}
             </optgroup>
           </select>
@@ -291,14 +291,14 @@
 
     <!-- crate 6 · the goods -->
     <div class="sl-crate" style="--i:6">
-      <span class="bz-label">PHOTO — CONTENT-HASHED BEFORE IT MOVES</span>
+      <span class="bz-label">PHOTO - CONTENT-HASHED BEFORE IT MOVES</span>
       <DropZone hint="Lay a photo of the goods on the press: the hash seals with the manifest"
                 onsealed={onPhotoSealed} />
       {#if uploading}<p class="bz-dim" style="font-size:11px">UPLOADING THE BYTES…</p>{/if}
       {#if photoKey}
         <div class="bz-ok">PHOTO SEALED TO KEY <span class="bz-hash">{photoKey}</span></div>
         <div class="sl-photohash">File Fingerprint (SHA-512): <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span> <button type="button" class="tr-copy" onclick={() => copy(photoHash)} aria-label="Copy photo hash">{copied === (photoHash) ? "COPIED" : "COPY"}</button>
-          — this exact hash is what the manifest seals</div>
+          - this exact hash is what the manifest seals</div>
       {/if}
     </div>
 
@@ -310,16 +310,16 @@
     </div>
     {#if err}<div class="bz-err">{err}</div>{/if}
 
-    <!-- detail 16 — what the seal actually covers -->
+    <!-- detail 16 - what the seal actually covers -->
     <div class="sl-seals">
-      SEALED AT PUBLISH: TITLE · DESCRIPTION · PRICE · CURRENCY · PHOTO HASHES · VERSION 1 —
+      SEALED AT PUBLISH: TITLE · DESCRIPTION · PRICE · CURRENCY · PHOTO HASHES · VERSION 1 -
       any later edit bumps the version and re-seals; the version a buyer engaged against stays provable.
     </div>
   </section>
 
-  <!-- THE STALL — assembles piece by piece from the same state -->
+  <!-- THE STALL - assembles piece by piece from the same state -->
   <aside class="sl-stallcol">
-    <div class="sl-stall-tag">YOUR STALL — RISES AS YOU COMPLETE</div>
+    <div class="sl-stall-tag">YOUR STALL - RISES AS YOU COMPLETE</div>
     <div class="sl-stall" class:open={busy}>
       <!-- canopy: up when the title holds -->
       <div class="sl-canopy" class:up={stall.canopy} aria-hidden="true">
@@ -328,18 +328,18 @@
       </div>
       <!-- signboard: painted when an aisle is chosen -->
       <div class="sl-signboard" class:up={stall.signboard}>
-        {stall.signboard ? categoryLabel(category) : "— UNPAINTED SIGN —"}
+        {stall.signboard ? categoryLabel(category) : "- UNPAINTED SIGN -"}
       </div>
       <!-- the stall body -->
       <div class="sl-body">
         <div class="sl-pv-title">{title.trim() || "Your title hangs here"}</div>
         <div class="sl-pv-price">
-          {Number(price) > 0 ? fmtMoney(Number(price), currency) : "— price —"}
+          {Number(price) > 0 ? fmtMoney(Number(price), currency) : "- price -"}
         </div>
         <div class="sl-pv-meta">
           <span>{[city.trim(), country.trim()].filter(Boolean).join(", ") || "location"}</span>
           <span>·</span>
-          <span>INSPECTION {inspectionHours || "—"}h</span>
+          <span>INSPECTION {inspectionHours || "-"}h</span>
           {#if shipsWorldwide}<span>·</span><span>SHIPS WORLDWIDE</span>{/if}
         </div>
         {#if methodList.length}
@@ -353,21 +353,21 @@
         {#if stall.stocked}
           <div class="sl-pv-seal" title={photoHash}>GOODS ON THE COUNTER · PHOTO {photoHash.slice(0, 12)}…</div>
         {/if}
-        <!-- the shutter — down until the card is valid; rolls up on publish -->
+        <!-- the shutter - down until the card is valid; rolls up on publish -->
         <div class="sl-shutter" class:up={valid || busy} aria-hidden="true"></div>
       </div>
       <!-- counter: set when the price holds -->
       <div class="sl-counter" class:up={stall.counter} aria-hidden="true"></div>
-      <div class="sl-pv-state">{busy ? "THE SHUTTER RISES — SEALING…" : valid ? "◆ STALL READY — SHUTTER ARMED" : "FILL TITLE + PRICE TO RAISE THE STALL"}</div>
+      <div class="sl-pv-state">{busy ? "THE SHUTTER RISES - SEALING…" : valid ? "◆ STALL READY - SHUTTER ARMED" : "FILL TITLE + PRICE TO RAISE THE STALL"}</div>
     </div>
   </aside>
 </div>
 
-<!-- detail 17 — mobile: the mini bar follows the form -->
+<!-- detail 17 - mobile: the mini bar follows the form -->
 <div class="sl-mini">
   <span class="sl-mini-title">{title.trim() || "NEW LISTING"}</span>
   <span class="sl-mini-price">
-    {Number(price) > 0 ? fmtMoney(Number(price), currency) : "—"}
+    {Number(price) > 0 ? fmtMoney(Number(price), currency) : "-"}
   </span>
 </div>
 
@@ -388,13 +388,13 @@
 
   .sl-count { float: right; letter-spacing: 1px; color: var(--dim); }
 
-  /* ── THE CRATES — form sections slide in on the stagger beat ─────── */
+  /* ── THE CRATES - form sections slide in on the stagger beat ─────── */
   .sl-crate { opacity: 1; transform: translateX(0); 
     
     
   }
 
-  /* detail 14 — polish panel chrome */
+  /* detail 14 - polish panel chrome */
   .sl-polish {
     border: 1px dashed var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); border-radius: 10px;
     padding: 10px 12px; margin-bottom: 6px;
@@ -412,7 +412,7 @@
     border-radius: 4px; padding: 3px 8px; display: inline-block;
   }
 
-  /* detail 15 — reference line */
+  /* detail 15 - reference line */
   .sl-fx {
     margin-top: 6px; font-size: 9px; letter-spacing: 1.4px; color: var(--dim);
   }
@@ -440,7 +440,7 @@
     display: flex; flex-direction: column; gap: 9px;
   }
 
-  /* the canopy — slides down into place from above */
+  /* the canopy - slides down into place from above */
   .sl-canopy {
     margin: 0 -16px;
     transform: translateY(-100%);
@@ -458,7 +458,7 @@
     clip-path: polygon(0 0, 100% 0, 100% 40%, 95.8% 100%, 91.6% 40%, 87.4% 100%, 83.2% 40%, 79% 100%, 74.8% 40%, 70.6% 100%, 66.4% 40%, 62.2% 100%, 58% 40%, 53.8% 100%, 49.6% 40%, 45.4% 100%, 41.2% 40%, 37% 100%, 32.8% 40%, 28.6% 100%, 24.4% 40%, 20.2% 100%, 16% 40%, 11.8% 100%, 7.6% 40%, 3.4% 100%, 0 40%);
   }
 
-  /* the signboard — swings up under the canopy */
+  /* the signboard - swings up under the canopy */
   .sl-signboard {
     align-self: center;
     font-size: 9px; letter-spacing: 2px; font-weight: 600;
@@ -489,7 +489,7 @@
     font-size: 8.5px; letter-spacing: 1.4px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
   }
 
-  /* the shutter — pleated slats that roll up when the stall opens */
+  /* the shutter - pleated slats that roll up when the stall opens */
   .sl-shutter {
     position: absolute; inset: -4px -6px;
     background: repeating-linear-gradient(180deg,
@@ -502,7 +502,7 @@
   }
   .sl-shutter.up { transform: translateY(-104%); }
 
-  /* the counter — rises from the bottom edge when priced */
+  /* the counter - rises from the bottom edge when priced */
   .sl-counter {
     height: 10px; margin: 2px -16px -16px;
     background: linear-gradient(180deg, var(--bz-gold-lo, rgb(var(--pal-6b6b6b))), rgb(var(--pal-4a3405)));
@@ -515,7 +515,7 @@
   .sl-stall:not(.open) .sl-pv-state { color: var(--dim); }
   .sl-stall .sl-pv-state { margin-top: 4px; }
 
-  /* detail 17 — mobile mini bar (hidden on desktop). Fixed, not sticky:
+  /* detail 17 - mobile mini bar (hidden on desktop). Fixed, not sticky:
      the bazar shell's overflow ancestors break sticky's scroll context. */
   .sl-mini {
     display: none; position: fixed; left: 12px; right: 12px; bottom: 10px;
@@ -538,7 +538,7 @@
     .sl-panel { max-width: none; margin-bottom: 64px; }  /* room for the bar */
   }
 
-  /* detail 13 — motion is garnish, never information */
+  /* detail 13 - motion is garnish, never information */
   @media (prefers-reduced-motion: reduce) {
     .sl-canopy, .sl-signboard, .sl-shutter, .sl-counter { transition: none; }
   }

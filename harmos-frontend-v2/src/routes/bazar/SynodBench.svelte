@@ -6,13 +6,13 @@
   // ─────────────────────────────────────────────────────────────────────
   // The bench of appeals, seen from above: eight ward seats around an
   // octagonal table. A landed ballot sweeps a violet glow around that
-  // seat's rim — the count is visible, the vote stays BLIND. The seal
+  // seat's rim - the count is visible, the vote stays BLIND. The seal
   // at the center of the table stays dark until all eight have turned;
   // then it reads the outcome.
   //
-  // Deliberation runs against the local model server (Drop 4) — when
+  // Deliberation runs against the local model server (Drop 4) - when
   // the wards are quiet, the bench says so honestly. The observer seam
-  // shows the Eight Masks (W7) as the bench's instrument diagram —
+  // shows the Eight Masks (W7) as the bench's instrument diagram -
   // honestly labeled, never a mock case.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -100,7 +100,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 <p class="harmos-plain-sub" data-plain-subtitle="1">Review panel for weighing evidence and recording fair trade decisions.</p>
 
   <p class="bz-sub">Eight seats. Blind ballots. Quorum of five. A seat's rim glows
-    when its ballot lands — the vote itself stays sealed until the table's
+    when its ballot lands - the vote itself stays sealed until the table's
     center seal breaks dark.</p>
 
   {#if loading}
@@ -142,7 +142,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
                 <circle cx={s.x} cy={s.y} r="2.6" class="ot-seat-core"/>
               </g>
             {/each}
-            <!-- the center seal — dark until the bench speaks -->
+            <!-- the center seal - dark until the bench speaks -->
             <g class="ot-seal" class:broken={sealed} style="--oc:{oc}">
               <rect x="76" y="82" width="48" height="36" rx="4" class="ot-seal-face"/>
               <text x="100" y="99" text-anchor="middle" class="ot-seal-count">
@@ -167,7 +167,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
 {#if wardsHealth}
   <section class="bz-panel bz-mt">
-    <h3 class="bz-title" style="font-size:12px">WARD UPLINK — SENTINEL VIEW</h3>
+    <h3 class="bz-title" style="font-size:12px">WARD UPLINK - SENTINEL VIEW</h3>
     <dl class="bz-mt">
       {#each Object.entries(wardsHealth) as [k, v] (k)}
         <div class="bz-kv"><dt>{k.toUpperCase().replace(/_/g, " ")}</dt>
@@ -181,7 +181,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   <h3 class="bz-title" style="font-size:12px">WHY BLIND</h3>
   <p class="bz-sub" style="margin-bottom:0">A ward that can see the room's votes
     stops judging and starts following. Blind ballots force eight independent
-    readings of the same sealed record — that independence is the entire product,
+    readings of the same sealed record - that independence is the entire product,
     and it is why a quorum of five means something.</p>
 </section>
 

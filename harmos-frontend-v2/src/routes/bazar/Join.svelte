@@ -432,7 +432,7 @@
         ((finish.data.credential ?? null) as Record<string, unknown> | null)?.evidence_class;
       evidenceClass = typeof ecRaw === "string" && ecRaw ? ecRaw : "";
       passState = "linked";
-      passNote = "Passkey bound to a principal. It does not open a session — your phone challenge remains the credential.";
+      passNote = "Passkey bound to a principal. It does not open a session - your phone challenge remains the credential.";
     } catch (e) {
       passState = "refused";
       passNote = e instanceof Error && e.name === "NotAllowedError"
@@ -522,7 +522,7 @@
 
             <p class="jn-lede">
               One number, one challenge, one Member. Your identity stays masked on the board until a
-              deal opens — the ledger carries your record, not your name.
+              deal opens - the ledger carries your record, not your name.
             </p>
 
             <label class="jn-lab" for="jn-country">REGION</label>
@@ -566,7 +566,7 @@
                       <span class="jn-combo-code">+{c.dial}</span>
                     </li>
                   {:else}
-                    <li class="jn-combo-none">No match — type the full number with its + prefix instead.</li>
+                    <li class="jn-combo-none">No match - type the full number with its + prefix instead.</li>
                   {/each}
                 </ul>
               {/if}
@@ -590,7 +590,7 @@
 
             <div class="jn-preview" class:ready={phoneValid}>
               <span class="jn-preview-k">CANONICAL</span>
-              <code class="jn-preview-v">{phoneValid ? e164 : "—"}</code>
+              <code class="jn-preview-v">{phoneValid ? e164 : "-"}</code>
             </div>
 
             {#if refusal}
@@ -765,7 +765,7 @@
               {/if}
               <label class="jn-lab" for="jn-pass-name">DISPLAY NAME</label>
               <input id="jn-pass-name" class="jn-input" type="text" bind:value={passName} placeholder="Noor" maxlength="64" autocomplete="nickname" />
-              <p class="dn-hint">The name shown on your passport and receipts. Any name — not an email, not verified.</p>
+              <p class="dn-hint">The name shown on your passport and receipts. Any name - not an email, not verified.</p>
               <button type="button" class="jn-pass-go" disabled={passState === "working" || passState === "linked"} onclick={() => void enrollPasskey()}>
                 {passState === "working" ? "AWAITING AUTHENTICATOR" : passState === "linked" ? "PASSKEY BOUND" : "BIND A PASSKEY"}
               </button>

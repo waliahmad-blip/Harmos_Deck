@@ -103,7 +103,7 @@
     {#if feed && feed.source !== "live"}<span class="nf-src">{feed.source}</span>{/if}
     <span class="nf-gap"></span>
     {#if h?.upstream_url_masked}
-      <span class="nf-up mono" title="Upstream host only — never the full URL">{h.upstream_url_masked}</span>
+      <span class="nf-up mono" title="Upstream host only - never the full URL">{h.upstream_url_masked}</span>
     {/if}
   </header>
 

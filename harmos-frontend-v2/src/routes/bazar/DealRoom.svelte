@@ -4,14 +4,14 @@
   // ─────────────────────────────────────────────────────────────────────
   // The notary room as a double-entry ledger spread across a desk:
   //
-  //   · THE TWO PAGES — room talk inscribes itself where it belongs:
+  //   · THE TWO PAGES - room talk inscribes itself where it belongs:
   //     your words on the left page, the counterparty's on the right,
   //     each entry writing itself in as it lands (staggered inscribe).
   //     The gutter between the pages is the room's spine.
-  //   · THE DESK EDGE — the action rail is a row of brass stamps along
+  //   · THE DESK EDGE - the action rail is a row of brass stamps along
   //     the desk: the room offers exactly what the current state allows,
   //     and each stamp PRESSES when struck (translate + shadow, silk).
-  //   · THE SPINE — the sealed timeline (W1 · the Binding Thread) runs
+  //   · THE SPINE - the sealed timeline (W1 · the Binding Thread) runs
   //     beneath the pages, verifiable link by link.
   //
   // Everything m08 renders in one call: deal, masked parties, listing,
@@ -22,7 +22,7 @@
   //   shipped      → buyer confirms receipt
   //   delivered    → inspection runs, then COMPLETED
   //   any live     → messages · verify-chain · evidence pack · DISPUTE
-  // Harmos never touches the money — the room seals PROOFS.
+  // Harmos never touches the money - the room seals PROOFS.
   // ═════════════════════════════════════════════════════════════════════
   import { onDestroy, onMount } from "svelte";
   import { declaredKeyClass, type KeyClass } from "../../lib/evidence";
@@ -93,7 +93,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     signed: !!(e.signature_hex && e.signature_hex.length > 0),
   })));
 
-  // THE TWO PAGES — room talk split by hand, each side in room order
+  // THE TWO PAGES - room talk split by hand, each side in room order
   const messages = $derived((room?.messages ?? []) as
     { herald_id?: string; body?: string; at?: number; created_at?: number }[]);
   const myWords = $derived(messages.filter((m) => m.herald_id === myHerald));
@@ -120,7 +120,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       await refresh();
     } catch (e) {
       actionErr = errLine(e);
-      if (/provision|signer/i.test(actionErr)) actionErr = `SIGNING KEY NOT PROVISIONED — ${actionErr}`;
+      if (/provision|signer/i.test(actionErr)) actionErr = `SIGNING KEY NOT PROVISIONED - ${actionErr}`;
     } finally {
       busy = false;
     }
@@ -342,7 +342,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     </div>
     <ObserverVeil
       plane="THE DEAL ROOM"
-      what="One room per deal — terms, masked parties, the state rail, and every proof sealed onto the chain as it happens. Harmos never touches the money; the room seals PROOFS."
+      what="One room per deal - terms, masked parties, the state rail, and every proof sealed onto the chain as it happens. Harmos never touches the money; the room seals PROOFS."
       sees={[
         "The state rail: draft to completed: with the exact action the room waits for",
         "The sealed timeline, verifiable link by link with one click",
@@ -370,7 +370,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       <div class="lt-price">{fmtMoney(deal.price ?? listing.price, deal.currency ?? listing.currency)}</div>
     </div>
 
-    <!-- the state rail — ledger tabs along the blotter's edge -->
+    <!-- the state rail - ledger tabs along the blotter's edge -->
     <div class="lt-rail" aria-label="Deal progress">
       {#each ["draft", "agreed", "proof_sealed", "shipped", "delivered", "completed"] as s (s)}
         {@const m = DEAL_STATE_META[s]}
@@ -386,12 +386,12 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   <div class="lt-grid">
     <div class="lt-main">
-      <!-- THE DESK EDGE — state-driven brass stamps -->
+      <!-- THE DESK EDGE - state-driven brass stamps -->
       <section class="bz-panel lt-edge">
-        <h3 class="bz-title" style="font-size:12px">THE DESK EDGE — WHAT THIS ROOM WAITS FOR</h3>
+        <h3 class="bz-title" style="font-size:12px">THE DESK EDGE - WHAT THIS ROOM WAITS FOR</h3>
 
         {#if terminal}
-          <div class="bz-empty">THIS ROOM IS {meta.label} — the record below is final and sealed.</div>
+          <div class="bz-empty">THIS ROOM IS {meta.label} - the record below is final and sealed.</div>
         {:else if stateName === "draft"}
           <p class="lt-p">Terms are on the table. Edit them (every edit re-seals), then the
             <b> seller</b> agrees and the clock starts.</p>
@@ -401,13 +401,13 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
           <div class="bz-row bz-mt">
             <button class="lt-stamp ghost" onclick={saveTerms} disabled={busy || !termsNotes.trim()}>RE-SEAL TERMS</button>
             {#if !isBuyer}
-              <button class="lt-stamp" onclick={agree} disabled={busy}>AGREE — START THE CLOCK</button>
+              <button class="lt-stamp" onclick={agree} disabled={busy}>AGREE - START THE CLOCK</button>
             {/if}
             <button class="lt-stamp danger" onclick={cancel} disabled={busy}>CANCEL</button>
           </div>
         {:else if stateName === "agreed"}
           {#if isBuyer}
-            <p class="lt-p">Move the money the way you both agreed — then <b>seal the proof</b>.
+            <p class="lt-p">Move the money the way you both agreed - then <b>seal the proof</b>.
               Harmos never holds funds; the proof is what goes on the chain.</p>
             <div class="bz-grid two">
               <div>
@@ -421,25 +421,25 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
                 <input id="dr-amount" class="bz-input" type="number" min="0" step="0.01" bind:value={proofAmount} />
               </div>
             </div>
-            <span class="bz-label">THE PROOF — HASHED ON YOUR DEVICE FIRST</span>
+            <span class="bz-label">THE PROOF - HASHED ON YOUR DEVICE FIRST</span>
             <DropZone hint="Lay the transfer receipt / photo of the handover on the press"
                       onsealed={onProofHashed} />
             <button class="lt-stamp bz-mt" onclick={sealProof} disabled={busy || !proofSealed}>
               {busy ? "PRESSING…" : "SEAL THE PAYMENT PROOF"}
             </button>
           {:else}
-            <div class="bz-empty">WAITING ON THE BUYER'S SEALED PROOF — you agreed; the ball is in their court.</div>
+            <div class="bz-empty">WAITING ON THE BUYER'S SEALED PROOF - you agreed; the ball is in their court.</div>
           {/if}
         {:else if stateName === "proof_sealed"}
           {#if !isBuyer}
             {#if String(listing.listing_type ?? "physical") === "digital"}
-              <p class="lt-p">Proof acknowledged? Deliver the digital goods — the payload seals as its own page.</p>
+              <p class="lt-p">Proof acknowledged? Deliver the digital goods - the payload seals as its own page.</p>
               <label class="bz-label" for="dr-dnote">DELIVERY NOTE</label>
               <textarea id="dr-dnote" class="bz-textarea" bind:value={digitalNote}
                         placeholder="License key delivered via… / account transferred as…"></textarea>
               <button class="lt-stamp bz-mt" onclick={deliverDigital} disabled={busy}>SEAL THE DIGITAL DELIVERY</button>
             {:else}
-              <p class="lt-p">Proof acknowledged. <b>Ship the goods</b> — the tracking entry binds onto the spine.</p>
+              <p class="lt-p">Proof acknowledged. <b>Ship the goods</b> - the tracking entry binds onto the spine.</p>
               <div class="bz-grid two">
                 <div>
                   <label class="bz-label" for="dr-courier">COURIER</label>
@@ -453,23 +453,23 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
               <button class="lt-stamp bz-mt" onclick={ship} disabled={busy || !courier.trim() || !tracking.trim()}>SEAL THE SHIPMENT</button>
             {/if}
           {:else}
-            <div class="bz-empty">YOUR PROOF IS SEALED — waiting on the seller to ship or deliver.</div>
+            <div class="bz-empty">YOUR PROOF IS SEALED - waiting on the seller to ship or deliver.</div>
           {/if}
         {:else if stateName === "shipped"}
           {#if isBuyer}
             <p class="lt-p">The goods are on the road. When they arrive and pass your
-              inspection window, <b>confirm receipt</b> — that seals the deal complete
+              inspection window, <b>confirm receipt</b> - that seals the deal complete
               and moves both Verdicts.</p>
-            <button class="lt-stamp" onclick={confirm} disabled={busy}>CONFIRM RECEIPT — COMPLETE THE DEAL</button>
+            <button class="lt-stamp" onclick={confirm} disabled={busy}>CONFIRM RECEIPT - COMPLETE THE DEAL</button>
           {:else}
-            <div class="bz-empty">SHIPPED AND SEALED — waiting on the buyer's confirmation.</div>
+            <div class="bz-empty">SHIPPED AND SEALED - waiting on the buyer's confirmation.</div>
           {/if}
         {:else if stateName === "delivered"}
           {#if isBuyer}
             <p class="lt-p">Delivered. Inspect inside your window, then confirm.</p>
-            <button class="lt-stamp" onclick={confirm} disabled={busy}>CONFIRM — COMPLETE THE DEAL</button>
+            <button class="lt-stamp" onclick={confirm} disabled={busy}>CONFIRM - COMPLETE THE DEAL</button>
           {:else}
-            <div class="bz-empty">DELIVERED — the buyer's inspection window is running.</div>
+            <div class="bz-empty">DELIVERED - the buyer's inspection window is running.</div>
           {/if}
         {/if}
 
@@ -477,7 +477,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
         {#if actionErr}<div class="bz-err">{actionErr}</div>{/if}
       </section>
 
-      <!-- THE TWO PAGES — the ledger spread, talk inscribed by hand -->
+      <!-- THE TWO PAGES - the ledger spread, talk inscribed by hand -->
       <section class="bz-panel bz-mt lt-book">
         <h3 class="bz-title" style="font-size:12px">THE ROOM, IN TWO HANDS</h3>
         <div class="lt-pages">
@@ -514,10 +514,10 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
         {/if}
       </section>
 
-      <!-- THE SPINE — the sealed timeline -->
+      <!-- THE SPINE - the sealed timeline -->
       <section class="bz-panel bz-mt">
         <div class="bz-spread">
-          <h3 class="bz-title" style="font-size:12px">THE SPINE — SEALED TIMELINE</h3>
+          <h3 class="bz-title" style="font-size:12px">THE SPINE - SEALED TIMELINE</h3>
           <div class="bz-row">
             <button class="bz-btn ghost" onclick={verifyChain} disabled={chainRunning || leaves.length === 0}>
               {chainRunning ? "TUGGING THE THREAD…" : "TUG THE THREAD"}
@@ -530,24 +530,24 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
           {#if chainEvidence}
             <EvidenceBadge label={chainEvidence.label} recordClass="REAL" keyClass={chainEvidence.keyClass} verification={chainEvidence.label === "MLDSA87" ? "verified" : "unverified"} />
             <span class="lt-evnote mono">{chainEvidence.signed} signed · {chainEvidence.legacy} unsigned (legacy) · freshness {chainEvidence.freshness === "unestablished" ? "not established" : chainEvidence.freshness}.</span>
-            {#if chainEvidence.legacy > 0}<span class="bz-legacy mono">unsigned (legacy) — {chainEvidence.legacy} pre-7c event(s) carry evidence NONE.</span>{/if}
+            {#if chainEvidence.legacy > 0}<span class="bz-legacy mono">unsigned (legacy) - {chainEvidence.legacy} pre-7c event(s) carry evidence NONE.</span>{/if}
           {:else}
             <EvidenceBadge label="NONE" recordClass="REAL" keyClass="UNDECLARED" verification="unverified" />
             <span class="lt-evnote mono">Tug the thread to verify the signed event chain; evidence renders only on real verification.</span>
           {/if}
         </div>
-        {#if chainOk === true}<div class="bz-ok">BINDING HOLDS — event-chain tamper-evidence verified. Not freshness, not rollback-proof; anchor checkpoints bind the latest head.</div>{/if}
-        {#if chainOk === false}<div class="bz-err">A STITCH SNAPPED{chainBrokenSeq != null ? ` at sequence ${chainBrokenSeq}` : ""} — fail-closed, never green. Export the evidence pack; this is exactly what it is for.</div>{/if}
+        {#if chainOk === true}<div class="bz-ok">BINDING HOLDS - event-chain tamper-evidence verified. Not freshness, not rollback-proof; anchor checkpoints bind the latest head.</div>{/if}
+        {#if chainOk === false}<div class="bz-err">A STITCH SNAPPED{chainBrokenSeq != null ? ` at sequence ${chainBrokenSeq}` : ""} - fail-closed, never green. Export the evidence pack; this is exactly what it is for.</div>{/if}
       </section>
     </div>
 
     <div class="lt-side">
       <!-- PARTIES -->
       <section class="bz-panel">
-        <h3 class="bz-title" style="font-size:12px">THE PARTIES — MASKED</h3>
+        <h3 class="bz-title" style="font-size:12px">THE PARTIES - MASKED</h3>
         <dl class="bz-mt">
-          <div class="bz-kv"><dt>BUYER</dt><dd>V{parties.buyer?.verdict_score ?? "—"} · {shortId(parties.buyer?.herald_id)}</dd></div>
-          <div class="bz-kv"><dt>SELLER</dt><dd>V{parties.seller?.verdict_score ?? "—"} · {shortId(parties.seller?.herald_id)}</dd></div>
+          <div class="bz-kv"><dt>BUYER</dt><dd>V{parties.buyer?.verdict_score ?? "-"} · {shortId(parties.buyer?.herald_id)}</dd></div>
+          <div class="bz-kv"><dt>SELLER</dt><dd>V{parties.seller?.verdict_score ?? "-"} · {shortId(parties.seller?.herald_id)}</dd></div>
           <div class="bz-kv"><dt>OPENED</dt><dd>{fmtTs(deal.created_at)}</dd></div>
           {#if deal.ship_by}
             <div class="bz-kv"><dt>SHIP BY</dt><dd>{fmtTs(deal.ship_by)}</dd></div>
@@ -565,12 +565,12 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       {#if !terminal}
         <section class="bz-panel lt-court">
           <h3 class="bz-title" style="font-size:12px; color:var(--alert)">SOMETHING GONE WRONG?</h3>
-          <p class="lt-p">Open a dispute and the court weighs the sealed record — the
+          <p class="lt-p">Open a dispute and the court weighs the sealed record - the
             chain is the witness that cannot lie.</p>
           {#if !disputeOpen}
             <button class="lt-stamp danger" onclick={() => (disputeOpen = true)}>OPEN A DISPUTE</button>
           {:else}
-            <label class="bz-label" for="dr-claim">YOUR CLAIM — PUBLIC, LENGTH-CAPPED</label>
+            <label class="bz-label" for="dr-claim">YOUR CLAIM - PUBLIC, LENGTH-CAPPED</label>
             <textarea id="dr-claim" class="bz-textarea" maxlength="560" bind:value={disputeClaim}
                       placeholder="What happened, in plain words. The record carries the rest."></textarea>
             <div class="bz-row bz-mt">
@@ -606,7 +606,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   .lt-main, .lt-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .lt-p { font-size: 12.5px; color: var(--ink); line-height: 1.7; margin: 8px 0 12px; }
 
-  /* ── THE DESK EDGE — brass stamps ─────────────────────────────────── */
+  /* ── THE DESK EDGE - brass stamps ─────────────────────────────────── */
   .lt-stamp {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     font-family: var(--font-display); font-size: 10.5px; letter-spacing: 2px; font-weight: 600;
@@ -672,7 +672,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     padding: 7px 9px; margin-bottom: 7px;
     border-left: 2px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
     background: rgb(var(--pal-ffffff) / 0.02);
-    /* the inscription — each entry writes itself in as it lands */
+    /* the inscription - each entry writes itself in as it lands */
     
     
   }

@@ -1,9 +1,9 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // GENESIS — WASM EXECUTION ENGINE · DEEP CONSOLE
+  // GENESIS - WASM EXECUTION ENGINE · DEEP CONSOLE
   // 23 spec'd sections, endpoints wired 1:1 to gateway.genesis.*
   // LIVE when the gateway serves; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { link } from "../lib/live.svelte";
@@ -46,7 +46,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const bal = Number(d.balance ?? d.fuel);
       if (Number.isFinite(bal)) { sbxFuel = bal; topupMsg = "balance " + bal.toLocaleString(); }
       else { topupMsg = "top-up sent · balance not reported"; }
-    } catch (e) { topupMsg = e instanceof Error ? `top-up refused — ${e.message}` : "top-up refused"; }
+    } catch (e) { topupMsg = e instanceof Error ? `top-up refused - ${e.message}` : "top-up refused"; }
     t2.push(setTimeout(() => (topupMsg = ""), 2600));
   }
 
@@ -60,7 +60,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const res = await gateway.genesis.deployWasm({ name: wasmName }).catch((e) => { refusal = { label: "DEPLOY WASM", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       deployOut = { id: String(res.id ?? res.manifest_id ?? ""), gas: Number(res.gas ?? 0) };
       deployState = "DONE";
-    } catch (e) { deployState = "IDLE"; genesisErr = e instanceof Error ? `DEPLOY — ${e.message}` : "DEPLOY unavailable"; }
+    } catch (e) { deployState = "IDLE"; genesisErr = e instanceof Error ? `DEPLOY - ${e.message}` : "DEPLOY unavailable"; }
   }
 
   // ── 03/04/05 · manifests + detail + bytecode ───────────────────
@@ -101,7 +101,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const res = await gateway.genesis.attest({}).catch((e) => { refusal = { label: "ATTEST", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       attestOut = { quote: String(res.quote ?? ""), policy: String(res.policy ?? "") };
       attestState = "DONE";
-    } catch (e) { attestState = "IDLE"; genesisErr = e instanceof Error ? `ATTEST — ${e.message}` : "ATTEST unavailable"; }
+    } catch (e) { attestState = "IDLE"; genesisErr = e instanceof Error ? `ATTEST - ${e.message}` : "ATTEST unavailable"; }
   }
 
   // ── 13/14/15 · spawn + active sandboxes + detail ───────────────
@@ -121,13 +121,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (rows) sbxes = rows;
       spawnState = "DONE";
       t2.push(setTimeout(() => (spawnState = "IDLE"), 1500));
-    } catch (e) { spawnState = "IDLE"; genesisErr = e instanceof Error ? `SPAWN — ${e.message}` : "SPAWN unavailable"; }
+    } catch (e) { spawnState = "IDLE"; genesisErr = e instanceof Error ? `SPAWN - ${e.message}` : "SPAWN unavailable"; }
   }
   async function terminateSbx() {
     const sbx = sbxes[selSbx];
     if (!sbx) return;
     try { await gateway.genesis.terminateSandbox(sbx.id, {}).catch((e) => { refusal = { label: "TERMINATE SANDBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }); sbxes = sbxes.filter((_, i) => i !== selSbx); selSbx = 0; }
-    catch (e) { genesisErr = e instanceof Error ? `TERMINATE — ${e.message}` : "TERMINATE unavailable"; }
+    catch (e) { genesisErr = e instanceof Error ? `TERMINATE - ${e.message}` : "TERMINATE unavailable"; }
   }
   let sbxMemPts = $derived((sbxes[selSbx]?.mem ?? []).map((v, i, arr) => `${(i / Math.max(1, arr.length - 1)) * 220},${50 - v}`).join(" "));
 
@@ -152,7 +152,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const res = await gateway.genesis.enclaveMeasurements().catch((e) => { refusal = { label: "ENCLAVE MEASUREMENTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       enclaveOut = { platform: String(res.platform ?? ""), measurement: String(res.measurement ?? ""), tcb: String(res.tcb ?? "") };
       enclaveState = "DONE";
-    } catch (e) { enclaveState = "IDLE"; genesisErr = e instanceof Error ? `ENCLAVE — ${e.message}` : "ENCLAVE unavailable"; }
+    } catch (e) { enclaveState = "IDLE"; genesisErr = e instanceof Error ? `ENCLAVE - ${e.message}` : "ENCLAVE unavailable"; }
   }
 
   // ── 20/21/22 · audit events + benchmark + engine stats ─────────
@@ -186,7 +186,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="module-page gen-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if genesisErr}<div class="gen-err mono" role="alert">{genesisErr}<button type="button" class="gen-dismiss mono" onclick={() => (genesisErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -198,7 +198,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>POST /v1/genesis/sandboxes/spawn</span><span>GET /v1/genesis/sandboxes</span><span>GET /v1/genesis/syscalls/catalog</span><span>POST /v1/genesis/fuel/meter</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Test Sandboxes (Genesis) — try workflows safely before moving real funds or records.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Test Sandboxes (Genesis) - try workflows safely before moving real funds or records.</p>
 
   <SignInGate />
 
@@ -243,7 +243,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         </div>
         <div class="sbx-layout">
           <div class="sbx-list">
-            {#if sbxes.length === 0}<div class="m-empty mono">NO SANDBOXES — spawn one to begin.</div>{/if}
+            {#if sbxes.length === 0}<div class="m-empty mono">NO SANDBOXES - spawn one to begin.</div>{/if}
             {#each sbxes as s, i (s.id)}
               <button class="sbx-row" class:sel={selSbx === i} onclick={() => (selSbx = i)}>
                 <span class="sr-id mono">{s.id}</span>
@@ -278,7 +278,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         </div>
         <div class="man-layout">
           <div class="man-list">
-            {#if manifests.length === 0}<div class="m-empty mono">NO MANIFESTS — the registry is empty.</div>{/if}
+            {#if manifests.length === 0}<div class="m-empty mono">NO MANIFESTS - the registry is empty.</div>{/if}
             {#each manifests as m, i (m.id)}
               <button class="man-row" class:sel={selMan === i} onclick={() => (selMan = i)}>
                 <span class="mr-name mono">{m.name} <i>v{m.version}</i></span>
@@ -309,7 +309,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                 <span class="sc-name mono">{sc.name}</span>
                 <span class="sc-risk mono" class:crit={sc.risk === "CRITICAL"} class:high={sc.risk === "HIGH"}>{sc.risk}</span>
                 <span class="sc-params mono">{sc.params}</span>
-                <span class="sc-aud mono">{sc.audited ? "AUDIT" : "—"}</span>
+                <span class="sc-aud mono">{sc.audited ? "AUDIT" : "-"}</span>
               </div>
             {:else}
       <div class="hx-empty mono">NO SYSCALLS SERVED</div>

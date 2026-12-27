@@ -3,14 +3,14 @@
   // VerdictBadge → THE EMBOSSER (W6 · batch 8 full replacement)
   // ─────────────────────────────────────────────────────────────────────
   // The verdict, pressed: a square brass blank that starts FLAT and
-  // embosses RAISED — the face lifts out of the metal (shadow shifts
+  // embosses RAISED - the face lifts out of the metal (shadow shifts
   // from inset to outset, the score counts up as it rises), then the
   // press settles: one small overshoot (scale 1.04 → 1, silk-spring).
   //
-  // A raised seal you could feel with a thumb — not a stamped ring,
+  // A raised seal you could feel with a thumb - not a stamped ring,
   // not a hex. The old slam-and-sweep vocabulary is retired.
   //
-  // Used wherever trust is displayed — passports, listings, roster,
+  // Used wherever trust is displayed - passports, listings, roster,
   // court. Owns its own keyframes; touches nothing global.
   // Props (unchanged): score, label, size, stamp.
   // ═════════════════════════════════════════════════════════════════════
@@ -57,7 +57,7 @@
 <style>
   .emb { position: relative; width: var(--vs); height: var(--vs); display: inline-block; }
 
-  /* the blank: square with nicked corners — cut metal, not a polygon badge */
+  /* the blank: square with nicked corners - cut metal, not a polygon badge */
   .emb-blank {
     position: absolute; inset: 0;
     clip-path: polygon(0 10%, 10% 0, 90% 0, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0 90%);
@@ -65,11 +65,11 @@
       linear-gradient(160deg, rgb(var(--pal-ffffff) / 0.06), transparent 40%),
       color-mix(in srgb, var(--vc) 10%, rgb(var(--pal-0a0c10) / 0.9));
     display: flex; align-items: center; justify-content: center;
-    /* flat at rest: inset shadow only — the press has not yet come down */
+    /* flat at rest: inset shadow only - the press has not yet come down */
     box-shadow: inset 0 2px 8px rgb(var(--pal-000000) / 0.6);
     transition: box-shadow var(--silk-3, 560ms) var(--silk-out, ease-out);
   }
-  /* after the press: the face stands RAISED — outset shadow arrives */
+  /* after the press: the face stands RAISED - outset shadow arrives */
   .emb.stamp .emb-blank { transform: scale(1); 
     box-shadow:
       inset 0 1px 0 rgb(var(--pal-ffffff) / 0.08),

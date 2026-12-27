@@ -1,5 +1,5 @@
 <!-- ═════════════════════════════════════════════════════════════════════
-     SovereignChamber v2 — THE THEATER
+     SovereignChamber v2 - THE THEATER
      Glass × Dialectic × Light. Five wards in an arc, the room's light is
      the verdict, a miniature realm breathes in the corner, and every seal
      lands as a physical cryptographic card.
@@ -79,11 +79,11 @@
 
   const fleetNodes = [
     { sovereign: "HARMOS", x: 22, y: 32 }, { sovereign: "HARMOS", x: 42, y: 22 },
-    { sovereign: "NOORIX", x: 58, y: 38 }, { sovereign: "NOORIX", x: 68, y: 28 },
+    { sovereign: "VERITAS", x: 58, y: 38 }, { sovereign: "VERITAS", x: 68, y: 28 },
     { sovereign: "AEGIS",  x: 32, y: 52 }, { sovereign: "AEGIS",  x: 52, y: 58 },
-    { sovereign: "HARMOS", x: 38, y: 42 }, { sovereign: "NOORIX", x: 62, y: 48 },
+    { sovereign: "HARMOS", x: 38, y: 42 }, { sovereign: "VERITAS", x: 62, y: 48 },
     { sovereign: "AEGIS",  x: 48, y: 35 }, { sovereign: "HARMOS", x: 28, y: 58 },
-    { sovereign: "HARMOS", x: 55, y: 25 }, { sovereign: "NOORIX", x: 72, y: 42 },
+    { sovereign: "HARMOS", x: 55, y: 25 }, { sovereign: "VERITAS", x: 72, y: 42 },
   ];
 
   function push(kind: Entry["kind"], text: string, tone = ""): void {
@@ -119,7 +119,7 @@
       });
       r = raw as unknown as Record<string, unknown>;
     } catch (e) {
-      push("obj", `✗ gateway unreachable — ${e instanceof Error ? e.message : "no response"}`, "alert");
+      push("obj", `✗ gateway unreachable - ${e instanceof Error ? e.message : "no response"}`, "alert");
       light = "veto"; awaitingOverride = true; busy = false; return;
     }
 
@@ -140,7 +140,7 @@
       push("sys", "no trace served · the arc stays dark rather than inventing five deliberations", "amber");
     }
 
-    later(() => push("prop", `WORKER — ${sc.description}${score !== null ? ` · confidence ${score.toFixed(2)}` : ""}`), 2800);
+    later(() => push("prop", `WORKER - ${sc.description}${score !== null ? ` · confidence ${score.toFixed(2)}` : ""}`), 2800);
     later(() => {
       if (trace && (trace.red_team || trace.compliance)) {
         push("obj", "RED TEAM: objections recorded in trace · expand raw JSON for exact lines", "alert");
@@ -151,16 +151,16 @@
 
     later(() => {
       const paused = verdict === "PAUSED";
-      edictVerdict = verdict; edictHash = rid ? rid : "——"; edictScheme = receipt.evidence_label === "MLDSA87" ? "ML-DSA-87" : "UNDECLARED";
+      edictVerdict = verdict; edictHash = rid ? rid : "--"; edictScheme = receipt.evidence_label === "MLDSA87" ? "ML-DSA-87" : "UNDECLARED";
       // A cryptographic card carries the issuer's timestamp. The browser's
       // clock is not evidence of when anything was sealed.
       const issuedAt = receipt.sealed_at ?? receipt.created_at ?? receipt.timestamp ?? null;
       const issuedMs = typeof issuedAt === "number"
         ? issuedAt * (issuedAt < 1e12 ? 1000 : 1)
         : typeof issuedAt === "string" ? Date.parse(issuedAt) : NaN;
-      edictTime = Number.isFinite(issuedMs) ? new Date(issuedMs).toISOString().slice(11, 19) : "——";
+      edictTime = Number.isFinite(issuedMs) ? new Date(issuedMs).toISOString().slice(11, 19) : "--";
       edictVisible = true;
-      push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : receipt.evidence_label === "MLDSA87" ? " · ML-DSA-87 SEALED" : " · EVIDENCE NONE"}`, paused ? "amber" : "intel");
+      push("edict", `⬡ EDICT - ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : receipt.evidence_label === "MLDSA87" ? " · ML-DSA-87 SEALED" : " · EVIDENCE NONE"}`, paused ? "amber" : "intel");
       if (paused) {
         light = "veto"; awaitingOverride = true;
         push("sys", "⛔ VETO EDICT · AEGIS: the room holds amber · type “override --countersign”");
@@ -237,7 +237,7 @@
       <div class="rt-globe">
         <div class="rt-grid"></div>
         {#each fleetNodes as n}
-          <span class="rt-node" class:h={n.sovereign==="HARMOS"} class:n={n.sovereign==="NOORIX"} class:a={n.sovereign==="AEGIS"}
+          <span class="rt-node" class:h={n.sovereign==="HARMOS"} class:n={n.sovereign==="VERITAS"} class:a={n.sovereign==="AEGIS"}
                 style="left:{n.x}%; top:{n.y}%;"></span>
         {/each}
         <div class="rt-ring"></div>
@@ -286,7 +286,7 @@
       {/each}
       {#if awaitingOverride}
         <div class="ln k-sys veto-wait">
-          <span class="veto-blink">⛔ VETO HOLD — type “override --countersign”</span>
+          <span class="veto-blink">⛔ VETO HOLD - type “override --countersign”</span>
         </div>
       {/if}
     </div>
@@ -383,7 +383,7 @@
   @keyframes shake { 25% { transform: perspective(1200px) rotateY(0.4deg); } 75% { transform: perspective(1200px) rotateY(-0.4deg); } }
 
   .orbit-border { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; z-index: 5; padding: 1.5px;
-    background: conic-gradient(from 0deg, transparent 0%, var(--harmos) 12%, transparent 25%, transparent 50%, var(--noorix) 62%, transparent 75%, transparent 100%);
+    background: conic-gradient(from 0deg, transparent 0%, var(--harmos) 12%, transparent 25%, transparent 50%, var(--steel-violet) 62%, transparent 75%, transparent 100%);
     -webkit-mask: linear-gradient(var(--paper) 0 0) content-box, linear-gradient(var(--paper) 0 0); mask: linear-gradient(var(--paper) 0 0) content-box, linear-gradient(var(--paper) 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
     animation: orbit 8s linear infinite; opacity: 0.6; }
   @keyframes orbit { to { transform: rotate(360deg); } }
@@ -394,7 +394,7 @@
   .c-tl { top: 10px; left: 10px; }
   .c-tl i, .c-tl i::after { background: var(--harmos); box-shadow: 0 0 6px var(--harmos); }
   .c-tr { top: 10px; right: 10px; transform: rotate(90deg); }
-  .c-tr i, .c-tr i::after { background: var(--noorix); box-shadow: 0 0 6px var(--noorix); }
+  .c-tr i, .c-tr i::after { background: var(--steel-violet); box-shadow: 0 0 6px var(--steel-violet); }
   .c-bl { bottom: 10px; left: 10px; transform: rotate(270deg); }
   .c-bl i, .c-bl i::after { background: var(--aegis); box-shadow: 0 0 6px var(--aegis); }
   .c-br { bottom: 10px; right: 10px; transform: rotate(180deg); }
@@ -410,7 +410,7 @@
   /* ═══ Header ═══════════════════════════════════════════════════════ */
   .ch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; position: relative; z-index: 7; }
   .ch-title { font-size: clamp(15px, 2.2vw, 21px); font-weight: 700; letter-spacing: 0.08em; margin: 0;
-    background: linear-gradient(90deg, var(--harmos), var(--noorix) 55%, var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    background: linear-gradient(90deg, var(--harmos), var(--steel-violet) 55%, var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     background-size: 200% 100%; animation: title-shimmer 4s ease-in-out infinite; }
   @keyframes title-shimmer { 50% { background-position: 100% 0; } }
   .ch-meta { display: flex; align-items: center; gap: 10px; }
@@ -431,14 +431,14 @@
     background: repeating-conic-gradient(from 0deg, transparent 0deg 10deg, rgba(122,160,210,0.3) 10deg 11deg); }
   .rt-node { position: absolute; width: 5px; height: 5px; border-radius: 50%; animation: node-pulse 2.4s ease-in-out infinite; }
   .rt-node.h { background: var(--harmos); box-shadow: 0 0 4px var(--harmos); }
-  .rt-node.n { background: var(--noorix); box-shadow: 0 0 4px var(--noorix); }
+  .rt-node.n { background: var(--steel-violet); box-shadow: 0 0 4px var(--steel-violet); }
   .rt-node.a { background: var(--aegis); box-shadow: 0 0 4px var(--aegis); }
   @keyframes node-pulse { 50% { opacity: 0.35; } }
   .rt-ring { position: absolute; top: 10%; left: 10%; right: 10%; bottom: 10%; border-radius: 50%;
     border: 1px solid rgba(0,229,255,0.08); animation: ring-pulse 4s ease-in-out infinite; }
   @keyframes ring-pulse { 50% { transform: scale(1.06); opacity: 0.6; } }
 
-  /* ═══ Five Ward Theater — Council Cards ════════════════════════════
+  /* ═══ Five Ward Theater - Council Cards ════════════════════════════
      Fix: ward names are wider than the old seats, so long labels
      (COMPLIANCE) spilled sideways across neighbouring glyphs. Each seat
      is now a card wide enough to hold its own name, the accent bar
@@ -462,7 +462,7 @@
   .seat-bar { width: 100%; height: 2px; border-radius: 1px; opacity: 0; transition: opacity 0.4s; }
   .ward-seat.lit .seat-bar { opacity: 1; }
 
-  .hex-progress { pointer-events: none; }  /* Council Cards: progress hex now sits in flow below the ward row —
+  .hex-progress { pointer-events: none; }  /* Council Cards: progress hex now sits in flow below the ward row -
      absolutely centering it over a wrapping card grid made it overlap seats on phone. */
   .hex-progress svg { width: 40px; height: 40px; display: block; }
 

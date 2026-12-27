@@ -4,20 +4,20 @@
   // CourtDocket → THE DOCKET BOARD (screen 4.3A · #/bazar/court)
   // ─────────────────────────────────────────────────────────────────────
   // The court's front bench as a pegboard: every case is a numbered
-  // placard hung on a peg, grouped into three rows — HEARING / DECIDED /
+  // placard hung on a peg, grouped into three rows - HEARING / DECIDED /
   // APPEALED. Hovering lifts a placard off its peg; a case's row is
   // drawn from its live status, never assumed. Empty rows hang bare
-  // pegs — an honest board shows the hooks even when nothing hangs.
+  // pegs - an honest board shows the hooks even when nothing hangs.
   //
   // Kept from phase 20, restyled for the tribunal: OBSERVER MODE (the
   // whole plane renders for everyone; only the docket itself waits
   // behind the veil) and THE VISIBLE COURT (the dispute-flow line and
-  // the ruling anatomy as honestly-labeled instrument diagrams — never
+  // the ruling anatomy as honestly-labeled instrument diagrams - never
   // mock disputes). The rows remain live-or-silent, as always.
   //
   // Your disputes, gathered honestly: every deal room you stand in is
   // asked for its dispute; every realm you own reports its monitor. No
-  // global feed exists in the pilot — the docket says so instead of
+  // global feed exists in the pilot - the docket says so instead of
   // pretending to be one.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -42,8 +42,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   // enter gate. The fetch below is skipped; the veil fills the docket.
   const observer = !bzToken();
 
-  // The five stations every dispute walks. A static instrument diagram —
-  // the plane's vocabulary, drawn — not a live feed of anyone's case.
+  // The five stations every dispute walks. A static instrument diagram -
+  // the plane's vocabulary, drawn - not a live feed of anyone's case.
   const FLOW = [
     { id: "deal",    label: "DEAL SEALED",     hint: "room opens, manifest hashed" },
     { id: "proofs",  label: "PROOFS LAND",     hint: "payment · shipping · receipt" },
@@ -85,7 +85,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
         }
       }
       // Disputed deals whose dispute id isn't on the inbox row surface
-      // from their rooms instead — the room names its dispute.
+      // from their rooms instead - the room names its dispute.
       for (const d of inbox.items ?? []) {
         if (d.dispute_id) continue;
         try {
@@ -119,13 +119,13 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       <h2 class="bz-title">THE DOCKET BOARD</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Open trade disputes waiting for reviewer attention.</p>
 
-      <p class="bz-sub">Your disputes — as buyer, seller, or realm owner. The pilot
+      <p class="bz-sub">Your disputes - as buyer, seller, or realm owner. The pilot
         has no global feed by design: the court's business is the parties' business.</p>
     </div>
     <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/synod")}>THE REVIEW PANEL</button>
   </div>
 
-  <!-- THE DISPUTE FLOW — the plane's machinery, drawn. Static stations,
+  <!-- THE DISPUTE FLOW - the plane's machinery, drawn. Static stations,
        honest labels; nothing here claims a live case exists. -->
   <div class="db-flow" role="img"
        aria-label="How a dispute flows: deal sealed, proofs land, dispute opened, tier one engine, tier two synod, ruling sealed">
@@ -169,7 +169,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
         {#if row.rows.length === 0}
           <div class="db-barepegs" aria-hidden="true">
             <span class="db-peg-lg"></span><span class="db-peg-lg"></span><span class="db-peg-lg"></span>
-            <span class="db-bare-note">bare pegs — nothing {row.label.toLowerCase()} on your ledger</span>
+            <span class="db-bare-note">bare pegs - nothing {row.label.toLowerCase()} on your ledger</span>
           </div>
         {:else}
           <div class="db-placards">
@@ -201,14 +201,14 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 <section class="bz-panel bz-mt">
   <h3 class="bz-title" style="font-size:12px">ANATOMY OF A RULING</h3>
   <p class="bz-sub">When the engine or the bench decides, the ruling arrives exactly
-    like this — outcome, reasoning, transcript hash. Drawn here as an empty
+    like this - outcome, reasoning, transcript hash. Drawn here as an empty
     instrument: no ruling exists until the record produces one.</p>
   <div class="db-anatomy">
     <CourtReveal tier={1} />
     <div class="db-anatomy-notes">
-      <div class="db-note"><b>THE OUTCOME WORD</b><p>Buyer, seller, or split — colored so the bench reads it at arm's length.</p></div>
+      <div class="db-note"><b>THE OUTCOME WORD</b><p>Buyer, seller, or split - colored so the bench reads it at arm's length.</p></div>
       <div class="db-note"><b>THE REASONING</b><p>Which chain links weighed: the payment proof, the shipping seal, the timings.</p></div>
-      <div class="db-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it — the ruling stays checkable in the log.</p></div>
+      <div class="db-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it - the ruling stays checkable in the log.</p></div>
     </div>
   </div>
 </section>
@@ -216,8 +216,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 <section class="bz-panel bz-mt">
   <h3 class="bz-title" style="font-size:12px">HOW THE COURT RULES</h3>
   <div class="bz-grid three bz-mt">
-    <div class="db-law"><b>TIER 1 — THE COURT</b><p>The engine weighs the sealed record — chain links, proofs, timings — and rules. Fast, mechanical, on the record.</p></div>
-    <div class="db-law"><b>TIER 2 — THE SYNOD</b><p>One appeal inside the window carries the file to eight wards voting blind ballots, quorum of five.</p></div>
+    <div class="db-law"><b>TIER 1 - THE COURT</b><p>The engine weighs the sealed record - chain links, proofs, timings - and rules. Fast, mechanical, on the record.</p></div>
+    <div class="db-law"><b>TIER 2 - THE SYNOD</b><p>One appeal inside the window carries the file to eight wards voting blind ballots, quorum of five.</p></div>
     <div class="db-law"><b>THE RECORD DECIDES</b><p>Nobody rules on vibes. Every ruling cites the chain and seals a transcript hash.</p></div>
   </div>
 </section>
@@ -227,7 +227,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 <style>
   .db-panel { border-color: rgb(var(--pal-3080ff) / 0.18); }
 
-  /* ── the dispute flow line — stations as mini placards on pegs ─────── */
+  /* ── the dispute flow line - stations as mini placards on pegs ─────── */
   .db-flow {
     display: flex; align-items: flex-start; gap: 6px;
     margin: 6px 0 18px; padding: 16px 12px 14px;

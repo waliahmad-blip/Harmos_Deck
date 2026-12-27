@@ -2,7 +2,7 @@
   import { gateway } from "../lib/api";
   import ProvChip from "../components/ProvChip.svelte";
   import ConsistencyPanel from "../components/ConsistencyPanel.svelte";
-  // FRONTEND_POLISH_TASK.md phase 2 — the Merkle tree view (ledger D158 §5).
+  // FRONTEND_POLISH_TASK.md phase 2 - the Merkle tree view (ledger D158 §5).
   // Data: GET /v1/trees and /v1/trees/proof/{receipt_id} through the provenance
   // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
   // server's `verified` flag is shown only beside the browser's own result.
@@ -49,7 +49,7 @@
       auxMerkle = mRes.status === "fulfilled" ? (mRes.value as Record<string, unknown>) : null;
       auxRev = rRes.status === "fulfilled" ? (rRes.value as Record<string, unknown>) : null;
       const fails = [sRes, mRes, rRes].filter((x) => x.status === "rejected").length;
-      if (fails > 0) auxErr = `${fails}/3 status probes did not answer — showing only live fields.`;
+      if (fails > 0) auxErr = `${fails}/3 status probes did not answer - showing only live fields.`;
     } catch (e) {
       auxErr = e instanceof Error ? e.message : "Could not load root status.";
     } finally {
@@ -114,7 +114,7 @@
   }
 
   // The verdict is the browser's own recomputation, never the server's flag.
-  // A non-live proof is "could not check" — never TAMPERED, which is a claim
+  // A non-live proof is "could not check" - never TAMPERED, which is a claim
   // about the data rather than about our ability to reach it.
   const verdict = $derived.by(() => {
     if (!proof) return null;
@@ -291,7 +291,7 @@
         <dl class="tr-facts mono">
           <dt>size</dt><dd>{active.size} {tab === "day" ? "receipts" : "days"}</dd>
           <dt>root</dt>
-          <dd>{#if active.root}<code>{active.root}</code> <button type="button" class="tr-copy" onclick={() => copy(active.root!)} aria-label="Copy root hash">{copied === active.root ? "COPIED" : "COPY"}</button>{:else}none — an empty tree has no root{/if}</dd>
+          <dd>{#if active.root}<code>{active.root}</code> <button type="button" class="tr-copy" onclick={() => copy(active.root!)} aria-label="Copy root hash">{copied === active.root ? "COPIED" : "COPY"}</button>{:else}none - an empty tree has no root{/if}</dd>
           {#if tab === "day"}<dt>proofs</dt><dd>Inclusion proof only. Chronological indexing does not include a cryptographic append-only proof.</dd>{/if}
           {#if tab === "day"}<dt>anchor</dt><dd>{t.day.anchor ? `${t.day.anchor.status}${t.day.anchor.block_height ? ` at block ${t.day.anchor.block_height}` : ", no block height yet"}` : "not anchored"}</dd>{/if}
         </dl>
@@ -324,7 +324,7 @@
           </button>
           <p class="tr-ids-note">
             {revealIds
-              ? "Ids are visible in this view only. Anyone holding this payload can enumerate the day's receipts — that is why it is off by default."
+              ? "Ids are visible in this view only. Anyone holding this payload can enumerate the day's receipts - that is why it is off by default."
               : "The public tree carries hashes only. Reveal ids to walk a leaf's inclusion proof."}
           </p>
         </div>
@@ -363,9 +363,9 @@
           <ol class="tr-steps mono">
             <li>leaf digest <code>{p.leaf.digest}</code> → leaf hash <code>{walks.day.steps[0]}</code></li>
             <li class:ok={walks.day.ok} class:bad={!walks.day.ok}>day root of <strong>{p.day.size}</strong> receipts (epoch_day {p.epoch_day}), {p.day.path.length} siblings:
-              recomputed <code>{walks.day.computedRoot}</code> — {walks.day.ok ? "matches" : `FAILED: ${walks.day.reason}`}</li>
+              recomputed <code>{walks.day.computedRoot}</code> - {walks.day.ok ? "matches" : `FAILED: ${walks.day.reason}`}</li>
             <li class:ok={walks.checkpoint.ok} class:bad={!walks.checkpoint.ok}>checkpoint root of <strong>{p.checkpoint.size}</strong> days, {p.checkpoint.path.length} siblings:
-              recomputed <code>{walks.checkpoint.computedRoot}</code> — {walks.checkpoint.ok ? "matches" : `FAILED: ${walks.checkpoint.reason}`}</li>
+              recomputed <code>{walks.checkpoint.computedRoot}</code> - {walks.checkpoint.ok ? "matches" : `FAILED: ${walks.checkpoint.reason}`}</li>
             <li>anchor: {p.anchor ? `${p.anchor.status}${p.anchor.block_height ? `, Bitcoin block ${p.anchor.block_height}` : ", no block height yet"}` : "not anchored: no Bitcoin block height exists for this day"}</li>
           </ol>
           <p class="tr-note">Each size above is the committed tree's size; a path alone does not fix it. Server flags: day {p.day.verified ? "true" : "false"}, checkpoint {p.checkpoint.verified ? "true" : "false"}.</p>

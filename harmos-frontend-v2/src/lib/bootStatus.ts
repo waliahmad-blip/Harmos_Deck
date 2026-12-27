@@ -5,7 +5,7 @@ export function feedBadge(mode: unknown): Badge {
   const m = String(mode ?? "").toLowerCase();
   if (m === "live") return { tone: "ok", label: "LIVE", detail: "Fetched from upstream.", announce: "News feed: live." };
   if (m === "cached") return { tone: "neutral", label: "CACHED", detail: "Served from cache.", announce: "News feed: cached." };
-  if (m === "seed") return { tone: "warn", label: "SEED", detail: "Bundled sample — not a live feed.", announce: "News feed: seed, not live." };
+  if (m === "seed") return { tone: "warn", label: "SEED", detail: "Bundled sample - not a live feed.", announce: "News feed: seed, not live." };
   return { tone: "warn", label: "UNKNOWN", detail: "Feed mode unreported.", announce: "News feed: mode unknown." };
 }
 export function treeBadge(root: unknown, size: unknown): Badge {

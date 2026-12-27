@@ -1,9 +1,9 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // VERDICT — DISPUTE ADJUDICATION LAYER · DEEP CONSOLE
+  // VERDICT - DISPUTE ADJUDICATION LAYER · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.verdict.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
-  // Hero: THE WEIGHING — evidence fills twin columns in real time;
+  // Hero: THE WEIGHING - evidence fills twin columns in real time;
   // the leader's level becomes the ruling line the other side must beat.
   // Unique motion vocabulary: no radar, no sweep, no wave, no chase.
   // ═════════════════════════════════════════════════════════════════════
@@ -43,7 +43,7 @@ import FeedStale from "../components/FeedStale.svelte";
   interface Verdict { verdict_id: string; dispute_id: string; ruled_at: string; ruling: string; confidence: number; evidence_merkle: string; chain_hash: string; prev_chain_hash: string }
 
   // ── stats strip ──────────────────────────────────────────────────
-  let stats = $state({ disputes_open: 0, disputes_ruled: 0, disputes_appealed: 0, verdicts_total: 0, avg_confidence: 0, chain_tip: "—" });
+  let stats = $state({ disputes_open: 0, disputes_ruled: 0, disputes_appealed: 0, verdicts_total: 0, avg_confidence: 0, chain_tip: "-" });
   let statsSrc = $state<Src>("SIM");
   let statsLive = $state(false);
 
@@ -94,7 +94,7 @@ import FeedStale from "../components/FeedStale.svelte";
   // ── THE WEIGHING hero ────────────────────────────────────────────
   // Column fill derives from the REAL weight ratio of the selected
   // dispute's evidence pool. The heavier side's level is drawn as the
-  // dashed ruling line — the trailing side must climb past it.
+  // dashed ruling line - the trailing side must climb past it.
   const TW_FLOOR = 8; // visual scale floor (weight units)
   let twScale = $derived(Math.max(TW_FLOOR, claimantW, respondentW));
   let cFrac = $derived(Math.min(1, claimantW / twScale));
@@ -104,7 +104,7 @@ import FeedStale from "../components/FeedStale.svelte";
   let balanceLabel = $derived.by(() => {
     if (claimantW + respondentW <= 0) return "AWAITING EVIDENCE";
     const m = Math.abs(claimantW - respondentW) / (claimantW + respondentW);
-    if (m < 0.25) return "DEADLOCKED — NECK AND NECK";
+    if (m < 0.25) return "DEADLOCKED - NECK AND NECK";
     return claimantW > respondentW ? "CLAIMANT LEADS THE WEIGHING" : "RESPONDENT LEADS THE WEIGHING";
   });
   let cEv = $derived(evidence.filter((e) => e.side === "CLAIMANT").slice(-6));
@@ -132,7 +132,7 @@ import FeedStale from "../components/FeedStale.svelte";
       if (dispSrc !== "LIVE") { claimantW = 2.0; respondentW = 2.0; }
     }
     if (dispSrc === "LIVE") void loadEvidence();
-    // SIM disputes don't exist in the gateway DB — never fetch their
+    // SIM disputes don't exist in the gateway DB - never fetch their
     // timeline/citations (a 404 storm is the only possible answer).
     if (dispSrc === "LIVE") {
       void loadTimeline();
@@ -152,7 +152,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "EVIDENCE", seconds: sealRetrySeconds(e), run: () => void submitEvidence() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `EVIDENCE REFUSED — ${e.message}` : "EVIDENCE REFUSED";
+        actionError = e instanceof Error ? `EVIDENCE REFUSED - ${e.message}` : "EVIDENCE REFUSED";
       }
     }
     evContent = "";
@@ -175,7 +175,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "RULING", seconds: sealRetrySeconds(e), run: () => void ruleNow() };
         actionError = "";
       } else {
-        ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED: no verdict was issued";
+        ruleErr = e instanceof Error ? `RULING REFUSED - ${e.message}` : "RULING REFUSED: no verdict was issued";
       }
     }
     ruling = false;
@@ -247,7 +247,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "DISPUTE", seconds: sealRetrySeconds(e), run: () => void openDispute() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `DISPUTE REFUSED — ${e.message}` : "DISPUTE REFUSED";
+        actionError = e instanceof Error ? `DISPUTE REFUSED - ${e.message}` : "DISPUTE REFUSED";
       }
     }
     openClaimant = openRespondent = openClaim = "";
@@ -282,7 +282,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "CLOSE", seconds: sealRetrySeconds(e), run: () => void closeSelected() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `CLOSE REFUSED — ${e.message}` : "CLOSE REFUSED: dispute unchanged";
+        actionError = e instanceof Error ? `CLOSE REFUSED - ${e.message}` : "CLOSE REFUSED: dispute unchanged";
       }
     }
   }
@@ -292,8 +292,8 @@ import FeedStale from "../components/FeedStale.svelte";
     if (!d) return;
     try {
       const res = (await gateway.verdict.verifyPool(d.dispute_id)) as Any;
-      verifyLog = { ...verifyLog, pool: res.valid === true || res.all_valid === true ? "POOL VALID ✓" : "POOL ISSUES — inspect" };
-    } catch { verifyLog = { ...verifyLog, pool: "POOL UNVERIFIED — gateway unreachable" }; }
+      verifyLog = { ...verifyLog, pool: res.valid === true || res.all_valid === true ? "POOL VALID ✓" : "POOL ISSUES - inspect" };
+    } catch { verifyLog = { ...verifyLog, pool: "POOL UNVERIFIED - gateway unreachable" }; }
   }
 
   async function verifyOne(e: Evidence) {
@@ -305,12 +305,12 @@ import FeedStale from "../components/FeedStale.svelte";
       verifyLog = {
         ...verifyLog,
         [e.evidence_id]: retracted
-          ? "RETRACTED — NOT VERIFIED"
+          ? "RETRACTED - NOT VERIFIED"
           : formatValid && digest.length === 128
             ? "DIGEST RECOMPUTED · FORMAT VALID ✓"
-            : "FORMAT INVALID — NOT VERIFIED",
+            : "FORMAT INVALID - NOT VERIFIED",
       };
-    } catch { verifyLog = { ...verifyLog, [e.evidence_id]: "UNVERIFIED — gateway unreachable" }; }
+    } catch { verifyLog = { ...verifyLog, [e.evidence_id]: "UNVERIFIED - gateway unreachable" }; }
   }
 
   async function retractOne(e: Evidence) {
@@ -319,7 +319,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "RETRACTION", seconds: sealRetrySeconds(err), run: () => void retractOne(e) };
         actionError = "";
       } else {
-        actionError = err instanceof Error ? `RETRACTION REFUSED — ${err.message}` : "RETRACTION REFUSED: evidence unchanged";
+        actionError = err instanceof Error ? `RETRACTION REFUSED - ${err.message}` : "RETRACTION REFUSED: evidence unchanged";
       }
     }
   }
@@ -352,9 +352,9 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "BATCH RULING", seconds: sealRetrySeconds(e), run: () => void batchRuleOpen() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `BATCH UNCONFIRMED — ${e.message}` : "BATCH UNCONFIRMED: rows unchanged, verify before retry";
+        actionError = e instanceof Error ? `BATCH UNCONFIRMED - ${e.message}` : "BATCH UNCONFIRMED: rows unchanged, verify before retry";
       }
-      batchLog = `BATCH UNCONFIRMED — ${ids.length} SENT · ROWS UNCHANGED`;
+      batchLog = `BATCH UNCONFIRMED - ${ids.length} SENT · ROWS UNCHANGED`;
       return;
     }
     const ruledIds = Array.isArray(res.ruled) ? (res.ruled as string[]) : [];
@@ -366,7 +366,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const hint = signerFailed.find((f) => typeof f.retry_after_s === "number" && (f.retry_after_s ?? 0) > 0)?.retry_after_s ?? 30;
       sealRetry = { label: "BATCH RULING", seconds: Math.ceil(hint), run: () => void batchRuleOpen() };
       actionError = "";
-      batchLog = `BATCH REFUSED — SIGNER UNAVAILABLE · ${failedCount} UNCHANGED`;
+      batchLog = `BATCH REFUSED - SIGNER UNAVAILABLE · ${failedCount} UNCHANGED`;
       return;
     }
     const byCode = new Map<string, number>();
@@ -381,7 +381,7 @@ import FeedStale from "../components/FeedStale.svelte";
       disputes = (d.disputes ?? []) as Dispute[];
       dispSrc = "LIVE";
     } catch {
-      batchLog += " · REFRESH REFUSED — SNAPSHOT MAY BE STALE";
+      batchLog += " · REFRESH REFUSED - SNAPSHOT MAY BE STALE";
     }
   }
 
@@ -390,7 +390,7 @@ import FeedStale from "../components/FeedStale.svelte";
     if (!d || d.status !== "RULED" || !appellant.trim() || !appealGrounds.trim()) return;
     try {
       await gateway.verdict.appeal(d.dispute_id, { appellant: appellant.trim(), grounds: appealGrounds.trim() });
-      appealLog = "APPEAL FILED — dispute re-queued";
+      appealLog = "APPEAL FILED - dispute re-queued";
       dispSrc = "LIVE";
       disputes[selDisp] = { ...d, status: "APPEALED" };
       appellant = appealGrounds = "";
@@ -399,9 +399,9 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "APPEAL", seconds: sealRetrySeconds(e), run: () => void submitAppeal() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `APPEAL REFUSED — ${e.message}` : "APPEAL REFUSED: dispute unchanged";
+        actionError = e instanceof Error ? `APPEAL REFUSED - ${e.message}` : "APPEAL REFUSED: dispute unchanged";
       }
-      appealLog = "APPEAL REFUSED — DISPUTE UNCHANGED";
+      appealLog = "APPEAL REFUSED - DISPUTE UNCHANGED";
     }
   }
 
@@ -417,9 +417,9 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "APPEAL RULING", seconds: sealRetrySeconds(e), run: () => void ruleAppealNow() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `APPEAL RULING REFUSED — ${e.message}` : "APPEAL RULING REFUSED: no verdict was issued";
+        actionError = e instanceof Error ? `APPEAL RULING REFUSED - ${e.message}` : "APPEAL RULING REFUSED: no verdict was issued";
       }
-      appealLog = "APPEAL RULING REFUSED — CHAIN UNCHANGED";
+      appealLog = "APPEAL RULING REFUSED - CHAIN UNCHANGED";
     }
   }
 
@@ -435,7 +435,7 @@ import FeedStale from "../components/FeedStale.svelte";
     try {
       const res = (await gateway.verdict.verifyVerdict(v.verdict_id)) as Any;
       verifyLog = { ...verifyLog, [v.verdict_id]: res.valid === true ? "MERKLE+CHAIN ✓" : "TAMPER ✗" };
-    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "MERKLE+CHAIN UNVERIFIED — gateway unreachable" }; }
+    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "MERKLE+CHAIN UNVERIFIED - gateway unreachable" }; }
   }
 
   async function exportVerdictOne(v: Verdict) {
@@ -447,14 +447,14 @@ import FeedStale from "../components/FeedStale.svelte";
       a.download = `${v.verdict_id}.verdict.json`;
       a.click();
       URL.revokeObjectURL(a.href);
-    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "EXPORT UNAVAILABLE — gateway unreachable" }; }
+    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "EXPORT UNAVAILABLE - gateway unreachable" }; }
   }
 
   async function searchPrecedents() {
     if (!precQ.trim()) { precHits = []; return; }
     try {
       const res = (await gateway.verdict.searchPrecedents(precQ.trim())) as Any;
-      precHits = ((res.results ?? []) as Any[]).map((x) => ({ verdict_id: String((x.verdict as Any)?.verdict_id ?? "?"), ruling: String((x.verdict as Any)?.ruling ?? "—"), relevance: x.relevance as number }));
+      precHits = ((res.results ?? []) as Any[]).map((x) => ({ verdict_id: String((x.verdict as Any)?.verdict_id ?? "?"), ruling: String((x.verdict as Any)?.ruling ?? "-"), relevance: x.relevance as number }));
     } catch {
       precHits = verdicts.filter((v) => v.ruling.toLowerCase().includes(precQ.toLowerCase())).map((v) => ({ verdict_id: v.verdict_id, ruling: v.ruling, relevance: 0.5 }));
     }
@@ -467,7 +467,7 @@ import FeedStale from "../components/FeedStale.svelte";
       await gateway.verdict.cite(d.dispute_id, { verdict_id: vid, note: "cited from precedent search" });
       await loadCitations();
     } catch (e) {
-      actionError = e instanceof Error ? `CITATION REFUSED — ${e.message}` : "CITATION REFUSED";
+      actionError = e instanceof Error ? `CITATION REFUSED - ${e.message}` : "CITATION REFUSED";
     }
   }
 
@@ -535,13 +535,13 @@ import FeedStale from "../components/FeedStale.svelte";
 </script>
 
 <div class="module-page" class:ready>
-  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused - these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if sealRetry}
     <div class="vd-sealretry mono" role="alert">
       <span class="sr-dot" aria-hidden="true"></span>
-      <span class="sr-text">SEAL SIGNER UNAVAILABLE — {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
+      <span class="sr-text">SEAL SIGNER UNAVAILABLE - {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
       <button type="button" class="vd-sr-retry mono"
               onclick={() => { const r = sealRetry; sealRetry = null; r?.run(); }}>RETRY</button>
       <button type="button" class="vd-sr-dismiss mono"
@@ -573,7 +573,7 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /stats/*</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Rulings & Outcomes (Verdict) — recorded decisions on disputes with supporting evidence.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Rulings & Outcomes (Verdict) - recorded decisions on disputes with supporting evidence.</p>
 
 
   <!-- stats strip -->
@@ -603,7 +603,7 @@ import FeedStale from "../components/FeedStale.svelte";
   <!-- THE WEIGHING hero -->
   <section class="mach-panel bt-hero">
     <div class="bt-head mono">
-      <span class="m-section-title">THE WEIGHING — {sel ? sel.dispute_id : "NO DISPUTE"}</span>
+      <span class="m-section-title">THE WEIGHING - {sel ? sel.dispute_id : "NO DISPUTE"}</span>
       <span class="src-chip" class:live={evSrc === "LIVE"}>{evSrc} EVIDENCE WEIGHTS</span>
     </div>
     <svg class="bt-svg" viewBox="0 0 400 270" role="img" aria-label="The weighing: evidence levels hero">
@@ -692,7 +692,7 @@ import FeedStale from "../components/FeedStale.svelte";
     </svg>
     <div class="bt-foot mono">
       <span>{balanceLabel}</span>
-      <span class="tw-lead">LINE @ {lineW > 0 ? lineW.toFixed(1) + " w" : "—"}</span>
+      <span class="tw-lead">LINE @ {lineW > 0 ? lineW.toFixed(1) + " w" : "-"}</span>
     </div>
   </section>
 
@@ -782,7 +782,7 @@ import FeedStale from "../components/FeedStale.svelte";
             {/each}
           </div>
         {:else}
-          <p class="vd-empty mono">Select a dispute to replay its full audit timeline — opened, evidence, assignments, rulings, appeals.</p>
+          <p class="vd-empty mono">Select a dispute to replay its full audit timeline - opened, evidence, assignments, rulings, appeals.</p>
         {/if}
       </section>
 
@@ -837,7 +837,7 @@ import FeedStale from "../components/FeedStale.svelte";
         {#if simResult}
           {#if simLocal}<LocalFallback />{/if}
           <div class="vd-sim mono">
-            <span class="vd-sim-tag">SIMULATION — NOTHING COMMITTED</span>
+            <span class="vd-sim-tag">SIMULATION - NOTHING COMMITTED</span>
             <span>would rule <b style="color: {A}">{simResult.would_ruling}</b> @ {(simResult.would_confidence * 100).toFixed(0)}% · margin {simResult.margin.toFixed(2)}</span>
           </div>
         {/if}
@@ -907,7 +907,7 @@ import FeedStale from "../components/FeedStale.svelte";
                 <span class="vd-pre-id">{p.verdict_id}</span>
                 <span class="vd-pre-ruling">{p.ruling}</span>
                 <span class="vd-pre-rel">{(p.relevance * 100).toFixed(0)}%</span>
-                <button type="button" class="vd-op" onclick={() => citeVerdict(p.verdict_id)}>CITE → {sel?.dispute_id.slice(0, 12) ?? "—"}</button>
+                <button type="button" class="vd-op" onclick={() => citeVerdict(p.verdict_id)}>CITE → {sel?.dispute_id.slice(0, 12) ?? "-"}</button>
               </div>
             {/each}
           </div>
@@ -973,7 +973,7 @@ import FeedStale from "../components/FeedStale.svelte";
         {:else if provUnavailable}
           <div class="vd-prov-fail mono" role="status">
             <span class="vd-prov-fail-k">PROVENANCE UNAVAILABLE</span>
-            <span class="vd-prov-fail-s">the gateway did not answer — no integrity claim is made</span>
+            <span class="vd-prov-fail-s">the gateway did not answer - no integrity claim is made</span>
           </div>
         {:else}
           <p class="vd-empty mono">Select a verdict from the chain to inspect its provenance record.</p>
@@ -994,7 +994,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(251,113,133,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--rose), var(--sc-tone-82) 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--rose), var(--sc-tone-82) 50%, var(--steel-violet)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(251,140,160,0.5); border: 1px solid rgba(251,113,133,0.16); background: rgba(251,113,133,0.05); border-radius: 4px; padding: 3px 8px; }

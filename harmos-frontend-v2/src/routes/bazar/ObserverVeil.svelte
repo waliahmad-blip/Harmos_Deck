@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ObserverVeil — THE OBSERVER NOTICE (family 1A · observer-mode panel)
+  // ObserverVeil - THE OBSERVER NOTICE (family 1A · observer-mode panel)
   // ─────────────────────────────────────────────────────────────────────
   // DECK DOCTRINE, APPLIED TO THE FLOOR: navigation is free, actions ask
   // who you are. The veil replaces the bounce: the screen renders, the
@@ -8,7 +8,7 @@
   // here, and offers the door.
   //
   // Ticker Exchange doctrine: a plain static notice. No shutter, no
-  // parting, no staggered rise — the panel names the plane, states what
+  // parting, no staggered rise - the panel names the plane, states what
   // an entered herald sees, and offers the door. The mark is the
   // exchange's quote-bars glyph. Identical under reduced motion.
   //
@@ -16,10 +16,10 @@
   // frame and the vocabulary; the ledger behind the glass stays the
   // herald's own. No mock rows, no pretend numbers.
   //
-  // Props (unchanged — every screen keeps its call site):
-  //   plane — the plane's display name ("THE COURT DOCKET")
-  //   what  — one honest line about what this plane does
-  //   sees  — what an entered herald sees here (2–4 short bullets)
+  // Props (unchanged - every screen keeps its call site):
+  //   plane - the plane's display name ("THE COURT DOCKET")
+  //   what  - one honest line about what this plane does
+  //   sees  - what an entered herald sees here (2–4 short bullets)
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { go } from "../../lib/router.svelte";
@@ -28,11 +28,11 @@
     { plane?: string; what?: string; sees?: string[] } = $props();
 </script>
 
-<div class="ov" role="note" aria-label={`${plane} — observer view`} title="Browse openly — sign in whenever you are ready to message or trade." data-plain-subtitle="1">
+<div class="ov" role="note" aria-label={`${plane} - observer view`} title="Browse openly - sign in whenever you are ready to message or trade." data-plain-subtitle="1">
   <div class="ov-rail" aria-hidden="true"></div>
   <div class="ov-body">
     <div class="ov-head">
-      <!-- the quote-bars mark, dimmed — the exchange behind glass -->
+      <!-- the quote-bars mark, dimmed - the exchange behind glass -->
       <svg class="ov-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
         <line x1="10" y1="52" x2="54" y2="52" stroke="var(--bz-gold)" stroke-width="3"
               stroke-linecap="round" opacity="0.9"/>
@@ -66,7 +66,7 @@
       <button class="bz-btn" data-nav onclick={() => go("/bazar/enter")}>
         ENTER THE BAZAR
       </button>
-      <span class="ov-honest">Navigation is free. The ledger asks who you are —
+      <span class="ov-honest">Navigation is free. The ledger asks who you are -
         one phone number, thirty days, no password.</span>
     </div>
   </div>

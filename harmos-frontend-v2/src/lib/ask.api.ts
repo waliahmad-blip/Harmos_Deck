@@ -1,36 +1,36 @@
 import { askRefusalText, askReasonCode } from "./askRefusal";
 // ═════════════════════════════════════════════════════════════════════
-// ask.api.ts — HARMOS ASK · THE LANE 2 GATEWAY CLIENT
+// ask.api.ts - HARMOS ASK · THE LANE 2 GATEWAY CLIENT
 // ─────────────────────────────────────────────────────────────────────
 // Lane 2's single fetch authority for the Ask plane. The one-fetch
 // rule from the deck holds here: no Ask screen calls fetch() directly,
-// every byte crosses this client, and this client owns NO state — the
+// every byte crosses this client, and this client owns NO state - the
 // session and stores live in ask.svelte.ts, the styling lives in the
 // screens. Three layers, three files, no overlap.
 //
-// WHAT THIS CLIENT TALKS TO (backend: src/harmos/api/v1/ask.py —
+// WHAT THIS CLIENT TALKS TO (backend: src/harmos/api/v1/ask.py -
 // paths verified against the live router, not the spec's shorthand)
-//   POST /v1/ask/query              — the verification pipeline
-//   GET  /v1/ask/history            — the herald's query ledger
-//   GET  /v1/ask/query/{query_id}   — one card, refetched by id
-//   POST /v1/ask/check-answer       — check an answer from elsewhere
-//   POST /v1/ask/query/{query_id}/feedback — thumb / repair accept
-//   POST /v1/ask/query/{query_id}/appeal   — challenge the verdict
-//   GET  /v1/ask/appeals            — the herald's appeal docket
-//   POST /v1/ask/query/{query_id}/watch    — alert me if this changes
-//   GET  /v1/ask/watchlist          — the herald's watch list
-//   DELETE /v1/ask/watch/{watch_id} — retire a watch
-//   POST /v1/ask/query/{query_id}/share    — visibility public/unlisted
-//   DELETE /v1/ask/query/{query_id}/share  — back to private
-//   GET  /v1/ask/verify/{receipt_id}       — the PUBLIC receipt
-//   GET  /v1/ask/meta/verdict-legend — the served verdict + grade copy
-//   GET  /v1/ask/stats/public       — public, aggregate, impersonal
-//   POST /v1/ask/telemetry          — the whitelisted event stream
+//   POST /v1/ask/query              - the verification pipeline
+//   GET  /v1/ask/history            - the herald's query ledger
+//   GET  /v1/ask/query/{query_id}   - one card, refetched by id
+//   POST /v1/ask/check-answer       - check an answer from elsewhere
+//   POST /v1/ask/query/{query_id}/feedback - thumb / repair accept
+//   POST /v1/ask/query/{query_id}/appeal   - challenge the verdict
+//   GET  /v1/ask/appeals            - the herald's appeal docket
+//   POST /v1/ask/query/{query_id}/watch    - alert me if this changes
+//   GET  /v1/ask/watchlist          - the herald's watch list
+//   DELETE /v1/ask/watch/{watch_id} - retire a watch
+//   POST /v1/ask/query/{query_id}/share    - visibility public/unlisted
+//   DELETE /v1/ask/query/{query_id}/share  - back to private
+//   GET  /v1/ask/verify/{receipt_id}       - the PUBLIC receipt
+//   GET  /v1/ask/meta/verdict-legend - the served verdict + grade copy
+//   GET  /v1/ask/stats/public       - public, aggregate, impersonal
+//   POST /v1/ask/telemetry          - the whitelisted event stream
 //
-// AUTH — THE THREE DOORS (mirrors the backend's ask_auth dependency)
-//   1. Herald bearer  — the Bazar session token (harmos.bazar.session).
-//   2. Machine key    — hmk_ prefixed key, set explicitly per call.
-//   3. Anonymous      — no header; the backend rate-limits harder.
+// AUTH - THE THREE DOORS (mirrors the backend's ask_auth dependency)
+//   1. Herald bearer  - the Bazar session token (harmos.bazar.session).
+//   2. Machine key    - hmk_ prefixed key, set explicitly per call.
+//   3. Anonymous      - no header; the backend rate-limits harder.
 // The client never invents a credential. If neither door 1 nor 2 is
 // present it walks through door 3 and lets the backend decide.
 //
@@ -38,7 +38,7 @@ import { askRefusalText, askReasonCode } from "./askRefusal";
 //   There is no mock layer. Every method either returns live gateway
 //   data or throws a typed AskApiError. The screens translate the
 //   error into the honest state chip (OFFLINE / DENIED / EXPIRED /
-//   UNREACHABLE) — they NEVER fabricate a card.
+//   UNREACHABLE) - they NEVER fabricate a card.
 //
 // DEFENSE-GRADE CONTRACT
 //   · Content-Type: application/json on every request, no exceptions.
@@ -56,12 +56,12 @@ import { askRefusalText, askReasonCode } from "./askRefusal";
 // SECTION 1 · BASE URL RESOLUTION
 // The deck resolves its gateway exactly once, here, for the Ask plane.
 // Resolution order, most-explicit first:
-//   1. __ASK_API_BASE__  — Vite define injection, if the pipeline pins it
-//   2. VITE_API_URL      — the deck's own contract (api.ts); if the deck
+//   1. __ASK_API_BASE__  - Vite define injection, if the pipeline pins it
+//   2. VITE_API_URL      - the deck's own contract (api.ts); if the deck
 //                          can reach the gateway, the Ask plane rides the
 //                          same wire
-//   3. <meta name="harmos-api-base"> — operator override, no rebuild
-//   4. hostname law      — the deployment truth: the gateway lives at
+//   3. <meta name="harmos-api-base"> - operator override, no rebuild
+//   4. hostname law      - the deployment truth: the gateway lives at
 //                          api.harmos.ai behind the tunnel; only a local
 //                          dev server gets same-origin (the Vite proxy
 //                          fronts :8002 there)
@@ -71,21 +71,21 @@ declare const __ASK_API_BASE__: string | undefined;
 
 function resolveBase(): string {
   try {
-    // Vite define injection — the deploy pipeline may pin the base.
+    // Vite define injection - the deploy pipeline may pin the base.
     if (typeof __ASK_API_BASE__ !== "undefined" && __ASK_API_BASE__) {
       return __ASK_API_BASE__;
     }
-  } catch { /* define absent — fall through */ }
+  } catch { /* define absent - fall through */ }
   try {
     const env = import.meta.env.VITE_API_URL as string | undefined;
     if (env) return env;
-  } catch { /* env absent — fall through */ }
+  } catch { /* env absent - fall through */ }
   try {
     const meta = document.querySelector(
       'meta[name="harmos-api-base"]',
     ) as HTMLMetaElement | null;
     if (meta?.content) return meta.content;
-  } catch { /* SSR / test env — fall through */ }
+  } catch { /* SSR / test env - fall through */ }
   try {
     const host = location.hostname;
     if (host === "localhost" || host === "127.0.0.1") return "";
@@ -93,7 +93,7 @@ function resolveBase(): string {
         || host.endsWith(".netlify.app")) {
       return "https://api.harmos.ai";
     }
-  } catch { /* non-browser env — fall through */ }
+  } catch { /* non-browser env - fall through */ }
   return "";
 }
 
@@ -109,15 +109,15 @@ export const ASK_API_BASE: string = resolveBase();
 export type AskApiErrorCode =
   | "offline"          // fetch never reached the gateway
   | "non_json"         // SPA fallback page, not a gateway payload
-  | "unauthorized"     // 401 — dead or missing credential
-  | "forbidden"        // 403 — the herald lacks the scope
-  | "not_found"        // 404 — card / receipt / watch does not exist
-  | "rate_limited"     // 429 — the abuse wall answered
-  | "policy"           // 422 — the validator refused the question
-  | "upstream"         // 502 — a model leg or the search seam failed
-  | "unavailable"      // 503 — the seam is dark (honest UNKNOWN zone)
-  | "server"           // 500 — the gateway's own fault
-  | "unknown";         // anything else — still never swallowed
+  | "unauthorized"     // 401 - dead or missing credential
+  | "forbidden"        // 403 - the herald lacks the scope
+  | "not_found"        // 404 - card / receipt / watch does not exist
+  | "rate_limited"     // 429 - the abuse wall answered
+  | "policy"           // 422 - the validator refused the question
+  | "upstream"         // 502 - a model leg or the search seam failed
+  | "unavailable"      // 503 - the seam is dark (honest UNKNOWN zone)
+  | "server"           // 500 - the gateway's own fault
+  | "unknown";         // anything else - still never swallowed
 
 export class AskApiError extends Error {
   readonly code: AskApiErrorCode;
@@ -137,7 +137,7 @@ export class AskApiError extends Error {
     this.retryAfterS = retryAfterS;
   }
 
-  /** The chip text the screens show — short, plain, honest. */
+  /** The chip text the screens show - short, plain, honest. */
   get chip(): string {
     switch (this.code) {
       case "offline": return "GATEWAY UNREACHABLE";
@@ -175,7 +175,7 @@ function codeFromStatus(status: number): AskApiErrorCode {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 3 · THE WIRE TYPES — the backend's card payload, verbatim
+// SECTION 3 · THE WIRE TYPES - the backend's card payload, verbatim
 // Field names mirror the JSON the router serves. No renaming, no
 // enrichment: the day a field lies about its name is the day a screen
 // quietly renders the wrong thing.
@@ -198,7 +198,7 @@ export type WatchStatus = "active" | "triggered" | "closed";
 export type AppealStatus = "open" | "upheld" | "overturned" | "dismissed";
 export type VerifyLevel = "l0" | "l1" | "l2" | "l3";
 
-/** POST /v1/ask — the inbound question. */
+/** POST /v1/ask - the inbound question. */
 export interface AskQueryBody {
   question: string;
   channel?: AskChannel;
@@ -232,7 +232,7 @@ export interface AskEvidenceCard {
   stance: "supports" | "contradicts" | "neutral";
 }
 
-/** The verdict block — the whole product in one object. */
+/** The verdict block - the whole product in one object. */
 export interface AskVerdictCard {
   state: VerdictState;
   trust: GradeLevel;
@@ -247,7 +247,7 @@ export interface AskVerdictCard {
   repair_wanted: boolean;
 }
 
-/** The repair block — present when offered, honest when not. */
+/** The repair block - present when offered, honest when not. */
 export interface AskRepairCard {
   offered: boolean;
   path: "" | "model" | "template";
@@ -259,8 +259,8 @@ export interface AskRepairCard {
   repair_hash: string;
 }
 
-/** The receipt stub the card carries — the full seal is at /verify. */
-/** Receipt visibility — the three honest states. `unlisted` verifies
+/** The receipt stub the card carries - the full seal is at /verify. */
+/** Receipt visibility - the three honest states. `unlisted` verifies
  *  by link but never appears on a public surface. */
 export type ReceiptVisibility = "private" | "unlisted" | "public";
 
@@ -278,7 +278,7 @@ export interface AskReceiptStub {
   visibility?: ReceiptVisibility;
 }
 
-/** The cache badge — a served-from-cache card says so, with its age. */
+/** The cache badge - a served-from-cache card says so, with its age. */
 export interface AskCacheBadge {
   hit: boolean;
   scope: CacheScope | "";
@@ -287,7 +287,7 @@ export interface AskCacheBadge {
   expires_in_s: number;
 }
 
-/** POST /v1/ask — the full answer card. */
+/** POST /v1/ask - the full answer card. */
 export interface AskCard {
   query_id: string;
   question: string;
@@ -309,7 +309,7 @@ export interface AskCard {
   latency_ms: number;
 }
 
-/** The legend endpoint — served copy, so the UI never hardcodes it. */
+/** The legend endpoint - served copy, so the UI never hardcodes it. */
 export interface AskLegendEntry {
   label: string;
   role: string;
@@ -323,7 +323,7 @@ export interface AskLegend {
   grades: Record<string, AskLegendEntry>;
 }
 
-/** History row — the herald's own ledger. */
+/** History row - the herald's own ledger. */
 export interface AskHistoryRow {
   query_id: string;
   question: string;
@@ -340,7 +340,7 @@ export interface AskHistoryPage {
   has_more: boolean;
 }
 
-/** Feedback — the closed set the backend accepts. */
+/** Feedback - the closed set the backend accepts. */
 export type AskFeedbackKind =
   | "thumb_up" | "thumb_down" | "repair_accepted" | "repair_rejected"
   | "wrong_verdict" | "stale_answer" | "bad_source" | "other";
@@ -356,7 +356,7 @@ export interface AskFeedbackResult {
   kind: AskFeedbackKind;
 }
 
-/** Appeals — the verdict can be challenged; the docket is real. */
+/** Appeals - the verdict can be challenged; the docket is real. */
 export interface AskAppealBody {
   reason: string;
 }
@@ -371,7 +371,7 @@ export interface AskAppeal {
   resolved_at: number | null;
 }
 
-/** Watches — the watchtower's alert-me-if-this-changes subscription. */
+/** Watches - the watchtower's alert-me-if-this-changes subscription. */
 export interface AskWatchBody {
   cadence_hours?: number;
 }
@@ -388,7 +388,7 @@ export interface AskWatch {
   created_at: number;
 }
 
-/** The public receipt — the verify page's whole payload. No auth. */
+/** The public receipt - the verify page's whole payload. No auth. */
 export interface PublicReceipt {
   receipt_id: string;
   merkle_root: string;
@@ -410,7 +410,7 @@ export interface PublicReceipt {
   overturn_note: string;
 }
 
-/** The public trust aggregate — impersonal, rounded, honest. */
+/** The public trust aggregate - impersonal, rounded, honest. */
 export interface AskTrustStats {
   ok?: boolean;
   verifications_sealed: number;
@@ -421,7 +421,7 @@ export interface AskTrustStats {
   doctrine?: string;
 }
 
-/** Telemetry — the whitelisted event stream. Fire and forget. */
+/** Telemetry - the whitelisted event stream. Fire and forget. */
 export interface AskTelemetryBody {
   event: string;
   query_id?: string;
@@ -438,7 +438,7 @@ export interface AskAck {
 // SECTION 4 · TIME BUDGETS + ABORT HELPERS
 // The screens own the signal; these helpers build it. A query is the
 // long pole (model cascade + retrieval): 20s. Reads: 6s. Telemetry:
-// 2.5s and its failure is SILENT — telemetry never interrupts a user.
+// 2.5s and its failure is SILENT - telemetry never interrupts a user.
 // ─────────────────────────────────────────────────────────────────────
 
 export const ASK_TIMEOUTS = {
@@ -477,9 +477,9 @@ export function budgetSignal(ms: number, outer?: AbortSignal): AbortSignal {
 
 export interface AskClientOptions {
   baseUrl?: string;
-  /** Herald bearer from the Bazar session — door 1. */
+  /** Herald bearer from the Bazar session - door 1. */
   heraldToken?: string | null;
-  /** hmk_ machine key — door 2. Wins over the herald when both set,
+  /** hmk_ machine key - door 2. Wins over the herald when both set,
    *  mirroring the backend's bearer-sniff (hmk_ prefix routes first). */
   machineKey?: string | null;
 }
@@ -513,7 +513,7 @@ export class AskApiClient {
     this.deckToken = token;
   }
 
-  /** Read-only probe — screens skip authed sweeps when no door exists,
+  /** Read-only probe - screens skip authed sweeps when no door exists,
    *  exactly like the deck's hasToken() rule (silences 401 noise). */
   hasCredential(): boolean {
     return Boolean(this.machineKey || this.heraldToken || this.deckToken);
@@ -531,7 +531,7 @@ export class AskApiClient {
   // ── the transport ────────────────────────────────────────────────
 
   private authHeader(): string | null {
-    // The backend sniffs the hmk_ prefix — sending the machine key as
+    // The backend sniffs the hmk_ prefix - sending the machine key as
     // Bearer is the correct shape; it routes itself.
     if (this.machineKey) return `Bearer ${this.machineKey}`;
     if (this.heraldToken) return `Bearer ${this.heraldToken}`;
@@ -564,7 +564,7 @@ export class AskApiClient {
         signal: options.signal,
       });
     } catch (err) {
-      // Never leak the transport exception shape upward — normalize
+      // Never leak the transport exception shape upward - normalize
       // everything into the taxonomy. AbortError stays an abort.
       if (err instanceof DOMException && err.name === "AbortError") {
         throw err;
@@ -585,12 +585,12 @@ export class AskApiClient {
         askRefusalText(err.detail, res.statusText || `HTTP ${status}`), retry, askReasonCode(err.detail));
     }
 
-    // The dev-server SPA fallback returns 200 text/html — refuse it
+    // The dev-server SPA fallback returns 200 text/html - refuse it
     // before it can poison a screen downstream (deck doctrine, kept).
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
       throw new AskApiError("non_json", res.status,
-        `non-JSON response from ${path} — gateway not present`);
+        `non-JSON response from ${path} - gateway not present`);
     }
     return res.json() as Promise<T>;
   }
@@ -605,7 +605,7 @@ export class AskApiClient {
     });
   }
 
-  /** Check an answer drafted elsewhere — the extension's move. */
+  /** Check an answer drafted elsewhere - the extension's move. */
   checkAnswer(body: {
     question: string;
     answer: string;
@@ -617,7 +617,7 @@ export class AskApiClient {
     });
   }
 
-  /** One card by id — history row tap, refresh, share link landing. */
+  /** One card by id - history row tap, refresh, share link landing. */
   getQuery(queryId: string, signal?: AbortSignal): Promise<AskCard> {
     return this.request<AskCard>(
       `/v1/ask/query/${encodeURIComponent(queryId)}`, {
@@ -625,7 +625,7 @@ export class AskApiClient {
       });
   }
 
-  /** The herald's own ledger. Anonymous callers get 401 — honest. */
+  /** The herald's own ledger. Anonymous callers get 401 - honest. */
   history(limit = 30, offset = 0,
           signal?: AbortSignal): Promise<AskHistoryPage> {
     const q = `?limit=${Math.min(Math.max(limit, 1), 100)}` +
@@ -635,7 +635,7 @@ export class AskApiClient {
     });
   }
 
-  /** Feedback — thumb, repair accept, wrong-verdict report. */
+  /** Feedback - thumb, repair accept, wrong-verdict report. */
   feedback(queryId: string, body: AskFeedbackBody,
            signal?: AbortSignal): Promise<AskFeedbackResult> {
     return this.request<AskFeedbackResult>(
@@ -645,7 +645,7 @@ export class AskApiClient {
       });
   }
 
-  /** Open an appeal — the verdict can be challenged. */
+  /** Open an appeal - the verdict can be challenged. */
   appeal(queryId: string, body: AskAppealBody,
          signal?: AbortSignal): Promise<AskAppeal> {
     return this.request<AskAppeal>(
@@ -691,7 +691,7 @@ export class AskApiClient {
 
   /** Set the receipt's visibility. The default is PRIVATE; UNLISTED
    *  verifies by link without appearing on any public surface; PUBLIC
-   *  is eligible for public surfaces. PRIVATE is the DELETE — the
+   *  is eligible for public surfaces. PRIVATE is the DELETE - the
    *  backend's unshare; the other two are the share POST. */
   setReceiptVisibility(queryId: string, isPublic: boolean,
                        visibility?: ReceiptVisibility,
@@ -712,7 +712,7 @@ export class AskApiClient {
       });
   }
 
-  /** THE PUBLIC VERIFY — no door, no auth, no exceptions. Anyone with
+  /** THE PUBLIC VERIFY - no door, no auth, no exceptions. Anyone with
    *  the link can check the chain. `anonymous` is hard-pinned. */
   verifyReceipt(receiptId: string,
                 signal?: AbortSignal): Promise<PublicReceipt> {
@@ -723,7 +723,7 @@ export class AskApiClient {
       });
   }
 
-  /** The served legend — verdict + grade copy. The UI never hardcodes
+  /** The served legend - verdict + grade copy. The UI never hardcodes
    *  the doctrine's words; it serves what the backend serves. */
   legend(signal?: AbortSignal): Promise<AskLegend> {
     return this.request<AskLegend>("/v1/ask/meta/verdict-legend", {
@@ -732,7 +732,7 @@ export class AskApiClient {
     });
   }
 
-  /** Public, aggregate, impersonal trust stats — the landing strip. */
+  /** Public, aggregate, impersonal trust stats - the landing strip. */
   trustStats(signal?: AbortSignal): Promise<AskTrustStats> {
     return this.request<AskTrustStats>("/v1/ask/stats/public", {
       anonymous: true,
@@ -740,7 +740,7 @@ export class AskApiClient {
     });
   }
 
-  /** Telemetry — whitelisted events, fire and forget. A telemetry
+  /** Telemetry - whitelisted events, fire and forget. A telemetry
    *  failure is swallowed BY DESIGN: the analytics tail never wags
    *  the product dog. Returns true when the event landed. */
   async telemetry(body: AskTelemetryBody): Promise<boolean> {
@@ -751,7 +751,7 @@ export class AskApiClient {
       });
       return true;
     } catch {
-      return false;   // silent — the user never hears about telemetry
+      return false;   // silent - the user never hears about telemetry
     }
   }
 
@@ -789,7 +789,7 @@ export class AskApiClient {
 export const askApi = new AskApiClient();
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 7 · TELEMETRY VOCABULARY — the closed set, mirrored
+// SECTION 7 · TELEMETRY VOCABULARY - the closed set, mirrored
 // The backend whitelists 16 events; a name outside the set is dropped
 // server-side. The constants below keep the screens inside the set
 // without anyone memorizing strings.
@@ -818,7 +818,7 @@ export const ASK_EVENTS = {
 export type AskTelemetryEvent =
   (typeof ASK_EVENTS)[keyof typeof ASK_EVENTS];
 
-/** Typed telemetry fire — the only way screens should emit. */
+/** Typed telemetry fire - the only way screens should emit. */
 export function track(event: AskTelemetryEvent, meta?: {
   query_id?: string;
   [k: string]: string | number | boolean | undefined;
@@ -840,7 +840,7 @@ export function track(event: AskTelemetryEvent, meta?: {
 // SECTION 8 · DEFENSIVE NORMALIZERS
 // The backend's contract is pinned by tests, but a gateway mid-deploy
 // can serve a half-shaped card for a few seconds. These normalizers
-// never INVENT content — they supply empty honest shapes so a screen
+// never INVENT content - they supply empty honest shapes so a screen
 // degrades to its empty state instead of crashing on undefined.
 // ─────────────────────────────────────────────────────────────────────
 
@@ -969,10 +969,10 @@ export function normalizePublicReceipt(raw: unknown): PublicReceipt {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 9 · INPUT VALIDATION — the client-side pre-check
+// SECTION 9 · INPUT VALIDATION - the client-side pre-check
 // The backend is the authority; these checks exist so the user gets
 // an instant, legible refusal instead of a 422 round-trip. Every rule
-// mirrors the backend exactly — when they disagree, the backend wins.
+// mirrors the backend exactly - when they disagree, the backend wins.
 // ─────────────────────────────────────────────────────────────────────
 
 export const ASK_LIMITS = {
@@ -1050,7 +1050,7 @@ export function cardLink(queryId: string, origin?: string): string {
   return `${base}/#/ask/c/${encodeURIComponent(queryId)}`;
 }
 
-/** Copy helper with an honest boolean — the screens toast on false. */
+/** Copy helper with an honest boolean - the screens toast on false. */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -1061,7 +1061,7 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 // ─────────────────────────────────────────────────────────────────────
-// SECTION 11 · THE ROUTE MAP — one table, kept honest by the backend's
+// SECTION 11 · THE ROUTE MAP - one table, kept honest by the backend's
 // SCHEMA_REGISTRY. When a route moves, it moves here once.
 // ─────────────────────────────────────────────────────────────────────
 

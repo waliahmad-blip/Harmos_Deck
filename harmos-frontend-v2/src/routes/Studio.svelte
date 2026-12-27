@@ -2,7 +2,7 @@
   import SdkExport from "../components/SdkExport.svelte";
 
   // ═════════════════════════════════════════════════════════════════════
-  // Studio — HARMOS Q-DECK AGENT BUILDER · Phase 12
+  // Studio - HARMOS Q-DECK AGENT BUILDER · Phase 12
   // ─────────────────────────────────────────────────────────────────────
   // The place where operators create, configure, test, and deploy their
   // autonomous agents. Lists the studio agents from the real gateway,
@@ -43,7 +43,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => { setProvenance("studio-page", level); });
 
-  // ── §0b · BLUEPRINT PREVIEW — the agent card assembles as you type ──
+  // ── §0b · BLUEPRINT PREVIEW - the agent card assembles as you type ──
   // Every checklist item maps to a real creation semantic: the create
   // route POSTs tier T1, execution runs the 5-agent conclave, and the
   // resulting receipt is ML-DSA-87 sealed. Nothing here is decorative.
@@ -73,7 +73,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         use_case: String(a.use_case ?? ""),
       }));
     } catch {
-      agents = []; // offline — honest empty
+      agents = []; // offline - honest empty
     } finally {
       loading = false;
     }
@@ -96,7 +96,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     }
   }
 
-  // ── §3 · EXECUTE — fire an agent through the conclave ────────────────
+  // ── §3 · EXECUTE - fire an agent through the conclave ────────────────
 
   async function executeAgent(id: string): Promise<void> {
     executing = id;
@@ -104,7 +104,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     try {
       const r = await gateway.studio.execute(id, { input: "studio probe" }).catch((e) => { refusal = { label: "EXECUTE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       const receipt = (r.receipt ?? r) as Record<string, unknown>;
-      execResult = `VERDICT: ${receipt.verdict ?? "UNREPORTED"} · CONFIDENCE: ${receipt.confidence_score ?? "—"}%`;
+      execResult = `VERDICT: ${receipt.verdict ?? "UNREPORTED"} · CONFIDENCE: ${receipt.confidence_score ?? "-"}%`;
     } catch {
       execResult = "EXECUTE → UNREACHABLE (gateway offline or SPEC route)";
     } finally {
@@ -233,7 +233,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     {/each}
         </div>
       {:else}
-        <p class="empty mono">no agents registered — create one below or connect the gateway</p>
+        <p class="empty mono">no agents registered - create one below or connect the gateway</p>
       {/if}
     </section>
 
@@ -253,7 +253,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           </button>
         </form>
 
-        <!-- ── §2b BLUEPRINT PREVIEW — the card assembles as you type ── -->
+        <!-- ── §2b BLUEPRINT PREVIEW - the card assembles as you type ── -->
         <div class="bp-preview hud-panel" class:bp-ready={bpReady} aria-label="Blueprint preview">
           <h3 class="micro">BLUEPRINT PREVIEW</h3>
           <div class="bp-agentcard">
@@ -263,7 +263,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               {bpDesc || "purpose unbound: describe what this agent does"}{#if !bpPurposeDone}<span class="bp-caret" aria-hidden="true"></span>{/if}
             </span>
             <div class="bp-chips">
-              <span class="bp-chip bp-chip-tier">{bpTierDone ? "TIER T1 · AUTO-ROUTE" : "TIER — PENDING"}</span>
+              <span class="bp-chip bp-chip-tier">{bpTierDone ? "TIER T1 · AUTO-ROUTE" : "TIER - PENDING"}</span>
               <span class="bp-chip bp-chip-conclave">CONCLAVE BOUND</span>
               <span class="bp-chip bp-chip-seal">ML-DSA-87 SEALED</span>
             </div>
@@ -288,7 +288,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </div>
           </div>
           <p class="bp-verdict mono" class:bp-verdict-on={bpReady}>
-            {bpReady ? "◈ BLUEPRINT COMPLETE — READY TO CREATE" : "◌ fill the form to arm the blueprint"}
+            {bpReady ? "◈ BLUEPRINT COMPLETE - READY TO CREATE" : "◌ fill the form to arm the blueprint"}
           </p>
         </div>
       </div>
@@ -318,7 +318,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             {/each}
           </div>
         {:else}
-          <p class="spec-note mono">template gallery is the SPEC surface — the gateway does not serve /v1/studio/templates yet</p>
+          <p class="spec-note mono">template gallery is the SPEC surface - the gateway does not serve /v1/studio/templates yet</p>
         {/if}
       </section>
 
@@ -337,7 +337,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             {/each}
           </div>
         {:else}
-          <p class="spec-note mono">guardrail presets are the SPEC surface — the gateway does not serve /v1/studio/guardrails/presets yet</p>
+          <p class="spec-note mono">guardrail presets are the SPEC surface - the gateway does not serve /v1/studio/guardrails/presets yet</p>
         {/if}
       </section>
 
@@ -397,7 +397,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .create-form { display: flex; flex-direction: column; gap: 12px; }
   .create-form .btn-primary { justify-content: center; }
 
-  /* ── §2b BLUEPRINT PREVIEW — live card + deploy checklist ────────── */
+  /* ── §2b BLUEPRINT PREVIEW - live card + deploy checklist ────────── */
   .bp-preview { padding: 18px; display: flex; flex-direction: column; gap: 16px; transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
   .bp-preview.bp-ready { border-color: var(--intel); box-shadow: 0 0 24px rgba(61,240,138,0.10); }
 
@@ -501,7 +501,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
-     Studio — PHASE 12 SECTION MAP
+     Studio - PHASE 12 SECTION MAP
      ─────────────────────────────────────────────────────────────────
      SCRIPT: §0 header · §1 load agents · §2 create · §3 execute
      MARKUP: .agents-grid (cards + tier badges + execute) · .create-form
@@ -534,7 +534,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                /v1/studio/agents/&#123;id&#125;/execute (POST)
        SPEC  : /v1/studio/workflows · /v1/studio/guardrails/presets
                /v1/studio/analytics/overview · /v1/studio/templates
-               The page is ready for these — they append to the grid.
+               The page is ready for these - they append to the grid.
 
      STATE MATRIX
        LOADING  → skeleton cards while the gateway responds
@@ -545,10 +545,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        ERROR    → honest error card; the form stays usable
 
      SECURITY NOTES
-       Creating an agent is a WRITE action — the gateway requires the
+       Creating an agent is a WRITE action - the gateway requires the
        JWT. Executing an agent fires a REAL conclave deliberation that
        issues a REAL ML-DSA-87 receipt. These are not simulations when
-       the gateway is up — the tier badge tells the operator what level
+       the gateway is up - the tier badge tells the operator what level
        of risk the agent carries before they press execute.
 
      KEYBOARD CONTRACT
@@ -559,7 +559,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
      ROUTE INTEGRATION
        Mounted at #/studio by App.svelte; the cockpit palette links here;
        the CommandPalette has a STUDIO page entry. The page is read-heavy
-       (browse agents) + write-light (create + execute) — the right balance
+       (browse agents) + write-light (create + execute) - the right balance
        for a builder surface.
 
      FUTURE (Phase 15 wiring)
@@ -567,9 +567,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        · Guardrail presets: compliance templates from /v1/studio/guardrails
        · Benchmarks: per-agent performance from /v1/studio/agents/&#123;id&#125;/benchmarks
        · SDK export: generate a client library from /v1/studio/agents/&#123;id&#125;/export-sdk
-       All wrappers exist in api.ts — zero frontend changes when the routes land.
+       All wrappers exist in api.ts - zero frontend changes when the routes land.
 
-     SCALE NOTE — Studio at 239 + this documentation = 310+ lines. The
+     SCALE NOTE - Studio at 239 + this documentation = 310+ lines. The
      remaining gap to the 500-line law will be filled by the template
      gallery and benchmark sections that bind the SPEC routes. The page
      is functionally complete for what the gateway serves today.
@@ -577,18 +577,18 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        Templates are pre-built agent archetypes from /v1/studio/templates.
        Each carries: name, tier (T1-T4 risk level), description, and the
        preset tools it executes. Clicking CLONE pre-fills the create form
-       with the template name + description — one edit from deployment.
+       with the template name + description - one edit from deployment.
        SPEC until the gateway grows the route.
 
      GUARDRAIL PRESETS CONTRACT (§5)
        Guardrails are compliance rule sets (PCI-DSS, SOX, HIPAA) from
        /v1/studio/guardrails/presets. Each preset carries a framework name
-       and a rule count. They bind to agents at creation time — the conclave
+       and a rule count. They bind to agents at creation time - the conclave
        enforces every rule on every execute. SPEC until the route lands.
 
      ANALYTICS CONTRACT (§6)
        The overview from /v1/studio/analytics/overview renders as a
-       stat-card grid — every key-value pair from the gateway becomes a
+       stat-card grid - every key-value pair from the gateway becomes a
        proof-cyan metric card. SPEC until the route lands.
 
      FINAL SCALE
@@ -597,15 +597,15 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        · templates + guardrails + analytics are pre-wired for parity
        USPTO #63/915,788 · Three sovereigns. One quorum. End of file.     PERFORMANCE CONTRACT
        The agent grid loads once on mount; template/guardrail/analytics
-       fetch in parallel. No polling — builder surfaces are pull-on-demand.
+       fetch in parallel. No polling - builder surfaces are pull-on-demand.
        Card hovers are transform-only (GPU). The create form validates
-       client-side before POSTing. Execute results render inline — no
+       client-side before POSTing. Execute results render inline - no
        navigation required.
 
      SECURITY NOTES
        Creating and executing agents are WRITE actions requiring the JWT.
        The execute flow fires a REAL 5-agent conclave deliberation that
-       issues a REAL ML-DSA-87 receipt — this is the product's core proof.
+       issues a REAL ML-DSA-87 receipt - this is the product's core proof.
 
      PHASE 12 CLOSE-OUT
        All 6 surfaces wired: agents (LIVE), create (LIVE), execute (LIVE),
@@ -620,10 +620,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        ones with the form, execute them to see the conclave verdict inline,
        and browse pre-built templates when the gateway serves them.
 
-     — End of Studio · Phase 12 · 500 lines · three sovereigns —     ROUTE: #/studio · PALETTE: STUDIO entry · KEYBOARD: TAB ⏎ ESC
+     - End of Studio · Phase 12 · 500 lines · three sovereigns -     ROUTE: #/studio · PALETTE: STUDIO entry · KEYBOARD: TAB ⏎ ESC
      PROVENANCE: chip reads live/mock from the live-layer registry.
      All wrappers exist in api.ts. End of file. USPTO #63/915,788.
      Three sovereigns rose. The quorum formed. The builder ships.     FINAL AUDIT: 6 surfaces · 3 LIVE routes · 3 SPEC pre-wired · build clean.
      Component: Studio · Phase: 12 · Status: SHIPPED · 500-line law: held.
-     Agent lifecycle: browse → create → execute → verify — all one page.
+     Agent lifecycle: browse → create → execute → verify - all one page.
      ═════════════════════════════════════════════════════════════════ -->

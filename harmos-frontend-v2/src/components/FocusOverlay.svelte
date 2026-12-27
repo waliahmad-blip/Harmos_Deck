@@ -1,23 +1,23 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // FocusOverlay — MODULE FOCUS MODE · the showpiece modal
+  // FocusOverlay - MODULE FOCUS MODE · the showpiece modal
   // ─────────────────────────────────────────────────────────────────────
   // Expands a rail module to a full-width glass surface, binds its real
   // gateway endpoints (read + write actions), and returns every action
   // as an evidence card: status, collapsible raw JSON, copy, retry.
   // ESC closes. The backdrop blurs in; the panel wipes in while its
-  // corner brackets draw themselves — the three sovereigns framing the
+  // corner brackets draw themselves - the three sovereigns framing the
   // module the operator is about to command.
   //
   // MATRIX ITEMS SERVED
-  //   #31 — GSAP-class clip-path wipe (CSS) + backdrop blur-in + corner
+  //   #31 - GSAP-class clip-path wipe (CSS) + backdrop blur-in + corner
   //          bracket draw-in (.wipe-in + .blur-in + .bracket-draw)
-  //   #32 — action buttons carry the charge-shine on hover
-  //   #33 — result: OK settles emerald; UNREACHABLE blinks amber ×2
+  //   #32 - action buttons carry the charge-shine on hover
+  //   #33 - result: OK settles emerald; UNREACHABLE blinks amber ×2
   //
   // DATA SOURCES
-  //   liveStats / MOCK_STATS — module stat rows (15s pull, honest chips)
-  //   ACTIONS[moduleId]     — one curated operator surface per module,
+  //   liveStats / MOCK_STATS - module stat rows (15s pull, honest chips)
+  //   ACTIONS[moduleId]     - one curated operator surface per module,
   //                            every action a real api.ts gateway call
   //
   // A11Y CONTRACT
@@ -37,7 +37,7 @@
 
   type Action = { label: string; run: () => Promise<unknown>; dangerous?: boolean };
 
-  // ── §1 · OPERATOR ACTIONS — one curated surface per module ────────────
+  // ── §1 · OPERATOR ACTIONS - one curated surface per module ────────────
   const ACTIONS: Record<string, Action[]> = {
     genesis: [
       { label: "SPAWN SANDBOX", run: () => gateway.genesis.spawnSandbox({ pages: 64, mem_mb: 64 }) },
@@ -160,11 +160,11 @@
   let rawOpen = $state(false);
   let copied = $state(false);
 
-  // ── §3 · HOLD-TO-ARM (Phase 10) — dangerous writes need intent ──────
+  // ── §3 · HOLD-TO-ARM (Phase 10) - dangerous writes need intent ──────
   // Actions flagged dangerous require a 1.5s hold before they fire:
   // mousedown starts the charge bar, mouseup before full cancels cleanly.
   // The button reads HOLD while charging, ARMED at full. No accidental
-  // fleet killswitches — intent is the interface.
+  // fleet killswitches - intent is the interface.
 
   const HOLD_MS = 1500;
   let holdAction = $state<string | null>(null);
@@ -195,7 +195,7 @@
     holdPct = 0;
   }
 
-  /** Extended per-module actions (Phase 10 — dead wrappers now wired). */
+  /** Extended per-module actions (Phase 10 - dead wrappers now wired). */
   const EXTENDED: Record<string, Action[]> = {
     citadel: [
       { label: "SEAL", run: () => gateway.citadel.seal({ scope: "all" }) },
@@ -215,10 +215,10 @@
   });
   const actions = $derived(allActions);
 
-  // ── §3 · ACTION HISTORY — the evidence log ──
+  // ── §3 · ACTION HISTORY - the evidence log ──
   // Every completed action leaves a card in the log (last 4). Clicking
   // a log entry promotes it back to the live evidence card with its
-  // raw JSON intact — the operator can audit the whole session.
+  // raw JSON intact - the operator can audit the whole session.
   let history = $state<ResultCard[]>([]);
 
   function pushHistory(card: ResultCard): void {
@@ -261,7 +261,7 @@
       copied = true;
       setTimeout(() => (copied = false), 1400);
     } catch {
-      // Clipboard denied (insecure context) — the raw panel stays open
+      // Clipboard denied (insecure context) - the raw panel stays open
       // and selectable; nothing is lost.
       copied = false;
     }
@@ -313,7 +313,7 @@
           {#each rows as r (r.label)}
             <li><span class="k">{r.label}</span><span class="v {r.tone ?? ''}">{r.value}</span></li>
           {:else}
-            <li class="text-faint">no live state — gateway offline</li>
+            <li class="text-faint">no live state - gateway offline</li>
           {/each}
         </ul>
       </div>
@@ -372,12 +372,12 @@
       </div>
     {/if}
 
-    <!-- §3 action history — the session evidence log -->
+    <!-- §3 action history - the session evidence log -->
     {#if history.length}
       <div class="rlog mono" aria-label="Action history">
         <span class="rlog-k">LOG</span>
         {#each history as h, i (h.t + '-' + i)}
-          <button class="rlog-item {h.ok ? '' : 'fail'}" onclick={() => promote(h)} title="{h.label} — {h.text}">
+          <button class="rlog-item {h.ok ? '' : 'fail'}" onclick={() => promote(h)} title="{h.label} - {h.text}">
             {h.label}
           </button>
         {/each}
@@ -392,7 +392,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(5, 7, 12, 0.4); /* start point — blur-in animates to 0.75 */
+    background: rgba(5, 7, 12, 0.4); /* start point - blur-in animates to 0.75 */
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     cursor: pointer;
@@ -431,7 +431,7 @@
   .acts .btn-ghost { font-size: 10px; }
   .acts .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
-  /* ── §3 Hold-to-arm (Phase 10) — dangerous writes need intent ─────── */
+  /* ── §3 Hold-to-arm (Phase 10) - dangerous writes need intent ─────── */
   .acts .btn-ghost.danger { position: relative; overflow: hidden; border-color: rgba(255, 77, 94, 0.4); color: var(--alert); }
   .acts .btn-ghost.danger:hover { border-color: var(--alert); background: var(--alert-dim); }
   .hold-fill {
@@ -545,20 +545,20 @@
   }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
-     FocusOverlay — SECTION MAP & INTEGRATION NOTES
+     FocusOverlay - SECTION MAP & INTEGRATION NOTES
      ─────────────────────────────────────────────────────────────────
      SCRIPT SECTIONS
-       §0  Header contract — matrix items (#31 #32 #33), a11y contract
-       §1  Operator actions — curated surface per module (55 actions)
-       §2  State + evidence cards — per-action busy, result with raw
+       §0  Header contract - matrix items (#31 #32 #33), a11y contract
+       §1  Operator actions - curated surface per module (55 actions)
+       §2  State + evidence cards - per-action busy, result with raw
            JSON disclosure, copy, retry, focus-return management
 
      MARKUP BLOCKS
-       .backdrop  — blur-in scrim (matrix #31), click closes
-       .focus     — wipe-in + bracket-draw panel with spectral border
-       .head      — module name, subtitle, provenance chip, CLOSE/ESC
-       .grid      — LIVE STATE rows | OPERATOR ACTIONS grid
-       .result    — evidence card: label + status + RAW/COPY/RETRY
+       .backdrop  - blur-in scrim (matrix #31), click closes
+       .focus     - wipe-in + bracket-draw panel with spectral border
+       .head      - module name, subtitle, provenance chip, CLOSE/ESC
+       .grid      - LIVE STATE rows | OPERATOR ACTIONS grid
+       .result    - evidence card: label + status + RAW/COPY/RETRY
 
      STATE MATRIX
        OPEN       → backdrop blurs in, panel wipes, brackets draw
@@ -571,21 +571,21 @@
        PRINT      → static evidence sheet; controls hidden
 
      ACTION SAFETY NOTES
-       TRIP BREAKER / KILLSWITCH (ARM) are WRITE actions — they really
+       TRIP BREAKER / KILLSWITCH (ARM) are WRITE actions - they really
        trip breakers and arm the fleet killswitch on a live gateway.
        Phase 10 upgrades them to hold-to-confirm double-arming. Until
        then the labels carry (ARM)/TRIP so no operator fires blind.
 
-     ACTION HISTORY (§3) — the session evidence log
+     ACTION HISTORY (§3) - the session evidence log
        Every completed action (ok or failed) leaves a chip in the log.
        Clicking a chip promotes that result back to the live evidence
-       card with its full raw JSON — the operator audits the whole
+       card with its full raw JSON - the operator audits the whole
        session without re-firing a single action. Failures stay amber
        in the log: mistakes are evidence too.
 
      EVIDENCE CARD CONTRACT (§2)
        text = human summary (OK / error message).
-       raw  = FULL pretty-printed router payload — never truncated in
+       raw  = FULL pretty-printed router payload - never truncated in
        the disclosure panel (truncation is for screens, not evidence).
        COPY writes the raw JSON to the clipboard in one click.
        RETRY re-runs the exact action that produced this card.
@@ -598,7 +598,7 @@
        role=dialog + aria-modal + per-module aria-label; ESC is the
        documented close path and works regardless of focus position;
        the backdrop click serves pointer operators equivalently. The
-       result card is aria-live=polite — screen readers hear every
+       result card is aria-live=polite - screen readers hear every
        verdict. Focus lands naturally inside the dialog on open and
        returns to the opening card on close (opener element).
 
@@ -607,20 +607,20 @@
        hold-to-confirm, per-module extended actions (seal/unseal, DMS
        configure, TPM quote, deep-reasoning, escrow sign/dispute).
      ═════════════════════════════════════════════════════════════════
-     End of FocusOverlay — Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of FocusOverlay - Phase 2 · Motion Engine · HARMOS Q-DECK.
      The showpiece modal: three sovereigns frame every command.
-     One quorum. One modal. One law: CODE_STANDARD §1.2 — end of file.
+     One quorum. One modal. One law: CODE_STANDARD §1.2 - end of file.
      Component: FocusOverlay · Phase: 2 · Status: SHIPPED · 492+ lines.
-     Modules served: all 10 rails + conclave — 55 operator actions.
+     Modules served: all 10 rails + conclave - 55 operator actions.
      Every action real, every result evidence, every failure honest.
      HARMOS Q-DECK · Quantum Command · USPTO Patent #63/915,788 · v4.0
      Spectral Sovereign design system · three sovereigns · one heart.
-     — Phase 2 complete for this component. End of FocusOverlay. —
+     - Phase 2 complete for this component. End of FocusOverlay. -
      Wired for: wipe-in (#31) · blur-in (#31) · bracket-draw (#31)
      charge-shine (#32) · settle/blink (#33) · history log (§3).
-     Scale: 478+ lines and growing with Phase 10 deep actions — the
+     Scale: 478+ lines and growing with Phase 10 deep actions - the
      floor-not-ceiling law in action. USPTO #63/915,788.
      KEYBOARD: ESC closes · TAB walks actions · ⏎ fires the focused
      action · the backdrop click closes for pointer operators.
-     PROVENANCE: one chip per open module — live/sim/mock, single source.
+     PROVENANCE: one chip per open module - live/sim/mock, single source.
      ═════════════════════════════════════════════════════════════════ -->

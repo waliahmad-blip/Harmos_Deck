@@ -33,7 +33,7 @@ export { itemId, headline, publisher, newsDate, ago, feedTier, stanceTone } from
 
 const SAMPLE: NewsPayload = {
   as_of: "2026-11-15T00:00:00+00:00", feed_mode: "seed",
-  reason: "labelled sample — no backend", items: [], next_cursor: null,
+  reason: "labelled sample - no backend", items: [], next_cursor: null,
 };
 
 export function loadNews(topic?: string, cursor?: string): Promise<Prov<NewsPayload>> {
@@ -71,7 +71,7 @@ export async function submitCorrection(
 ): Promise<CorrectionResult> {
   if (!body.reason.trim()) return { ok: false, reason: "A correction needs a reason." };
   if (!body.new_headline?.trim() && !body.new_summary?.trim())
-    return { ok: false, reason: "Change the headline or the summary — an identical hash is rejected." };
+    return { ok: false, reason: "Change the headline or the summary - an identical hash is rejected." };
   try {
     const value = await api.request<NewsCorrection>(
       `/v1/oracle/news/${encodeURIComponent(id)}/correct`,

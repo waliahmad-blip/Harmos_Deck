@@ -28,7 +28,7 @@
   const overall = $derived(unitTier(health?.status ?? ""));
   const tiers = $derived(feed?.value?.tiers ?? []);
   const maxLatency = $derived(Math.max(1, ...tiers.map((t) => t.target_latency_ms || 0)));
-  const stamp = $derived(health?.timestamp ? health.timestamp.slice(11, 19) + "Z" : "——");
+  const stamp = $derived(health?.timestamp ? health.timestamp.slice(11, 19) + "Z" : "--");
 </script>
 
 <section class="sv" aria-label="Oracle system vitals">

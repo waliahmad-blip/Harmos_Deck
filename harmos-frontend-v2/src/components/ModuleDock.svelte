@@ -1,14 +1,14 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ModuleDock — ALL-FEATURE QUICK LAUNCH STRIP (replaces ModuleGrid)
+  // ModuleDock - ALL-FEATURE QUICK LAUNCH STRIP (replaces ModuleGrid)
   // ─────────────────────────────────────────────────────────────────────
   // The old ModuleGrid rendered 8 big cards whose names duplicated the
   // rail panels (SYNOD/ORACLE/GENESIS/CITADEL/CONDUIT/STAMP appear in
   // both places). The dock kills that repetition: every feature surface
   // appears exactly once as a card (rails), and exactly once as a slim
-  // launch item here — icon, name, live status dot, nothing more.
+  // launch item here - icon, name, live status dot, nothing more.
   //
-  // COVERAGE — ALL 12 MODULE SURFACES, NONE MISSING
+  // COVERAGE - ALL 12 MODULE SURFACES, NONE MISSING
   //   Routes (navigate):  SYNOD ORACLE GENESIS CITADEL CONDUIT MACHINA
   //                       STAMP FLEET SENTINEL  → go("/<id>")
   //   Rail-only (focus):  CORE · REALM          → focusModule(id)
@@ -17,9 +17,9 @@
   //   two cards.
   //
   // STATUS DOT CONTRACT
-  //   live  — the 15s moduleStats pull has landed for this module
-  //   sim   — gateway reachable but this module returned SPEC
-  //   mock  — gateway offline; blueprint fallback on the rail card
+  //   live  - the 15s moduleStats pull has landed for this module
+  //   sim   - gateway reachable but this module returned SPEC
+  //   mock  - gateway offline; blueprint fallback on the rail card
   //   Dot colors ride the existing app.css chip vocabulary (zero drift).
   //
   // ANIMATION NOTE
@@ -48,10 +48,10 @@
 
   /** Route-owning modules get their icon/role from the retired grid
    *  (identical accents, so muscle memory survives the swap). CORE and
-   *  REALM are rail-only surfaces — they open the FocusOverlay instead. */
+   *  REALM are rail-only surfaces - they open the FocusOverlay instead. */
   const PRIMARY_ITEMS: DockItem[] = [
     { id: "bazar",  name: "BAZAR",  icon: "⬡", accent: "var(--aegis)",  hasRoute: true, svg: true, big: true },
-    { id: "agora",  name: "AGORA",  icon: "⬢", accent: "var(--noorix)", hasRoute: true },
+    { id: "agora",  name: "AGORA",  icon: "⬢", accent: "var(--steel-violet)", hasRoute: true },
     { id: "verify", name: "VERIFY", icon: "◈", accent: "var(--intel)",  hasRoute: true },
     { id: "kun",    name: "KUN",    icon: "⟁", accent: "var(--alert)",  hasRoute: true },
   ];
@@ -87,7 +87,7 @@
         data-nav
         class="dock-item"
         onclick={() => launch(item)}
-        aria-label="{item.name} — open primary surface"
+        aria-label="{item.name} - open primary surface"
         title="{item.name} · {s.toUpperCase()}"
       >
         <span class="di-icon" class:big={item.big} style="color:{item.accent}">
@@ -156,11 +156,11 @@
   .dock-item:focus-visible { outline: 2px solid var(--proof); outline-offset: 1px; }
 
   .di-icon { font-size: 12px; line-height: 1; filter: drop-shadow(0 0 5px currentColor); display: inline-flex; align-items: center; }
-  /* BAZAR hex-coin: 18px against the 12px glyph standard — visibly larger,
+  /* BAZAR hex-coin: 18px against the 12px glyph standard - visibly larger,
      on purpose. The gold ring glows a touch wider too. */
   .di-icon.big svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 0 7px currentColor); }
 
-  /* Phase 20b: flagship motion — the coin's shine arc orbits on a slow
+  /* Phase 20b: flagship motion - the coin's shine arc orbits on a slow
      nine-second sweep, so the marketplace mark reads alive in the strip
      it leads. Component-scoped keyframes only; the no-global-keyframes
      law stands, and reduced motion leaves the coin perfectly still. */

@@ -1,14 +1,14 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // FoundRealm — 6.1A "The Charter Table" (17/26 · #/bazar/found)
+  // FoundRealm - 6.1A "The Charter Table" (17/26 · #/bazar/found)
   // Founding a realm is drafting a charter at the long table: each field
   // is an article of the charter, the slug engraves itself onto the
   // address plate as you type, and founding signs the genesis act with
   // a stroke that draws itself across the signature line.
   // Motifs unique to this screen: charter articles, engraved address
   // plate, self-drawing signature stroke. No arch, no seal ring, no
-  // wax — a signature, not a stamp.
+  // wax - a signature, not a stamp.
   // ═════════════════════════════════════════════════════════════════════
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
@@ -55,7 +55,7 @@
     <h2 class="bz-title">FOUND A REALM</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Start a trusted trading circle in Bazar with your own rules.</p>
 
-    <p class="bz-sub">Your storefront, your rules, your tithe — inside Harmos law.
+    <p class="bz-sub">Your storefront, your rules, your tithe - inside Harmos law.
       The genesis act seals onto the ledger the moment you found it. Empty form creates nothing.</p>
 
     <div class="ct-article" style="--i:0">
@@ -67,7 +67,7 @@
 
     <div class="ct-article" style="--i:1">
       <span class="ct-artnum">ARTICLE II</span>
-      <label class="bz-label" for="ct-slug">THE ADDRESS — ENGRAVED AS YOU TYPE</label>
+      <label class="bz-label" for="ct-slug">THE ADDRESS - ENGRAVED AS YOU TYPE</label>
       <input id="ct-slug" class="bz-input" maxlength="40"
              placeholder="lahore-refurb-tech" bind:value={slug}
              oninput={() => (slugTouched = true)} />
@@ -86,9 +86,9 @@
 
     <div class="ct-article" style="--i:3">
       <span class="ct-artnum">ARTICLE IV</span>
-      <label class="bz-label" for="ct-fee">THE TITHE — % PER SEALED DEAL</label>
+      <label class="bz-label" for="ct-fee">THE TITHE - % PER SEALED DEAL</label>
       <input id="ct-fee" class="bz-input" type="number" min="0" max="20" step="0.1" bind:value={feePct} />
-      <p class="ct-note">The tithe arms by covenant later (Realm Studio → Fees) — arming
+      <p class="ct-note">The tithe arms by covenant later (Realm Studio → Fees) - arming
         is a sealed act, and the covenant is public on your realm page.</p>
     </div>
 
@@ -112,10 +112,10 @@
 </section>
 
 <section class="bz-panel bz-mt ct-panel">
-  <h3 class="bz-title" style="font-size:12px">WHAT A REALM OWNER CAN — AND CANNOT</h3>
+  <h3 class="bz-title" style="font-size:12px">WHAT A REALM OWNER CAN - AND CANNOT</h3>
   <div class="bz-grid two bz-mt">
-    <div class="ct-law"><b>CAN</b><p>Set rules and branding. Arm a tithe covenant. Moderate the roster — remove, reinstate, appoint moderators, pin verify notes. Watch the dispute monitor. Mint embed badges.</p></div>
-    <div class="ct-law ct-law-never"><b>CANNOT — NOBODY CAN</b><p>Move a Verdict. Delete a deal. Reverse a ruling. Touch escrowed proofs. Moderation controls access; the chain controls truth. That line is the product.</p></div>
+    <div class="ct-law"><b>CAN</b><p>Set rules and branding. Arm a tithe covenant. Moderate the roster - remove, reinstate, appoint moderators, pin verify notes. Watch the dispute monitor. Mint embed badges.</p></div>
+    <div class="ct-law ct-law-never"><b>CANNOT - NOBODY CAN</b><p>Move a Verdict. Delete a deal. Reverse a ruling. Touch escrowed proofs. Moderation controls access; the chain controls truth. That line is the product.</p></div>
   </div>
 </section>
 

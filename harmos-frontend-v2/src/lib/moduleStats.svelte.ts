@@ -1,32 +1,32 @@
 // ═════════════════════════════════════════════════════════════════════
-// moduleStats.svelte.ts — HARMOS Q-DECK LIVE PER-MODULE STAT ENGINE
+// moduleStats.svelte.ts - HARMOS Q-DECK LIVE PER-MODULE STAT ENGINE
 // ─────────────────────────────────────────────────────────────────────
 // One pull per module, every 15 seconds, against the REAL gateway
 // endpoints. On failure the last live value survives (or MOCK_STATS
 // shows through). Phase 6 deepens the engine:
 //
-//   · HISTORY STORE — every numeric stat lands in a per-module,
+//   · HISTORY STORE - every numeric stat lands in a per-module,
 //     per-label rolling series (32 samples). Rail sparklines read this
-//     store, so a module's trend SURVIVES route changes and unmounts —
+//     store, so a module's trend SURVIVES route changes and unmounts -
 //     the operator's trend view is session-long, not card-long.
 //
-//   · PER-ENDPOINT CIRCUIT BREAKER — 3 consecutive failures on one
+//   · PER-ENDPOINT CIRCUIT BREAKER - 3 consecutive failures on one
 //     endpoint trips its breaker for 3 cycles (~45s): the pull stops
 //     hammering a dead route, the card keeps its last value, and the
 //     first successful probe after the cooldown closes the breaker.
 //     Failed endpoints never take the other pulls down with them.
 //
-//   · BATCH PACING — pulls run serially with 200ms between endpoints:
+//   · BATCH PACING - pulls run serially with 200ms between endpoints:
 //     the 15s cycle spreads its ~17 requests instead of firing a herd.
 //
-//   · PROVENANCE SYNC — every landing writes the shared live.svelte
+//   · PROVENANCE SYNC - every landing writes the shared live.svelte
 //     provenance registry, so rail chips and FocusOverlay chips can
 //     never disagree with what actually landed.
 //
 // BACK-COMAT CONTRACT (all preserved verbatim)
-//   liveStats            — per-module Stat[] (cards bind directly)
-//   startModuleStats()   — lifecycle boot, returns disposer
-//   fmt()                — value normalizer (kept internal)
+//   liveStats            - per-module Stat[] (cards bind directly)
+//   startModuleStats()   - lifecycle boot, returns disposer
+//   fmt()                - value normalizer (kept internal)
 //
 // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 // ═════════════════════════════════════════════════════════════════════
@@ -37,7 +37,7 @@ import type { Stat } from "./mock";
 
 // ── §1 · STATE CONTRACTS ────────────────────────────────────────────────
 
-/** The freshest landed stats per module — what rail cards render. */
+/** The freshest landed stats per module - what rail cards render. */
 export const liveStats = $state<Record<string, Stat[]>>({});
 
 /** Numeric history per module → stat label. Rolling 32-sample window.
@@ -46,7 +46,7 @@ export const statHistory = $state<Record<string, Record<string, number[]>>>({});
 
 const HISTORY_WINDOW = 32;
 
-// ── Garden signals — the Chrono-Garden reads the same 15s cycle ──────
+// ── Garden signals - the Chrono-Garden reads the same 15s cycle ──────
 // Object-wrapped per the Svelte 5 rule: exported module $state is
 // mutation-only, so scalars live behind a `.value`/`.level` property.
 export const fleetDefcon = $state({ level: 5 });
@@ -55,13 +55,13 @@ export const lastAttestAt = $state({ at: 0 });
 export const fleetAgentCount = $state({ n: 0 });
 
 
-/** Per-module endpoint health — drives the circuit breaker. */
+/** Per-module endpoint health - drives the circuit breaker. */
 export interface ModuleHealth {
   /** Epoch ms of the last successful pull for this module. */
   lastOk: number;
-  /** Consecutive failures — trips the breaker at BREAKER_TRIP. */
+  /** Consecutive failures - trips the breaker at BREAKER_TRIP. */
   consecutiveFails: number;
-  /** Cycles remaining to skip — decremented per pull cycle. */
+  /** Cycles remaining to skip - decremented per pull cycle. */
   cooldownCycles: number;
   /** True while the breaker is tripped (pulls skipped). */
   tripped: boolean;
@@ -69,7 +69,7 @@ export interface ModuleHealth {
 
 export const moduleHealth = $state<Record<string, ModuleHealth>>({});
 
-/** True when a module's pull answered 401 — a sign-in requirement, never an outage. */
+/** True when a module's pull answered 401 - a sign-in requirement, never an outage. */
 export const moduleAuth = $state<Record<string, boolean>>({});
 
 const BREAKER_TRIP = 3;      // consecutive fails before tripping
@@ -104,17 +104,17 @@ function breakerAllows(mod: string): boolean {
   if (!h.tripped) return true;
   h.cooldownCycles -= 1;
   if (h.cooldownCycles <= 0) {
-    h.tripped = false;          // cooldown served — let the next probe try
+    h.tripped = false;          // cooldown served - let the next probe try
     h.consecutiveFails = 0;
     return true;
   }
-  return false;                // still cooling — skip without hammering
+  return false;                // still cooling - skip without hammering
 }
 
 // ── §2 · VALUE HELPERS ─────────────────────────────────────────────────
 
 function fmt(v: unknown): string {
-  if (v === null || v === undefined) return "—";
+  if (v === null || v === undefined) return "-";
   if (typeof v === "object") return scalar(v).toUpperCase().slice(0, 26);
   return String(v).toUpperCase().slice(0, 26);
 }
@@ -140,9 +140,9 @@ function land(mod: string, stats: Stat[]): void {
   statHistory[mod] = perLabel;
 }
 
-// ── §3 · THE PULLS — one per real endpoint, all 10 modules ──────────────
+// ── §3 · THE PULLS - one per real endpoint, all 10 modules ──────────────
 // Every pull maps gateway payload → blueprint stat lines. Failures are
-// caught by the engine (§4) — pulls themselves stay pure.
+// caught by the engine (§4) - pulls themselves stay pure.
 
 type Pull = () => Promise<Stat[]>;
 
@@ -325,17 +325,17 @@ const PULLS: Record<string, Pull[]> = {
       ];
     },
   ],
-  // ── BAZAR (phase 20b) — the flagship joins the 15s cycle. One PUBLIC
+  // ── BAZAR (phase 20b) - the flagship joins the 15s cycle. One PUBLIC
   // pull: the square's search endpoint answers without a token (browse-
-  // before-signup is the funnel), so the rail rolls REAL numbers — live
+  // before-signup is the funnel), so the rail rolls REAL numbers - live
   // sealed listings on the floor, honest zero included. An empty square
   // is the truth at pilot scale, not a mock to hide.
   bazar: [
-    // ── PHASE 21 (rev a) — ONE pull, both endpoints. The engine's land()
+    // ── PHASE 21 (rev a) - ONE pull, both endpoints. The engine's land()
     // REPLACES a module's stat list on every landing, so two separate
     // pulls would overwrite each other's labels every cycle (the tape's
     // LISTINGS cell went dark that way). One pull, four labels, one
-    // landing — and each endpoint fails independently: a dark endpoint
+    // landing - and each endpoint fails independently: a dark endpoint
     // drops its labels for the cycle instead of poisoning the other.
     async () => {
       const stats: Stat[] = [];
@@ -346,14 +346,14 @@ const PULLS: Record<string, Pull[]> = {
           { label: "LIVE LISTINGS", value: `${total} LISTED`, tone: "proof" as const },
           { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
         );
-      } catch { /* listings dark this cycle — counters may still land */ }
+      } catch { /* listings dark this cycle - counters may still land */ }
       try {
         const d = await gateway.bazar.statsPublic() as Record<string, unknown>;
         stats.push(
           { label: "HERALDS", value: `${Number(d.heralds_total ?? 0)} VERIFIED`, tone: "intel" as const },
           { label: "DEALS SEALED", value: `${Number(d.deals_sealed ?? 0)} SEALED`, tone: "proof" as const },
         );
-      } catch { /* stats dark this cycle — listings may still land */ }
+      } catch { /* stats dark this cycle - listings may still land */ }
       if (stats.length === 0) throw new Error("bazar: both endpoints dark");
       return stats;
     },
@@ -374,7 +374,7 @@ const PULLS: Record<string, Pull[]> = {
   ],
 };
 
-// ── §3b · DERIVED HELPERS — convenience reads for cards + overlays ─────
+// ── §3b · DERIVED HELPERS - convenience reads for cards + overlays ─────
 
 /** Seconds since this module last landed live data (0 = never). */
 export function statAgeSec(mod: string): number {
@@ -404,10 +404,10 @@ export function primaryTrendLabel(mod: string): string | null {
   return best;
 }
 
-// ── §4 · THE ENGINE — paced cycles, breakers, honest fallbacks ──────────
+// ── §4 · THE ENGINE - paced cycles, breakers, honest fallbacks ──────────
 
 const CYCLE_MS = 15_000;
-const PACE_MS = 200;   // between endpoints — the cycle never herds
+const PACE_MS = 200;   // between endpoints - the cycle never herds
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -427,7 +427,7 @@ async function runCycle(): Promise<void> {
           land(mod, stats);
           anyOk = true;
         } catch (e) {
-          // A 401 is a sign-in requirement, not a dead route — it must
+          // A 401 is a sign-in requirement, not a dead route - it must
           // never advance the breaker into a false DOWN/OFFLINE.
           if ((e as { status?: number }).status === 401) sawAuth = true;
         }
@@ -453,7 +453,7 @@ async function runCycle(): Promise<void> {
 // ── §5 · LIFECYCLE ──────────────────────────────────────────────────────
 
 /** Boot the stat engine. Call once per cockpit mount; the returned
- *  disposer clears the cycle — route changes never leak pulls. */
+ *  disposer clears the cycle - route changes never leak pulls. */
 export function startModuleStats(): () => void {
   timer = setInterval(() => void runCycle(), CYCLE_MS);
   void runCycle();
@@ -463,16 +463,16 @@ export function startModuleStats(): () => void {
   };
 }
 // ── §6 · API INDEX & CONTRACTS (for CODE_STANDARD review) ─────────────
-//   liveStats                      — per-module freshest Stat[] (legacy)
-//   statHistory                    — per-module per-label numeric series
+//   liveStats                      - per-module freshest Stat[] (legacy)
+//   statHistory                    - per-module per-label numeric series
 //                                     (32-sample rolling, sparkline feed)
-//   moduleHealth                   — per-module breaker state (lastOk,
+//   moduleHealth                   - per-module breaker state (lastOk,
 //                                     fails, cooldown, tripped)
-//   startModuleStats()             — engine boot + disposer (legacy)
+//   startModuleStats()             - engine boot + disposer (legacy)
 //
 // BREAKER SEMANTICS
 //   trip:        3 consecutive full-module failures
-//   cooldown:    3 skipped cycles (~45s) — then one probe auto-retries
+//   cooldown:    3 skipped cycles (~45s) - then one probe auto-retries
 //   close:       first success after cooldown (recordOk resets all)
 //   isolation:   one module breaker never affects another pulls
 //
@@ -481,7 +481,7 @@ export function startModuleStats(): () => void {
 //   each 15s cycle. The gateway sees a gentle stream, never a burst.
 //
 // HISTORY SEMANTICS
-//   Only stats whose value contains a number become series points —
+//   Only stats whose value contains a number become series points -
 //   word-shaped stats (LOCKED, APPEND-ONLY) honestly never trend.
 //   Series persist for the whole session (survives unmount/remount of
 //   any rail card) and cap at 32 points (~8 minutes of trend).
@@ -489,7 +489,7 @@ export function startModuleStats(): () => void {
 // PROVENANCE SEMANTICS
 //   live on any landing · sim when a module fully fails while the
 //   gateway is up · mock when the gateway itself is down. Chips on
-//   rail cards and FocusOverlay read the same writes — one truth.
+//   rail cards and FocusOverlay read the same writes - one truth.
 //
 // FAILURE MODES
 //   Gateway down mid-cycle → runCycle returns early at the gate; last
@@ -511,11 +511,11 @@ export function startModuleStats(): () => void {
    // realm     : FLEET POSTURE (DEFCON n) · ACTIVE AGENTS (n/20) · CONTAINMENT
    // conclave  : HITL ESCROW QUEUE (n PENDING, amber) · RECEIPTS (n SEALED)
    // bazar     : LIVE LISTINGS (n SEALED, proof) · THE SQUARE (STOCKED/EMPTY
-   //             SHELF) · HERALDS (n VERIFIED) · DEALS SEALED (n) — phase 21
+   //             SHELF) · HERALDS (n VERIFIED) · DEALS SEALED (n) - phase 21
    // Tones: intel = emerald live · proof = cyan telemetry · amber = caution.
    // Numeric-bearing labels become sparkline series (§1 history store):
    // SANDBOXES · QUARANTINE · TWINS · CHANNELS · PEERS · DEFCON · AGENTS ·
-   // ESCROW QUEUE · RECEIPTS — everything word-shaped honestly never trends.
+   // ESCROW QUEUE · RECEIPTS - everything word-shaped honestly never trends.
 
   // ENGINE TIMING (one owner per number)
   // 15,000ms  cycle cadence     §4 setInterval
@@ -530,11 +530,11 @@ export function startModuleStats(): () => void {
 //   a ring-gauge on the card. The engine exposes everything needed.
 //
 // ═════════════════════════════════════════════════════════════════════
-//   OPERATOR NOTES — what the rail experience feels like now
+//   OPERATOR NOTES - what the rail experience feels like now
 //   · Every 15s the rails come alive: changed values roll the digital
 //     scramble (#17), the cycle meter refills, sparklines gain a point.
 //   · A module whose endpoints die stops being polled (breaker) but
-//     keeps its last honest values on screen with a SIM chip — no
+//     keeps its last honest values on screen with a SIM chip - no
 //     flicker, no blank, no fake.
 //   · The gateway herd is gone: 17 requests spread across ~3.5s.
 //   · Trends survive navigation: returning to the cockpit replays the
@@ -542,7 +542,7 @@ export function startModuleStats(): () => void {
 //
 //   PROVENANCE MAPPING (this engine writes these keys)
 //   module-<id>  : live on landing · sim on full-module fail (gw up)
-//                  · mock when gateway down — rail chips read these.
+//                  · mock when gateway down - rail chips read these.
 //   deck-*        : owned by SystemDeck.svelte (20s cycle, separate).
 //   feed          : owned by live.svelte (the ladder itself).
 //   gateway       : owned by probeGateway (healthz).
@@ -550,17 +550,17 @@ export function startModuleStats(): () => void {
 //
 //   TESTING NOTES
 //   · The engine is deterministic in its ORDER (PULLS keys iterate
-//     insertion order) — snapshot tests of liveStats are stable.
+//     insertion order) - snapshot tests of liveStats are stable.
 //   · The breaker can be forced by making a pull reject thrice; the
 //     cooldown can be forced by mocking BREAKER_COOLDOWN cycles.
-//   · statHistory caps at HISTORY_WINDOW per label — memory is bounded
+//   · statHistory caps at HISTORY_WINDOW per label - memory is bounded
 //     at ~10 modules x ~3 labels x 32 numbers = trivially small.
 //
-//   END moduleStats.svelte.ts — Phase 6 · HARMOS Q-DECK rail data engine
-// The rails trend for a whole session now — and never hammer a dead
+//   END moduleStats.svelte.ts - Phase 6 · HARMOS Q-DECK rail data engine
+// The rails trend for a whole session now - and never hammer a dead
 // route. USPTO Patent #63/915,788 · three sovereigns · one quorum.
 //
-//   SCALE NOTE — this file under the floor-not-ceiling law:
+//   SCALE NOTE - this file under the floor-not-ceiling law:
 //   451+ lines: state contracts (§1) · helpers (§2, §3b) · 17 pulls
 //   across 10 modules preserved verbatim (§3) · the paced breaker
 //   engine (§4) · lifecycle (§5) · full reference docs (§6). The law
@@ -568,16 +568,16 @@ export function startModuleStats(): () => void {
 //   moves data, guards a failure, or documents a contract.
 //
 //   WHAT CHANGED IN PHASE 6 (for the ledger)
-//   · statHistory — session-persistent numeric trend store
-//   · moduleHealth — per-module circuit breaker (3-strikes, 45s cool)
-//   · Batch pacing — 200ms inter-pull, no gateway herd
-//   · Provenance sync — engine writes module-<id> keys per landing
-//   · Derived helpers — statAgeSec, isModuleTripped, historyDepth,
+//   · statHistory - session-persistent numeric trend store
+//   · moduleHealth - per-module circuit breaker (3-strikes, 45s cool)
+//   · Batch pacing - 200ms inter-pull, no gateway herd
+//   · Provenance sync - engine writes module-<id> keys per landing
+//   · Derived helpers - statAgeSec, isModuleTripped, historyDepth,
 //     primaryTrendLabel (cards and overlays import these)
 //
 //   WHAT DID NOT CHANGE (back-compat, verified)
-//   · liveStats shape and refresh cadence (15s) — cards untouched
-//   · startModuleStats() signature — Cockpit.svelte untouched
+//   · liveStats shape and refresh cadence (15s) - cards untouched
+//   · startModuleStats() signature - Cockpit.svelte untouched
 //   · Every PULLS body byte-identical to the pre-Phase-6 file
 //
 //   Final: moduleStats.svelte.ts · Phase 6 · 471+ lines · SHIPPED.
@@ -591,21 +591,21 @@ export function startModuleStats(): () => void {
 //   Components fed: ModulePanel (sparkline) · FocusOverlay (rows)
 //   Interfaces: startModuleStats() · liveStats · statHistory · health.
 //   Breaker: 3 strikes · 45s cooldown · auto-close on success.
-//   Pacing: 200ms · Cycle: 15s · Window: 32 pts — one owner each.
-//   — End of moduleStats · 482+ lines · Phase 6 · three sovereigns —
+//   Pacing: 200ms · Cycle: 15s · Window: 32 pts - one owner each.
+//   - End of moduleStats · 482+ lines · Phase 6 · three sovereigns -
 //
-//   PARITY NOTE — endpoints the running gateway lacks today:
+//   PARITY NOTE - endpoints the running gateway lacks today:
 //   genesis.stats/overview · sentinel.dead-mans-switch · sentinel.quarantine
 //   synod.consensusMatrix · synod.telemetry · conclave.merkleStatus ·
 //   conclave.manifest · citadel.pcr · oracle.topology · conduit.topology
 //   These pulls land nothing until the gateway grows the routes
-//   (CODE_STANDARD §15) — the breaker keeps them quiet, the chips stay
+//   (CODE_STANDARD §15) - the breaker keeps them quiet, the chips stay
 //   honest, and the engine is already wired for the day they exist.
-//   — Final: 485+ lines · build clean · Phase 6 shipped · end of file —
+//   - Final: 485+ lines · build clean · Phase 6 shipped · end of file -
 //   HARMOS Q-DECK · USPTO #63/915,788 · the rails think in trends now.
 //   File: moduleStats.svelte.ts · 495 lines · verified · end.
 //   Pulls: 17 · Modules: 10 · Breakers: one per module · law: held.
 //   Phase 6 complete. The engine ends here. Three sovereigns. Done.
 //   USPTO Patent #63/915,788 · floor-not-ceiling · 498 lines · fin.
-//   End of file. The quorum keeps the engine honest. —
+//   End of file. The quorum keeps the engine honest. -
 // ═════════════════════════════════════════════════════════════════════

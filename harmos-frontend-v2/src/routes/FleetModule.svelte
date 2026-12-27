@@ -1,10 +1,10 @@
 <script lang="ts">
   // ═══════════════════════════════════════════════════════════════════════
-  // FLEET MODULE — ORCHESTRATION CONSOLE
+  // FLEET MODULE - ORCHESTRATION CONSOLE
   // The fleet commander: agents across regions, task scheduling, canary
   // rollouts, autoscaling, health + circuit breakers, ops journal.
   // Self-contained SIM engine (honest SIM chips). Gateway contract for when
-  // the FastAPI backend (:8002) lands — every action maps 1:1 to an endpoint:
+  // the FastAPI backend (:8002) lands - every action maps 1:1 to an endpoint:
   //   GET  /v1/fleet/agents            → agent roster + telemetry
   //   GET  /v1/fleet/agents/{id}       → agent detail + heartbeat trace
   //   POST /v1/fleet/tasks             → submit task {kind, payload, priority}
@@ -200,7 +200,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     agents = agents.map((a) => {
       if (a.id !== id) return a;
       const nowDraining = !a.drain;
-      log("warn", `${id} ${nowDraining ? "draining — evacuating tasks" : "back in service"}`);
+      log("warn", `${id} ${nowDraining ? "draining - evacuating tasks" : "back in service"}`);
       return { ...a, drain: nowDraining, status: nowDraining ? "draining" : "online" };
     });
     // evacuate its tasks back to the queue
@@ -211,7 +211,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   function restartAgent(id: string): void {
     // No local state mutation and no attestation claim: a recycle is a record.
-    log("err", `${id} recycle unavailable — no gateway endpoint wired`);
+    log("err", `${id} recycle unavailable - no gateway endpoint wired`);
   }
 
   // ── Fleet-wide commands ──────────────────────────────────────────────
@@ -230,13 +230,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   async function rebalance(): Promise<void> {
     try { await gateway.fleet.meshRebalance({}).catch((e) => { refusal = { label: "MESH REBALANCE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }); log("ok", "rebalance accepted by the gateway"); }
-    catch (e) { log("err", e instanceof Error ? `rebalance refused — ${e.message}` : "rebalance refused"); }
+    catch (e) { log("err", e instanceof Error ? `rebalance refused - ${e.message}` : "rebalance refused"); }
   }
 
   // ── Scheduler ────────────────────────────────────────────────────────
   function submitTask() {
     const payload = taskPayload.trim();
-    if (!payload) { log("err", "task rejected — empty payload"); return; }
+    if (!payload) { log("err", "task rejected - empty payload"); return; }
     taskSeq++;
     const t: Task = {
       id: `TS-${taskSeq}`, kind: taskKind, payload: payload.slice(0, 42),
@@ -278,7 +278,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       state: "running", startedAt: Date.now(),
     };
     rollouts = [r, ...rollouts].slice(0, 6);
-    log("info", `rollout ${r.id} started — ${r.service} · ${r.strategy} · ${stages} stages`);
+    log("info", `rollout ${r.id} started - ${r.service} · ${r.strategy} · ${stages} stages`);
   }
 
   function advanceRollout(id: string) {
@@ -286,7 +286,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (r.id !== id || r.state !== "running") return r;
       const next = r.stage + 1;
       if (next >= r.stages) {
-        log("ok", `rollout ${id} complete — ${r.service} fully deployed`);
+        log("ok", `rollout ${id} complete - ${r.service} fully deployed`);
         return { ...r, stage: r.stages, state: "complete" };
       }
       log("info", `rollout ${id} advanced to stage ${next}/${r.stages} (${next * r.perStage}% traffic)`);
@@ -296,28 +296,28 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   function rollbackRollout(id: string) {
     rollouts = rollouts.map((r) => r.id === id ? { ...r, state: "rolled-back" } : r);
-    log("err", `rollout ${id} ROLLED BACK — traffic reverted to stable`);
+    log("err", `rollout ${id} ROLLED BACK - traffic reverted to stable`);
   }
 
   // ── Autoscaler ───────────────────────────────────────────────────────
   function applyAutoscaler() {
-    if (asMin > asMax) { log("err", "autoscaler rejected — min > max"); return; }
+    if (asMin > asMax) { log("err", "autoscaler rejected - min > max"); return; }
     autoscalerOn = true;
-    log("info", `autoscaler armed — min ${asMin} · max ${asMax} · target load ${asTarget}%`);
+    log("info", `autoscaler armed - min ${asMin} · max ${asMax} · target load ${asTarget}%`);
   }
 
   function maybeAutoscale() {
     if (!autoscalerOn) return;
     const online = agents.filter((a) => a.status === "online" || a.status === "degraded").length;
     if (avgLoad > asTarget && online < asMax) {
-      // promote an offline/spare node — simulate by waking AG with lowest id offline, else spawn
+      // promote an offline/spare node - simulate by waking AG with lowest id offline, else spawn
       const spare = agents.find((a) => a.status === "offline");
       if (spare) {
         agents = agents.map((a) => a.id === spare.id
           ? { ...a, status: "online", load: 12, drain: false }
           : a);
         scaleEvents = [{ t: sessionUptimeLabel(), from: online, to: online + 1, reason: `target load ${asTarget}% exceeded (${avgLoad}%)` }, ...scaleEvents].slice(0, 12);
-        log("ok", `autoscaler woke ${spare.id} — fleet ${online}→${online + 1}`);
+        log("ok", `autoscaler woke ${spare.id} - fleet ${online}→${online + 1}`);
       }
     } else if (avgLoad < asTarget - 30 && online > asMin) {
       const victim = [...agents].filter((a) => a.status === "online" && !a.drain && a.tasksActive === 0)
@@ -325,12 +325,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       if (victim) {
         agents = agents.map((a) => a.id === victim.id ? { ...a, status: "offline", load: 0 } : a);
         scaleEvents = [{ t: sessionUptimeLabel(), from: online, to: online - 1, reason: `load ${avgLoad}% under floor (${asTarget - 30}%)` }, ...scaleEvents].slice(0, 12);
-        log("warn", `autoscaler parked ${victim.id} — fleet ${online}→${online - 1}`);
+        log("warn", `autoscaler parked ${victim.id} - fleet ${online}→${online - 1}`);
       }
     }
   }
 
-  // ── Live fleet telemetry — real gateway posture, no fabricated drift ──
+  // ── Live fleet telemetry - real gateway posture, no fabricated drift ──
   let loading = $state(true);
   onMount(() => {
     const timers: ReturnType<typeof setInterval>[] = [];
@@ -358,7 +358,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="f-glow" aria-hidden="true"></div>
 
   <!-- ══ HEADER ══ -->
@@ -386,7 +386,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <button class="f-btn mono" style="--bc:#00e5ff" onclick={rebalance} type="button">⇄ REBALANCE FLEET</button>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Active Agents (Fleet) — monitor running AI agents, their status, and last check-in.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Active Agents (Fleet) - monitor running AI agents, their status, and last check-in.</p>
 
 
   <!-- ══ STAT STRIP ══ -->
@@ -577,7 +577,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               </div>
               <div class="f-agent-row2 mono">
                 <span class="f-dim">{a.region}</span>
-                <span class="f-dim">hb {a.heartbeatMs ? a.heartbeatMs + "ms" : "—"}</span>
+                <span class="f-dim">hb {a.heartbeatMs ? a.heartbeatMs + "ms" : "-"}</span>
                 <span style="color:{a.load > 80 ? '#ef4444' : a.load > 60 ? '#f59e0b' : '#22c55e'}">{a.load}%</span>
                 <span class="f-dim">active {a.tasksActive}</span>
               </div>
@@ -620,7 +620,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <section class="f-panel">
         <div class="f-panel-head"><span class="mono">DEPLOY · ROLLOUTS</span><span class="mono f-dim">{rollouts.filter(r => r.state === "running").length} RUNNING</span></div>
         <div class="f-form-row">
-          <input class="f-input mono f-grow" placeholder="service — e.g. harmos-indexer" bind:value={roService}/>
+          <input class="f-input mono f-grow" placeholder="service - e.g. harmos-indexer" bind:value={roService}/>
           <select class="f-input mono" bind:value={roStrategy} aria-label="Strategy">
             <option value="canary">CANARY</option><option value="bluegreen">BLUE/GREEN</option><option value="rolling">ROLLING</option>
           </select>
@@ -738,9 +738,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-chip { font-size: 8px; letter-spacing: 0.14em; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(122,160,210,0.2); color: rgba(168,200,240,0.55); }
   .f-chip[data-tone="intel"] { color: var(--harmos); border-color: rgba(0,229,255,0.35); }
   .f-chip[data-tone="amber"] { color: var(--aegis); border-color: rgba(245,158,11,0.35); }
-  .f-chip[data-tone="proof"] { color: var(--noorix); border-color: rgba(168,85,247,0.35); }
+  .f-chip[data-tone="proof"] { color: var(--steel-violet); border-color: rgba(168,85,247,0.35); }
   .f-title { font-size: clamp(28px, 4vw, 44px); letter-spacing: 0.06em; margin: 0 0 6px;
-    background: linear-gradient(120deg, var(--ok), var(--harmos) 60%, var(--noorix)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: linear-gradient(120deg, var(--ok), var(--harmos) 60%, var(--steel-violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .f-desc { max-width: 640px; font-size: 11.5px; color: rgba(168,200,240,0.5); line-height: 1.7; margin: 0 0 10px; }
   .f-endpoints { display: flex; gap: 8px; flex-wrap: wrap; }
   .f-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: rgba(34,197,94,0.7); border: 1px solid rgba(34,197,94,0.2); border-radius: 4px; padding: 3px 8px; }

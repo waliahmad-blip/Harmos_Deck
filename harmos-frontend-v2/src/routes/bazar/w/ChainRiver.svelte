@@ -4,19 +4,19 @@
   // ─────────────────────────────────────────────────────────────────────
   // The sealed timeline re-imagined as bookbinding: every event is a
   // PAGE sewn onto the ledger's spine cord. The cord runs unbroken
-  // through all of them — the prev-hash made visible as thread.
+  // through all of them - the prev-hash made visible as thread.
   //
-  //   · THREADING ON — a page arriving slides down onto the cord while
+  //   · THREADING ON - a page arriving slides down onto the cord while
   //     its two stitches draw themselves (SVG dash pull, --silk-2).
-  //   · THE TUG (verify) — while `running`, a needle point travels the
+  //   · THE TUG (verify) - while `running`, a needle point travels the
   //     cord and each page it passes lifts and settles; pages riffle
   //     in sequence, proving the binding holds.
-  //   · THE VERDICT — after the tug, thread + stitches paint sovereign
+  //   · THE VERDICT - after the tug, thread + stitches paint sovereign
   //     gold where the chain links, scarlet where a stitch has snapped.
   //
   // Props (unchanged contract): leaves = [{label, hash, at}],
   // running, results = bool[]|null. Owns its own keyframes; no hexes,
-  // no river — the old ChainRiver motifs are retired.
+  // no river - the old ChainRiver motifs are retired.
   // ═════════════════════════════════════════════════════════════════════
   import { shortHash, fmtTs } from "../../../lib/bazar.svelte";
 
@@ -51,7 +51,7 @@
 
 <div class="bt" aria-label="Sealed binding thread" title="Live stream of recent listings, deals, and confirmed receipts." data-plain-subtitle="1">
   {#if leaves.length === 0}
-    <div class="bt-empty bz-dim">No pages on the spine yet — the first action sews page zero.</div>
+    <div class="bt-empty bz-dim">No pages on the spine yet - the first action sews page zero.</div>
   {:else}
     <div class="bt-track" role="list">
       {#each leaves as leaf, i (i)}

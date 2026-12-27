@@ -70,13 +70,13 @@
     {#if config}
       <div class="sb-row config">
         <span class="sb-title">GATEWAY CONFIG / SERVER ERROR</span>
-        <span class="sb-msg">{config.path} — {config.message}</span>
+        <span class="sb-msg">{config.path} - {config.message}</span>
         <button class="sb-x" type="button" aria-label="Dismiss config error" onclick={() => (config = null)}>✕</button>
       </div>
     {/if}
     {#if corrupt.length > 0}
       <div class="sb-row corrupt">
-        <span class="sb-title">CONTENT CORRUPT — FLAGGED</span>
+        <span class="sb-title">CONTENT CORRUPT - FLAGGED</span>
         <span class="sb-msg">{corrupt.join(" · ")}</span>
         <button class="sb-x" type="button" aria-label="Dismiss corrupt content flag" onclick={() => (corrupt = [])}>✕</button>
       </div>

@@ -2,24 +2,24 @@
   import ProvChip from "../../components/ProvChip.svelte";
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // EnterGate — THE ADMISSION DESK (family 1A · screen #/bazar/enter)
+  // EnterGate - THE ADMISSION DESK (family 1A · screen #/bazar/enter)
   // ─────────────────────────────────────────────────────────────────────
   // The Bazar's front door, redesigned under the Ticker Exchange
   // doctrine:
   //
-  //   · THE PRINT LINE — the six-digit WhatsApp code is a ticker rail
+  //   · THE PRINT LINE - the six-digit WhatsApp code is a ticker rail
   //     carrying six quote cells. Empty cells sit raised and dim; each
   //     digit you type prints its cell down onto the line with a
   //     silk-spring drop and inks it white. Paste distributes across
   //     the rail. Backspace on an empty cell retreats to the one before.
-  //     The rail is six real inputs — keyboard, paste and autofill all
+  //     The rail is six real inputs - keyboard, paste and autofill all
   //     stay honest.
   //
-  //   · THE HANDOFF — stepping from phone to code slides the step panels
+  //   · THE HANDOFF - stepping from phone to code slides the step panels
   //     sideways (silk-in-out), like the tape rolling to the next line.
   //     The panels are keyed on the step so the motion restarts cleanly.
   //
-  //   · THE SWEEP — a successful verify drops every cell at once and a
+  //   · THE SWEEP - a successful verify drops every cell at once and a
   //     white sheen crosses the rail before the route changes. Cosmetic
   //     only: the session is already sealed by the gateway at that point.
   //
@@ -27,7 +27,7 @@
   // session via gateway.bazar.otpRequest / otpVerify. The WhatsApp seam
   // is a KEY DAY integration: until the WHATSAPP_* vars land, the
   // request answers 503 integration_not_configured and the gate says
-  // exactly that — never a pretend code field.
+  // exactly that - never a pretend code field.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { gateway } from "../../lib/api";
@@ -41,7 +41,7 @@
   let err = $state("");
   let errCode = $state("");
   let devHint = $state("");
-  let entered = $state(false); // the sweep — verified, routing now
+  let entered = $state(false); // the sweep - verified, routing now
 
   let ringEls: HTMLInputElement[] = [];
 
@@ -134,7 +134,7 @@
 
 <section class="bz-panel gold eg-panel">
   <div class="eg-hero">
-    <!-- the quote mark, desk-sized — the same glyph the chrome carries -->
+    <!-- the quote mark, desk-sized - the same glyph the chrome carries -->
     <svg class="eg-mark" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
       <line x1="6" y1="54" x2="58" y2="54" stroke={`${pal("f5f5f5")}`} stroke-width="3" stroke-linecap="round"/>
       <rect x="12" y="34" width="7" height="14" fill={`${pal("8f8f8f")}`}/>
@@ -155,7 +155,7 @@
   {#key step}
     <div class="eg-step" class:parted={step === "code"}>
       {#if step === "phone"}
-        <label class="bz-label" for="eg-phone">PHONE — INTERNATIONAL FORMAT</label>
+        <label class="bz-label" for="eg-phone">PHONE - INTERNATIONAL FORMAT</label>
         <input id="eg-phone" class="bz-input eg-phone" placeholder="+923001234567"
                bind:value={phone} autocomplete="tel" inputmode="tel"
                onkeydown={(e) => e.key === "Enter" && phoneOk && !busy && requestOtp()} />
@@ -167,8 +167,8 @@
           <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
         </div>
       {:else}
-        <span class="bz-label">THE SIX DIGITS — FROM WHATSAPP</span>
-        <!-- THE PRINT LINE — six quote cells on one rail; each digit
+        <span class="bz-label">THE SIX DIGITS - FROM WHATSAPP</span>
+        <!-- THE PRINT LINE - six quote cells on one rail; each digit
              prints its cell onto the line and inks it white. Six real
              inputs: paste, arrows, backspace and Enter all behave as
              the rail suggests. -->
@@ -212,7 +212,7 @@
     <div class="bz-err">
       {err}
       {#if errCode === "integration_not_configured"}
-        <p class="eg-keyday">The WhatsApp seam is a <b>Key Day</b> integration — the
+        <p class="eg-keyday">The WhatsApp seam is a <b>Key Day</b> integration - the
           gateway is up, honest, and waiting for its credentials. Looking around the
           square needs no code; only acting does.</p>
         {#if devHint}<p class="eg-dev bz-hash">{devHint}</p>{/if}
@@ -233,7 +233,7 @@
         <line x1="11" y1="21" x2="17" y2="21" stroke="var(--dim)" stroke-width="1.3"/>
       </svg>
       <b>A PASSPORT</b>
-      <p>Your member ID and Verdict score (born at 50) — masked to strangers, yours to show.</p>
+      <p>Your member ID and Verdict score (born at 50) - masked to strangers, yours to show.</p>
     </div>
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
@@ -241,7 +241,7 @@
         <circle cx="20" cy="16" r="7" fill="none" stroke="var(--seal)" stroke-width="1.8"/>
       </svg>
       <b>DEAL ROOMS</b>
-      <p>Open rooms, seal payment proofs, ship, confirm — every step is cryptographically sealed into the ledger.</p>
+      <p>Open rooms, seal payment proofs, ship, confirm - every step is cryptographically sealed into the ledger.</p>
     </div>
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
@@ -260,7 +260,7 @@
 <style>
   .eg-panel { width: 100%; }
 
-  /* ── HERO — the quote mark, desk-sized, with the pulsing tick ─────── */
+  /* ── HERO - the quote mark, desk-sized, with the pulsing tick ─────── */
   .eg-hero { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 8px; }
   .eg-mark { flex: 0 0 auto; margin-top: 2px; }
   .eg-tick-core { animation: eg-tick-pulse 2.6s var(--silk-in-out) infinite; }
@@ -269,7 +269,7 @@
     50% { opacity: 1; }
   }
 
-  /* ── THE HANDOFF — each step slides in from its own side of the tape ─ */
+  /* ── THE HANDOFF - each step slides in from its own side of the tape ─ */
   .eg-step { opacity: 1; transform: translateX(0);   }
 
   .eg-hint { font-size: 10.5px; color: var(--dim); margin: 8px 0 0; }
@@ -349,7 +349,7 @@
   }
   .ring:disabled { opacity: 0.85; }
 
-  /* ── WHAT THE CODE BUYS — three hairline tiles ────────────────────── */
+  /* ── WHAT THE CODE BUYS - three hairline tiles ────────────────────── */
   .eg-law {
     font-size: 11.5px; color: var(--dim); line-height: 1.6;
     padding: 14px; border-radius: 6px;
@@ -366,7 +366,7 @@
   }
   .eg-law p { margin: 0; }
 
-  /* ── REDUCED MOTION — the desk without the theatre ────────────────── */
+  /* ── REDUCED MOTION - the desk without the theatre ────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .eg-step { animation-duration: var(--silk-1); animation-timing-function: ease-out; }
     .eg-tick-core { animation: none; }

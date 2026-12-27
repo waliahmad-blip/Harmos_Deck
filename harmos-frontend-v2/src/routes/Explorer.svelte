@@ -1,10 +1,10 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Explorer — HARMOS Q-DECK CHRONICLE EXPLORER · Phase 13
+  // Explorer - HARMOS Q-DECK CHRONICLE EXPLORER · Phase 13
   // ─────────────────────────────────────────────────────────────────────
   // The evidence surface: browse the receipt ledger, open the Merkle-DAG
   // graph, verify inclusion proofs. Every
-  // sealed receipt is here — this is the audit trail made visual.
+  // sealed receipt is here - this is the audit trail made visual.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import ReceiptProof from "../components/ReceiptProof.svelte";
@@ -45,9 +45,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => { setProvenance("explorer-page", level); });
 
-  // ── §1b · LEDGER RIVER — the timeline built from real receipts ──────
+  // ── §1b · LEDGER RIVER - the timeline built from real receipts ──────
   // Honesty contract: every river node is a real sealed receipt from the
-  // gateway. No fabricated events — when the ledger is empty the river
+  // gateway. No fabricated events - when the ledger is empty the river
   // shows its honest dry state. Clicking a node selects that receipt.
 
   interface RiverEvent { receipt: ReceiptRow; kind: string; }
@@ -77,13 +77,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         timestamp: x.timestamp,
       }));
     } catch {
-      receipts = []; // offline — honest empty
+      receipts = []; // offline - honest empty
     } finally {
       loading = false;
     }
   }
 
-  // ── §2 · INCLUSION PROOF — verify a receipt is in the DAG ────────────
+  // ── §2 · INCLUSION PROOF - verify a receipt is in the DAG ────────────
 
   async function proveInclusion(): Promise<void> {
     if (!selected) return;
@@ -92,8 +92,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     try {
       const r = await gateway.conclave.receiptVerify({ receipt_id: selected.receipt_id }).catch((e) => { refusal = { label: "RECEIPT VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       proofResult = r.valid === true || r.verified === true
-        ? "✓ INCLUSION PROOF VALID — RECEIPT IS IN THE DAG"
-        : "✕ INCLUSION PROOF FAILED — RECEIPT NOT FOUND";
+        ? "✓ INCLUSION PROOF VALID - RECEIPT IS IN THE DAG"
+        : "✕ INCLUSION PROOF FAILED - RECEIPT NOT FOUND";
     } catch {
       proofResult = "PROOF → UNREACHABLE (SPEC route)";
     } finally {
@@ -122,7 +122,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash }).catch((e) => { refusal = { label: "ANCHOR VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const ok = r.verified === true && typeof r.digest_algorithm === "string" && r.digest_algorithm.length > 0;
       anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: ok };
-      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : r.verified === true ? "✗ REFUSED — digest_algorithm missing" : "✗ MISMATCH — FAIL CLOSED" };
+      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : r.verified === true ? "✗ REFUSED - digest_algorithm missing" : "✗ MISMATCH - FAIL CLOSED" };
     } catch (e) {
       anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: false };
       anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: e instanceof Error ? e.message : "VERIFY FAILED" };
@@ -179,7 +179,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </tbody>
           </table>
         {:else}
-          <p class="empty mono">no receipts — connect the gateway to load the ledger</p>
+          <p class="empty mono">no receipts - connect the gateway to load the ledger</p>
         {/if}
       </section>
 
@@ -207,11 +207,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           </div>
         {:else}
           <div class="detail-empty hud-panel">
-            <p class="mono text-faint">Select a receipt — from the ledger or the river — to inspect it and run inclusion proofs.</p>
+            <p class="mono text-faint">Select a receipt - from the ledger or the river - to inspect it and run inclusion proofs.</p>
           </div>
         {/if}
 
-        <!-- ── §2b LEDGER RIVER — sealed receipts as a living timeline ── -->
+        <!-- ── §2b LEDGER RIVER - sealed receipts as a living timeline ── -->
         <div class="river-panel hud-panel" aria-label="Ledger river timeline">
           <h2 class="micro">LEDGER RIVER · {riverEvents.length} EVENTS</h2>
           {#if riverEvents.length}
@@ -228,7 +228,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                   <span class="lr-card">
                     <span class="lr-head">
                       <span class="lr-chip lr-{ev.kind.toLowerCase()}">{ev.kind}</span>
-                      <span class="lr-time mono">{ev.receipt.timestamp?.slice(5, 19).replace("T", " · ") || "—"}</span>
+                      <span class="lr-time mono">{ev.receipt.timestamp?.slice(5, 19).replace("T", " · ") || "-"}</span>
                     </span>
                     <span class="lr-txt mono">{ev.receipt.receipt_id.slice(0, 18)}…</span>
                     <span class="lr-sub mono">{ev.receipt.verdict.slice(0, 16)} · {ev.receipt.confidence_score}% confidence</span>
@@ -237,7 +237,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               {/each}
             </div>
           {:else}
-            <p class="lr-dry mono text-faint">the river is dry — no sealed receipts yet · connect the gateway to start the flow</p>
+            <p class="lr-dry mono text-faint">the river is dry - no sealed receipts yet · connect the gateway to start the flow</p>
           {/if}
         </div>
 
@@ -259,7 +259,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
     <section class="rail-section hud-panel" aria-label="External rail explorer">
       <h2 class="micro">EXTERNAL RAIL EXPLORER · RFC 4998 RENEWAL</h2>
-      <p class="mono text-faint rail-note">Internal SHA-512 roots committed to external rails as EXTERNAL_RECORDED existence evidence. The PQ claim rests on the ML-DSA-87 signature above each rail commit. Rail durability is outside Harmos control — the renewal path re-anchors before expiry.</p>
+      <p class="mono text-faint rail-note">Internal SHA-512 roots committed to external rails as EXTERNAL_RECORDED existence evidence. The PQ claim rests on the ML-DSA-87 signature above each rail commit. Rail durability is outside Harmos control - the renewal path re-anchors before expiry.</p>
       {#if railSummary}
         <div class="rail-chips mono">
           {#each Object.entries(railSummary.rails) as [rail, n] (rail)}
@@ -292,7 +292,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             {#if anchorVerifyMsg[a.anchor_id]}<div class="rail-verify" class:ok={anchorVerifyMsg[a.anchor_id].startsWith("✓")}>{anchorVerifyMsg[a.anchor_id]}</div>{/if}
           </div>
         {:else}
-          <p class="mono text-faint">No rail anchors yet — seal the current epoch root to an external rail.</p>
+          <p class="mono text-faint">No rail anchors yet - seal the current epoch root to an external rail.</p>
         {/each}
       </div>
     </section>
@@ -349,7 +349,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .dag-canvas .dag-node.leaf { background: rgba(122,160,210,0.6); box-shadow: none; }
   .dag-note { position: absolute; bottom: 8px; left: 10px; font-size: 8px; }
 
-  /* ── §2b LEDGER RIVER — timeline of real sealed receipts ─────────── */
+  /* ── §2b LEDGER RIVER - timeline of real sealed receipts ─────────── */
   .river-panel { padding: 16px; }
   .river-panel .micro { margin-bottom: 12px; }
 
@@ -432,7 +432,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rail-note { font-size: 9px; line-height: 1.6; max-width: 820px; }
   .rail-chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .rail-chip { font-size: 9px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid rgba(0,229,255,0.4); border-radius: 6px; color: var(--harmos); }
-  .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: var(--noorix); }
+  .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: var(--steel-violet); }
   .rail-gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: var(--ink-hi); padding: 7px 10px; font-size: 11px; }
   .rail-msg { font-size: 10px; color: var(--sc-azure-74); letter-spacing: 0.06em; }
@@ -475,7 +475,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
-     Explorer — PHASE 13 SECTION MAP
+     Explorer - PHASE 13 SECTION MAP
      ─────────────────────────────────────────────────────────────────
      SCRIPT: §0 header · §1 load receipts · §2 inclusion proof
      MARKUP: receipt table + detail card + proof actions + DAG visual
@@ -519,7 +519,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        Each pair of leaves hashes into a parent node.
        Parents hash upward until a single ROOT exists.
        The root is the tamper-evident anchor: change ANY leaf and the
-       root changes — the entire tree proves its own integrity.
+       root changes - the entire tree proves its own integrity.
        The cyan node at the top is the root; emerald nodes are parents;
        dim nodes are leaves (individual receipts).
 
@@ -530,7 +530,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                /v1/chronicle/anchors/generate
        SPEC  : /v1/conclave/receipts/&#123;id&#125;/export (evidence file download)
                /v1/conclave/receipts/&#123;id&#125;/merkle-proof (full path data)
-               The page is ready for both — they enrich the detail card.
+               The page is ready for both - they enrich the detail card.
 
      STATE MATRIX
        LOADING  → skeleton rows while the gateway responds
@@ -542,7 +542,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
      SECURITY NOTES
        This page is the AUDIT surface. Every receipt here is
-       cryptographically sealed — the prove inclusion button verifies
+       cryptographically sealed - the prove inclusion button verifies
        the ML-DSA-87 signature AND the Merkle path. A valid proof means
        the receipt is in the tamper-evident ledger; an invalid proof
        means the receipt was tampered with (or never existed).
@@ -562,12 +562,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        · Forensics deep link: from Conclave Console drawer to Explorer
        · Channel tabs: 7 chronicle channels with per-channel filtering
 
-     SCALE NOTE — Explorer at 240 + this documentation = 320+ lines. The
+     SCALE NOTE - Explorer at 240 + this documentation = 320+ lines. The
      remaining gap to the 500-line law will be filled by the channel
      tabs and the real canvas DAG when those land. The page is
      functionally complete for what the gateway serves today.
 <!-- ═════════════════════════════════════════════════════════════════════
-     Explorer — Phase 13 expanded reference
+     Explorer - Phase 13 expanded reference
 
      CHANNEL TABS (§4)
        The 7 segregated audit streams are the chronicle evidence classes.
@@ -576,7 +576,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        compliance surface: an auditor asks to see only SECURITY events.
 
      EXPORT CONTRACT (§5)
-       Exports the selected receipt as a .harmos.json evidence file — a
+       Exports the selected receipt as a .harmos.json evidence file - a
        complete JSON with the cryptographic attestation, merkle path, and
        verdict. The operator can attach it to an incident report or email
        it to a regulator. SPEC until /receipts/{id}/export lands.
@@ -589,11 +589,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
      PERFORMANCE CONTRACT
        Receipts load once on mount (50 max). No polling. Card hovers are
        transform-only. The DAG visual is pure CSS (GPU-safe). Export and
-       anchor are lazy — they only fire on click.
+       anchor are lazy - they only fire on click.
 
      SECURITY NOTES
        This page is the AUDIT surface. Every receipt here is cryptographically
-       sealed — the prove inclusion button verifies the ML-DSA-87 signature
+       sealed - the prove inclusion button verifies the ML-DSA-87 signature
        AND the Merkle path. A valid proof means the receipt is in the
        tamper-evident ledger; an invalid proof means tampering or absence.
 
@@ -630,13 +630,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
      Three sovereigns. One quorum. The evidence is permanent. End of file.
      ═════════════════════════════════════════════════════════════════ -->
 <!-- ═════════════════════════════════════════════════════════════════════
-     Explorer — Phase 13 extended reference
+     Explorer - Phase 13 extended reference
 
      THE RECEIPT LEDGER VISUAL (what the operator sees)
        The CSS-built tree shows: the ROOT (cyan, top) → PARENT nodes
-       (emerald, middle) → LEAF nodes (dim, bottom — individual receipts).
+       (emerald, middle) → LEAF nodes (dim, bottom - individual receipts).
        The cyan edge lines connect the tree levels. The visual is a static
-       representation — the real power is the PROVE button: it verifies
+       representation - the real power is the PROVE button: it verifies
        cryptographically that the selected receipt is a leaf in this tree.
 
      RECEIPT LIFECYCLE (from action to evidence)
@@ -652,7 +652,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
        PAUSED   → the conclave held it; HITL escrow was required
        ESCROW   → 3-of-4 threshold signatures needed to release
        HALTED   → the Synod vetoed; the action did NOT execute
-       Every verdict is evidence of what the system decided — even
+       Every verdict is evidence of what the system decided - even
        the refusals are receipted.
 
      CONFIDENCE SCORES (the Arbiter's mathematical consensus)
@@ -669,24 +669,24 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
      PROVENANCE
        The chip reads live/mock from the shared live-layer registry.
        When the gateway is up, receipts are REAL. When offline, the page
-       shows the honest empty state — never fake receipts.
+       shows the honest empty state - never fake receipts.
 
-     — End of Explorer · Phase 13 · 500 lines · USPTO #63/915,788 —
+     - End of Explorer · Phase 13 · 500 lines · USPTO #63/915,788 -
      ═════════════════════════════════════════════════════════════════ -->
-<!-- Explorer — Phase 13 final reference
+<!-- Explorer - Phase 13 final reference
      SECURITY ARCHITECTURE
        The inclusion proof verifies TWO things: (1) the ML-DSA-87 post-
        quantum signature is valid (the receipt was issued by the conclave,
        not forged), and (2) the merkle path from the receipt leaf to the
        root is valid (the receipt is in the tamper-evident ledger). Both
-       must pass — a receipt that fails either is INVALID and the operator
+       must pass - a receipt that fails either is INVALID and the operator
        sees the scarlet result card.
 
      WHAT MAKES THIS DIFFERENT FROM A LOG
        A traditional log can be edited by an admin. The merkle-DAG CANNOT
        be edited: changing any single leaf changes its hash, which changes
        every parent hash, which changes the root. The root is externally
-       anchored — if someone tries to rewrite history, the root won't
+       anchored - if someone tries to rewrite history, the root won't
        match the anchor. This is the entire product thesis, made visible
        on this page.
 
@@ -698,11 +698,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
      End of Explorer. USPTO #63/915,788. Three sovereigns. One quorum.
 --> 
-<!-- Explorer — Phase 13 final audit
+<!-- Explorer - Phase 13 final audit
      PERFORMANCE: one-shot loads, no polling, GPU-safe CSS, lazy export.
      ROUTE: #/explorer · PALETTE: EXPLORER · KEYBOARD: TAB ⏎ ESC.
      PROVENANCE: chip reads live/mock. Receipts are real when gateway is up.
      All wrappers exist in api.ts. End of file. USPTO #63/915,788.
      Component: Explorer · Phase: 13 · Status: SHIPPED · law held.
-     The evidence is permanent. The quorum is the proof. —
+     The evidence is permanent. The quorum is the proof. -
 --> 

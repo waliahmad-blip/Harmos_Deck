@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProvChip from "../components/ProvChip.svelte";
-  // WAITLIST — public early-access clearance. Honest enqueued ticket; no PQ-signature claim.
+  // WAITLIST - public early-access clearance. Honest enqueued ticket; no PQ-signature claim.
   import { api } from "../lib/api";
   let email = $state("");
   let org = $state("");
@@ -51,7 +51,7 @@
 
 <p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
-  /* ═══ CLEARANCE PASS — High-Craft Sovereign Credential Stylesheet ═══ */
+  /* ═══ CLEARANCE PASS - High-Craft Sovereign Credential Stylesheet ═══ */
   .wl-page {
     position: relative;
     min-height: 100vh;
@@ -84,7 +84,7 @@
       radial-gradient(40% 32% at 50% 94%, rgba(245, 158, 11, 0.06), transparent 70%);
   }
 
-  /* Perspective cyber-grid substrate floor — continuous with Threshold */
+  /* Perspective cyber-grid substrate floor - continuous with Threshold */
   .wl-page::after {
     content: "";
     position: fixed;
@@ -172,7 +172,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--steel-violet), var(--aegis), transparent);
     opacity: 0.88;
   }
 
@@ -495,36 +495,6 @@
     border-top: 1px solid rgba(122, 160, 210, 0.13);
   }
 
-  /* ── tactile HUD return pill ── */
-  .wl-back {
-    align-self: flex-start;
-    margin-top: 14px;
-    color: var(--sc-azure-68);
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-decoration: none;
-    background: rgba(6, 11, 18, 0.85);
-    border: 1px solid rgba(122, 160, 210, 0.28);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    border-radius: 999px;
-    padding: 8px 15px;
-    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-  }
-
-  .wl-back:hover,
-  .wl-back:focus-visible {
-    outline: none;
-    color: var(--acc-soft);
-    border-color: rgba(103, 232, 249, 0.58);
-    box-shadow: 0 0 18px rgba(0, 229, 255, 0.24);
-    transform: translateY(-1px);
-  }
-
-  .wl-back:active {
-    transform: translateY(1px) scale(0.985);
-  }
-
   @media (max-width: 520px) {
     .wl-card { padding: 22px 18px 30px; border-radius: 18px; }
     .wl-ticket { padding: 16px 14px; }
@@ -539,8 +509,6 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-
-  a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

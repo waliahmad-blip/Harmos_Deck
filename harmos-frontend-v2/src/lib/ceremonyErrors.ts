@@ -1,6 +1,6 @@
 // Pure refusal classification for WebAuthn ceremonies. Dependency-free: plain
 // `node --test` loads it. A refusal is never rendered as success, and a stale
-// 401 is named as stale state — not as a wrong display name.
+// 401 is named as stale state - not as a wrong display name.
 export interface Refusal {
   code: string; headline: string; detail: string; action: string;
   retryable: boolean; announce: string;

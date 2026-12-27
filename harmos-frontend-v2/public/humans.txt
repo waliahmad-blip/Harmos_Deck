@@ -1,6 +1,6 @@
 /* TEAM */
 Founder & Engineer: Wali Ahmad
-Sovereigns: Harmos (Engineer) · Noorix (Intelligence) · Aegis (Watcher)
+Sovereigns: Harmos (Engineer) · Veritas (Intelligence) · Aegis (Watcher)
 Contact: harmos.ai
 
 /* SITE */

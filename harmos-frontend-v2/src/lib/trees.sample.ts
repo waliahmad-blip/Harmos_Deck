@@ -1,4 +1,4 @@
-// SAMPLE FIXTURE — generated 2026-11-15 by harmos-backend lib.epoch from the labels
+// SAMPLE FIXTURE - generated 2026-11-15 by harmos-backend lib.epoch from the labels
 // "SAMPLE receipt 1..8". Rendered ONLY when /v1/trees is unreachable, and always
 // badged SAMPLE (lib/provenance.ts). Internally consistent so the client-side verify
 // can be exercised; it commits to nothing real.

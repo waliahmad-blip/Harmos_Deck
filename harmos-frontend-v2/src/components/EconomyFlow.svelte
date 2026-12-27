@@ -1,10 +1,10 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EconomyFlow — CREDIT FLOW · 24H (right rail, bottom slot)
+  // EconomyFlow - CREDIT FLOW · 24H (right rail, bottom slot)
   // ─────────────────────────────────────────────────────────────────────
   // The ledger's heartbeat compressed into a rail card: credits in vs
   // credits out, staking epoch, settled orders, channel volume. Unique
-  // to this surface — the SystemDeck LEDGER cell holds balances, this
+  // to this surface - the SystemDeck LEDGER cell holds balances, this
   // holds FLOW (deltas, not states). A mini in/out bar gives the rail
   // its only proportional graphic; no chart is repeated from elsewhere.
   //
@@ -14,7 +14,7 @@
   //   15s cadence; honest SIM/MOCK fallback, chipped.
   //
   // SIZE CONTRACT
-  //   rail-fill flex twin of VerdictFeed — right rail terminates flush
+  //   rail-fill flex twin of VerdictFeed - right rail terminates flush
   //   with the left rail (deck law: equal rails).
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -46,7 +46,7 @@
   }
 
   async function pull(): Promise<void> {
-    // Ledger endpoints are auth-required — logged-out operators get the
+    // Ledger endpoints are auth-required - logged-out operators get the
     // honest SIM state without firing doomed requests (silences 401 noise).
     if (!api.hasToken()) {
       stats = [];
@@ -72,7 +72,7 @@
       if (outS) next.push({ label: "CREDITS OUT", value: outS, tone: "amber" });
       const epoch = fmt(fin?.epoch ?? fin?.pool_epoch);
       if (epoch) next.push({ label: "POOL EPOCH", value: epoch, tone: "proof" });
-      next.push({ label: "ORDERS SETTLED", value: fmt(tradeList.length) ?? "—", tone: "intel" });
+      next.push({ label: "ORDERS SETTLED", value: fmt(tradeList.length) ?? "-", tone: "intel" });
       const vol = fmt(fin?.channel_volume ?? fin?.volume, "", " cr");
       if (vol) next.push({ label: "CHANNEL VOLUME", value: vol, tone: "proof" });
       if (bal) {
@@ -109,7 +109,7 @@
     <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
   </header>
 
-  <!-- in/out share bar — rendered only from a real ledger read. A 0/100
+  <!-- in/out share bar - rendered only from a real ledger read. A 0/100
        split with no data is itself a fabricated ratio. -->
   {#if stats.length}
     <div class="flowbar" role="img" aria-label="Credit in/out share: {inPct}% in, {100 - inPct}% out">

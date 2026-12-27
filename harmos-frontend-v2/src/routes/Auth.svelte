@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Auth — Harmos Operator Gateway (canonical JWT + MFA + Passkey + Ledger).
+  // Auth - Harmos Operator Gateway (canonical JWT + MFA + Passkey + Ledger).
   // Adapts the orbital vault rings and 12 geometric glyphs from GateLock as
   // live state-reactive graphics (no separate keypad gate or client bypass).
   import { onMount } from "svelte";
@@ -155,7 +155,7 @@
       plan = res.plan;
       mode = "success";
     } catch (e) {
-      error = e instanceof Error ? e.message : "AUTH FAILED — CHECK CREDENTIALS";
+      error = e instanceof Error ? e.message : "AUTH FAILED - CHECK CREDENTIALS";
     } finally {
       busy = false;
     }
@@ -181,7 +181,7 @@
       plan = rPlan;
       mode = "success";
     } catch (e) {
-      error = e instanceof Error ? e.message : "MFA VERIFICATION FAILED — CHECK CODE";
+      error = e instanceof Error ? e.message : "MFA VERIFICATION FAILED - CHECK CODE";
     } finally {
       busy = false;
     }
@@ -367,7 +367,7 @@
           </div>
           <div class="vt-cell">
             <span class="vt-k">RTT</span>
-            <strong class="vt-v">{link.gatewayUp && link.latencyMs ? `${link.latencyMs}ms` : "—"}</strong>
+            <strong class="vt-v">{link.gatewayUp && link.latencyMs ? `${link.latencyMs}ms` : "-"}</strong>
           </div>
           <div class="vt-cell">
             <span class="vt-k">TOKEN</span>
@@ -380,7 +380,7 @@
         <div class="auth-head">
           <span class="auth-eyebrow mono">SINGLE CANONICAL SIGN-IN</span>
           <h1 class="font-display">OPERATOR <span class="spectral-text">ACCESS</span></h1>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in with your password, passkey, or 2-step code — or reset a forgotten password.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in with your password, passkey, or 2-step code - or reset a forgotten password.</p>
 
           <p class="mono text-faint">
             Sign in with your verified credentials to receive a session token.
@@ -594,7 +594,7 @@
     height: 42vw;
     bottom: -18vw;
     right: -12vw;
-    background: radial-gradient(circle, var(--noorix), transparent 70%);
+    background: radial-gradient(circle, var(--steel-violet), transparent 70%);
     animation: aurora-b 30s ease-in-out infinite;
   }
 

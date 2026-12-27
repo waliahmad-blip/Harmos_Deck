@@ -128,18 +128,18 @@
 
   const LAB_ITEMS: LabEntry[] = [
     { id: "synod", name: "Synod", path: "/synod", icon: "◈", accent: "var(--harmos)", statKey: "synod", group: "Governance & Defense", desc: "Review council, quorum rules, and veto log." },
-    { id: "oracle", name: "Oracle", path: "/oracle", icon: "◉", accent: "var(--noorix)", statKey: "oracle", group: "Governance & Defense", desc: "Policy engine, thresholds, and evaluation traces." },
+    { id: "oracle", name: "Oracle", path: "/oracle", icon: "◉", accent: "var(--steel-violet)", statKey: "oracle", group: "Governance & Defense", desc: "Policy engine, thresholds, and evaluation traces." },
     { id: "sentinel", name: "Sentinel", path: "/sentinel", icon: "◎", accent: "var(--alert)", statKey: "sentinel", group: "Governance & Defense", desc: "Threat monitoring, alerts, watchdogs, and holds." },
     { id: "verdict", name: "Verdict", path: "/verdict", icon: "⚖", accent: "var(--alert)", statKey: "verdict", group: "Governance & Defense", desc: "Dispute rulings, appeals, evidence pools, and precedents." },
 
     { id: "genesis", name: "Genesis", path: "/genesis", icon: "◆", accent: "var(--aegis)", statKey: "genesis", group: "Infrastructure & Security", desc: "Process-isolated agent runtime (WASM runtime IN BUILD)." },
     { id: "citadel", name: "Citadel", path: "/citadel", icon: "▣", accent: "var(--harmos)", statKey: "citadel", group: "Infrastructure & Security", desc: "Software key vault (hardware custody & PUF IN BUILD)." },
-    { id: "conduit", name: "Conduit", path: "/conduit", icon: "◊", accent: "var(--noorix)", statKey: "conduit", group: "Infrastructure & Security", desc: "Service routing, transport policy, and traffic monitors." },
+    { id: "conduit", name: "Conduit", path: "/conduit", icon: "◊", accent: "var(--steel-violet)", statKey: "conduit", group: "Infrastructure & Security", desc: "Service routing, transport policy, and traffic monitors." },
     { id: "custodian", name: "Custodian", path: "/custodian", icon: "⬡", accent: "var(--aegis)", statKey: "custodian", group: "Infrastructure & Security", desc: "Escrow holds, settlements, ledger statements, and payouts." },
 
     { id: "machina", name: "Machina", path: "/machina", icon: "⚙", accent: "var(--aegis)", statKey: "machina", group: "Operations & Economy", desc: "Compute metering, runtime quotas, and execution telemetry." },
     { id: "stamp", name: "Stamp", path: "/stamp", icon: "✦", accent: "var(--harmos)", statKey: "stamp", group: "Operations & Economy", desc: "Asset certificates and provenance (PUF binding IN BUILD)." },
-    { id: "fleet", name: "Fleet", path: "/fleet", icon: "❖", accent: "var(--noorix)", statKey: "fleet", group: "Operations & Economy", desc: "Node health, rollouts, scheduling, and kill switches." },
+    { id: "fleet", name: "Fleet", path: "/fleet", icon: "❖", accent: "var(--steel-violet)", statKey: "fleet", group: "Operations & Economy", desc: "Node health, rollouts, scheduling, and kill switches." },
     { id: "herald", name: "Herald", path: "/herald", icon: "⌁", accent: "var(--harmos)", statKey: "herald", group: "Operations & Economy", desc: "Alerts, published notices, and verification broadcasts." },
     { id: "marketplace", name: "Marketplace Admin", path: "/marketplace", icon: "⊞", accent: "var(--aegis)", group: "Operations & Economy", desc: "Operator administration for marketplace lanes and queues." },
 
@@ -150,7 +150,7 @@
     { id: "proofcheck", name: "Proof Check", path: "/proofcheck", icon: "✓", accent: "var(--ok)", group: "Workbench & Proofs", desc: "Direct receipt number lookup and revocation status check." },
     { id: "ask", name: "Ask", path: "/ask", icon: "◌", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Public sourced question and answer surface." },
     { id: "watchtower", name: "Watchtower", path: "/watchtower", icon: "△", accent: "var(--aegis)", group: "Workbench & Proofs", desc: "Public Ask watches and appeal records." },
-    { id: "codex", name: "Codex", path: "/codex", icon: "§", accent: "var(--noorix)", group: "Workbench & Proofs", desc: "Platform reference guide and architecture handbook." },
+    { id: "codex", name: "Codex", path: "/codex", icon: "§", accent: "var(--steel-violet)", group: "Workbench & Proofs", desc: "Platform reference guide and architecture handbook." },
     { id: "cockpit", name: "Q-Deck", path: "/cockpit", icon: "⊞", accent: "var(--ok)", statKey: "realm", group: "Workbench & Proofs", desc: "Operator command deck and live telemetry rails." },
     { id: "waitlist", name: "Waitlist", path: "/waitlist", icon: "→", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Early access request form." },
     { id: "modules", name: "Full Module Index", path: "/modules", icon: "☰", accent: "var(--ink-dim)", group: "Workbench & Proofs", desc: "Classic searchable directory table kept for deep links." },
@@ -320,7 +320,7 @@
   }
 
   function relAge(t: number | null | undefined): string {
-    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return "—";
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return "-";
     const ms = t > 1e12 ? t : t * 1000;
     const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
     if (sec < 60) return `${sec}s ago`;
@@ -456,7 +456,7 @@
   let askErr = $state("");
   let askProv = $state<ProvSource>("mock");
 
-  // KUN claim-status (GET /v1/kun/claim-status) — fallback strictly labelled with commit hash
+  // KUN claim-status (GET /v1/kun/claim-status) - fallback strictly labelled with commit hash
   interface KunPanelData {
     end_to_end_bits: number | null;
     proximity_bits: number | null;
@@ -908,7 +908,7 @@
         copyKeyTimer = setTimeout(() => (copiedKey = ""), 1200);
       }
     } catch {
-      showToast("Clipboard blocked — select manually");
+      showToast("Clipboard blocked - select manually");
     }
   }
 
@@ -1121,7 +1121,7 @@
       if (prefsTimer) clearTimeout(prefsTimer);
       prefsTimer = setTimeout(() => (prefsMsg = ""), 2000);
     } catch {
-      prefsMsg = "Storage blocked — preferences not saved.";
+      prefsMsg = "Storage blocked - preferences not saved.";
     }
   }
 
@@ -1350,7 +1350,7 @@
         api.clearToken();
         gate.unlocked = false;
         expired = true;
-        passMsg += " All sessions revoked — sign in again.";
+        passMsg += " All sessions revoked - sign in again.";
       }
     } catch (ex) {
       passErr = ex instanceof Error ? ex.message : "Password change failed.";
@@ -1416,7 +1416,7 @@
       const r = (await gateway.auth.createApiKey({ label: keyLabel.trim() || undefined, is_test: keyTest, scopes: ["all"] })) as Any;
       newRawKey = String(r.api_key ?? "");
       keyLabel = "";
-      keyMsg = "Key created — copy it now, it is shown once.";
+      keyMsg = "Key created - copy it now, it is shown once.";
       await loadAll();
     } catch (e) {
       keyMsg = e instanceof Error ? e.message : "Key create failed.";
@@ -1430,7 +1430,7 @@
     try {
       const r = (await gateway.auth.apiKeysRotate(id)) as Any;
       newRawKey = String(r.api_key ?? r.raw_key ?? "");
-      keyMsg = "Key rotated — copy the new key now.";
+      keyMsg = "Key rotated - copy the new key now.";
       await loadAll();
     } catch (e) {
       keyMsg = e instanceof Error ? e.message : "Rotate failed.";
@@ -1520,7 +1520,7 @@
         signature_hex: popSig.trim(),
         pqc_algorithm: "MLDSA87",
       })) as Any;
-      popMsg = r.delegation_token || r.access_token ? "Attested — ephemeral delegation issued." : "Attested.";
+      popMsg = r.delegation_token || r.access_token ? "Attested - ephemeral delegation issued." : "Attested.";
     } catch (e) {
       popMsg = e instanceof Error ? e.message : "Attestation refused.";
     } finally {
@@ -1730,14 +1730,14 @@
         <strong class="rib-v tnum">{sessions.length}</strong>
         <span class="rib-sub">{keys.length} key{keys.length === 1 ? "" : "s"}</span>
       </button>
-      <button type="button" class="rib-item" style="--rc: var(--noorix);" onclick={() => selectSection("activity")} title="Loaded Bazar deals and Agora orders">
+      <button type="button" class="rib-item" style="--rc: var(--steel-violet);" onclick={() => selectSection("activity")} title="Loaded Bazar deals and Agora orders">
         <span class="rib-k">ACTIVITY</span>
         <strong class="rib-v tnum">{deals.length + orders.length + treeRows.length}</strong>
         <span class="rib-sub">{deals.length} deals · {orders.length} Agora</span>
       </button>
       <button type="button" class="rib-item" style="--rc: var(--ok);" onclick={() => selectSection("reputation")} title="Verified receipts returned by /v1/proof/summary">
         <span class="rib-k">RECEIPTS</span>
-        <strong class="rib-v tnum tone-ok">{verifiedReceiptsNum !== null ? dispReceipts : "—"}</strong>
+        <strong class="rib-v tnum tone-ok">{verifiedReceiptsNum !== null ? dispReceipts : "-"}</strong>
         <span class="rib-sub">{disputedCount} disputes</span>
       </button>
       <button type="button" class="rib-item" style="--rc: var(--amber);" onclick={() => selectSection("labs")} title="Labs and simulation modules">
@@ -2097,7 +2097,7 @@
                 {/if}
                 {#if newRawKey}
                   <div class="rawkey-box" role="alert">
-                    <span class="mono">REVEALED ONCE — COPY NOW</span>
+                    <span class="mono">REVEALED ONCE - COPY NOW</span>
                     <code class="mono">{newRawKey}</code>
                     <CopyChip value={newRawKey} label="COPY KEY" ariaLabel="Copy new API key" accent={true} />
                   </div>
@@ -2350,7 +2350,7 @@
                       {#each filteredTrees.slice(0, 12) as tr, i (i)}
                         <div class="row-line mono">
                           <span class="ir-main">{asStr(tr, ["tree", "name", "epoch_day", "id"]) || `Tree ${i + 1}`}</span>
-                          <span class="ir-ts tnum">{asStr(tr, ["root", "day_root"]).slice(0, 12) || "—"}</span>
+                          <span class="ir-ts tnum">{asStr(tr, ["root", "day_root"]).slice(0, 12) || "-"}</span>
                           <span class="row-acts">
                             <button data-nav type="button" class="mini-btn mono" onclick={() => go("/trees")}>OPEN ↗</button>
                           </span>
@@ -2516,7 +2516,7 @@
               <div class="band-head">
                 <div>
                   <div class="kun-kicker-row mono">
-                    <span class="sub-t">KUN CLAIM STATUS · figure {kunResolved.end_to_end_bits !== null ? kunResolved.end_to_end_bits.toFixed(1) : "—"}</span>
+                    <span class="sub-t">KUN CLAIM STATUS · figure {kunResolved.end_to_end_bits !== null ? kunResolved.end_to_end_bits.toFixed(1) : "-"}</span>
                     <span class="kun-flag is-warn">NOT_CERTIFIABLE</span>
                     {#if kunResolved.claim_withdrawn}
                       <span class="kun-flag is-alert">claim withdrawn</span>
@@ -2525,7 +2525,7 @@
                   <div class="kun-meta mono">
                     <span>DIGEST <strong>{kunResolved.digest}</strong></span>
                     <span aria-hidden="true">·</span>
-                    <span>CEILINGS <strong>{kunResolved.v4_measured_quantum_ceiling_bits ?? "—"} / {kunResolved.v4_digest_quantum_bits ?? "—"}</strong> bits</span>
+                    <span>CEILINGS <strong>{kunResolved.v4_measured_quantum_ceiling_bits ?? "-"} / {kunResolved.v4_digest_quantum_bits ?? "-"}</strong> bits</span>
                   </div>
                 </div>
                 <div class="row-actions">
@@ -2567,7 +2567,7 @@
                       <div class="kt-head">
                         <span class="kt-name">{term.label}</span>
                         {#if term.binding}<span class="kt-bind">BINDING</span>{/if}
-                        <strong class="kt-val tnum">{term.value !== null ? term.value.toFixed(3).replace(/\.?0+$/, (m) => (m === "" ? "" : term.value !== null && Number.isInteger(term.value) ? ".0" : m)) : "—"}</strong>
+                        <strong class="kt-val tnum">{term.value !== null ? term.value.toFixed(3).replace(/\.?0+$/, (m) => (m === "" ? "" : term.value !== null && Number.isInteger(term.value) ? ".0" : m)) : "-"}</strong>
                       </div>
                       <div class="kt-track" aria-hidden="true">
                         <div class="kt-fill" style="transform: scaleX({pct / 100});"></div>
@@ -2586,7 +2586,7 @@
               <div class="ratio-track" aria-hidden="true">
                 <div class="ratio-fill" style="transform: scaleX({(standingRatioPct ?? 0) / 100});"></div>
               </div>
-              <span class="tiny-lbl mono">Computed strictly from verified receipts vs recorded disputes — no invented score.</span>
+              <span class="tiny-lbl mono">Computed strictly from verified receipts vs recorded disputes - no invented score.</span>
             </div>
 
             {#if merkleErr}
@@ -2635,7 +2635,8 @@
 
         <!-- 5 · PREFERENCES -->
         {#if showAllSections || activeSection === "preferences"}
-          <section id="prof-preferences" class="ws-sec op-sec" role="tabpanel" aria-labelledby="tab-preferences" style="--stagger: 0;">
+          <section id="prof-preferences" class="ws-sec op-sec" aria-labelledby="tab-preferences" style="--stagger: 0;">
+<div role="tabpanel" aria-labelledby="tab-preferences">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">05</span>
@@ -2699,8 +2700,8 @@
                 </div>
                 <select class="field field-sm mono" bind:value={prefs.language} onchange={savePrefs} aria-label="Language">
                   <option value="en">English (en)</option>
-                  <option value="ur">Urdu (ur — planned)</option>
-                  <option value="ar">Arabic (ar — planned)</option>
+                  <option value="ur">Urdu (ur - planned)</option>
+                  <option value="ar">Arabic (ar - planned)</option>
                 </select>
               </div>
               <div class="pref-row">
@@ -2719,7 +2720,8 @@
                 {#if prefsMsg}<span class="inline-ok mono" role="status">{prefsMsg}</span>{/if}
               </div>
             </div>
-          </section>
+          </div>
+</section>
         {/if}
 
         <!-- Labs utility bar above untouched 7149bbcc Labs gallery -->
@@ -3498,7 +3500,7 @@
   .switch.is-on span { transform: translateX(20px); background: var(--ok); }
   .switch-sm.is-on span { transform: translateX(18px); }
 
-  /* Labs — Showcase Gallery & Fluid Interactive Cards */
+  /* Labs - Showcase Gallery & Fluid Interactive Cards */
   .labs-sec { gap: 18px; }
   .engine-chip {
     font-size: 9px;

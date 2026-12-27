@@ -33,7 +33,7 @@
     try { await navigator.clipboard.writeText(v); copied = tag; setTimeout(() => { if (copied === tag) copied = null; }, 1400); } catch { copied = null; }
   }
   function when(ts: number): string {
-    return Number.isFinite(ts) ? new Date(ts * 1000).toISOString().replace("T", " ").slice(0, 19) + "Z" : "—";
+    return Number.isFinite(ts) ? new Date(ts * 1000).toISOString().replace("T", " ").slice(0, 19) + "Z" : "-";
   }
   onMount(() => { void load(); });
   const src = $derived(sourceBadge(page?.source));
@@ -65,8 +65,8 @@
             <span class="mono iel-seq">#{ev.global_seq}</span>
             <span class="mono iel-when">{when(ev.occurred_at)}</span>
           </div>
-          <div class="iel-kv"><span>PRINCIPAL</span><b class="mono">{ev.principal_id || "—"}</b></div>
-          <div class="iel-kv"><span>CREDENTIAL</span><b class="mono">{ev.credential_id || "—"}</b></div>
+          <div class="iel-kv"><span>PRINCIPAL</span><b class="mono">{ev.principal_id || "-"}</b></div>
+          <div class="iel-kv"><span>CREDENTIAL</span><b class="mono">{ev.credential_id || "-"}</b></div>
           <div class="iel-hash">
             <span class="mono">LEAF {shortHash(ev.leaf_hash)}</span>
             <button type="button" class="iel-mini mono" onclick={() => copy(ev.leaf_hash, "l" + ev.global_seq)}>{copied === "l" + ev.global_seq ? "COPIED" : "COPY"}</button>

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// motion.svelte.ts — HARMOS Q-DECK MOTION ENGINE
+// motion.svelte.ts - HARMOS Q-DECK MOTION ENGINE
 // ─────────────────────────────────────────────────────────────────────
 // The single authority for every JavaScript-driven animation in the deck.
 // CSS keyframes own ambient loops (app.css §13); this module owns the
@@ -7,20 +7,20 @@
 // staggers, and the shared deckClock heartbeat consumers.
 //
 // MATRIX ITEMS SERVED
-//   #17 — live stat digital roll (120ms scramble → final value)
-//   #25 — SystemDeck count-up 0→N on expand
-//   #15/#30/#41 — shared deckbeat rhythm consumers (beatPhase/onBeat)
-//   #21 — evaluate pipeline 260ms walk (stagger)
-//   #35 — reveal staggers
+//   #17 - live stat digital roll (120ms scramble → final value)
+//   #25 - SystemDeck count-up 0→N on expand
+//   #15/#30/#41 - shared deckbeat rhythm consumers (beatPhase/onBeat)
+//   #21 - evaluate pipeline 260ms walk (stagger)
+//   #35 - reveal staggers
 //
 // DEFENSE-GRADE CONTRACT (CODE_STANDARD.md §1, §8)
 //   · EVERY exported animation helper checks prefers-reduced-motion and
 //     skips straight to the final state. No exceptions, no flags needed.
 //   · GPU discipline: helpers drive textContent / numeric state that
-//     components bind to transforms & opacity — never layout properties.
+//     components bind to transforms & opacity - never layout properties.
 //   · Every timer/frame-loop returns a disposer; callers MUST call it on
 //     teardown (Svelte onDestroy / $effect cleanup).
-//   · Zero dependencies — rAF + matchMedia only. USPTO #63/915,788.
+//   · Zero dependencies - rAF + matchMedia only. USPTO #63/915,788.
 // ═══════════════════════════════════════════════════════════════════════
 
 // ── §1 · REDUCED-MOTION GATE ─────────────────────────────────────────────
@@ -32,7 +32,7 @@ const reducedWatchers = new Set<(rm: boolean) => void>();
 let reducedQuery: MediaQueryList | null = null;
 
 function ensureQuery(): MediaQueryList | null {
-  // SSR / non-DOM guard — the gateway feed can be consumed headless.
+  // SSR / non-DOM guard - the gateway feed can be consumed headless.
   if (typeof window === "undefined" || !window.matchMedia) return null;
   if (!reducedQuery) {
     reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -63,32 +63,32 @@ export function watchReducedMotion(fn: (rm: boolean) => void): () => void {
 
 // ── §2 · EASING TABLE ────────────────────────────────────────────────────
 // Pure easing functions mirror the CSS tokens in app.css §1b so JS and
-// CSS motion land with identical character. Keep them in sync manually —
+// CSS motion land with identical character. Keep them in sync manually -
 // the values are deliberately identical to the CSS cubic-béziers.
 
 export type EasingName = "linear" | "out" | "expo" | "spring" | "beat";
 
 export const EASINGS: Record<EasingName, (t: number) => number> = {
-  /** y = t — mechanical, used only for progress meters. */
+  /** y = t - mechanical, used only for progress meters. */
   linear: (t) => t,
-  /** cubic-bezier(0.22, 1, 0.36, 1) — crisp settle, the default. */
+  /** cubic-bezier(0.22, 1, 0.36, 1) - crisp settle, the default. */
   out: (t) => 1 - Math.pow(1 - t, 3),
-  /** cubic-bezier(0.16, 1, 0.3, 1) — dramatic settle for overlays. */
+  /** cubic-bezier(0.16, 1, 0.3, 1) - dramatic settle for overlays. */
   expo: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-  /** cubic-bezier(0.34, 1.56, 0.64, 1) — playful overshoot for sigils. */
+  /** cubic-bezier(0.34, 1.56, 0.64, 1) - playful overshoot for sigils. */
   spring: (t) => {
     const c = 1.70158 + 1;
     return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
   },
-  /** cubic-bezier(0.45, 0, 0.55, 1) — symmetric heartbeat breathing. */
+  /** cubic-bezier(0.45, 0, 0.55, 1) - symmetric heartbeat breathing. */
   beat: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
 };
 
-/** Clamp + lerp — the atomic math every helper below is built on. */
+/** Clamp + lerp - the atomic math every helper below is built on. */
 export function lerp(from: number, to: number, p: number): number {
   return from + (to - from) * Math.min(1, Math.max(0, p));
 }
-// ── §3 · TWEEN — the frame-loop primitive ────────────────────────────────
+// ── §3 · TWEEN - the frame-loop primitive ────────────────────────────────
 
 export interface TweenHandle {
   /** Stop the tween where it is (does NOT fire onComplete). */
@@ -100,7 +100,7 @@ export interface TweenOptions {
   from?: number;
   /** Target value. */
   to: number;
-  /** Total duration in ms. Default 420 (—dur-slow). */
+  /** Total duration in ms. Default 420 (-dur-slow). */
   duration?: number;
   /** Easing from the table. Default "out”. */
   ease?: EasingName;
@@ -113,7 +113,7 @@ export interface TweenOptions {
 }
 
 /** rAF tween. Under reduced-motion the tween snaps to `to` on the next
- *  frame, fires onUpdate once with the final value, then completes —
+ *  frame, fires onUpdate once with the final value, then completes -
  *  so binding code never needs its own reduced-motion branch.
  *
  *  @example
@@ -158,12 +158,12 @@ export function tween(opts: TweenOptions): TweenHandle {
   };
 }
 
-// ── §4 · COUNT-UP — SystemDeck fields, waitlist counters (matrix #25) ────
+// ── §4 · COUNT-UP - SystemDeck fields, waitlist counters (matrix #25) ────
 
 export interface CountUpOptions {
   from?: number;
   to: number;
-  /** Default 600ms — long enough to read as motion, short enough to
+  /** Default 600ms - long enough to read as motion, short enough to
    *  never delay the operator. */
   duration?: number;
   ease?: EasingName;
@@ -185,7 +185,7 @@ export function countUp(opts: CountUpOptions): TweenHandle {
   });
 }
 
-// ── §5 · SCRAMBLE — the digital roll (matrix #17) ────────────────────────
+// ── §5 · SCRAMBLE - the digital roll (matrix #17) ────────────────────────
 // The signature telemetry texture: on every live stat refresh the value
 // dissolves into 120ms of random signal characters, then locks in solid.
 // Feels like a radio tuning to the truth.
@@ -194,8 +194,8 @@ const SCRAMBLE_CHARSET = "0123456789ABCDEF#$%&*+-/<>?@[]^~";
 
 export interface ScrambleOptions {
   /** Total scramble window in ms BEFORE the final text locks in.
-   *  Default 420ms (—dur-slow). The matrix cites 120ms per character of
-   *  active scramble — we honor that with the per-frame reveal rate. */
+   *  Default 420ms (-dur-slow). The matrix cites 120ms per character of
+   *  active scramble - we honor that with the per-frame reveal rate. */
   duration?: number;
   /** Override charset (e.g. hex-only for receipt IDs). */
   charset?: string;
@@ -203,7 +203,7 @@ export interface ScrambleOptions {
 
 /** Scramble an element's text to a final value.
  *  - Reveal is left-to-right: already-revealed chars are final, the rest
- *    churn — reads as "signal locking in" rather than noise.
+ *    churn - reads as "signal locking in" rather than noise.
  *  - Under reduced-motion the final text is applied immediately.
  *  - Returns a disposer that cancels the loop and applies the final text
  *    (call on teardown or when a newer value arrives first).
@@ -257,7 +257,7 @@ export function scrambleText(
   };
 }
 
-// ── §5b · TYPEWRITER — character-by-character reveal (matrix #23) ───────
+// ── §5b · TYPEWRITER - character-by-character reveal (matrix #23) ───────
 // Receipt IDs and verdict lines type on at a fixed per-character cadence.
 // The CSS .type-on utility covers width-reveal cases; this JS version is
 // for dynamic strings (live receipt IDs whose length is unknown at render).
@@ -265,7 +265,7 @@ export function scrambleText(
 export interface TypewriterOptions {
   /** Milliseconds per character. Matrix #23 cites 24ms/char. */
   charMs?: number;
-  /** Optional caret element — a block cursor that rides the write head
+  /** Optional caret element - a block cursor that rides the write head
    *   and disappears on completion. */
   caret?: HTMLElement | null;
   /** Reduced-motion honored automatically (instant full text). */
@@ -313,7 +313,7 @@ export function typewriter(
   };
 }
 
-// ── §5c · SEQUENCER — named, timed step chains ───────────────────────────
+// ── §5c · SEQUENCER - named, timed step chains ───────────────────────────
 // Boot spin-ups, origin-brief scenes, and multi-stage actions all need
 // "step A for 200ms, then B for 260ms, then C". The sequencer owns the
 // timers, supports cancel/restart, and collapses to instant completion
@@ -339,11 +339,11 @@ export interface SequencerHandle {
   restart(): void;
 }
 
-/** Run a timed step chain. `onStep(label, index)` fires on each entry —
+/** Run a timed step chain. `onStep(label, index)` fires on each entry -
  *  bind UI state to it. Under reduced motion every step fires instantly
  *  in order (enter+exit), so final state is always reached.
  *
- *  @example — boot spin-up:
+ *  @example - boot spin-up:
  *  const seq = sequencer(LINES.map((line, i) => ({
  *    label: line, holdMs: 130,
  *    enter: () => (shown = i + 1),
@@ -412,10 +412,10 @@ export function sequencer(
   };
 }
 
-// ── §5d · SHARED RAF — one loop for many small canvas animations ────────
+// ── §5d · SHARED RAF - one loop for many small canvas animations ────────
 // The TopBar sparkline, module mini-sparklines, and future canvas meters
 // each need a frame callback. One shared loop beats N independent rAF
-// chains for battery + compositor pressure — especially on the cockpit
+// chains for battery + compositor pressure - especially on the cockpit
 // where a dozen canvases can be alive at once.
 
 const rafCallbacks = new Set<(now: number) => void>();
@@ -445,7 +445,7 @@ export function onFrame(cb: (now: number) => void): () => void {
     }
   };
 }
-// ── §6 · STAGGER — index-scheduled callbacks (matrix #21, #26, #35) ─────
+// ── §6 · STAGGER - index-scheduled callbacks (matrix #21, #26, #35) ─────
 
 export interface StaggerOptions {
   /** Skip the schedule under reduced motion (default true). */
@@ -458,7 +458,7 @@ export interface StaggerOptions {
  *  Used by the Conclave pipeline walk (260ms stage steps) and row
  *  reveals. Returns a disposer clearing all pending timeouts.
  *
- *  @example — evaluate walk:
+ *  @example - evaluate walk:
  *  const stop = stagger(STAGES.length, 260, (i) => (stage = i));
  */
 export function stagger(
@@ -471,7 +471,7 @@ export function stagger(
   const timers: ReturnType<typeof setTimeout>[] = [];
 
   if (opts.honorReducedMotion !== false && reducedMotion()) {
-    // Reduced motion: everything lands at once — final state only.
+    // Reduced motion: everything lands at once - final state only.
     for (let i = 0; i < count; i++) fn(i);
     return () => undefined;
   }
@@ -483,11 +483,11 @@ export function stagger(
   return () => timers.forEach(clearTimeout);
 }
 
-// ── §7 · DECKBEAT — shared heartbeat consumers (matrix #15/#30/#41) ─────
+// ── §7 · DECKBEAT - shared heartbeat consumers (matrix #15/#30/#41) ─────
 // live.svelte.ts owns the CLOCK: every second it flips data-deckbeat on
 // <html> between "0" and "1" (activating the .deck-pulse CSS transition).
 // This section lets JS consumers ride the same rhythm without touching
-// the DOM attribute — one heartbeat, zero drift, everywhere.
+// the DOM attribute - one heartbeat, zero drift, everywhere.
 
 /** Read the current heartbeat phase directly from the document root. */
 export function beatPhase(): 0 | 1 {
@@ -522,7 +522,7 @@ export function onBeat(fn: (phase: 0 | 1) => void): () => void {
   };
 }
 
-// ── §8 · AMBIENT PHASE — sine helpers for JS-driven breathing ───────────
+// ── §8 · AMBIENT PHASE - sine helpers for JS-driven breathing ───────────
 // Ambient loops normally live in CSS. When a canvas (sparkline, DAG)
 // needs the same breathing character, derive its phase here so JS and
 // CSS motion stay in the same tempo family.
@@ -532,26 +532,26 @@ export function breathePhase(periodSec: number, tSec: number): number {
   return 0.5 - 0.5 * Math.cos((2 * Math.PI * tSec) / periodSec);
 }
 
-/** −1→1→−1 drift phase — used by the 3D hero camera (warroom.ts). */
+/** −1→1→−1 drift phase - used by the 3D hero camera (warroom.ts). */
 export function driftPhase(periodSec: number, tSec: number): number {
   return Math.sin((2 * Math.PI * tSec) / periodSec);
 }
 
 // ── §9 · PUBLIC API INDEX ────────────────────────────────────────────────
-// Import surface (tree-shakeable — no side effects at module scope
+// Import surface (tree-shakeable - no side effects at module scope
 // except the reduced-motion query, which is lazy on first call):
 //
-//   reducedMotion()            — the gate (bool)
-//   watchReducedMotion(fn)     — gate subscription
-//   EASINGS, EasingName        — easing table
-//   lerp(from,to,p)            — math
-//   tween(opts)                — frame-loop primitive
-//   countUp(opts)              — numeric roll (matrix #25)
-//   scrambleText(el,txt,opts)  — digital roll (matrix #17)
-//   stagger(n,step,fn,opts)    — index scheduler (matrix #21/#26/#35)
-//   beatPhase()                — heartbeat reader
-//   onBeat(fn)                 — heartbeat subscription
-//   breathePhase(period,t)     — ambient sine
-//   driftPhase(period,t)       — hero drift sine (matrix #34)
+//   reducedMotion()            - the gate (bool)
+//   watchReducedMotion(fn)     - gate subscription
+//   EASINGS, EasingName        - easing table
+//   lerp(from,to,p)            - math
+//   tween(opts)                - frame-loop primitive
+//   countUp(opts)              - numeric roll (matrix #25)
+//   scrambleText(el,txt,opts)  - digital roll (matrix #17)
+//   stagger(n,step,fn,opts)    - index scheduler (matrix #21/#26/#35)
+//   beatPhase()                - heartbeat reader
+//   onBeat(fn)                 - heartbeat subscription
+//   breathePhase(period,t)     - ambient sine
+//   driftPhase(period,t)       - hero drift sine (matrix #34)
 //
 // ═══════════════════════════════════════════════════════════════════════

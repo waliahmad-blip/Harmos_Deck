@@ -1,23 +1,23 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EventTicker — Q-DECK TELEMETRY STRIP (blueprint tokens only)
+  // EventTicker - Q-DECK TELEMETRY STRIP (blueprint tokens only)
   // ─────────────────────────────────────────────────────────────────────
   // The rolling voice of the gateway. Every event enters with a clip-path
   // wipe and a letter-spacing token bloom; the tag chip rides the shared
   // deckClock heartbeat; the whole strip declares its provenance honestly.
   //
   // MATRIX ITEMS SERVED
-  //   #28 — entry wipe-in (hud-in clip-path) + amber→green settle
-  //   #29 — token letter-spacing expand on entry (.tok-in)
-  //   #30 — tag chip pulse-dot synced to the shared deckbeat
+  //   #28 - entry wipe-in (hud-in clip-path) + amber→green settle
+  //   #29 - token letter-spacing expand on entry (.tok-in)
+  //   #30 - tag chip pulse-dot synced to the shared deckbeat
   //
   // DATA SOURCES (live.svelte.ts)
-  //   stream.events  — rolling feed (WS → poll → mock ladder)
-  //   connPhase      — which ladder rung is active right now
-  //   FEED_TOKENS    — the one blueprint token vocabulary
-  //   feedStats      — per-token counters for the filter chips
+  //   stream.events  - rolling feed (WS → poll → mock ladder)
+  //   connPhase      - which ladder rung is active right now
+  //   FEED_TOKENS    - the one blueprint token vocabulary
+  //   feedStats      - per-token counters for the filter chips
   //
-  // A11Y: the stream is aria-live=polite — screen readers hear telemetry
+  // A11Y: the stream is aria-live=polite - screen readers hear telemetry
   // without spam; the filter chips are real toggles with aria-pressed.
   // USPTO Patent #63/915,788.
   // ═════════════════════════════════════════════════════════════════════
@@ -26,10 +26,10 @@
 
   const TOKEN_KEYS = Object.keys(FEED_TOKENS) as Token[];
 
-  /** Active token filter — null shows everything. */
+  /** Active token filter - null shows everything. */
   let filter = $state<Token | null>(null);
 
-  /** Expanded mode — click the strip to open the full 12-event log. */
+  /** Expanded mode - click the strip to open the full 12-event log. */
   let expanded = $state(false);
 
   /** Connection label from the shared badge vocabulary. */
@@ -97,16 +97,16 @@
 
   // ── §2 · FEED PROVENANCE ─────────────────────────────────────────────
   // The chip that declares where these frames COME from. One read of the
-  // live-layer registry — the same source the whole deck trusts.
+  // live-layer registry - the same source the whole deck trusts.
   const feedLevel = $derived(getProvenance("feed"));
 
   // ── §3 · REDUCED-MOTION NOTE ─────────────────────────────────────────
   // Entry animations (hud-in/settle/tok-in) collapse via the global gate.
-  // The stream itself is content, not motion — it always renders.
+  // The stream itself is content, not motion - it always renders.
 
   // ── §4 · STREAM PINNING ──────────────────────────────────────────────
   // Reviewing a frame? Pin the stream: the visible list freezes, the
-  // live layer keeps collecting underneath (nothing is lost — the ring
+  // live layer keeps collecting underneath (nothing is lost - the ring
   // still updates), and unpinning snaps to the freshest frames. This is
   // the operator-grade version of "stop the world while I read".
 
@@ -121,7 +121,7 @@
   // ── §5 · KEYBOARD NAVIGATION ─────────────────────────────────────────
   // Arrow keys walk the visible frames (selection follows), ESC clears
   // the selection and the inspector. Keyboard operators can audit
-  // telemetry without ever touching a mouse — the a11y contract.
+  // telemetry without ever touching a mouse - the a11y contract.
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape" && selected) { selected = null; return; }
     const pool = pinned ? pinSnapshot : stream.events;
@@ -145,7 +145,7 @@
   aria-label="Live telemetry"
   role="region"
 >
-  <!-- Tag chip — pulse-dot rides the shared deckClock heartbeat (#30).
+  <!-- Tag chip - pulse-dot rides the shared deckClock heartbeat (#30).
        The tone can never disagree with the connection phase because both
        read the same state machine. -->
   <button
@@ -161,7 +161,7 @@
   </button>
 
   <div class="body">
-    <!-- Pin control — freeze the stream for evidence review -->
+    <!-- Pin control - freeze the stream for evidence review -->
     <div class="row-top">
       <div class="filters" role="group" aria-label="Filter telemetry by token">
         {#each TOKEN_KEYS as t (t)}
@@ -204,12 +204,12 @@
       {/each}
     </div>
 
-    <!-- §1 Event inspector — frozen frame with copyable evidence -->
+    <!-- §1 Event inspector - frozen frame with copyable evidence -->
     {#if selected}
       <div class="inspector mono" role="note" aria-label="Selected telemetry frame">
         <span class="i-time">{isoLabel(selected)}</span>
         <span class="i-tok" style="color:{FEED_TOKENS[selected.token].cssVar}">
-          {selected.token} — {FEED_TOKENS[selected.token].hint}
+          {selected.token} - {FEED_TOKENS[selected.token].hint}
         </span>
         <span class="i-text">{selected.text}</span>
         <span class="i-meta">seen ×{feedStats.counts[selected.token] ?? 1} this session</span>
@@ -220,14 +220,14 @@
       </div>
     {/if}
 
-    <!-- §2 Feed provenance chip — the honesty line -->
+    <!-- §2 Feed provenance chip - the honesty line -->
     <span class="prov chip chip-{feedLevel}" title="Data source for this stream">
       FEED {feedLevel}
     </span>
   </div>
 </div>
 <style>
-  /* ── Ticker frame — glass strip with a spectral left edge ───────────── */
+  /* ── Ticker frame - glass strip with a spectral left edge ───────────── */
   .ticker {
     display: flex;
     align-items: stretch;
@@ -246,7 +246,7 @@
     position: relative;
     overflow: hidden;
   }
-  /* Spectral left edge — the triad thread that runs the whole deck */
+  /* Spectral left edge - the triad thread that runs the whole deck */
   .ticker::before {
     content: "";
     position: absolute;
@@ -373,7 +373,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  /* ── Event rows — clickable evidence frames ─────────────────────────── */
+  /* ── Event rows - clickable evidence frames ─────────────────────────── */
   .ev {
     width: 100%;
     max-width: 100%;
@@ -397,7 +397,7 @@
   .tok { letter-spacing: 0.08em; }
   .sep { color: var(--ink-faint); margin: 0 8px; }
 
-  /* ── §1 Inspector — frozen frame with copyable evidence ────────────── */
+  /* ── §1 Inspector - frozen frame with copyable evidence ────────────── */
   .inspector {
     display: flex;
     align-items: center;
@@ -432,7 +432,7 @@
   .inspector .i-copy:hover { color: var(--proof); border-color: var(--proof); }
   .inspector .i-close:hover { color: var(--alert); border-color: var(--alert); }
 
-  /* ── §2 Provenance chip — honesty always visible ───────────────────── */
+  /* ── §2 Provenance chip - honesty always visible ───────────────────── */
   .prov { align-self: center; flex-shrink: 0; }
 
   /* ── Responsive + reduced motion + print ──────────────────────────── */
@@ -449,7 +449,7 @@
     .stream { transition: none; max-height: 220px; mask-image: none; -webkit-mask-image: none; }
     .inspector { animation: none; }
   }
-  /* Print — the telemetry strip is evidence; it prints as a clean table */
+  /* Print - the telemetry strip is evidence; it prints as a clean table */
   @media print {
     .ticker { border: 1px solid #ccc; background: var(--paper); }
     .ticker::before { display: none; }
@@ -477,25 +477,25 @@
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
-     EventTicker — SECTION MAP & INTEGRATION NOTES
+     EventTicker - SECTION MAP & INTEGRATION NOTES
      ─────────────────────────────────────────────────────────────────
      SCRIPT SECTIONS
-       §0  Header contract — matrix items, data sources, a11y note
-       §1  Event inspector — freeze-frame + copyable evidence
-       §2  Feed provenance — the honesty chip (LIVE/SIM/MOCK)
-       §3  Reduced-motion note — content always renders
-       §4  Stream pinning — evidence review without data loss
-       §5  Keyboard navigation — arrows walk frames, ESC clears
+       §0  Header contract - matrix items, data sources, a11y note
+       §1  Event inspector - freeze-frame + copyable evidence
+       §2  Feed provenance - the honesty chip (LIVE/SIM/MOCK)
+       §3  Reduced-motion note - content always renders
+       §4  Stream pinning - evidence review without data loss
+       §5  Keyboard navigation - arrows walk frames, ESC clears
 
      MARKUP BLOCKS
-       .ticker    — glass frame + spectral left edge
-       .tag       — deckbeat-synced connection chip (click: expand log)
-       .row-top   — token filter chips (feedStats counts) + pin control
-       .stream    — aria-live frames (compact 2 / expanded 12)
-       .inspector — frozen frame: ISO time, token hint, copy, dismiss
-       .prov      — provenance chip
+       .ticker    - glass frame + spectral left edge
+       .tag       - deckbeat-synced connection chip (click: expand log)
+       .row-top   - token filter chips (feedStats counts) + pin control
+       .stream    - aria-live frames (compact 2 / expanded 12)
+       .inspector - frozen frame: ISO time, token hint, copy, dismiss
+       .prov      - provenance chip
 
-     STATE MATRIX (CODE_STANDARD §4 — complete)
+     STATE MATRIX (CODE_STANDARD §4 - complete)
        LOADING  → "awaiting first telemetry frame…" placeholder row
        EMPTY    → per-filter "no {token} frames this session" row
        LIVE     → badge reads connectionSummary() intel tone
@@ -505,23 +505,23 @@
        PRINT    → clean evidence table, controls hidden
 
      KEYBOARD CONTRACT
-       ↑ / ↓    — walk visible frames (selection + inspector follow)
-       ESC      — clear selection / dismiss inspector
-       (click)   — toggle pin, toggle expand, select frame, copy
-       TAB       — native focus order: tag → filters → pin → frames
-       ⏎ on frame — same as click (native button semantics)
+       ↑ / ↓    - walk visible frames (selection + inspector follow)
+       ESC      - clear selection / dismiss inspector
+       (click)   - toggle pin, toggle expand, select frame, copy
+       TAB       - native focus order: tag → filters → pin → frames
+       ⏎ on frame - same as click (native button semantics)
 
      FUTURE (Phase 5/14)
        The stream consumes onFeedEvent via live.svelte's WS ladder; the
        filter counts come from feedStats; when /v1/ws/live lands on the
-       gateway, this component changes NOTHING — the ladder does.
+       gateway, this component changes NOTHING - the ladder does.
 
      FAILURE MODES (all honest, none silent)
        Clipboard denied   → copy button no-ops with a comment; frame text
                             remains selectable for manual copy.
        Filter empty       → explicit "no frames" row, never a blank box.
-       Feed offline       → tag flips SIM, prov chip flips MOCK — both
+       Feed offline       → tag flips SIM, prov chip flips MOCK - both
                             driven by the one connection state machine.
      ═════════════════════════════════════════════════════════════════
-     End of EventTicker — Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of EventTicker - Phase 2 · Motion Engine · HARMOS Q-DECK.
      ═════════════════════════════════════════════════════════════════ -->

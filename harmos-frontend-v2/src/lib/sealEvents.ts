@@ -1,6 +1,6 @@
 // Seal events as the UI can honestly know them. The identity service appends
 // CREDENTIAL_USED through SealWriter, but no read endpoint exposes seal_events,
-// so an event observed at the ceremony is labelled as such — never as a ledger read.
+// so an event observed at the ceremony is labelled as such - never as a ledger read.
 
 export type SealSource = "ceremony" | "ledger";
 

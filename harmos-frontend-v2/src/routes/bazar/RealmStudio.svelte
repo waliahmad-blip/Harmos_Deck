@@ -1,13 +1,13 @@
 <script lang="ts">
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // RealmStudio — 6.5A "The Engraver's Bench" (21/26 · #/bazar/realm/:slug/studio)
+  // RealmStudio - 6.5A "The Engraver's Bench" (21/26 · #/bazar/realm/:slug/studio)
   // The owner's editor as a workbench: the law is engraved letter by
   // letter into the block, branding is enamel chosen from the pot, and
-  // the tithe covenant is a die that strikes exactly once — the struck
+  // the tithe covenant is a die that strikes exactly once - the struck
   // face is law the realm page shows forever.
   // Motifs unique to this screen: engraved block face, enamel pot, the
-  // one-way die strike. Not the notary press (W3) — that embosses paper;
+  // one-way die strike. Not the notary press (W3) - that embosses paper;
   // this cuts metal.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -75,7 +75,7 @@
     try {
       await gateway.bazar.realmArmFees(t, slug, { fee_pct: Number(feePct) });
       armed = true; armConfirm = false;
-      ok = `GROUP FEE RULE SET — ${feePct}% per sealed deal, shown publicly.`;
+      ok = `GROUP FEE RULE SET - ${feePct}% per sealed deal, shown publicly.`;
     } catch (e) { err = errLine(e); } finally { busy = ""; }
   }
 </script>
@@ -86,7 +86,7 @@
       <h2 class="bz-title">THE ENGRAVER'S BENCH</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Update group rules, moderators, and posting guidelines.</p>
 
-      <p class="bz-sub">The owner's editor for <b class="bz-gold-text">{slug}</b> —
+      <p class="bz-sub">The owner's editor for <b class="bz-gold-text">{slug}</b> -
         law, face, and tithe.</p>
     </div>
     <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
@@ -97,7 +97,7 @@
   {:else if observer}
     <ObserverVeil
       plane="THE REALM STUDIO"
-      what="The owner's editor — the group's rules, look, and deal fee. Rules and branding re-seal on save; the fee rule is set once and shown publicly."
+      what="The owner's editor - the group's rules, look, and deal fee. Rules and branding re-seal on save; the fee rule is set once and shown publicly."
       sees={[
         "The rules editor: the law every member of this realm trades under",
         "Branding: the realm's color and tagline, previewed before it seals",
@@ -109,7 +109,7 @@
 
     <div class="bz-grid two">
       <div>
-        <span class="bz-label">THE BLOCK — LAW EVERY MEMBER TRADES UNDER</span>
+        <span class="bz-label">THE BLOCK - LAW EVERY MEMBER TRADES UNDER</span>
         <div class="eb-block">
           <textarea class="bz-textarea eb-cut" maxlength="4000" bind:value={rules}
                     aria-label="The realm's law"
@@ -122,7 +122,7 @@
       </div>
 
       <div>
-        <span class="bz-label">THE ENAMEL — BRAND COLOR + TAGLINE</span>
+        <span class="bz-label">THE ENAMEL - BRAND COLOR + TAGLINE</span>
         <div class="bz-row">
           <span class="eb-pot" style="--rc:{brandColor}">
             <input type="color" class="eb-pot-input" bind:value={brandColor} aria-label="Brand color" />
@@ -143,7 +143,7 @@
     <hr class="bz-hr" />
 
     <!-- the one-way die -->
-    <span class="bz-label">THE TITHE DIE — STRIKES ONCE, NEVER RECUT</span>
+    <span class="bz-label">THE TITHE DIE - STRIKES ONCE, NEVER RECUT</span>
     {#if armed}
       <div class="eb-dieface bz-mt" aria-live="polite">
         <span class="eb-dieface-num">{feePct}%</span>

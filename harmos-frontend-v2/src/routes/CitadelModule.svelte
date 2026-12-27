@@ -2,10 +2,10 @@
   import { reportFeed } from "../lib/feedHealth";
 
   // ═════════════════════════════════════════════════════════════════════
-  // CITADEL — QUANTUM-SECURE VAULT · DEEP CONSOLE
+  // CITADEL - QUANTUM-SECURE VAULT · DEEP CONSOLE
   // 33 spec'd sections, endpoints wired 1:1 to gateway.citadel.*
   // LIVE when the gateway serves; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { link, auth } from "../lib/live.svelte";
@@ -24,11 +24,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let loading = $state(true);
   let actionError = $state("");
   function refuse(e: unknown, label: string): void {
-    actionError = e instanceof Error ? `${label} — ${e.message}` : `${label} — unavailable on this gateway`;
+    actionError = e instanceof Error ? `${label} - ${e.message}` : `${label} - unavailable on this gateway`;
   }
 
   // ── 01/02 · attestation quote + verify ─────────────────────────
-  let att = $state({ quote: "", pcrSummary: "PCR[0..23] bound", ts: "—", epoch: 0 });
+  let att = $state({ quote: "", pcrSummary: "PCR[0..23] bound", ts: "-", epoch: 0 });
   let attSrc = $state<Src>("SIM");
   let attVerifyState = $state<"IDLE" | "RUNNING" | "TRUSTED" | "FAILED">("IDLE");
   const CERT_CHAIN = ["Harmos Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Software Vault Key · hardware enclave IN BUILD"];
@@ -224,7 +224,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let zeroizeArmed = $state(false);
   let zeroizeCount = $state(5);
   let zeroizeState = $state<"IDLE" | "COUNTDOWN" | "WIPED">("IDLE");
-  let zeroizeStatus = $state({ last: "—", reason: "—", verifyHash: "", next: "—" });
+  let zeroizeStatus = $state({ last: "-", reason: "-", verifyHash: "", next: "-" });
   async function tripZeroize() {
     if (!zeroizeArmed || zeroizeState === "COUNTDOWN") return;
     actionError = "";
@@ -236,7 +236,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // ── 28/29 · diagnostics + GF256 ────────────────────────────────
   let diag = $state<{ component: string; status: "OK" | "WARN" | "FAIL"; detail: string; rec: string }[]>([]);
-  let gf256 = $state({ mult: "—", inv: "—", rsRoundTrip: "—", correction: "—" });
+  let gf256 = $state({ mult: "-", inv: "-", rsRoundTrip: "-", correction: "-" });
 
   // ── 30 · reed-solomon ──────────────────────────────────────────
   let rsData = $state("harmos sovereign payload 0x42");
@@ -304,7 +304,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="module-page cit-page" class:ready style="--m-accent:{C};--m-accent-rgb:0,229,255">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -315,7 +315,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/citadel/attestation</span><span>GET /v1/citadel/pcr-registers</span><span>POST /v1/citadel/sign</span><span>GET /v1/citadel/entropy/health</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Key Vault & Device Trust (Citadel) — protect signing keys, check hardware, and lock compromised access.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Key Vault & Device Trust (Citadel) - protect signing keys, check hardware, and lock compromised access.</p>
 
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
@@ -349,12 +349,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 03/04/05 · PCR REGISTERS + DETAIL + EVENT LOG -->
       <section class="cit-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">03 · PCR REGISTERS · 04 · DETAIL · 05 · EVENT LOG</div><p class="sp-sub">GET /v1/citadel/pcr-registers · /pcr/{'{index}'} · /pcr/events — click a slot</p></div>
+          <div><div class="m-section-title mono">03 · PCR REGISTERS · 04 · DETAIL · 05 · EVENT LOG</div><p class="sp-sub">GET /v1/citadel/pcr-registers · /pcr/{'{index}'} · /pcr/events - click a slot</p></div>
           <span class="src-chip mono" class:live={pcrSrc === "LIVE"}>{pcrSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="pcr-layout">
           <div class="pcr-grid">
-            {#if pcrs.length === 0}<div class="m-empty mono">NO PCR REGISTERS — the enclave has not extended a measurement yet.</div>{/if}
+            {#if pcrs.length === 0}<div class="m-empty mono">NO PCR REGISTERS - the enclave has not extended a measurement yet.</div>{/if}
             {#each pcrs as p (p.idx)}
               <button class="pcr-slot" class:sel={selPcr === p.idx} onclick={() => (selPcr = p.idx)}>
                 <span class="ps-idx mono">{p.idx}</span>
@@ -399,14 +399,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             <input class="op-input mono" bind:value={resetAuth} placeholder="authorization code" />
             <button class="op-btn mono danger" onclick={runReset}>REQUEST RESET</button>
             {#if resetState === "DENIED"}<div class="op-verdict bad mono">✗ authorization too short</div>{/if}
-            {#if resetState === "QUEUED"}<div class="op-verdict ok mono">✓ queued — requires Synod quorum</div>{/if}
+            {#if resetState === "QUEUED"}<div class="op-verdict ok mono">✓ queued - requires Synod quorum</div>{/if}
           </div>
         </div>
       </section>
 
       <!-- 09 · ROTATE KEYS -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">09 · ROTATE KEYS</div><p class="sp-sub">POST /v1/citadel/rotate-keys — old → new transition, revocation stamped</p></div>
+        <div class="sp-head"><div><div class="m-section-title mono">09 · ROTATE KEYS</div><p class="sp-sub">POST /v1/citadel/rotate-keys - old → new transition, revocation stamped</p></div>
           <span class="mono epoch-chip">epoch {epoch} active</span>
         </div>
         <div class="key-timeline">
@@ -420,7 +420,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 10/11 · POST-QUANTUM SIGN + VERIFY -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">10 · POST-QUANTUM SIGN · 11 · POST-QUANTUM VERIFY</div><p class="sp-sub">POST /v1/citadel/sign · /verify — ML-DSA-87 round trip</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">10 · POST-QUANTUM SIGN · 11 · POST-QUANTUM VERIFY</div><p class="sp-sub">POST /v1/citadel/sign · /verify - ML-DSA-87 round trip</p></div></div>
         <div class="pqc-grid">
           <div class="pqc-col">
             <textarea class="pqc-field mono" bind:value={signPayload} rows="3" aria-label="Payload to sign"></textarea>
@@ -450,7 +450,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 12/13 · KEM -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">12 · KEM ENCAPSULATE · 13 · KEM DECAPSULATE</div><p class="sp-sub">POST /v1/citadel/kem/encapsulate · /decapsulate — ML-KEM-1024 shared secret</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">12 · KEM ENCAPSULATE · 13 · KEM DECAPSULATE</div><p class="sp-sub">POST /v1/citadel/kem/encapsulate · /decapsulate - ML-KEM-1024 shared secret</p></div></div>
         <div class="kem-grid">
           <div class="kem-col">
             <input class="pqc-field mono" bind:value={kemPeer} placeholder="recipient pubkey / did" />
@@ -466,7 +466,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 14/15/16 · SEAL / UNSEAL / VALIDATE -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">14 · SEAL · 15 · UNSEAL · 16 · VALIDATE SEAL</div><p class="sp-sub">POST /v1/citadel/seal · /unseal · /seal/validate — policy-bound encryption</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">14 · SEAL · 15 · UNSEAL · 16 · VALIDATE SEAL</div><p class="sp-sub">POST /v1/citadel/seal · /unseal · /seal/validate - policy-bound encryption</p></div></div>
         <div class="seal-tabs mono">
           {#each ["seal", "unseal", "validate"] as m (m)}
             <button class="seal-tab" class:sel={sealMode === m} onclick={() => (sealMode = m as typeof sealMode)}>{m.toUpperCase()}</button>
@@ -482,7 +482,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 18/19 · PUF -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">18 · PUF CHALLENGE · 19 · PUF VERIFY (IN BUILD)</div><p class="sp-sub">GET /v1/citadel/puf/challenge · POST /v1/citadel/puf/verify — fuzzy identity decode</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">18 · PUF CHALLENGE · 19 · PUF VERIFY (IN BUILD)</div><p class="sp-sub">GET /v1/citadel/puf/challenge · POST /v1/citadel/puf/verify - fuzzy identity decode</p></div></div>
         <div class="puf-grid">
           <div class="puf-col">
             <div class="puf-nonce mono">nonce <b>{pufNonce}</b></div>
@@ -500,7 +500,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                 <span class="pr-conf mono">confidence {(pufResult.conf * 100).toFixed(0)}%</span>
               </div>
             {:else}
-              <div class="puf-wait mono">challenge armed — device response time {pufT.toFixed(1)}ms</div>
+              <div class="puf-wait mono">challenge armed - device response time {pufT.toFixed(1)}ms</div>
             {/if}
           </div>
         </div>
@@ -508,7 +508,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 25 · RAW ENTROPY -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">25 · RAW ENTROPY</div><p class="sp-sub">GET /v1/citadel/entropy — live byte pool, generation rate</p></div>
+        <div class="sp-head"><div><div class="m-section-title mono">25 · RAW ENTROPY</div><p class="sp-sub">GET /v1/citadel/entropy - live byte pool, generation rate</p></div>
           <span class="mono ent-rate">{entRate} bytes/s</span>
         </div>
         <div class="entropy-dump mono">{rawEntropy}</div>
@@ -516,7 +516,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 30 · REED-SOLOMON -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">30 · REED-SOLOMON</div><p class="sp-sub">POST /v1/citadel/reed-solomon/encode · /decode — GF(2⁸) forward error correction</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">30 · REED-SOLOMON</div><p class="sp-sub">POST /v1/citadel/reed-solomon/encode · /decode - GF(2⁸) forward error correction</p></div></div>
         <div class="rs-row">
           <input class="pqc-field mono" bind:value={rsData} aria-label="RS data" />
           <button class="pqc-btn mono" onclick={rsEncode}>ENCODE + CORRECT</button>
@@ -532,7 +532,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 26 · ZEROIZE TRIP -->
       <section class="cit-panel zeroize-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">26 · ZEROIZE TRIP</div><p class="sp-sub">POST /v1/citadel/zeroize — emergency wipe. Two-step arm. Countdown is real.</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">26 · ZEROIZE TRIP</div><p class="sp-sub">POST /v1/citadel/zeroize - emergency wipe. Two-step arm. Countdown is real.</p></div></div>
         {#if zeroizeState === "WIPED"}
           <div class="wiped mono">VAULT ZEROIZED ✓<span>all secrets destroyed · audit sealed · restore requires epoch {epoch + 1} ceremony</span></div>
         {:else}
@@ -564,12 +564,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 20/21 · PUF FINGERPRINT + CALIBRATION -->
       <section class="cit-panel rail-panel">
         <div class="sp-head"><div><div class="m-section-title mono">20 · PUF FINGERPRINT · 21 · CALIBRATION (IN BUILD)</div></div></div>
-        <div class="fp-hash mono" title={pufFingerprint}>fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "—"}</div>
+        <div class="fp-hash mono" title={pufFingerprint}>fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "-"}</div>
         <div class="fp-meta mono">PUF identity · challenge-response binding (IN BUILD)</div>
         <div class="cal-bars mono">
-          <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.temp_drift ?? 0)) * 100)}%"></div></div><b>{pufCal?.temp_drift ?? "—"}</b></div>
-          <div class="cal-row"><span>NOISE FLOOR</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.noise_floor ?? 0)) * 100)}%"></div></div><b>{pufCal?.noise_floor ?? "—"}</b></div>
-          <div class="cal-row"><span>STABILITY</span><div class="cal-track"><div class="cal-fill good" style="width:{Math.min(100, Math.abs(Number(pufCal?.stability ?? 0)) * 100)}%"></div></div><b>{pufCal?.stability ?? "—"}</b></div>
+          <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.temp_drift ?? 0)) * 100)}%"></div></div><b>{pufCal?.temp_drift ?? "-"}</b></div>
+          <div class="cal-row"><span>NOISE FLOOR</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.noise_floor ?? 0)) * 100)}%"></div></div><b>{pufCal?.noise_floor ?? "-"}</b></div>
+          <div class="cal-row"><span>STABILITY</span><div class="cal-track"><div class="cal-fill good" style="width:{Math.min(100, Math.abs(Number(pufCal?.stability ?? 0)) * 100)}%"></div></div><b>{pufCal?.stability ?? "-"}</b></div>
         </div>
       </section>
 
@@ -585,7 +585,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </div>
           {/each}
         </div>
-        <div class="nist-verdict mono">pool health {nistTests.every((t) => t.pass) ? "CERTIFIED" : "CONDITIONAL — 1 restart skew"}</div>
+        <div class="nist-verdict mono">pool health {nistTests.every((t) => t.pass) ? "CERTIFIED" : "CONDITIONAL - 1 restart skew"}</div>
       </section>
 
       <!-- 23/24 · DRBG -->
@@ -620,7 +620,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             <div class="diag-row" class:warn={d.status === "WARN"} class:fail={d.status === "FAIL"}>
               <span class="diag-dot"></span>
               <div class="diag-body"><span class="diag-name mono">{d.component}</span><span class="diag-detail">{d.detail}</span></div>
-              {#if d.rec !== "—"}<span class="diag-rec mono" title={d.rec}>▲</span>{/if}
+              {#if d.rec !== "-"}<span class="diag-rec mono" title={d.rec}>▲</span>{/if}
             </div>
           {/each}
         </div>
@@ -650,7 +650,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 33 · AUDIT TRAIL -->
       <section class="cit-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">33 · AUDIT TRAIL</div><p class="sp-sub">GET /v1/citadel/audit — hash-chained</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">33 · AUDIT TRAIL</div><p class="sp-sub">GET /v1/citadel/audit - hash-chained</p></div></div>
         <div class="audit-list">
           {#each audit as a (a.hash)}
             <div class="audit-row">

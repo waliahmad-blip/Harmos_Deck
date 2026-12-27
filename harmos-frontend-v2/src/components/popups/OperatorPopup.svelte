@@ -1,11 +1,11 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // OperatorPopup — OPERATOR full-screen surface (SystemDeck cell 1)
+  // OperatorPopup - OPERATOR full-screen surface (SystemDeck cell 1)
   // ─────────────────────────────────────────────────────────────────────
   // Identity, role and plan; every live session with device and age; the
   // API key vault (masked, with revoke state); effective permissions;
   // and the auth audit trail. Maximum detail per the approved popup
-  // layout — five sections across three columns, audit log wide.
+  // layout - five sections across three columns, audit log wide.
   //
   // DATA SOURCES (pre-existing wrappers only)
   //   gateway.operator.me · sessions · apiKeys · permissions · auditLog
@@ -56,7 +56,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
 
   function ageOf(ts: unknown): string {
     const t = Number(ts);
-    if (!Number.isFinite(t) || t <= 0) return "—";
+    if (!Number.isFinite(t) || t <= 0) return "-";
     const s = Math.max(0, Math.floor(Date.now() / 1000 - (t > 1e12 ? t / 1000 : t)));
     if (s < 60) return `${s}s AGO`;
     if (s < 3600) return `${Math.floor(s / 60)}m AGO`;
@@ -157,7 +157,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
     { label: "REAUTH ON ESCROW", value: "REQUIRED", tone: "amber" },
     { label: "DEVICE TRUST", value: "THIS DEVICE ONLY", tone: "proof" },
   ]} />
-  <PopupSection title="AUDIT LOG — LAST EVENTS" rows={showAudit} wide />
+  <PopupSection title="AUDIT LOG - LAST EVENTS" rows={showAudit} wide />
 </DeckPopup>
 
 

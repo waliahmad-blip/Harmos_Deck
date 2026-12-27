@@ -2,17 +2,17 @@
   // ═════════════════════════════════════════════════════════════════════
   // ListingCard → THE QUOTE SHEET (screen 2.2C · #/bazar/listing/:id)
   // ─────────────────────────────────────────────────────────────────────
-  // The public listing as an exchange quote sheet — a punched ticket
+  // The public listing as an exchange quote sheet - a punched ticket
   // that flips on its perforation:
   //
-  //   · FRONT — the quote: type, category, title, the big mono price,
+  //   · FRONT - the quote: type, category, title, the big mono price,
   //     description, the plain facts.
-  //   · THE FLIP — tap the sheet and it turns (rotateY): the back is
-  //     the TAPE — manifest seal, full version lineage, listed date,
+  //   · THE FLIP - tap the sheet and it turns (rotateY): the back is
+  //     the TAPE - manifest seal, full version lineage, listed date,
   //     status. The receipt is literally on the back of the quote.
   //
   //   The deal-room door rides BESIDE the sheet, never on a flipping
-  //   face — a call to action should never be on the far side of a
+  //   face - a call to action should never be on the far side of a
   //   gesture. Masked seller panel keeps its own column.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -76,7 +76,7 @@
 {:else}
   <div class="ht-grid">
     <div class="ht-left">
-      <!-- THE QUOTE SHEET — rises onto the board, flips on its edge -->
+      <!-- THE QUOTE SHEET - rises onto the board, flips on its edge -->
       <div class="ht-stage" style="perspective: 900px">
         <div class="ht-tag" class:ht-flipped={flipped}
              role="button" tabindex="0" aria-pressed={flipped}
@@ -84,7 +84,7 @@
              onclick={flip}
              onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipped = !flipped; } }}>
 
-          <!-- FRONT — the seller's quote -->
+          <!-- FRONT - the seller's quote -->
           <div class="ht-face ht-front">
             <span class="ht-perf" aria-hidden="true"></span>
             <div class="bz-spread">
@@ -99,14 +99,14 @@
               <p class="ht-desc">{listing.description}</p>
             {/if}
             <dl class="bz-mt">
-              <div class="bz-kv"><dt>LOCATION</dt><dd>{[listing.city, listing.country].filter(Boolean).join(", ") || "—"}</dd></div>
+              <div class="bz-kv"><dt>LOCATION</dt><dd>{[listing.city, listing.country].filter(Boolean).join(", ") || "-"}</dd></div>
               <div class="bz-kv"><dt>SHIPS WORLDWIDE</dt><dd>{listing.ships_worldwide ? "YES" : "NO"}</dd></div>
-              <div class="bz-kv"><dt>INSPECTION WINDOW</dt><dd>{listing.inspection_hours ?? "—"} hours</dd></div>
+              <div class="bz-kv"><dt>INSPECTION WINDOW</dt><dd>{listing.inspection_hours ?? "-"} hours</dd></div>
             </dl>
-            <div class="ht-fliphint">TAP THE SHEET — THE SEAL IS ON THE BACK</div>
+            <div class="ht-fliphint">TAP THE SHEET - THE SEAL IS ON THE BACK</div>
           </div>
 
-          <!-- BACK — the tape: the receipt -->
+          <!-- BACK - the tape: the receipt -->
           <div class="ht-face ht-back">
             <span class="ht-perf" aria-hidden="true"></span>
             <div class="ht-back-head">THE SEALED SIDE</div>
@@ -121,13 +121,13 @@
               {/if}
             </dl>
             <p class="ht-note">If this quote ever changes, the version you saw
-              stays provable — the board keeps every impression.</p>
-            <div class="ht-fliphint">TAP AGAIN — BACK TO THE FRONT</div>
+              stays provable - the board keeps every impression.</p>
+            <div class="ht-fliphint">TAP AGAIN - BACK TO THE FRONT</div>
           </div>
         </div>
       </div>
 
-      <!-- the deal-room door — beside the sheet, never on a flipping face -->
+      <!-- the deal-room door - beside the sheet, never on a flipping face -->
       <div class="bz-row bz-mt">
         {#if authed}
           <button class="bz-btn" onclick={openRoom} disabled={opening}>
@@ -139,18 +139,18 @@
         <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE BOARD</button>
       </div>
       {#if openErr}<div class="bz-err">{openErr}</div>{/if}
-      <p class="ht-note">Opening a room reserves the listing — one room at a time,
+      <p class="ht-note">Opening a room reserves the listing - one room at a time,
         first come first served. Your free-seal quota is consumed here.</p>
     </div>
 
     <section class="bz-panel ht-seller">
-      <h3 class="bz-title" style="font-size:12px">THE SELLER — MASKED, PROVEN</h3>
+      <h3 class="bz-title" style="font-size:12px">THE SELLER - MASKED, PROVEN</h3>
       <div class="ht-seller-core">
         <VerdictBadge score={seller.verdict_score ?? null} label="VERDICT" size={92} />
         <dl style="flex:1; min-width:140px">
-          <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{seller.deal_count ?? "—"}</dd></div>
-          <div class="bz-kv"><dt>KEPT WORD</dt><dd>{seller.kept_word_pct != null ? `${seller.kept_word_pct}%` : "—"}</dd></div>
-          <div class="bz-kv"><dt>VOUCHES HELD</dt><dd>{seller.vouch_count ?? "—"}</dd></div>
+          <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{seller.deal_count ?? "-"}</dd></div>
+          <div class="bz-kv"><dt>KEPT WORD</dt><dd>{seller.kept_word_pct != null ? `${seller.kept_word_pct}%` : "-"}</dd></div>
+          <div class="bz-kv"><dt>VOUCHES HELD</dt><dd>{seller.vouch_count ?? "-"}</dd></div>
         </dl>
       </div>
       {#if seller.trust}
@@ -161,7 +161,7 @@
           VIEW THE FULL PASSPORT
         </button>
       {/if}
-      <p class="ht-note">Identity stays masked until a deal seals — the ledger is
+      <p class="ht-note">Identity stays masked until a deal seals - the ledger is
         what you are trusting, and it is public.</p>
     </section>
   </div>
@@ -187,7 +187,7 @@
     100% { opacity: 1; transform: translateY(0); }
   }
 
-  /* ── the sheet faces — ticket corner cut + perforation strip ─────── */
+  /* ── the sheet faces - ticket corner cut + perforation strip ─────── */
   .ht-face {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -208,7 +208,7 @@
       linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.04), transparent 40%),
       rgb(var(--pal-050505));
   }
-  /* the perforation — a dashed tear line across the top of the sheet */
+  /* the perforation - a dashed tear line across the top of the sheet */
   .ht-perf {
     position: absolute; top: 12px; left: 18px; right: 18px; height: 0;
     border-top: 1px dashed var(--bz-gold-line-hi, rgb(var(--pal-525252)));

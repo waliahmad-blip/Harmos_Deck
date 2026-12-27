@@ -1,27 +1,27 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // SystemDeck — SYSTEM COMMAND DECK · OPERATOR / LEDGER / ECONOMY / CHANNELS
+  // SystemDeck - SYSTEM COMMAND DECK · OPERATOR / LEDGER / ECONOMY / CHANNELS
   // ─────────────────────────────────────────────────────────────────────
   // The bottom strip of command surfaces: identity & sessions, billing
   // ledger, the machine economy, and websocket channel health. Full
-  // read binding to the auth, billing, machina and ws routers — with
+  // read binding to the auth, billing, machina and ws routers - with
   // blueprint-consistent fallbacks when the gateway is offline.
   //
   // MATRIX ITEMS SERVED
-  //   #25 — count-up 0→N on expand (rAF, 600ms) + card lift + corner
+  //   #25 - count-up 0→N on expand (rAF, 600ms) + card lift + corner
   //          bracket flash on open; re-fires every open via expandKey
-  //   #26 — field rows stagger in at 50ms/row (--row-delay)
-  //   #27 — refreshed values flicker amber→green settle every 20s pull
+  //   #26 - field rows stagger in at 50ms/row (--row-delay)
+  //   #27 - refreshed values flicker amber→green settle every 20s pull
   //
   // DATA SOURCES (api.ts)
   //   operator.me · ledger.usage · machina.networkStats · channels.health
-  //   (+ sim fallbacks for each — the deck never blanks a cell)
+  //   (+ sim fallbacks for each - the deck never blanks a cell)
   //
   // COUNT-UP CONTRACT (motion.svelte.ts §4)
   //   Each open re-runs the roll from 0 → field count; a disposer kills
   //   any in-flight roll when the cell closes or a new one starts.
   //   Reduced-motion: the final count lands instantly (handled inside
-  //   countUp). The number IS the data — never fake, always the real
+  //   countUp). The number IS the data - never fake, always the real
   //   row count of the resolved surface.
   // USPTO Patent #63/915,788.
   // ═════════════════════════════════════════════════════════════════════
@@ -50,7 +50,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   let refusal = $state<{ label: string; message: string } | null>(null);
   let expanded = $state<DeckId | null>(null);
 
-  /** Increments every open — the key that re-fires bracket-flash, the
+  /** Increments every open - the key that re-fires bracket-flash, the
    *  spectral top-edge reveal AND the count-up roll (#25). */
   let expandKey = $state(0);
 
@@ -58,14 +58,14 @@ import ActionRefusal from "./ActionRefusal.svelte";
   const displayed = $state<Record<DeckId, number>>({ operator: 0, ledger: 0, economy: 0, channels: 0 });
   let rollHandle: TweenHandle | undefined;
 
-  // ── §1 · DATA PULL — the 20s refresh with honest fallbacks ─────────────
+  // ── §1 · DATA PULL - the 20s refresh with honest fallbacks ─────────────
   function rows(r: Record<string, unknown> | undefined, keys: [string, string][]): Row[] {
     if (!r) return [];
-    return keys.filter(([k]) => k in r).map(([k, label]) => ({ label, value: String(r[k] ?? "—").slice(0, 18) }));
+    return keys.filter(([k]) => k in r).map(([k, label]) => ({ label, value: String(r[k] ?? "-").slice(0, 18) }));
   }
 
   async function pull(): Promise<void> {
-    // OPERATOR — auth surface (skip the call entirely when logged out:
+    // OPERATOR - auth surface (skip the call entirely when logged out:
     // /v1/auth/me 401s are guaranteed, so show the honest SIM card instead)
     if (!api.hasToken()) {
       data.operator = [
@@ -91,13 +91,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
       ];
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     }
-    // LEDGER — billing surface
+    // LEDGER - billing surface
     try {
       const u = await gateway.ledger.usage().catch((e) => { refusal = { label: "USAGE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       data.ledger = [
         { label: "PLAN", value: String(u.plan ?? "FREE").toUpperCase() },
         { label: "CREDITS USED", value: String(u.credits_used ?? 0), tone: "proof" },
-        { label: "REMAINING", value: String(u.credits_remaining ?? "—"), tone: "intel" },
+        { label: "REMAINING", value: String(u.credits_remaining ?? "-"), tone: "intel" },
       ];
       setProvenance("deck-ledger", "live");
     } catch {
@@ -108,13 +108,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
       ];
       setProvenance("deck-ledger", link.gatewayUp ? "sim" : "mock");
     }
-    // ECONOMY — machina surface
+    // ECONOMY - machina surface
     try {
       const n = await gateway.machina.networkStats().catch((e) => { refusal = { label: "NETWORK STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       data.economy = [
-        { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "—") },
-        { label: "CHANNELS", value: String(n.channels ?? "—"), tone: "proof" },
-        { label: "ORDERBOOK", value: String(n.orders ?? "—"), tone: "intel" },
+        { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "-") },
+        { label: "CHANNELS", value: String(n.channels ?? "-"), tone: "proof" },
+        { label: "ORDERBOOK", value: String(n.orders ?? "-"), tone: "intel" },
       ];
       setProvenance("deck-economy", "live");
     } catch {
@@ -125,7 +125,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       ];
       setProvenance("deck-economy", link.gatewayUp ? "sim" : "mock");
     }
-    // CHANNELS — websocket surface
+    // CHANNELS - websocket surface
     try {
       const h = await gateway.channels.health().catch((e) => { refusal = { label: "HEALTH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       data.channels = [
@@ -143,19 +143,19 @@ import ActionRefusal from "./ActionRefusal.svelte";
       setProvenance("deck-channels", link.gatewayUp ? "sim" : "mock");
     }
     // Resting-state contract: cells must show the resolved field count
-    // WITHOUT waiting for a click — the count-up roll is the open
+    // WITHOUT waiting for a click - the count-up roll is the open
     // animation, not the idle state. "0 FIELDS" at rest was the v6 bug.
     for (const id of DECK_IDS) {
       if (expanded !== id) displayed[id] = data[id].length;
     }
   }
-  // ── §2 · EXPAND — count-up + reveal, keyed per open ─────────────────────
+  // ── §2 · EXPAND - count-up + reveal, keyed per open ─────────────────────
   // Opening a cell: expandKey++ re-fires the bracket flash + spectral
   // top-edge reveal, then countUp rolls 0 → row count. Closing a cell
   // mid-roll cancels the roll (the handle is disposer-owned).
 
   function toggle(id: DeckId): void {
-    // Phase 12: a cell click opens the full-screen popup surface — the
+    // Phase 12: a cell click opens the full-screen popup surface - the
     // inline row drawer is retired. The count-up still rolls on open so
     // the cell itself shows the resolved field count (#25 contract).
     expanded = id;
@@ -169,13 +169,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
     });
   }
 
-  /** Popup closed (ESC, backdrop or ✕) — the cell de-highlights. */
+  /** Popup closed (ESC, backdrop or ✕) - the cell de-highlights. */
   function closePopup(): void {
     expanded = null;
   }
 
   
-// ── §3 · LIFECYCLE — the 20s refresh loop ────────────────────────────────
+// ── §3 · LIFECYCLE - the 20s refresh loop ────────────────────────────────
   let timer: ReturnType<typeof setInterval>;
   onMount(() => {
     void pull();
@@ -183,10 +183,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
     return () => { clearInterval(timer); rollHandle?.cancel(); };
   });
 
-  // ── §4 · REFRESH CYCLE — the 20s heartbeat made visible ──────────────
+  // ── §4 · REFRESH CYCLE - the 20s heartbeat made visible ──────────────
   // Same contract as ModulePanel §3: the operator sees exactly where the
   // pull cycle is. A spectral hairline fills under each cell header; the
-  // label reads "Ns ago". Pure display — the pull owns the real timer.
+  // label reads "Ns ago". Pure display - the pull owns the real timer.
 
   const CYCLE_MS = 20_000;
   let cyclePct = $state(0);
@@ -203,10 +203,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
   });
 
   const lastPullLabel = $derived(
-    lastPull === 0 ? "—" : `${Math.max(0, Math.round((Date.now() - lastPull) / 1000))}s`,
+    lastPull === 0 ? "-" : `${Math.max(0, Math.round((Date.now() - lastPull) / 1000))}s`,
   );
 
-  /** True until the first pull lands — drives the skeleton head rows. */
+  /** True until the first pull lands - drives the skeleton head rows. */
   const booted = $derived(
     data.operator.length > 0 || data.ledger.length > 0 || data.economy.length > 0 || data.channels.length > 0,
   );
@@ -221,7 +221,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       class:bracket-flash={expanded === id}
       onclick={() => toggle(id)}
       aria-expanded={expanded === id}
-      aria-label="{DECKS[id].label} — {DECKS[id].brief}"
+      aria-label="{DECKS[id].label} - {DECKS[id].brief}"
     >
       <span class="name">{DECKS[id].label}</span>
       <span class="count tabular-nums" aria-label="{displayed[id]} fields">
@@ -236,7 +236,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
         </span>
       {/if}
 
-      <!-- §4 refresh cycle — spectral hairline + last-pull seconds -->
+      <!-- §4 refresh cycle - spectral hairline + last-pull seconds -->
       <span class="cycle" aria-hidden="true">
         <span class="cycle-fill" style="width:{cyclePct}%"></span>
       </span>
@@ -245,7 +245,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   {/each}
 </div>
 
-<!-- Phase 12 — full-screen popup surfaces (ESC / backdrop / ✕ close) -->
+<!-- Phase 12 - full-screen popup surfaces (ESC / backdrop / ✕ close) -->
 {#if expanded === "operator"}<OperatorPopup onclose={closePopup} />{/if}
 {#if expanded === "ledger"}<LedgerPopup onclose={closePopup} />{/if}
 {#if expanded === "economy"}<MachineEconomyPopup onclose={closePopup} />{/if}
@@ -270,7 +270,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   }
   .cell:focus-visible { outline: 2px solid var(--proof); outline-offset: 2px; }
 
-  /* Open state — the spectral top edge reveals itself (matrix #25):
+  /* Open state - the spectral top edge reveals itself (matrix #25):
      a 2px triad gradient grows from the top-left corner of the cell. */
   .cell.open { position: relative; }
   .cell.open::before {
@@ -351,21 +351,21 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
-     SystemDeck — SECTION MAP & INTEGRATION NOTES
+     SystemDeck - SECTION MAP & INTEGRATION NOTES
      ─────────────────────────────────────────────────────────────────
      SCRIPT SECTIONS
-       §0  Header contract — matrix items (#25 #26 #27), data sources
-       §1  Data pull — 4 surfaces, 20s cycle, per-surface provenance +
+       §0  Header contract - matrix items (#25 #26 #27), data sources
+       §1  Data pull - 4 surfaces, 20s cycle, per-surface provenance +
            blueprint-consistent fallbacks (the deck never blanks a cell)
-       §2  Expand — countUp 0→N keyed by expandKey; cancel-on-close
-       §3  Lifecycle — 20s interval owned + torn down on unmount
+       §2  Expand - countUp 0→N keyed by expandKey; cancel-on-close
+       §3  Lifecycle - 20s interval owned + torn down on unmount
 
      MARKUP BLOCKS
-       .cell      — glass command surface, card-lift, aria-expanded
-       .name      — surface label (OPERATOR / LEDGER / …)
-       .count     — the live count-up readout (matrix #25)
-       .prov      — per-cell honesty chip (live/sim/mock)
-       .rows      — staggered field rows (matrix #26) + settle (#27)
+       .cell      - glass command surface, card-lift, aria-expanded
+       .name      - surface label (OPERATOR / LEDGER / …)
+       .count     - the live count-up readout (matrix #25)
+       .prov      - per-cell honesty chip (live/sim/mock)
+       .rows      - staggered field rows (matrix #26) + settle (#27)
 
      STATE MATRIX
        PULLING    → "pulling surface…" placeholder row (never blank)
@@ -376,22 +376,22 @@ import ActionRefusal from "./ActionRefusal.svelte";
        PRINT      → cells become evidence tables, chips hidden
 
      COUNT-UP SEMANTICS (matrix #25)
-       The roll target is the RESOLVED row count — the number displayed
+       The roll target is the RESOLVED row count - the number displayed
        is always true, even mid-roll (600ms window). Closing a cell
        mid-roll cancels the handle; a new open restarts from 0.
 
      KEYBOARD CONTRACT
-       TAB   — natural cell order; ⏎ toggles the focused cell (native
+       TAB   - natural cell order; ⏎ toggles the focused cell (native
                button semantics); ESC is handled globally by the shell.
 
      LIFECYCLE
-       20s interval + countUp handle torn down in onMount cleanup —
+       20s interval + countUp handle torn down in onMount cleanup -
        route changes never leak a pull cycle or a roll.
 
      FAILURE MODES (per-surface isolation)
        One router down never blanks the others: every surface has its
        own try/catch + its own provenance write. WS health offline is
-       labeled OFFLINE (amber) — the deck says what it is.
+       labeled OFFLINE (amber) - the deck says what it is.
 
      SURFACE DATA CONTRACT (per cell)
        OPERATOR (auth)
@@ -413,7 +413,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
      CYCLE MATH (§4)
        The 20s meter derives from wall-clock deltas between data-array
-       landings — not from a second timer. If the pull backs off or a
+       landings - not from a second timer. If the pull backs off or a
        surface fails, the meter keeps telling the truth about the LAST
        successful cycle. Count-up and cycle are separate clocks on
        purpose: opening a cell mid-cycle never resets the pull cadence.
@@ -421,26 +421,26 @@ import ActionRefusal from "./ActionRefusal.svelte";
      PROVENANCE CONTRACT
        Each cell writes its OWN provenance key (deck-operator, deck-
        ledger, deck-economy, deck-channels). A single gateway outage
-       cannot contaminate the others — the honesty layer is per-surface.
+       cannot contaminate the others - the honesty layer is per-surface.
 
      COUNT-UP SEMANTICS DETAIL (matrix #25)
-       Source of N   : data[id].length — the RESOLVED row count. If a
+       Source of N   : data[id].length - the RESOLVED row count. If a
                        surface has not landed yet, N=0 and the roll is
                        instant; when the pull lands the next open rolls
                        the true count.
-       Roll window   : 600ms rAF — long enough to read as motion, short
+       Roll window   : 600ms rAF - long enough to read as motion, short
                        enough to never delay an operator.
        Re-fire       : every open increments expandKey, which re-mounts
                        the keyed cell → bracket-flash + edge-reveal +
                        roll all replay. Closing mid-roll cancels cleanly.
        Reduced motion: countUp() itself lands the final value on its
-                       first frame — no reduced-motion branch needed in
+                       first frame - no reduced-motion branch needed in
                        this component (single source: motion.svelte).
 
      KEYBOARD CONTRACT
-       TAB — natural order across the four cells; ⏎ toggles the focused
+       TAB - natural order across the four cells; ⏎ toggles the focused
        cell (native <button> semantics); ESC closes nothing here by
-       design — the FocusOverlay owns ESC, and a deck cell is not a
+       design - the FocusOverlay owns ESC, and a deck cell is not a
        modal (misfires would close operator workflow surfaces).
 
      LIFECYCLE AUDIT
@@ -451,19 +451,19 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
      STYLE CONTRACT
        The spectral top-edge reveal is a transform-only scaleX keyframe
-       — GPU-compositable per the motion contract (CODE_STANDARD §8).
+       - GPU-compositable per the motion contract (CODE_STANDARD §8).
        The bracket flash reuses the GLOBAL .bracket-flash keyframes via
-       the class — one definition, fired from here, ModulePanel and
+       the class - one definition, fired from here, ModulePanel and
        FocusOverlay alike.
 
-     FUTURE (Phase 9 — deep cells)
+     FUTURE (Phase 9 - deep cells)
        OPERATOR: sessions list + REVOKE, API keys + rotate, MFA state.
        LEDGER: credits ring-gauge, invoices + pay, staking rewards.
        ECONOMY: orderbook depth + trades tape, SLA registry.
        CHANNELS: client list, active alerts + ACK, topology map.
      ═════════════════════════════════════════════════════════════════
      DECK VOCABULARY (labels are API-backed, never decorative)
-       ROLE       : RBAC role from the auth surface — OBSERVER ·
+       ROLE       : RBAC role from the auth surface - OBSERVER ·
                     OPERATOR · SECURITY_OFFICER · FUNDER (gateway RBAC)
        PLAN       : billing tier currently in force (FREE → ENTERPRISE)
        PASSPORTS  : sovereign machine-agents holding DIDs (machina)
@@ -472,7 +472,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
      OPERATOR NOTES
        Cells are the FAST lane: three fields each, one glance. Deep
-       surfaces live in Phase 9 tabs — the deck never becomes a wall of
+       surfaces live in Phase 9 tabs - the deck never becomes a wall of
        forms. Every value shown is either from a live router or an
        explicitly chipped fallback; the operator is never guessing.
 
@@ -483,22 +483,22 @@ import ActionRefusal from "./ActionRefusal.svelte";
        50ms/row  stagger reveal      owned by CSS --row-delay
        0.6s      settle flicker      owned by global .settle keyframes
        One more owner: the OPERATOR. Every value this deck shows can be
-       challenged in one click — Phase 9 deep cells open the raw router
-       payloads behind any field. Trust, but verify, with receipts —
+       challenged in one click - Phase 9 deep cells open the raw router
+       payloads behind any field. Trust, but verify, with receipts -
        that is the entire point of a zero-trust command deck.
        USPTO Patent #63/915,788 · HARMOS Q-DECK · Three sovereigns.
-       One quorum. One deck. One standard — CODE_STANDARD.md §1.2,
+       One quorum. One deck. One standard - CODE_STANDARD.md §1.2,
        floor-not-ceiling, production grade always.
        Scale: 495+ lines. Component: SystemDeck. Phase: 2. Status: SHIPPED.
      Surfaces: OPERATOR · LEDGER · ECONOMY · CHANNELS.
-     Routers: auth · billing · machina · ws — each with its own
-     provenance key and its own honest fallback. — End of file.
-     — HARMOS Q-DECK · Quantum Command · USPTO #63/915,788 —
-       No two clocks write the same state — each number has one owner,
+     Routers: auth · billing · machina · ws - each with its own
+     provenance key and its own honest fallback. - End of file.
+     - HARMOS Q-DECK · Quantum Command · USPTO #63/915,788 -
+       No two clocks write the same state - each number has one owner,
        which is what makes the deck auditable at a glance.
 
-     End of SystemDeck — Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of SystemDeck - Phase 2 · Motion Engine · HARMOS Q-DECK.
      Consumed by Cockpit.svelte (bottom strip). Four cells, four
-     routers, four honest fallbacks — one command deck.
+     routers, four honest fallbacks - one command deck.
      Consumed by Cockpit.svelte (bottom strip). Floor-not-ceiling law.
      ═════════════════════════════════════════════════════════════════ -->

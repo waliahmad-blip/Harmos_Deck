@@ -180,7 +180,7 @@
       {#if registryLoading}
         <p class="wc-state mono" aria-busy="true">Loading registered cosigners…</p>
       {:else if registryError}
-        <p class="wc-state error mono" role="alert">REGISTRY UNAVAILABLE — {registryError}</p>
+        <p class="wc-state error mono" role="alert">REGISTRY UNAVAILABLE - {registryError}</p>
       {:else if cosigners.length === 0}
         <p class="wc-state warn mono">no registered cosign key</p>
       {:else if eligible.length === 0}
@@ -198,7 +198,7 @@
           {#if transcriptLoading}
             <p class="wc-state mono" aria-busy="true">Fetching backend transcript…</p>
           {:else if transcriptError}
-            <p class="wc-state error mono" role="alert">TRANSCRIPT REFUSED — {transcriptError}</p>
+            <p class="wc-state error mono" role="alert">TRANSCRIPT REFUSED - {transcriptError}</p>
           {:else if transcript}
             <div class="wc-transcript">
               <div class="wc-trow">

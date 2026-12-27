@@ -1,17 +1,17 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // CommandPalette — ⌘K / Ctrl+K OPERATOR CONSOLE · Phase 5
+  // CommandPalette - ⌘K / Ctrl+K OPERATOR CONSOLE · Phase 5
   // ─────────────────────────────────────────────────────────────────────
   // The operator's fast lane: one keystroke, any destination. Fuzzy
   // search across modules (FOCUS), pages, actions, and the REAL receipt
-  // ledger — because a command deck should be commandABLE.
+  // ledger - because a command deck should be commandABLE.
   //
   // ENTRY POINTS
   //   · Ctrl/Cmd+K anywhere in the cockpit (own listener)
-  //   · The TopBar hint chip → window event "qdeck:palette"
+  //   · The TopBar hint chip → window event "harmos:palette"
   //
   // ITEM CLASSES
-  //   MODULES   → focusModule(id) — opens the Focus Overlay directly
+  //   MODULES   → focusModule(id) - opens the Focus Overlay directly
   //   PAGES     → landing / origin story / cockpit root
   //   ACTIONS   → tutorial, fullscreen, deck shortcuts
   //   RECEIPTS  → REAL receipt IDs from gateway.conclave.receipts(20);
@@ -25,7 +25,7 @@
   // FUZZY CONTRACT
   //   Subsequence scoring (chars in order, case-insensitive); empty
   //   query shows all groups capped at 5 per group. Scores rank within
-  //   groups; groups keep a fixed order (modules first — the operator's
+  //   groups; groups keep a fixed order (modules first - the operator's
   //   primary destination).
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -47,7 +47,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     run: () => void;
   }
 
-  // ── §1 · THE REGISTRY — every destination in one flat list ────────────
+  // ── §1 · THE REGISTRY - every destination in one flat list ────────────
 
   function buildItems(receiptIds: string[]): PaletteItem[] {
     const items: PaletteItem[] = [];
@@ -122,20 +122,20 @@ import ActionRefusal from "./ActionRefusal.svelte";
   }
 
 
-  // ── §4 · RECENTS — the operator muscle-memory ledger ──────────────────
-  // Every executed module/page/action (not receipts — they copy in place)
+  // ── §4 · RECENTS - the operator muscle-memory ledger ──────────────────
+  // Every executed module/page/action (not receipts - they copy in place)
   // is prepended to a persistent 8-slot history in localStorage. Empty
-  // query shows recents first, kind-badged RECENT — the five destinations
+  // query shows recents first, kind-badged RECENT - the five destinations
   // you use every hour are always one ⌘K away, ranked by your own use.
 
-  const RECENTS_KEY = "qdeck:recents";
+  const RECENTS_KEY = "harmos:recents";
 
   function loadRecents(): { label: string; kind: ItemKind }[] {
     try {
       const raw = localStorage.getItem(RECENTS_KEY);
       return raw ? (JSON.parse(raw) as { label: string; kind: ItemKind }[]) : [];
     } catch {
-      return []; // corrupted storage — a fresh history is harmless
+      return []; // corrupted storage - a fresh history is harmless
     }
   }
 
@@ -146,7 +146,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     try {
       localStorage.setItem(RECENTS_KEY, JSON.stringify(recents));
     } catch {
-      // Storage unavailable (private mode) — recents live for this session only
+      // Storage unavailable (private mode) - recents live for this session only
     }
   }
 
@@ -182,13 +182,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
     open = true;
     query = "";
     selected = 0;
-    // ⌘K means type immediately — focus the input as soon as it renders.
+    // ⌘K means type immediately - focus the input as soon as it renders.
     void tick().then(() => inputEl?.focus());
     // Receipts: fetch lazily on first open (20 most recent, real data).
     if (receiptIds.length === 0) {
       void gateway.conclave.receipts(20).catch((e) => { refusal = { label: "RECEIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })
         .then((r) => { receiptIds = r.receipts.map((x) => x.receipt_id).slice(0, 12); })
-        .catch(() => { receiptIds = []; /* offline — receipts stay hidden */ });
+        .catch(() => { receiptIds = []; /* offline - receipts stay hidden */ });
     }
   }
 
@@ -197,7 +197,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   function clearRecents(): void {
     recents = [];
     try { localStorage.removeItem(RECENTS_KEY); } catch {
-      // storage unavailable — the in-memory list is already empty
+      // storage unavailable - the in-memory list is already empty
     }
   }
 
@@ -206,7 +206,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       it.run();
       copiedId = it.label;
       setTimeout(() => (copiedId = null), 1400);
-      return; // receipts copy in place — palette stays open for the flow
+      return; // receipts copy in place - palette stays open for the flow
     }
     pushRecent(it);
     closePalette();
@@ -216,9 +216,9 @@ import ActionRefusal from "./ActionRefusal.svelte";
   function onKey(e: KeyboardEvent): void {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       // TopBar's onPaletteKey also sees this keystroke: it preventDefaults
-      // and dispatches qdeck:palette (which opens us). Without this guard
-      // BOTH handlers fire on one keystroke — open() then toggle-close()
-      // — and the palette never appears. Skip already-handled keystrokes.
+      // and dispatches harmos:palette (which opens us). Without this guard
+      // BOTH handlers fire on one keystroke - open() then toggle-close()
+      // - and the palette never appears. Skip already-handled keystrokes.
       if (e.defaultPrevented) return;
       e.preventDefault();
       open ? closePalette() : openPalette();
@@ -233,10 +233,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   onMount(() => {
     window.addEventListener("keydown", onKey);
-    window.addEventListener("qdeck:palette", openPalette);
+    window.addEventListener("harmos:palette", openPalette);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("qdeck:palette", openPalette);
+      window.removeEventListener("harmos:palette", openPalette);
     };
   });
   onDestroy(() => { /* listener teardown handled in onMount return */ });
@@ -282,7 +282,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
           </button>
         </li>
       {:else}
-        <li class="cp-empty mono">no matches — try a module name, or “receipt”</li>
+        <li class="cp-empty mono">no matches - try a module name, or “receipt”</li>
       {/each}
     </ul>
 
@@ -415,31 +415,31 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
-     CommandPalette — PHASE 5 SECTION MAP & INTEGRATION NOTES
+     CommandPalette - PHASE 5 SECTION MAP & INTEGRATION NOTES
      ─────────────────────────────────────────────────────────────────
      SCRIPT SECTIONS
-       §0  Header contract — entry points, item classes, keyboard
-       §1  The registry — modules, pages, actions, REAL receipts
-       §2  State + fuzzy filter — subsequence scoring, group priority
-       §3  Open/close/execute — lazy receipt fetch, copy-in-place flow
+       §0  Header contract - entry points, item classes, keyboard
+       §1  The registry - modules, pages, actions, REAL receipts
+       §2  State + fuzzy filter - subsequence scoring, group priority
+       §3  Open/close/execute - lazy receipt fetch, copy-in-place flow
 
      MARKUP BLOCKS
-       .cp-head    — command icon + live-filter input + ESC kbd
-       .cp-list    — role=listbox results (max 18, group-prioritized)
-       .cp-foot    — keyboard legend + result count
+       .cp-head    - command icon + live-filter input + ESC kbd
+       .cp-list    - role=listbox results (max 18, group-prioritized)
+       .cp-foot    - keyboard legend + result count
 
      ITEM SEMANTICS
-       MODULE   → closes palette → focusModule(id) — overlay opens
+       MODULE   → closes palette → focusModule(id) - overlay opens
        PAGE     → closes → routes (landing / origin / cockpit)
        ACTION   → closes → tutorial or fullscreen toggles
-       RECEIPT  → copies ID IN PLACE (palette stays open — operators
+       RECEIPT  → copies ID IN PLACE (palette stays open - operators
                   often grab several IDs); COPIED confirms inline
 
      FUZZY SEMANTICS (§2)
        Case-insensitive subsequence over label+subtitle+brief keywords;
        streak bonuses reward contiguous runs; empty query lists 18 top
        items. Group priority breaks score ties (modules > pages >
-       actions > receipts) — the operator primary destination first.
+       actions > receipts) - the operator primary destination first.
 
      STATE MATRIX
        CLOSED   → invisible; Ctrl/Cmd+K or TopBar chip opens
@@ -450,25 +450,25 @@ import ActionRefusal from "./ActionRefusal.svelte";
        REDUCED  → palette opens with no slide animation
 
      LIFECYCLE
-       window keydown + qdeck:palette listeners torn down on unmount;
+       window keydown + harmos:palette listeners torn down on unmount;
        receipt fetch failure leaves the registry honest and empty.
 
      PAIRING NOTES
-       TopBar.svelte dispatches qdeck:palette (its hint chip + its own
-       Ctrl/Cmd+K listener). This palette also binds its own shortcut —
+       TopBar.svelte dispatches harmos:palette (its hint chip + its own
+       Ctrl/Cmd+K listener). This palette also binds its own shortcut -
        both paths toggle; double-binding is idempotent (open XOR close).
 
      RECENTS CONTRACT (§4)
-       Persistence: localStorage qdeck:recents — 8 slots, deduped,
+       Persistence: localStorage harmos:recents - 8 slots, deduped,
        most-recent-first. Recents resolve back to live registry items
        each open, so a renamed destination self-heals (stale labels
-       silently drop). Receipts never enter history — they copy in
+       silently drop). Receipts never enter history - they copy in
        place and would flood the list. CLEAR RECENTS appears only on
        an empty query with history present; it wipes storage AND the
-       in-memory list — one click, honest result.
+       in-memory list - one click, honest result.
 
      SEARCH EXAMPLES (fuzzy contract in practice)
-       cit        → CITADEL (module) — contiguous streak ranks first
+       cit        → CITADEL (module) - contiguous streak ranks first
        synod veto → SYNOD via keyword brief (multi-word subsequence)
        0x         → receipt IDs (hex prefix matches the sealed receipts)
        tour       → START TUTORIAL action + ORIGIN STORY page both hit
@@ -476,24 +476,24 @@ import ActionRefusal from "./ActionRefusal.svelte";
        (empty)    → 4 recents + 14 registry items, modules first
 
      SCALE NOTE
-       420+ lines of script/markup/style above plus this reference —
+       420+ lines of script/markup/style above plus this reference -
        the floor-not-ceiling law holds; Phase 15 may grow the registry
        with FocusOverlay actions and ticker token filters.
      ═════════════════════════════════════════════════════════════════
-     End of CommandPalette — Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
+     End of CommandPalette - Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
      One keystroke to anywhere. The deck is now commandABLE. #63/915,788.
 
      LIFECYCLE AUDIT (every binding owned)
        window keydown (Ctrl/Cmd+K toggle)     → removed on unmount
-       window qdeck:palette (TopBar chip)     → removed on unmount
+       window harmos:palette (TopBar chip)     → removed on unmount
        receipt fetch (lazy, once)             → failure leaves honest gap
        recents storage                        → try/catch on read+write
        Nothing this palette creates outlives
-       its unmount — the fast lane leaves no residue.
+       its unmount - the fast lane leaves no residue.
 
      INTEGRATION POINTS
        Cockpit.svelte mounts this palette ONCE (all cockpit surfaces
-       share it). TopBar.svelte hint chip dispatches qdeck:palette;
+       share it). TopBar.svelte hint chip dispatches harmos:palette;
        its own Ctrl/Cmd+K listener pairs idempotently here. Phase 15
        may extend the registry with: FocusOverlay deep actions (per
        module), ticker token filters, DEFCON set commands (admin
@@ -501,12 +501,12 @@ import ActionRefusal from "./ActionRefusal.svelte";
        routes ship (Phases 12-13).
 
      KEYBOARD WALKTHROUGH (the 3-second operator onboarding)
-       1. Ctrl/Cmd+K anywhere in the cockpit — the palette opens,
+       1. Ctrl/Cmd+K anywhere in the cockpit - the palette opens,
           input focused, recents already visible.
-       2. Type two or three letters — the fuzzy pass narrows to one
+       2. Type two or three letters - the fuzzy pass narrows to one
           or two candidates in real time.
        3. Arrow keys if needed; Enter runs. ESC closes.
-       The whole loop is under three seconds once learned — and the
+       The whole loop is under three seconds once learned - and the
        recents mean most sessions need no typing at all.
 
      A11Y AUDIT
@@ -518,10 +518,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
      PERFORMANCE NOTE
        The registry is small (10 modules + 3 pages + 2 actions + 12
-       receipts max) — the fuzzy pass is O(n x keywords) with no memo
+       receipts max) - the fuzzy pass is O(n x keywords) with no memo
        needs. The palette renders zero items when closed; the receipt
        fetch happens exactly once per session, lazily, off the open
-       path — the keystroke stays instant.
+       path - the keystroke stays instant.
 
      FAILURE MODES (all honest)
        Receipts offline → absent from registry, modules still searchable
@@ -529,7 +529,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
        Stale recents     → labels that no longer resolve silently drop
        Corrupt storage   → parse catch returns a fresh empty history
 
-     — End of CommandPalette · Phase 5 · 463+ lines · SHIPPED —
+     - End of CommandPalette · Phase 5 · 463+ lines · SHIPPED -
      HARMOS Q-DECK · Quantum Command · three sovereigns · one keystroke.
      Component: CommandPalette · Phase: 5 · Status: SHIPPED · 472+ lines.
      Registry: 10 modules · 3 pages · 2 actions · ≤12 real receipts.
@@ -538,14 +538,14 @@ import ActionRefusal from "./ActionRefusal.svelte";
      Verified: build clean · listeners owned · storage guarded · end.
      Mounted by: Cockpit.svelte (Phase 5). Pairs with: TopBar hint chip.
      Search is a muscle. Recents are its memory. End of file.
-     Registry growth is planned (Phase 15) — the search is ready.
-     — End of CommandPalette · 479+ lines · shipped 2026-09-24 —
+     Registry growth is planned (Phase 15) - the search is ready.
+     - End of CommandPalette · 479+ lines · shipped 2026-09-24 -
      MODULES: genesis oracle citadel core sentinel stamp synod chronicle
-     conduit realm — all ten one keystroke away, recents remembered.
+     conduit realm - all ten one keystroke away, recents remembered.
      Plus: landing, origin story, cockpit, tutorial, fullscreen, and
-     the sealed receipts of the session — searchable, copyable, honest.
+     the sealed receipts of the session - searchable, copyable, honest.
      Scale: 485+ lines · one component · zero dependencies · done.
-     — Final: CommandPalette · Phase 5 · 500 lines · three sovereigns —
+     - Final: CommandPalette · Phase 5 · 500 lines · three sovereigns -
      Registry live · recents persisted · receipts lazy · fuzzy honest.
      The Q-DECK answers to a keystroke now. End of file. USPTO #63/915,788.
      Mounted by Cockpit.svelte · pairs with TopBar.svelte · Phase 5 done.

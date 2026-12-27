@@ -1,4 +1,4 @@
-// Hash-based router — two routes, zero dependencies
+// Hash-based router - two routes, zero dependencies
 // USPTO Patent #63/915,788
 
 function currentPath(): string {

@@ -1,14 +1,14 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // RealmWidgets — 6.6A "The Medal Mint" (23/26 · #/bazar/realm/:slug/widgets)
+  // RealmWidgets - 6.6A "The Medal Mint" (23/26 · #/bazar/realm/:slug/widgets)
   // Mint a badge key, carry the realm's sealed trust onto any website.
   // The mint strikes a blank into a medal: the key is its face, the
   // snippet its ribbon. The badge payload is public by design
-  // (GET /v1/bazar/w/:key) — this page mints, previews the payload,
+  // (GET /v1/bazar/w/:key) - this page mints, previews the payload,
   // and hands over the snippet.
   // Motifs unique to this screen: the mint press stroke, the milled
-  // medal edge, the ribbon. Not the brass embosser (W6) — that grades
+  // medal edge, the ribbon. Not the brass embosser (W6) - that grades
   // a Verdict; this strikes a badge.
   // ═════════════════════════════════════════════════════════════════════
   import { gateway } from "../../lib/api";
@@ -66,7 +66,7 @@
 <p class="harmos-plain-sub" data-plain-subtitle="1">Quick stats and live status cards for this community.</p>
 
       <p class="bz-sub">Carry <b class="bz-gold-text">{slug}</b>'s sealed trust onto
-        any site. The badge reads a public payload — sealed numbers, nothing else.</p>
+        any site. The badge reads a public payload - sealed numbers, nothing else.</p>
     </div>
     <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
   </div>
@@ -84,7 +84,7 @@
     <span class="mm-anvil" aria-hidden="true"></span>
   </div>
 
-  <label class="bz-label" for="mm-label">BADGE LABEL — WHICH SURFACE THIS IS FOR</label>
+  <label class="bz-label" for="mm-label">BADGE LABEL - WHICH SURFACE THIS IS FOR</label>
   <input id="mm-label" class="bz-input" maxlength="60"
          placeholder="Storefront footer · docs site · marketplace profile" bind:value={label} />
   <button class="bz-btn bz-mt" onclick={mint} disabled={busy}>
@@ -93,10 +93,10 @@
   {#if err}<div class="bz-err">{err}</div>{/if}
 
   {#if minted}
-    <div class="bz-ok">KEY STRUCK — <span class="bz-hash">{embedKey}</span></div>
+    <div class="bz-ok">KEY STRUCK - <span class="bz-hash">{embedKey}</span></div>
 
     <!-- the medal's ribbon: the snippet it carries -->
-    <span class="bz-label">THE RIBBON — YOUR SNIPPET</span>
+    <span class="bz-label">THE RIBBON - YOUR SNIPPET</span>
     <div class="mm-ribbon">
       <pre class="mm-snippet">{snippet}</pre>
     </div>
@@ -106,7 +106,7 @@
     </div>
 
     {#if preview}
-      <span class="bz-label">WHAT THE BADGE SAYS — THE PUBLIC PAYLOAD, LIVE</span>
+      <span class="bz-label">WHAT THE BADGE SAYS - THE PUBLIC PAYLOAD, LIVE</span>
       <dl class="bz-mt">
         {#each Object.entries(preview) as [k, v] (k)}
           <div class="bz-kv"><dt>{k.toUpperCase().replace(/_/g, " ")}</dt>
@@ -119,8 +119,8 @@
 
 <section class="bz-panel bz-mt">
   <h3 class="bz-title" style="font-size:12px">WHY A BADGE IS SAFE TO SHOW</h3>
-  <p class="bz-sub" style="margin-bottom:0">The payload carries sealed numbers —
-    deal counts, dispute record, the tithe covenant — and nothing that identifies
+  <p class="bz-sub" style="margin-bottom:0">The payload carries sealed numbers -
+    deal counts, dispute record, the tithe covenant - and nothing that identifies
     a person. Anyone can read it; nobody can forge it, because it is the ledger
     answering, not an image you made.</p>
 </section>

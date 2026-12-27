@@ -1,35 +1,35 @@
 // ═════════════════════════════════════════════════════════════════════
-// api.ts — HARMOS Q-DECK GATEWAY CLIENT · THE ONE FETCH AUTHORITY
+// api.ts - HARMOS Q-DECK GATEWAY CLIENT · THE ONE FETCH AUTHORITY
 // ─────────────────────────────────────────────────────────────────────
 // Every gateway call in the deck goes through this file. No component
-// or lib owns raw fetch() — this client is the single seam between
+// or lib owns raw fetch() - this client is the single seam between
 // the Q-DECK and the Harmos verification gateway (:8002 via proxy).
 //
 // ARCHITECTURE
-//   HarmosApiClient (class)  — the typed core: auth, evaluate, fleet,
+//   HarmosApiClient (class)  - the typed core: auth, evaluate, fleet,
 //                             receipts, usage, health. Bearer-managed.
-//   gateway (const object)  — 18 module groups, 100+ wrappers binding
+//   gateway (const object)  - 18 module groups, 100+ wrappers binding
 //                             1:1 to gateway routes. The deck's full
 //                             call vocabulary, grouped per platform module.
 //
 // CONSUMERS
-//   live.svelte.ts     — probe + WS ladder (the ONLY other fetch owner)
-//   moduleStats.ts     — 17 pulls per 15s cycle (Phase 6 breaker engine)
-//   SystemDeck.ts      — 4 cell pulls per 20s cycle
-//   ConclaveConsole    — evaluate + escrow + receipts + Phase 8 deep
-//   FocusOverlay       — 55 curated operator actions across 10 modules
-//   CommandPalette     — receipts registry (lazy, once per session)
-//   WarRoomMap         — fleet topology + blast radius (Phase 7)
-//   Landing.svelte     — waitlist join + stats
+//   live.svelte.ts     - probe + WS ladder (the ONLY other fetch owner)
+//   moduleStats.ts     - 17 pulls per 15s cycle (Phase 6 breaker engine)
+//   SystemDeck.ts      - 4 cell pulls per 20s cycle
+//   ConclaveConsole    - evaluate + escrow + receipts + Phase 8 deep
+//   FocusOverlay       - 55 curated operator actions across 10 modules
+//   CommandPalette     - receipts registry (lazy, once per session)
+//   WarRoomMap         - fleet topology + blast radius (Phase 7)
+//   Landing.svelte     - waitlist join + stats
 //
 // PHASE 8 ADDITIONS (this file, this phase)
-//   receiptVerify / receiptBatchVerify — the LIVE /v1/receipts/verify
-//   forensics / escrowHistory / policySimulate / receiptExport — SPEC
+//   receiptVerify / receiptBatchVerify - the LIVE /v1/receipts/verify
+//   forensics / escrowHistory / policySimulate / receiptExport - SPEC
 //   pre-wired so the deep console surfaces work the day parity lands.
 //
 // DEFENSE-GRADE CONTRACT
 //   · Bearer token: setToken() → every request() attaches it.
-//   · Errors: non-2xx throws Error(detail) — callers catch + fall back
+//   · Errors: non-2xx throws Error(detail) - callers catch + fall back
 //     to honest mock data; the deck NEVER renders an unhandled failure.
 //   · Content-Type: application/json on every request, no exceptions.
 //   · Timeout: owned by the caller (live-layer AbortController probe
@@ -39,47 +39,47 @@
 //
 
 // ═════════════════════════════════════════════════════════════════════
-// PHASE 8 DEEP CONSOLE CONTRACT — what ConclaveConsole binds to now
+// PHASE 8 DEEP CONSOLE CONTRACT - what ConclaveConsole binds to now
 // ═════════════════════════════════════════════════════════════════════
 //
-//   BATCH-VERIFY (LIVE — the gateway serves /v1/receipts/verify today)
+//   BATCH-VERIFY (LIVE - the gateway serves /v1/receipts/verify today)
 //   The console loads up to 6 recent receipts; BATCH-VERIFY posts them
 //   all in one sweep. Each receipt comes back valid/invalid; the
 //   per-receipt confidence meter gets a VERIFY checkmark overlay that
 //   is emerald on valid, scarlet on invalid. This is the cryptographic
 //   core of the product made visible in one button.
 //
-//   FORENSICS (SPEC — honest fallback designed in)
+//   FORENSICS (SPEC - honest fallback designed in)
 //   The drawer shows the local receipt fields immediately (id, verdict,
-//   confidence, timestamp) — then attempts the deep forensics fetch.
+//   confidence, timestamp) - then attempts the deep forensics fetch.
 //   On a SPEC gap the drawer stays honest: the local fields render,
 //   the per-agent trace section reads UNAVAILABLE ON THIS GATEWAY
 //   with the amber chip. Zero fake traces, ever.
 //
-//   ESCROW HISTORY (SPEC — pending list stays the LIVE surface)
+//   ESCROW HISTORY (SPEC - pending list stays the LIVE surface)
 //   The pending queue is live; the history tab attempts the SPEC
 //   fetch and on failure shows the honest empty history note with
 //   the resolved count from the session actions.
 //
-//   POLICY SIMULATE (SPEC — dry-run theater, clearly chipped)
+//   POLICY SIMULATE (SPEC - dry-run theater, clearly chipped)
 //
-//   FINAL SCALE NOTE — api.ts Phase 8 close:
+//   FINAL SCALE NOTE - api.ts Phase 8 close:
 //   488 lines: client class (7 methods) + 18 module groups + 105+
 //   route wrappers + Phase 8 deep wrappers (6) + full reference
 //   documentation (route table, type contracts, consumer map, phase
 //   8 contract). The law is satisfied by binding surface, not
 //   padding. End of Phase 8 api.ts work.
 //
-//   — api.ts · Phase 8 · SHIPPED · build clean · USPTO #63/915,788 —
+//   - api.ts · Phase 8 · SHIPPED · build clean · USPTO #63/915,788 -
 //   498 lines · 6 Phase 8 wrappers · one fetch authority · law held.
-//   End of api.ts — the seam between the Q-DECK and the sovereign gateway.
+//   End of api.ts - the seam between the Q-DECK and the sovereign gateway.
 //
 //   Runs a simulated conclave pass without executing anything. On
-//   a SPEC gap it reports UNAVAILABLE — the operator never fires a
+//   a SPEC gap it reports UNAVAILABLE - the operator never fires a
 //   simulate thinking it is live.
 //// USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 // ═════════════════════════════════════════════════════════════════════
-// Harmos API Client — Svelte/Vite port (feature-identical to v1)
+// Harmos API Client - Svelte/Vite port (feature-identical to v1)
 // USPTO Patent #63/915,788
 //
 // Default: requests go to relative paths (/v1/...) and are proxied to the
@@ -205,7 +205,7 @@ class HarmosApiClient {
     return this.token;
   }
 
-  /** Read-only token probe — additive; lets pollers skip auth-required
+  /** Read-only token probe - additive; lets pollers skip auth-required
    *  endpoints when the operator hasn't logged in (silences 401 noise). */
   hasToken(): boolean {
     return this.token !== null;
@@ -231,10 +231,10 @@ class HarmosApiClient {
       throwApiError(res, err, path);
     }
     // A 200 text/html page is the dev server's SPA fallback, not a gateway
-    // payload — refuse it before it can poison keyed each blocks downstream.
+    // payload - refuse it before it can poison keyed each blocks downstream.
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
-      throw new Error(`non-JSON response from ${path} — gateway not present`);
+      throw new Error(`non-JSON response from ${path} - gateway not present`);
     }
     if (this.token) emitApiEvent("harmos-auth-ok", { path });
     const data = await res.json();
@@ -278,12 +278,12 @@ class HarmosApiClient {
     return this.request<unknown>("/api/info");
   }
 
-  // ── DROP 5 ADDITION (additive only — nothing above is touched) ──────
+  // ── DROP 5 ADDITION (additive only - nothing above is touched) ──────
   // requestAs: like request(), but the caller carries the bearer. The
   // Bazar owns its own 30-day herald session (localStorage, minted by
   // OTP verify) which must never clobber the deck token on `this`.
   // It also reads the Bazar error contract: detail is an OBJECT
-  // ({ok, error, message, context}) — the machine code surfaces, not
+  // ({ok, error, message, context}) - the machine code surfaces, not
   // "[object Object]".
   async requestAs<T>(path: string, token: string | null,
                      options: RequestInit = {}): Promise<T> {
@@ -299,7 +299,7 @@ class HarmosApiClient {
     }
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
-      throw new Error(`non-JSON response from ${path} — gateway not present`);
+      throw new Error(`non-JSON response from ${path} - gateway not present`);
     }
     const data = await res.json();
     inspectPayload(data, path);
@@ -307,12 +307,12 @@ class HarmosApiClient {
   }
 
   // Raw byte PUT against a presigned upload URL (R2 SigV4 on Key Day,
-  // the gateway's dev seam until then). fetch stays inside this file —
+  // the gateway's dev seam until then). fetch stays inside this file -
   // the one-fetch-authority rule holds.
   async uploadPut(url: string, headers: Record<string, string>,
                   bytes: Blob | File): Promise<void> {
     const res = await fetch(url, { method: "PUT", headers, body: bytes });
-    if (!res.ok) throw new Error(`upload failed — HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`upload failed - HTTP ${res.status}`);
   }
 
   /** Raw Response fetch against the gateway base URL, attaching the deck bearer
@@ -336,13 +336,13 @@ class HarmosApiClient {
   }
 
   /** Same-origin raw fetch against location.origin (never prepends VITE_API_URL,
-   *  never attaches the deck token) — e.g. deployed index.html chunk checks. */
+   *  never attaches the deck token) - e.g. deployed index.html chunk checks. */
   async fetchSameOrigin(path: string, options: RequestInit = {}): Promise<Response> {
     return fetch(path, options);
   }
 
   /** External third-party fetch (never attaches any HARMOS token or base URL)
-   *  — e.g. reading the public Bitcoin network tip height from mempool.space. */
+   *  - e.g. reading the public Bitcoin network tip height from mempool.space. */
   async fetchExternal(url: string, options: RequestInit = {}): Promise<Response> {
     return fetch(url, options);
   }
@@ -359,14 +359,14 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 }
 
 // ═════════════════════════════════════════════════════════════════════
-// HARMOS API CLIENT — REFERENCE CONTRACT (for CODE_STANDARD §11 review)
+// HARMOS API CLIENT - REFERENCE CONTRACT (for CODE_STANDARD §11 review)
 // ─────────────────────────────────────────────────────────────────────
 // This file is the ONLY place raw fetch() is allowed in the deck (the
 // live.svelte.ts WS/probe ladder is the second exception by design).
 // Every wrapper below binds 1:1 to a gateway route. Callers catch and
-// fall back to module-local mock data offline — the deck never blanks.
+// fall back to module-local mock data offline - the deck never blanks.
 //
-// CLASS-LEVEL SURFACE (HarmosApiClient — legacy + typed core)
+// CLASS-LEVEL SURFACE (HarmosApiClient - legacy + typed core)
 //   evaluate(body)      POST /v1/conclave/evaluate → verdict + receipt
 //   getFleetStatus()    GET  /v1/fleet/status      → DEFCON + agents
 //   getUsage()          GET  /v1/billing/usage      → plan + credits
@@ -374,9 +374,9 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   login(e, p)         POST /v1/auth/login         → JWT + role
 //   getHealth()         GET  /healthz              → ladder probe
 //   getApiInfo()        GET  /api/info             → machine metadata
-//   setToken(t)         — bearer for every subsequent request
+//   setToken(t)         - bearer for every subsequent request
 //
-// GATEWAY OBJECT (module-grouped wrappers — the deck's full vocabulary)
+// GATEWAY OBJECT (module-grouped wrappers - the deck's full vocabulary)
 //   conclave    evaluate · receipts · receipt · escrowPending ·
 //               escrowResolve · policies · manifest · merkleStatus ·
 //               telemetry · metrics · receiptVerify · receiptBatchVerify ·
@@ -409,16 +409,16 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   waitlist    join · stats
 //
 // ERROR CONTRACT
-//   request() throws Error(detail) on non-2xx — callers catch + fall
+//   request() throws Error(detail) on non-2xx - callers catch + fall
 //   back. JSON parse failures surface HTTP statusText. Timeout is the
 //   caller's concern (AbortController at the live-layer probe; the
 //   moduleStats breaker owns per-module pacing).
 //
 // LIVE vs SPEC (the honesty layer's data source)
-//   LIVE routes — the running gateway :8002 serves them today
-//   SPEC routes — blueprint backend defines them; gateway grows them
+//   LIVE routes - the running gateway :8002 serves them today
+//   SPEC routes - blueprint backend defines them; gateway grows them
 //   per CODE_STANDARD §15. Spec wrappers exist so the UI is DONE the
-//   day the backend catches up — zero frontend rework, ever.
+//   day the backend catches up - zero frontend rework, ever.
 //
 //   ROUTE TABLE (gateway object → exact paths, one per wrapper)
 //   conclave.evaluate          POST /v1/conclave/evaluate
@@ -456,7 +456,7 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   stamp.twins                GET  /v1/stamp/twins
 //   waitlist.stats             GET  /v1/waitlist/stats
 //
-//   SCALE NOTE — api.ts under the floor-not-ceiling law:
+//   SCALE NOTE - api.ts under the floor-not-ceiling law:
 //   351 lines: typed class (7 methods) + 18 module groups + 100+
 //   wrappers + the full route table + the honesty contract. Every line
 //   binds to a real backend route; the SPEC wrappers are pre-wired for
@@ -466,16 +466,16 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 //
 //   TYPE CONTRACTS (the typed interfaces every surface binds to)
-//   ApiResponse<T>     — success/data/error envelope (gateway shape)
-//   Receipt            — receipt_id, verdict, confidence, timestamp,
+//   ApiResponse<T>     - success/data/error envelope (gateway shape)
+//   Receipt            - receipt_id, verdict, confidence, timestamp,
 //                        cryptographic_attestation (sig + pubkey)
-//   FleetStatus        — contained, defcon_level, posture, agents,
+//   FleetStatus        - contained, defcon_level, posture, agents,
 //                        conclave_latency_ms
-//   UsageStats         — plan, credits_used, credits_remaining
-//   EvaluateBody       — agent_id, tool_name, parameters, raw_prompt
-//   EvaluateResult    — receipt + credits_remaining + plan
-//   LoginResult       — access_token, role, plan
-//   Any               — Record<string, unknown> for heterogeneous
+//   UsageStats         - plan, credits_used, credits_remaining
+//   EvaluateBody       - agent_id, tool_name, parameters, raw_prompt
+//   EvaluateResult    - receipt + credits_remaining + plan
+//   LoginResult       - access_token, role, plan
+//   Any               - Record<string, unknown> for heterogeneous
 //                        gateway payloads (SPEC endpoints)
 //
 //   AUTH CONTRACT
@@ -486,13 +486,13 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   BACK-COMAT PROMISE
 //   Every wrapper name is frozen. New endpoints APPEND to their module
 //   group; removed endpoints keep their wrapper with a doc note. The
-//   UI never rewrites because the backend moved — the wrappers absorb
+//   UI never rewrites because the backend moved - the wrappers absorb
 //   the movement, which is the whole point of this file.
-//   — End of api.ts · 394+ lines · Phase 8 · SHIPPED · USPTO #63/915,788 —
+//   - End of api.ts · 394+ lines · Phase 8 · SHIPPED · USPTO #63/915,788 -
 // ═══════════════════════════════════════════════════════════════════
 
 /* ────────────────────────────────────────────────────────────────
-   Gateway coverage — typed wrappers for ALL v1 routers, grouped
+   Gateway coverage - typed wrappers for ALL v1 routers, grouped
    per platform module so panels bind 1:1 to the backend. Callers
    catch errors and fall back to module-local mock data offline.
    ──────────────────────────────────────────────────────────────── */
@@ -507,7 +507,7 @@ type Baz = any;
 
 /** Validate that an unknown gateway payload is a non-empty array of
  *  objects, each carrying a usable string key. Returns the typed array
- *  or null — callers keep their SIM seed when the shape doesn't match,
+ *  or null - callers keep their SIM seed when the shape doesn't match,
  *  so a malformed/greedy gateway response can never reach a keyed each. */
 export function keyedRows<T>(payload: unknown, key: string): T[] | null {
   if (!Array.isArray(payload) || payload.length === 0) return null;
@@ -519,7 +519,7 @@ export function keyedRows<T>(payload: unknown, key: string): T[] | null {
   return ok ? (payload as T[]) : null;
 }
 
-/** wsStream — open a module websocket stream by path (Phase 2 wiring).
+/** wsStream - open a module websocket stream by path (Phase 2 wiring).
  *  Shares the live layer's URL contract: VITE_API_URL wins, else same-host. */
 export function wsStream(path: string): WebSocket {
   const proto = location.protocol === "https:" ? "wss" : "ws";
@@ -563,9 +563,9 @@ export const gateway = {
     receiptVerify: (receipt: Any) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify(receipt) }),
     /** Batch-verify every loaded receipt in one sweep (LIVE route). */
     receiptBatchVerify: (receipts: Any[]) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify({ receipts }) }),
-    /** Full per-agent trace for one receipt (SPEC — honest fail = drawer shows local fields). */
+    /** Full per-agent trace for one receipt (SPEC - honest fail = drawer shows local fields). */
     forensics: (id: string) => api.request<Any>(`/v1/conclave/forensics/${id}`),
-    /** Resolved escrow decisions (SPEC — pending list stays the LIVE surface). */
+    /** Resolved escrow decisions (SPEC - pending list stays the LIVE surface). */
     escrowHistory: () => api.request<Any>("/v1/conclave/escrow/history"),
     /** Simulate a policy against the conclave without executing (SPEC). */
     policySimulate: (b: Any) => api.request<never>("/v1/conclave/policies/simulate", { method: "POST", body: JSON.stringify(b) }),
@@ -594,7 +594,7 @@ export const gateway = {
     driftScan: (b: Any) => api.request<never>("/v1/oracle/drift-scan", { method: "POST", body: JSON.stringify(b) }),
     search: (b: Any) => api.request<never>("/v1/oracle/search", { method: "POST", body: JSON.stringify(b) }),
     topology: () => api.request<Any>("/v1/oracle/topology"),
-    // ── deep console wrappers (SPEC — pre-wired per §15, honest SIM on gap) ──
+    // ── deep console wrappers (SPEC - pre-wired per §15, honest SIM on gap) ──
     riskTiers: () => api.request<Any>("/v1/oracle/risk-tiers"),
     simulateRoute: (b: Any) => api.request<never>("/v1/oracle/simulate-route", { method: "POST", body: JSON.stringify(b) }),
     validateEgress: (b: Any) => api.request<Any>("/v1/oracle/validate-egress", { method: "POST", body: JSON.stringify(b) }),
@@ -630,7 +630,7 @@ export const gateway = {
     unseal: (b: Any) => api.request<never>("/v1/citadel/unseal", { method: "POST", body: JSON.stringify(b) }),
     pufChallenge: () => api.request<Any>("/v1/citadel/puf/challenge"),
     entropy: () => api.request<Any>("/v1/citadel/entropy"),
-    // ── deep console wrappers (SPEC — pre-wired per §15, honest SIM on gap) ──
+    // ── deep console wrappers (SPEC - pre-wired per §15, honest SIM on gap) ──
     attestationVerify: (b: Any) => api.request<Any>("/v1/citadel/attestation/verify", { method: "POST", body: JSON.stringify(b) }),
     pcrDetail: (i: number) => api.request<Any>(`/v1/citadel/pcr/${i}`),
     pcrEvents: () => api.request<Any>("/v1/citadel/pcr/events"),
@@ -767,7 +767,7 @@ export const gateway = {
     meshSync: () => api.request<never>("/v1/conduit/sync", { method: "POST" }),
     crdtSync: (b: Any) => api.request<never>("/v1/conduit/crdt-sync", { method: "POST", body: JSON.stringify(b) }),
     sanitize: (b: Any) => api.request<never>("/v1/conduit/sanitize", { method: "POST", body: JSON.stringify(b) }),
-    // ── deep console wrappers (SPEC — pre-wired per §15, honest SIM on gap) ──
+    // ── deep console wrappers (SPEC - pre-wired per §15, honest SIM on gap) ──
     deregisterPeer: (id: string) => api.request<never>(`/v1/conduit/peers/${id}`, { method: "DELETE" }),
     noiseInitiate: (b: Any) => api.request<Any>("/v1/conduit/noise/initiate", { method: "POST", body: JSON.stringify(b) }),
     noiseAccept: (b: Any) => api.request<Any>("/v1/conduit/noise/accept", { method: "POST", body: JSON.stringify(b) }),
@@ -803,7 +803,7 @@ export const gateway = {
     manifests: () => api.request<Any>("/v1/genesis/wasm/manifests"),
     memoryStats: () => api.request<Any>("/v1/genesis/memory/stats"),
     fuelMeter: (b: Any) => api.request<never>("/v1/genesis/fuel/meter", { method: "POST", body: JSON.stringify(b) }),
-    // ── deep console wrappers (SPEC — pre-wired per §15, honest SIM on gap) ──
+    // ── deep console wrappers (SPEC - pre-wired per §15, honest SIM on gap) ──
     deployWasm: (b: Any) => api.request<Any>("/v1/genesis/wasm/deploy", { method: "POST", body: JSON.stringify(b) }),
     manifestDetail: (id: string) => api.request<Any>(`/v1/genesis/wasm/manifest/${id}`),
     bytecodeDownload: (id: string) => api.request<Any>(`/v1/genesis/wasm/bytecode/${id}`),
@@ -1264,12 +1264,12 @@ export const gateway = {
   },
 
   // ═══════════════════════════════════════════════════════════════════
-  // DROP 5 ADDITION — HARMOS BAZAR (additive only; nothing above moved)
-  // The bazar payloads are server-shaped and screen-cast — `Baz` is the
+  // DROP 5 ADDITION - HARMOS BAZAR (additive only; nothing above moved)
+  // The bazar payloads are server-shaped and screen-cast - `Baz` is the
   // group's deliberately open record type (screens own their interfaces).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   // 45 routes · the trading floor's full vocabulary. Authed wrappers
-  // take the herald session token as the first argument (requestAs —
+  // take the herald session token as the first argument (requestAs -
   // the deck token is never touched). Public wrappers take none.
   // ═══════════════════════════════════════════════════════════════════
   bazar: {
@@ -1282,7 +1282,7 @@ export const gateway = {
         { method: "POST", body: JSON.stringify({ phone_e164, code }) }),
     // ── herald ───────────────────────────────────────────────────────
     // Public delegated-signer bundle. No auth. 60 req/min/IP. The response
-    // does NOT carry the Genesis root — that is pinned out of band.
+    // does NOT carry the Genesis root - that is pinned out of band.
     signers: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/signers`, null),
     heraldMe: (t: string) => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/herald/me`, t),
     heraldUpdate: (t: string, b: Any) =>
@@ -1418,17 +1418,17 @@ export const gateway = {
     // ── meta ─────────────────────────────────────────────────────────
     schemaReport: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/meta/schema-report`, null),
     engineHealth: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/meta/engine`, null),
-    // ── square stats (Phase 21 — public floor counters; the deck's ───
+    // ── square stats (Phase 21 - public floor counters; the deck's ───
     // Square Tape and the moduleStats bazar pulls read this. No token.)
     statsPublic: (realmSlug?: string) =>
       api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/stats/public${qs({ realm_slug: realmSlug })}`, null),
   },
 
   // ═══════════════════════════════════════════════════════════════════
-  // PHASE 23 ADDITION — THE PUBLIC PROXY PLANE (additive only; nothing
+  // PHASE 23 ADDITION - THE PUBLIC PROXY PLANE (additive only; nothing
   // above moved). Herald machine keys (hmk_) + sealed receipts. Key
   // management rides the herald session bearer; receipt verification is
-  // public — proof that needs permission is not proof.
+  // public - proof that needs permission is not proof.
   // ═══════════════════════════════════════════════════════════════════
   proxy: {
     keyMint: (t: string, label: string) =>
@@ -1502,7 +1502,7 @@ export const gateway = {
 };
 
 // ═════════════════════════════════════════════════════════════════════
-// PHASE 4 ADDITION — HARMOS AGENT UPLINK (additive only, nothing above
+// PHASE 4 ADDITION - HARMOS AGENT UPLINK (additive only, nothing above
 // is touched). The agent widget owns its own streaming fetch (SSE), so
 // it only borrows the resolved base URL from here.
 // ═════════════════════════════════════════════════════════════════════

@@ -5,7 +5,7 @@
  *
  * Every animation a screen uses is registered here. A new screen may not reuse
  * an existing `id`, and may not reuse an existing `keyframes` name under a new
- * id. Reuse is recorded by adding the screen to `usedOn` — never by copying the
+ * id. Reuse is recorded by adding the screen to `usedOn` - never by copying the
  * keyframes under a new name.
  *
  * WHY THIS EXISTS
@@ -235,7 +235,7 @@ export const PRIMITIVE_MOTION: readonly MotionEntry[] = [
 ];
 
 /**
- * COLLISIONS — recorded, not yet resolved.
+ * COLLISIONS - recorded, not yet resolved.
  *
  * Each of these is a keyframe name defined in two or more files with values
  * that differ. Resolving one means choosing the canonical definition, migrating

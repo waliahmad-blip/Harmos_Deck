@@ -3,19 +3,19 @@
   // ═════════════════════════════════════════════════════════════════════
   // AppealRoom → THE PETITION (screen 4.2A · #/bazar/appeal/:id)
   // ─────────────────────────────────────────────────────────────────────
-  // One appeal per ruling, inside the window — written as a formal
+  // One appeal per ruling, inside the window - written as a formal
   // petition:
   //
-  //   · GROUNDS — stated in the petition's measured column, on the
+  //   · GROUNDS - stated in the petition's measured column, on the
   //     record, pointed at what the court missed.
-  //   · THE SIGNATURE LINE — a literal line. HOLD the signet and your
+  //   · THE SIGNATURE LINE - a literal line. HOLD the signet and your
   //     herald mark draws itself in one quill stroke; lift early and
-  //     the stroke fades — a half-signed petition files nothing.
-  //   · THE FOLD — filing folds the petition into thirds and carries
+  //     the stroke fades - a half-signed petition files nothing.
+  //   · THE FOLD - filing folds the petition into thirds and carries
   //     it up to the bench of eight.
   //
   // Blind ballots: no ward sees another's vote before the seal.
-  // The hold-to-sign gate is the honest weight of "one appeal, once" —
+  // The hold-to-sign gate is the honest weight of "one appeal, once" -
   // the button cannot be tapped by accident.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -36,7 +36,7 @@
   const observer = !bzToken();
 
   // ── the signature: hold to draw the mark, lift early to lose it ────
-  let signProgress = $state(0);      // 0..1 — the quill's travel
+  let signProgress = $state(0);      // 0..1 - the quill's travel
   let signed = $state(false);
   let holding = $state(false);
   let raf = 0;
@@ -66,7 +66,7 @@
     holding = false;
     cancelAnimationFrame(raf);
     if (!signed) {
-      // a half-drawn mark fades — nothing files on a flinch
+      // a half-drawn mark fades - nothing files on a flinch
       const decay = (): void => {
         signProgress = Math.max(0, signProgress - 0.04);
         if (signProgress > 0 && !signed && !holding) raf = requestAnimationFrame(decay);
@@ -109,7 +109,7 @@
 <p class="harmos-plain-sub" data-plain-subtitle="1">Add new evidence and request a fresh review.</p>
 
   <p class="bz-sub">The tier-1 ruling stands unless five of eight wards overturn it
-    on blind ballots. You get one appeal — spend it on the record, not on heat.</p>
+    on blind ballots. You get one appeal - spend it on the record, not on heat.</p>
 
   {#if observer}
     <ObserverVeil
@@ -122,13 +122,13 @@
       ]} />
   {:else}
   {#if windowOpen === false}
-    <div class="bz-err">THE WINDOW HAS CLOSED — one appeal per ruling, inside the
+    <div class="bz-err">THE WINDOW HAS CLOSED - one appeal per ruling, inside the
       window. The tier-1 ruling is final and sealed.</div>
   {/if}
 
   <!-- the petition body: a measured column -->
   <div class="pn-body">
-    <label class="bz-label" for="ar-grounds">GROUNDS — WHAT THE COURT MISSED</label>
+    <label class="bz-label" for="ar-grounds">GROUNDS - WHAT THE COURT MISSED</label>
     <textarea id="ar-grounds" class="bz-textarea pn-grounds" maxlength="1000"
               placeholder="Point at the record: which sealed page, which evidence ref, what the ruling misread."
               bind:value={grounds}></textarea>
@@ -164,7 +164,7 @@
     <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/dispute/${id}`)}>BACK TO THE FILE</button>
   </div>
   {#if !signed && windowOpen !== false}
-    <p class="pn-hint">A petition files only signed — hold the signet until the mark completes.</p>
+    <p class="pn-hint">A petition files only signed - hold the signet until the mark completes.</p>
   {/if}
   {#if err}
     <div class="bz-err">{err}
@@ -177,9 +177,9 @@
 <section class="bz-panel bz-mt pn-panel">
   <h3 class="bz-title" style="font-size:12px">HOW THE BENCH DECIDES</h3>
   <div class="bz-grid three bz-mt">
-    <div class="pn-law"><b>BLIND BALLOTS</b><p>No ward sees another's vote before the seal — no anchoring, no herd.</p></div>
+    <div class="pn-law"><b>BLIND BALLOTS</b><p>No ward sees another's vote before the seal - no anchoring, no herd.</p></div>
     <div class="pn-law"><b>QUORUM OF FIVE</b><p>Five of eight must agree to overturn. Anything less and the ruling stands.</p></div>
-    <div class="pn-law"><b>SEALED TRANSCRIPT</b><p>The deliberation hashes into the record — appeal math stays auditable as long as the log is retained.</p></div>
+    <div class="pn-law"><b>SEALED TRANSCRIPT</b><p>The deliberation hashes into the record - appeal math stays auditable as long as the log is retained.</p></div>
   </div>
 </section>
 

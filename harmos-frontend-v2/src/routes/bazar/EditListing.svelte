@@ -4,16 +4,16 @@
   // EditListing → THE AMENDMENT SLIP (screen 2.4A · #/bazar/sell/:id)
   // ─────────────────────────────────────────────────────────────────────
   // Seller-only edit, re-hung as the market's amendment practice: you
-  // never rewrite the original notice — you clip an amendment slip onto
+  // never rewrite the original notice - you clip an amendment slip onto
   // it. The fields below ARE the slip, clipped under the manifest line.
   //
-  //   · THE VERSION DIAL — a brass dial top-right that CLICKS +1 the
+  //   · THE VERSION DIAL - a brass dial top-right that CLICKS +1 the
   //     moment a save seals (one notch, silk-spring, then still).
-  //   · THE FILED SLIPS — previous versions fan out behind the notice
+  //   · THE FILED SLIPS - previous versions fan out behind the notice
   //     like slips in a folder: one edge per past version (capped at 5
-  //     visible edges, then a "+N earlier" count — honest, not faked).
+  //     visible edges, then a "+N earlier" count - honest, not faked).
   //
-  // Any content change bumps the version and re-seals the manifest hash —
+  // Any content change bumps the version and re-seals the manifest hash -
   // a buyer who engaged against version 3 can prove what version 3 said.
   // A RESERVED listing refuses edits: content is sealed while a room is
   // open against it, and this page relays that refusal verbatim.
@@ -39,7 +39,7 @@
   let err = $state("");
   let saved = $state(false);
   let loading = $state(true);
-  let dialTick = $state(0);   // bumps on every seal — the dial clicks once
+  let dialTick = $state(0);   // bumps on every seal - the dial clicks once
 
   const sealed = $derived(status === "reserved");
   // OBSERVER SEAM (phase 20): no token renders the page behind the veil
@@ -102,10 +102,10 @@
       <h2 class="bz-title">FILE AN AMENDMENT <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Update price, photos, or availability anytime.</p>
 
-      <p class="bz-sub">Every save re-seals the manifest — v{version} → v{version + 1}.
+      <p class="bz-sub">Every save re-seals the manifest - v{version} → v{version + 1}.
         Old versions stay provable in the listing history.</p>
     </div>
-    <!-- THE VERSION DIAL — clicks one notch per seal -->
+    <!-- THE VERSION DIAL - clicks one notch per seal -->
     {#key dialTick}
       <div class="am-dial" class:am-tick={dialTick > 0}
            title="Manifest version: climbs one notch per re-seal">
@@ -120,7 +120,7 @@
   {:else if observer}
     <ObserverVeil
       plane="EDIT THE LISTING"
-      what="Every save re-seals the manifest — the version climbs, and old versions stay provable in the listing history. Owners edit; everyone else reads."
+      what="Every save re-seals the manifest - the version climbs, and old versions stay provable in the listing history. Owners edit; everyone else reads."
       sees={[
         "Your listing's current manifest, with its seal hash on top",
         "The edit form: title, description, price, category, type",
@@ -131,12 +131,12 @@
     </div>
   {:else}
     {#if sealed}
-      <div class="bz-err">THIS LISTING IS RESERVED — a deal room is open against it,
+      <div class="bz-err">THIS LISTING IS RESERVED - a deal room is open against it,
         so the content is sealed until the room closes. That is the notary working
         as designed, not a bug.</div>
     {/if}
 
-    <!-- THE NOTICE + ITS FILED SLIPS — past versions fan out behind -->
+    <!-- THE NOTICE + ITS FILED SLIPS - past versions fan out behind -->
     <div class="am-stack">
       {#each Array(filedSlips) as _, i (i)}
         <div class="am-filed" style="--i:{i}" aria-hidden="true"></div>
@@ -147,7 +147,7 @@
           <p class="bz-hash am-seal-line">CURRENT MANIFEST SEAL · {shortHash(manifestHash, 16)}</p>
         {/if}
         {#if earlierSlips > 0}
-          <p class="am-earlier">+{earlierSlips} EARLIER VERSION{earlierSlips === 1 ? "" : "S"} FILED — ALL PROVABLE</p>
+          <p class="am-earlier">+{earlierSlips} EARLIER VERSION{earlierSlips === 1 ? "" : "S"} FILED - ALL PROVABLE</p>
         {/if}
 
         <!-- the amendment slip: clipped to the notice by one brass clip -->
@@ -193,7 +193,7 @@
       </button>
       <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/listing/${id}`)}>VIEW THE CARD</button>
     </div>
-    {#if saved}<div class="bz-ok">RE-SEALED AS v{version} — the new manifest hash is on the ledger.</div>{/if}
+    {#if saved}<div class="bz-ok">RE-SEALED AS v{version} - the new manifest hash is on the ledger.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}
   {/if}
 </section>
@@ -219,7 +219,7 @@
   .am-dial-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
   .am-dial-label { font-size: 7px; letter-spacing: 1.8px; color: var(--dim); }
 
-  /* ── THE FILED SLIPS — edges fanning out behind the notice ────────── */
+  /* ── THE FILED SLIPS - edges fanning out behind the notice ────────── */
   .am-stack { position: relative; margin-top: 8px; }
   .am-filed {
     position: absolute; inset: 0;
@@ -241,7 +241,7 @@
     margin: 2px 0 0; font-size: 8.5px; letter-spacing: 1.8px; color: var(--dim);
   }
 
-  /* ── THE AMENDMENT SLIP — clipped under the manifest line ─────────── */
+  /* ── THE AMENDMENT SLIP - clipped under the manifest line ─────────── */
   .am-slip {
     position: relative; margin-top: 14px;
     border: 1px dashed var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));

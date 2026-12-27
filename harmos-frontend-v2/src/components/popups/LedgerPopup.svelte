@@ -1,10 +1,10 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // LedgerPopup — LEDGER full-screen surface (SystemDeck cell 2)
+  // LedgerPopup - LEDGER full-screen surface (SystemDeck cell 2)
   // ─────────────────────────────────────────────────────────────────────
   // Plan and subscription state, credit balance and burn, invoices with
   // settlement status, staking pool position, and the 24h financial
-  // summary — the billing surface at full detail per the approved popup
+  // summary - the billing surface at full detail per the approved popup
   // layout.
   //
   // DATA SOURCES (pre-existing wrappers only)
@@ -37,7 +37,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
   const SIM_PLAN: PopupRow[] = [
     { label: "PLAN", value: "OFFLINE", tone: undefined },
     { label: "SEATS", value: "OFFLINE", tone: undefined },
-    { label: "RENEWAL", value: "—", tone: undefined },
+    { label: "RENEWAL", value: "-", tone: undefined },
   ];
   const SIM_CREDITS: PopupRow[] = [
     { label: "BALANCE", value: "OFFLINE", tone: undefined },
@@ -69,7 +69,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
   }
 
   onMount(async () => {
-    // Every /v1/billing/* endpoint is auth-required — logged-out operators
+    // Every /v1/billing/* endpoint is auth-required - logged-out operators
     // keep the SIM rows instead of firing six guaranteed 401s.
     if (!api.hasToken()) return;
     try {
@@ -81,7 +81,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
         { label: "PLAN", value: String(u.plan ?? "FREE").toUpperCase(), tone: "intel" },
         { label: "STATUS", value: String(s?.status ?? "UNKNOWN").toUpperCase(), tone: "proof" },
         { label: "SEATS", value: String(s?.seats ?? 1) + " OPERATOR" + (Number(s?.seats ?? 1) > 1 ? "S" : ""), tone: "proof" },
-        { label: "RENEWAL", value: s?.renews_at ? new Date(Number(s.renews_at) * 1000).toISOString().slice(0, 10) : "—" },
+        { label: "RENEWAL", value: s?.renews_at ? new Date(Number(s.renews_at) * 1000).toISOString().slice(0, 10) : "-" },
       ];
       live++;
     } catch { /* sim */ }
@@ -90,9 +90,9 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const b = await gateway.ledger.creditsBalance().catch((e) => { refusal = { label: "CREDITS BALANCE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const bal = cr(b.balance ?? b.credits ?? b.remaining);
       credits = [
-        { label: "BALANCE", value: bal ?? "—", tone: "proof" },
-        { label: "USED 24H", value: cr(b.used_24h ?? b.burned) ?? "—", tone: "amber" },
-        { label: "BURN RATE", value: cr(b.burn_rate ?? b.rate) ? `${cr(b.burn_rate ?? b.rate)}/h` : "—", tone: "intel" },
+        { label: "BALANCE", value: bal ?? "-", tone: "proof" },
+        { label: "USED 24H", value: cr(b.used_24h ?? b.burned) ?? "-", tone: "amber" },
+        { label: "BURN RATE", value: cr(b.burn_rate ?? b.rate) ? `${cr(b.burn_rate ?? b.rate)}/h` : "-", tone: "intel" },
         { label: "AUTO-TOPUP", value: b.auto_topup ? "ARMED" : "OFF", tone: b.auto_topup ? "intel" : undefined },
       ];
       live++;
@@ -103,7 +103,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.invoices ?? []) as Any[];
       invoices = (list as Any[]).slice(0, 5).map((inv) => ({
         label: String(inv.id ?? inv.number ?? "INV").slice(0, 12).toUpperCase(),
-        value: `${String(inv.status ?? "OPEN").toUpperCase()} · ${cr(inv.amount ?? inv.total) ?? "—"}`,
+        value: `${String(inv.status ?? "OPEN").toUpperCase()} · ${cr(inv.amount ?? inv.total) ?? "-"}`,
         tone: String(inv.status ?? "").match(/settle|paid/i) ? "intel" : "amber",
       }));
       if (!invoices.length) invoices = [{ label: "INVOICES", value: "NONE OPEN", tone: "intel" }];
@@ -126,10 +126,10 @@ import ActionRefusal from "../ActionRefusal.svelte";
       const inV = Number(f.credits_in ?? f.inflow ?? NaN);
       const outV = Number(f.credits_out ?? f.outflow ?? NaN);
       summary = [
-        { label: "CREDITS IN 24H", value: cr(f.credits_in ?? f.inflow) ?? "—", tone: "intel" },
-        { label: "CREDITS OUT 24H", value: cr(f.credits_out ?? f.outflow) ?? "—", tone: "amber" },
-        { label: "NET FLOW", value: Number.isFinite(inV) && Number.isFinite(outV) ? `${inV - outV >= 0 ? "+" : ""}${(inV - outV).toLocaleString("en-US")} cr` : "—", tone: "proof" },
-        { label: "CHANNEL VOLUME", value: cr(f.channel_volume ?? f.volume) ?? "—", tone: "proof" },
+        { label: "CREDITS IN 24H", value: cr(f.credits_in ?? f.inflow) ?? "-", tone: "intel" },
+        { label: "CREDITS OUT 24H", value: cr(f.credits_out ?? f.outflow) ?? "-", tone: "amber" },
+        { label: "NET FLOW", value: Number.isFinite(inV) && Number.isFinite(outV) ? `${inV - outV >= 0 ? "+" : ""}${(inV - outV).toLocaleString("en-US")} cr` : "-", tone: "proof" },
+        { label: "CHANNEL VOLUME", value: cr(f.channel_volume ?? f.volume) ?? "-", tone: "proof" },
       ];
       live++;
     } catch { /* sim */ }
@@ -159,5 +159,5 @@ import ActionRefusal from "../ActionRefusal.svelte";
     { label: "ESCROW HOLD", value: "REQUIRED >1K cr", tone: "amber" },
     { label: "ANOMALY FREEZE", value: "SENTINEL LINKED", tone: "proof" },
   ]} />
-  <PopupSection title="INVOICES — RECENT" rows={showInvoices} wide />
+  <PopupSection title="INVOICES - RECENT" rows={showInvoices} wide />
 </DeckPopup>

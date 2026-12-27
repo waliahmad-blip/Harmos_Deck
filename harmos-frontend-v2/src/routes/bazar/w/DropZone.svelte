@@ -109,11 +109,11 @@
         <button class="np-copy mono" type="button" onclick={(e) => { e.stopPropagation(); void copyHash(); }}>
           {copied ? "COPIED ✓" : "COPY FULL HASH"}
         </button>
-        <span class="np-sealed">{hashing ? "EMBOSSING…" : "EMBOSSED — READY TO SEAL"}</span>
+        <span class="np-sealed">{hashing ? "EMBOSSING…" : "EMBOSSED - READY TO SEAL"}</span>
       </div>
     </div>
   {:else}
-    <p class="np-hint">{hashing ? "THE PLATE IS DOWN — EMBOSSING…" : hint}</p>
+    <p class="np-hint">{hashing ? "THE PLATE IS DOWN - EMBOSSING…" : hint}</p>
     <p class="np-sub">Your file's SHA-512 fingerprint is generated locally on your device before upload begins.</p>
   {/if}
   {#if err}<p class="np-err">{err}</p>{/if}

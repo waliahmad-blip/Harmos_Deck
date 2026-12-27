@@ -1,5 +1,5 @@
 <script lang="ts">
-  // OnboardingTour — spotlight walkthrough overlay (blueprint-accurate copy)
+  // OnboardingTour - spotlight walkthrough overlay (blueprint-accurate copy)
   // USPTO Patent #63/915,788
   import { tutorial, TOUR_STEPS, nextStep, prevStep, endTour } from "../lib/tutorial.svelte";
 
@@ -19,7 +19,7 @@
         rect = null;
         // Target not in the DOM yet (route transition, lazy mount). Retry
         // for ~3s, then stay in centered-fallback mode. The card renders
-        // regardless — the tour can NEVER go invisible-stuck again.
+        // regardless - the tour can NEVER go invisible-stuck again.
         if (attempt < 12) timer = setTimeout(() => locate(attempt + 1), 250);
         return;
       }
@@ -27,7 +27,7 @@
       rect = { top: r.top, left: r.left, width: r.width, height: r.height };
 
       // Placement law: the card never slides under the fixed topbar (56px)
-      // and never dips into the observer covenant bar's zone at the foot —
+      // and never dips into the observer covenant bar's zone at the foot -
       // the bar floats at bottom:14 with z-index:250 and would otherwise
       // cover this card's own EXIT / NEXT row (the step-4 photo bug).
       // First pass seats the card on a 200px estimate; a second pass then
@@ -82,14 +82,14 @@
 <svelte:window onkeydown={onKey} />
 
 {#if tutorial.active}
-  <!-- dim — cutout ring only when the step target resolved -->
+  <!-- dim - cutout ring only when the step target resolved -->
   <div class="dim" data-tour-ui onclick={endTour} aria-hidden="true">
     {#if rect}
       <div class="cut" style="top:{rect.top - 6}px; left:{rect.left - 6}px; width:{rect.width + 12}px; height:{rect.height + 12}px"></div>
     {/if}
   </div>
 
-  <!-- card — ALWAYS renders while the tour is active. No target rect
+  <!-- card - ALWAYS renders while the tour is active. No target rect
        (route transition / lazy mount) → centered fallback, never stuck. -->
   <div
     class="card hud-panel hud-in"
@@ -120,7 +120,7 @@
   .dim {
     position: fixed;
     inset: 0;
-    /* 260/270 — above the observer covenant bar (250): while the tour is
+    /* 260/270 - above the observer covenant bar (250): while the tour is
        active it owns the screen, so the bar can never cover the card. */
     z-index: 260;
     background: rgba(6, 10, 14, 0.82);

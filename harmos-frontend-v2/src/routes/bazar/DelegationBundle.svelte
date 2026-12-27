@@ -1,6 +1,6 @@
 <script lang="ts">
   import ProvChip from "../../components/ProvChip.svelte";
-  // AUTHORIZED SIGNERS — public delegated signer records from the gateway.
+  // AUTHORIZED SIGNERS - public delegated signer records from the gateway.
   // HONESTY: this client pins no Genesis root, so it can never claim the
   // delegation is verified. It shows the records and says the root is not
   // pinned here. The endpoint does not serve the root; pinning is out of band.
@@ -24,12 +24,12 @@
   const retryIn = $derived(Math.max(0, Math.ceil((retryAt - nowTs) / 1000)));
   const limited = $derived(retryIn > 0);
 
-  function s(v: unknown, fb = "—"): string {
+  function s(v: unknown, fb = "-"): string {
     return v === null || v === undefined || v === "" ? fb : String(v);
   }
   function tail(v: unknown): string {
     const h = String(v ?? "");
-    return h.length > 20 ? `${h.slice(0, 10)}…${h.slice(-8)}` : (h || "—");
+    return h.length > 20 ? `${h.slice(0, 10)}…${h.slice(-8)}` : (h || "-");
   }
 
   function onRate(e: Event): void {
@@ -99,7 +99,7 @@
   <div class="db-rootnote" role="note">
     <span class="db-dot" aria-hidden="true"></span>
     <span>
-      <b>delegation present; root not pinned in this client</b> — this endpoint does not
+      <b>delegation present; root not pinned in this client</b> - this endpoint does not
       serve the Genesis root. Verification requires a root you pinned yourself, out of band.
     </span>
   </div>
@@ -126,7 +126,7 @@
           <div class="db-kv"><span>VALID</span><b>{r.valid_from} → {r.valid_until}</b></div>
           <div class="db-kv"><span>PUBKEY</span><b class="db-hash" title={r.public_key_hex}>{tail(r.public_key_hex)}</b></div>
           <div class="db-kv"><span>SIGNATURE</span><b class="db-hash" title={r.signature_hex}>{tail(r.signature_hex)}</b></div>
-          <div class="db-kv"><span>SIGNED BODY</span><b class="db-body" title={r.body_json}>{r.body_json ? tail(r.body_json) : "—"}</b></div>
+          <div class="db-kv"><span>SIGNED BODY</span><b class="db-body" title={r.body_json}>{r.body_json ? tail(r.body_json) : "-"}</b></div>
           <div class="db-unverified">signature present · not verified here</div>
         </li>
       {/each}

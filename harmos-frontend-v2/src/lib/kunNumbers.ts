@@ -1,78 +1,120 @@
-// Single fallback constant module for last-known KUN figures.
-// FALLBACK ONLY: shown ONLY as a clearly labelled LAST KNOWN (backend not running)
-// fallback (with ProvChip source="sim") when GET /v1/kun/claim-status is
-// unreachable, 404s, or omits fields. When the endpoint responds live,
-// KunClaims.svelte and OperatorProfile.svelte read the live payload directly.
-//
-// Source commit: 4cba99e9
-// (HARMOS-W2304-v1, 256-byte roots, 1040.0 bits end-to-end; 1024-classical
-// line crossed +16; proximity 1040.0 [BINDING]; FS 1081.888725; commit 1128.0;
-// hash_bits 1152; QUERY_CAP = 4096; measured quantum ceiling 526.15 bits;
-// digest quantum ceiling 768.0 bits; 512-bit quantum claim WITHDRAWN with
-// obligations H1, H2a, H2b, H3; Q300 = NOT_CERTIFIABLE / "claim withdrawn").
-// Keep KUN numeric constants strictly inside this file. Do not quote test counts.
-
-export const QUERY_CAP = 4096;
-export const CLASSICAL_LINE_BITS = 1024;
-export const KUN_DIGEST_CARD =
-  "HARMOS-W2304: 44 lanes, state 2816, capacity 2304, classical 1152, quantum 768 (BHT), 12 rounds, rotation by 13, output 256 B";
-export const KUN_LANE_SUMMARY = KUN_DIGEST_CARD;
-export const KUN_DERIVATION =
-  "proximity 1040.0 | FS 1081.888725 | commit 1128.0 -> PROXIMITY binding";
-export const KUN_OBLIGATIONS = ["H1", "H2a", "H2b", "H3"] as const;
-
-export interface KunLastKnownSnapshot {
-  readonly commit: string;
-  readonly landing: string;
-  readonly currency_label: "LAST KNOWN";
-  readonly end_to_end_bits: number;
-  readonly num_queries: number;
-  readonly query_cap: number;
-  readonly proximity_bits: number;
-  readonly fs_bits: number;
-  readonly commit_bits: number;
-  readonly challenge_bits: number;
-  readonly hash_bits: number;
-  readonly digest: string;
-  readonly digest_bytes: number;
-  readonly source: string;
-  readonly claim_withdrawn: boolean;
-  readonly obligations: readonly string[];
-  readonly v4_quantum_ceiling_bits: number;
-  readonly v4_measured_quantum_ceiling_bits: number;
-  readonly v4_digest_quantum_bits: number;
-  readonly v4_measured_commit_phase_bits: number | null;
-  readonly lane_summary: string;
-  readonly derivation: string;
-  readonly open_items: readonly string[];
+export interface ProvenanceObligation {
+  readonly id: string;
+  readonly status: string;
 }
 
-export const KUN_LAST_KNOWN: KunLastKnownSnapshot = {
-  commit: "4cba99e9",
-  landing: "KUN-FL (W2304)",
-  currency_label: "LAST KNOWN",
-  end_to_end_bits: 1040.0,
-  num_queries: 130,
-  query_cap: QUERY_CAP,
-  proximity_bits: 1040.0,
-  fs_bits: 1081.888725,
-  commit_bits: 1128.0,
-  challenge_bits: 1073.888725,
-  hash_bits: 1152,
-  digest: "HARMOS-W2304-v1",
-  digest_bytes: 256,
-  source: "KUN-FL (4cba99e9)",
+export const KUN_SPEC_PROVENANCE = {
+  repoCommit: "4e7099b5",
+  measurementCommit: "02a8e50",
+  measurementDate: "2026-12-27",
+  projectName: "Harmos AI",
+  companyName: "Harmos Inc.",
+  companyJurisdiction: "Delaware C-Corporation",
+  codeLicence: "BSL 1.1",
+  whitepaperId: "ePrint 2026/114722",
+  whitepaperLicence: "CC BY-NC-ND 4.0",
+  whitepaperStatus: "FROZEN",
+  legacyProfileReference: {
+    id: "HARMOS-W2304",
+    quantumAccountingBits: 520,
+    quantumAccountingLabel: "quantum accounting (conditional) - not a claim",
+    publishedClassicalBits: 1000.0,
+    ledger: {
+      prox: 1040.0,
+      fs: 1057.888725,
+      commit: 1000.0,
+      bindingTerm: "commit"
+    },
+    claimStatus: "WITHDRAWN",
+    obligations: [
+      { id: "H1", status: "OPEN" },
+      { id: "H2a", status: "OPEN" },
+      { id: "H2b", status: "CLOSED_IN_CODE" },
+      { id: "H3", status: "OPEN" }
+    ] as readonly ProvenanceObligation[]
+  },
+  kun2000Reference: {
+    id: "KUN-2000",
+    status: "IN DEVELOPMENT",
+    claimable: false,
+    verifierBuilt: false,
+    prototypeNote: "a prototype prove/verify exists; benchmarks do not",
+    obligationsNote: "Four obligations (H1, H2a, H2b closed in code, H3) unchanged; H3 is harder at degree 128.",
+    quantumBits: 2004,
+    classicalBits: 3048,
+    floorQuantumBits: 2000,
+    degree: 128,
+    spongeId: "HARMOS-W6144",
+    lanes: 104,
+    capacityBits: 6144,
+    squeezes: 12,
+    outputBytes: 768,
+    q: 501,
+    n0: 512
+  }
+} as const;
+
+const _leg = KUN_SPEC_PROVENANCE.legacyProfileReference;
+const _kun = KUN_SPEC_PROVENANCE.kun2000Reference;
+
+export const QUERY_CAP = _kun.n0;
+export const CLASSICAL_LINE_BITS = _leg.publishedClassicalBits;
+
+export const KUN_LAST_KNOWN = {
+  commit: KUN_SPEC_PROVENANCE.measurementCommit,
+  landing: "KUN-2000 IN DEV (NOT CLAIMABLE)",
+  currency_label: "HISTORICAL SNAPSHOT",
+  profile_id: _leg.id,
+  published_classical_bits: _leg.publishedClassicalBits,
+  quantum_accounting_bits: _leg.quantumAccountingBits,
+  quantum_accounting_status: "CONDITIONAL",
+  ledger: { ..._leg.ledger },
+  claim_512_status: _leg.claimStatus,
   claim_withdrawn: true,
-  obligations: KUN_OBLIGATIONS,
-  v4_quantum_ceiling_bits: 526.15,
+  obligations: _leg.obligations.map((o) => ({ ...o })),
+  open_items: ["H1", "H2a", "H3"] as const,
+  end_to_end_bits: _leg.quantumAccountingBits,
+  proximity_bits: _leg.ledger.prox,
+  fs_bits: _leg.ledger.fs,
+  commit_bits: _leg.ledger.commit,
+  challenge_bits: 0,
+  hash_bits: 0,
+  num_queries: _kun.n0,
+  digest: "HARMOS-W6144",
+  digest_bytes: _kun.outputBytes,
+  source: "src/lib/kunNumbers.ts",
   v4_measured_quantum_ceiling_bits: 526.15,
-  v4_digest_quantum_bits: 768.0,
-  v4_measured_commit_phase_bits: null,
-  lane_summary: KUN_LANE_SUMMARY,
-  derivation: KUN_DERIVATION,
-  open_items: [
-    "capacity-2304 sponge margin",
-    "v4 query-index derivation audit",
-    "batched-layer proofs",
-  ],
-};
+  v4_digest_quantum_bits: 682.67,
+  v4_measured_commit_phase_bits: _leg.ledger.commit,
+  kun_2000: {
+    status: _kun.status,
+    claimable: _kun.claimable,
+    verifier_built: _kun.verifierBuilt,
+    quantum_bits: _kun.quantumBits,
+    classical_bits: _kun.classicalBits,
+    floor_quantum_bits: _kun.floorQuantumBits,
+    degree: _kun.degree,
+    sponge_id: _kun.spongeId,
+    lanes: _kun.lanes,
+    capacity_bits: _kun.capacityBits,
+    squeezes: _kun.squeezes,
+    output_bytes: _kun.outputBytes,
+    q: _kun.q,
+    n0: _kun.n0
+  }
+} as const;
+
+export const KUN_LANE_SUMMARY =
+  `${_kun.spongeId} · ${_kun.lanes} lanes · ${_kun.capacityBits} cap · ${_kun.squeezes} squeezes · ${_kun.outputBytes} B`;
+
+export const KUN_DERIVATION =
+  `legacy ${_leg.quantumAccountingBits}b (conditional) -> dev ${_kun.quantumBits}b (in development, claimable: false)`;
+
+export const KUN_DIGEST_CARD = {
+  profile_id: _kun.id,
+  sponge_id: _kun.spongeId,
+  capacity_bits: _kun.capacityBits,
+  output_bytes: _kun.outputBytes,
+  claimable: _kun.claimable,
+  verifier_built: _kun.verifierBuilt
+} as const;

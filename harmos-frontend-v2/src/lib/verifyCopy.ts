@@ -35,17 +35,17 @@ export interface PanelCopy extends ChainCopy {
 export const verifyPanelCopy: PanelCopy = {
   heading: 'Receipt check',
   intro:
-    'This check follows your receipt from Harmos to Bitcoin, one step at a time. Every step names who checked it — Harmos servers, or your own browser.',
+    'This check follows your receipt from Harmos to Bitcoin, one step at a time. Every step names who checked it - Harmos servers, or your own browser.',
   empty: 'Enter the receipt number printed on your receipt, then choose Check.',
   inputLabel: 'Receipt number',
   checkButton: 'Check',
   checking: 'Checking this receipt…',
   backendUnreachable:
-    'Could not check: the Harmos service did not answer. Nothing has been decided about this receipt — please try again in a moment.',
+    'Could not check: the Harmos service did not answer. Nothing has been decided about this receipt - please try again in a moment.',
   pendingNotice:
-    'Not yet in a Bitcoin block. This is normal — it usually lands within a few hours, and nothing needs to be done.',
+    'Not yet in a Bitcoin block. This is normal - it usually lands within a few hours, and nothing needs to be done.',
   confirmedNotice:
-    'Locked into Bitcoin’s public record — permanent, independent of us. Bitcoin block {blockHeight}.',
+    'Locked into Bitcoin’s public record - permanent, independent of us. Bitcoin block {blockHeight}.',
   invalidNotice:
     'This receipt did not pass the “{step}” check. Please treat it as unverified.',
   stoppedDetail: 'This check stopped because an earlier step did not pass.',
@@ -59,7 +59,7 @@ export const verifyPanelCopy: PanelCopy = {
     signature: {
       label: 'Signature',
       doneDetail:
-        'Valid quantum-proof digital signature — a seal even a future computer cannot forge.',
+        'Valid quantum-proof digital signature - a seal even a future computer cannot forge.',
       notYetDetail: 'Harmos servers are still checking the signature.',
       failedDetail:
         'The signature does not verify. This receipt may have been altered.',
@@ -67,21 +67,21 @@ export const verifyPanelCopy: PanelCopy = {
     fingerprint: {
       label: 'Signing key',
       doneDetail:
-        'Sealed with signing key {fingerprint} — a short code that names the key.',
+        'Sealed with signing key {fingerprint} - a short code that names the key.',
       notYetDetail: 'Waiting for the signing key’s code.',
       failedDetail: 'The signing key’s code is missing from this receipt.',
     },
     path: {
       label: 'Hash chain',
       doneDetail:
-        'Every hash — a short code computed from the data — links up. Your receipt genuinely belongs to this day’s bundle.',
+        'Every hash - a short code computed from the data - links up. Your receipt genuinely belongs to this day’s bundle.',
       notYetDetail: 'Your browser will re-compute this next.',
       failedDetail: 'The hash chain does not line up with this day’s bundle.',
     },
     root: {
       label: 'Master fingerprint',
       doneDetail:
-        'Tamper-proof master fingerprint: {root}… — one code standing for the whole day’s receipts.',
+        'Tamper-proof master fingerprint: {root}… - one code standing for the whole day’s receipts.',
       notYetDetail:
         'Appears once your browser has re-computed the hash chain.',
       failedDetail: 'The master fingerprint does not match this day’s bundle.',
@@ -89,9 +89,9 @@ export const verifyPanelCopy: PanelCopy = {
     block: {
       label: 'Bitcoin anchor',
       doneDetail:
-        'Locked into Bitcoin’s public record — permanent, independent of us. Bitcoin block {blockHeight}.',
+        'Locked into Bitcoin’s public record - permanent, independent of us. Bitcoin block {blockHeight}.',
       notYetDetail:
-        'Not yet in a Bitcoin block. This is normal — it usually lands within a few hours.',
+        'Not yet in a Bitcoin block. This is normal - it usually lands within a few hours.',
       failedDetail: 'The Bitcoin record for this receipt could not be read.',
     },
   },

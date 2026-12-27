@@ -1,6 +1,6 @@
 // WebAuthn wire codec. py_webauthn speaks base64url JSON; the browser API speaks
 // ArrayBuffers; the backend stores credential ids as hex. Three representations
-// of the same bytes — every conversion is explicit here and unit tested, because
+// of the same bytes - every conversion is explicit here and unit tested, because
 // a silent mix-up produces a ceremony that fails with an opaque server error.
 
 // Backed by a plain ArrayBuffer, not ArrayBufferLike: the WebAuthn DOM types

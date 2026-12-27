@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // AskHome — THE VERDICT CHAMBER (Portal 02 · #/ask · Polished v2)
+  // AskHome - THE VERDICT CHAMBER (Portal 02 · #/ask · Polished v2)
   // ─────────────────────────────────────────────────────────────────────
   // Two-chamber architectural oracle: the Calibrated Optical Aperture,
   // Verdict Doctrine & Live SHA-512 Inquiry Telemetry (left) paired with
@@ -54,7 +54,7 @@
     return () => { stopPromptRotation(); };
   });
 
-  // ── first-visit primer — dismissed once, gone forever ─────────────
+  // ── first-visit primer - dismissed once, gone forever ─────────────
   const HERO_KEY = "harmos.ask.hero_seen";
   let heroVisible = $state(readHeroUnseen());
 
@@ -327,7 +327,7 @@
             <button class="primer-close mono" onclick={dismissHero} type="button">HIDE ×</button>
           </div>
           <p class="primer-lede">
-            Ask anything checkable. Every answer returns one of four verdicts — and the cryptographic receipt to prove it.
+            Ask anything checkable. Every answer returns one of four verdicts - and the cryptographic receipt to prove it.
           </p>
           <ul class="verdict-matrix">
             {#each Object.entries(OFFLINE_LEGEND) as [key, entry]}
@@ -379,7 +379,7 @@
       {:else if trustStrip.failed}
         <div class="trust-offline mono" aria-label="Trust statistics unavailable">
           <span class="t-off-dot" aria-hidden="true"></span>
-          <span>TRUST COUNTERS OFFLINE — gateway silent; nothing estimated</span>
+          <span>TRUST COUNTERS OFFLINE - gateway silent; nothing estimated</span>
         </div>
       {/if}
 
@@ -725,8 +725,6 @@
 
   /* ── top HUD bar ─────────────────────────────────────────── */
   .ak-top { width: 100%; max-width: 1320px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(122,160,210,0.1); }
-  .ak-back { font: inherit; font-size: 9.5px; letter-spacing: 0.18em; color: var(--viz-6); background: rgba(8,13,22,0.65); border: 1px solid rgba(122,160,210,0.28); border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: border-color 0.2s, color 0.2s, box-shadow 0.2s; }
-  .ak-back:hover { border-color: rgba(0,229,255,0.55); color: var(--acc-soft); box-shadow: 0 0 16px rgba(0,229,255,0.18); }
   .ak-brand-wrap { text-align: center; }
   .ak-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; display: block; color: var(--sc-azure-97); }
   .ak-accent { color: var(--harmos); }
@@ -950,7 +948,7 @@
   .wb-intro { display: flex; flex-direction: column; gap: 7px; }
   .wb-kicker { font-size: 9.5px; letter-spacing: 0.32em; color: var(--acc-soft); }
   .wb-title { font-size: clamp(26px, 3.8vw, 46px); margin: 0; letter-spacing: 0.03em; line-height: 1.05; }
-  .wb-grad { background: linear-gradient(92deg, var(--acc-soft), var(--harmos), var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .wb-grad { background: linear-gradient(92deg, var(--acc-soft), var(--harmos), var(--steel-violet)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .wb-sub { font-size: 13px; line-height: 1.6; color: var(--sc-slate-66); margin: 0; max-width: 56ch; }
 
   /* Inquiry Composer */

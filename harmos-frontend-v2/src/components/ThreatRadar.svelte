@@ -3,7 +3,7 @@
 
   let { blips = [] as Blip[], level }: { blips?: Blip[]; level?: "live" | "sim" | "mock" } = $props();
 
-  // No invented threats. An empty anomaly feed means nothing was served —
+  // No invented threats. An empty anomaly feed means nothing was served -
   // it must never render as PORT SCAN / CERT EXPIRY / HONEYPOT detections.
   const all = $derived(blips);
   const shown = $derived(level ?? (all.length ? "live" : "mock"));

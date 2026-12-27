@@ -26,7 +26,7 @@ const S = "2026-11-15T00:00:00+00:00";
 const sample = <T,>(value: T): Field<T> => ({ value, source: "sample", asOf: S, reason: "sample fixture" });
 const none = (reason: string): Field<never> => ({ value: null, source: "sample", asOf: S, reason });
 
-/** SAMPLE — rendered only when /v1/proof/summary is unreachable, always badged. */
+/** SAMPLE - rendered only when /v1/proof/summary is unreachable, always badged. */
 export const SAMPLE_PROOF_SUMMARY: ProofSummary = {
   generated_at: S,
   ledger_counts: sample({ ask_receipts: 0, execution_receipts: 0, epoch_anchors: 0, anchor_proofs: 0, genesis_epoch: 0, citadel_keys: 0 }),

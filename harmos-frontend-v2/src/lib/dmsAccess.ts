@@ -1,6 +1,6 @@
 // Dead-man's-switch access. Both inputs are facts from the server:
-//   is_owner        — GET /v1/auth/permissions (indexed DB check, not a role guess)
-//   reason_code     — structured 403 detail on ping/rearm/configure
+//   is_owner        - GET /v1/auth/permissions (indexed DB check, not a role guess)
+//   reason_code     - structured 403 detail on ping/rearm/configure
 // `detail` is an OBJECT on these 403s; prose is never matched.
 export type DmsReason = "realm_ownership_required" | "containment_override_required" | "";
 

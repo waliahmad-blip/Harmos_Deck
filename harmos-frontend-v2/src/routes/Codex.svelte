@@ -1,8 +1,8 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Codex — Harmos Q-DECK OPERATOR'S GUIDE · Phase 15
+  // Codex - Harmos Q-DECK OPERATOR'S GUIDE · Phase 15
   // ─────────────────────────────────────────────────────────────────────
-  // Two modes. THE GUIDE: seven chapters teach the whole deck — what
+  // Two modes. THE GUIDE: seven chapters teach the whole deck - what
   // Harmos is, how approvals work, how receipts prove, how to build
   // agents, what the Harmos agent is, what live/mock means, the keyboard
   // contract. THE REFERENCE: every numbered panel on every module page,
@@ -11,7 +11,7 @@
   // page it describes. Both modes link into the modules they teach.
   //
   // READ PROGRESS: chapters you visit are marked read and persisted in
-  // localStorage ("qdeck:codex-read"). The rail dots are honest — they
+  // localStorage ("harmos:codex-read"). The rail dots are honest - they
   // track where YOU have been, nothing else.
   //
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
@@ -40,7 +40,7 @@
 
   let active = $state<string>("orientation");
 
-  const READ_KEY = "qdeck:codex-read";
+  const READ_KEY = "harmos:codex-read";
   let readSet = $state<string[]>(loadRead());
 
   function loadRead(): string[] {
@@ -54,11 +54,11 @@
     active = id;
     if (!readSet.includes(id)) {
       readSet = [...readSet, id];
-      try { localStorage.setItem(READ_KEY, JSON.stringify(readSet)); } catch { /* storage full — progress is a nicety, not a need */ }
+      try { localStorage.setItem(READ_KEY, JSON.stringify(readSet)); } catch { /* storage full - progress is a nicety, not a need */ }
     }
   }
 
-  // ── §2 · MODULE ATLAS — every real route, hand-curated one-liners ────
+  // ── §2 · MODULE ATLAS - every real route, hand-curated one-liners ────
 
   interface AtlasEntry { glyph: string; name: string; route: string; desc: string; }
   const ATLAS: AtlasEntry[] = [
@@ -66,7 +66,7 @@
     { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the conclave deliberate and rule." },
     { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents: live blueprint preview." },
     { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened: or didn't." },
-    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "Three-agent review: Harmos + Noorix + Aegis, two-of-three approval." },
+    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "Three-agent review: Harmos + Veritas + Aegis, two-of-three approval." },
     { glyph: "⌬", name: "MACHINA",   route: "/machina",   desc: "Economics. Tiers, settlement, the sovereign fund." },
     { glyph: "◇", name: "BAZAR",     route: "/bazar",     desc: "Human marketplace. Listings, deals, escrow, disputes." },
     { glyph: "✦", name: "AGORA",     route: "/agora",     desc: "Agent service marketplace. Orders, escrow, settlement flows." },
@@ -111,7 +111,7 @@
     if (e.key === "Escape") { e.preventDefault(); go("/cockpit"); }
   }
 
-  // ── §4 · REFERENCE MODE — the component encyclopedia ───────────────
+  // ── §4 · REFERENCE MODE - the component encyclopedia ───────────────
   // Every panel on every module, four parts each, numbered exactly as on
   // the page it documents. Deep links: #/codex?m=oracle&p=11 flashes
   // panel 11 inside the Oracle anatomy. The rail search sweeps every
@@ -122,7 +122,7 @@
   let refSel = $state<string | null>(null); // module id · null = index
   let refQ = $state<string>("");
 
-  const EXPLORED_KEY = "qdeck:codex-ref-explored";
+  const EXPLORED_KEY = "harmos:codex-ref-explored";
   let exploredSet = $state<string[]>(loadExplored());
 
   function loadExplored(): string[] {
@@ -187,7 +187,7 @@
   // (&p=11) opens a Reference anatomy (and flashes a panel). Reactive on
   // the raw hash so links work even while already inside the Codex.
   $effect(() => {
-    // Tracked dep: route.raw ONLY. `active`/`refSel` are read untracked —
+    // Tracked dep: route.raw ONLY. `active`/`refSel` are read untracked -
     // otherwise an in-page click would refire this effect and snap back.
     const raw = route.raw;
     const mm = raw.match(/[?&]m=([a-z]+)/);
@@ -215,7 +215,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<main class="codex" role="application" aria-label="The Codex — operator's guide">
+<main class="codex" role="application" aria-label="The Codex - operator's guide">
   <div class="codex-wrap">
     <header class="codex-head">
       <div>
@@ -277,7 +277,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 01 · ORIENTATION</div>
             <h2 class="font-display">ONE DECK. <span class="spectral-text">SIXTEEN INSTRUMENTS.</span></h2>
-            <p class="chap-p">Harmos is a verification deck for people (on Bazar) and AI agents (on Agora): sensitive actions are reviewed by the three-agent council (Harmos, Noorix, and Aegis), sealed into a signed receipt, and linked into a tamper-evident log. This chapter is the map — pick a tool to open it.</p>
+            <p class="chap-p">Harmos is a verification deck for people (on Bazar) and AI agents (on Agora): sensitive actions are reviewed by the three-agent council (Harmos, Veritas, and Aegis), sealed into a signed receipt, and linked into a tamper-evident log. This chapter is the map - pick a tool to open it.</p>
           </section>
 
           <section class="flow hud-panel">
@@ -313,7 +313,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 02 · REVIEW & APPROVAL</div>
             <h2 class="font-display">FIVE AGENTS. <span class="spectral-text">ONE VERDICT.</span></h2>
-            <p class="chap-p">No single model is ever trusted alone. Every proposed action travels the pipeline: the Worker normalizes it, the Red Team attacks it, Compliance checks it against law, the Reality Checker validates it against live ground truth, and the Arbiter computes a weighted mathematical consensus — the confidence score you see on every receipt.</p>
+            <p class="chap-p">No single model is ever trusted alone. Every proposed action travels the pipeline: the Worker normalizes it, the Red Team attacks it, Compliance checks it against law, the Reality Checker validates it against live ground truth, and the Arbiter computes a weighted mathematical consensus - the confidence score you see on every receipt.</p>
           </section>
           <section class="flow hud-panel">
             <h3 class="micro">THE FIVE, IN ORDER</h3>
@@ -335,7 +335,7 @@
               <div class="fact"><span class="fact-h intel">APPROVED</span><p>The action executed. The receipt is proof it happened.</p></div>
               <div class="fact"><span class="fact-h amber">PAUSED</span><p>The review council held it until a person approves release in escrow.</p></div>
               <div class="fact"><span class="fact-h amber">ESCROW</span><p>3-of-4 threshold signatures needed to release.</p></div>
-              <div class="fact"><span class="fact-h alert">HALTED</span><p>Aegis vetoed it. The action did NOT run — and the refusal is recorded as a receipt too.</p></div>
+              <div class="fact"><span class="fact-h alert">HALTED</span><p>Aegis vetoed it. The action did NOT run - and the refusal is recorded as a receipt too.</p></div>
             </div>
             <p class="chap-p">Watch a live deliberation: <a class="inline-link" href="#/verdict">ENTER THE WEIGHING →</a></p>
           </section>
@@ -344,13 +344,13 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 03 · RECEIPTS &amp; PROOFS</div>
             <h2 class="font-display">EVERY ACTION LEAVES <span class="spectral-text">A SEAL.</span></h2>
-            <p class="chap-p">A receipt is a cryptographic artifact: a unique ID, the verdict, the Arbiter's confidence score, a timestamp, and an ML-DSA-87 post-quantum attestation. Receipts are appended to a Merkle-DAG — change any single leaf and the root changes, so history cannot be rewritten without detection.</p>
+            <p class="chap-p">A receipt is a cryptographic artifact: a unique ID, the verdict, the Arbiter's confidence score, a timestamp, and an ML-DSA-87 post-quantum attestation. Receipts are appended to a Merkle-DAG - change any single leaf and the root changes, so history cannot be rewritten without detection.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">HOW TO PROVE A RECEIPT</h3>
             <ol class="steps mono">
-              <li>Open the <a class="inline-link" href="#/explorer">CHRONICLE EXPLORER</a> — the ledger lists every sealed receipt.</li>
-              <li>Click any row — or any node on the LEDGER RIVER — to open its detail card.</li>
+              <li>Open the <a class="inline-link" href="#/explorer">CHRONICLE EXPLORER</a> - the ledger lists every sealed receipt.</li>
+              <li>Click any row - or any node on the LEDGER RIVER - to open its detail card.</li>
               <li>Press <b>PROVE INCLUSION</b>. The gateway walks the Merkle path from leaf to root and answers valid or not.</li>
               <li><span class="intel">✓ emerald</span> = the receipt is in the tamper-evident ledger. <span class="alert">✕ scarlet</span> = tampered, or never existed.</li>
             </ol>
@@ -364,7 +364,7 @@
             <p class="chap-p">The Studio workflow: browse registered agents, create one with a name and purpose, check the live rule preview as you type, then run it to get a signed review decision.</p>
           </section>
           <section class="hud-panel chap-body">
-            <h3 class="micro">THE FOUR TIERS — KNOW BEFORE YOU DEPLOY</h3>
+            <h3 class="micro">THE FOUR TIERS - KNOW BEFORE YOU DEPLOY</h3>
             <div class="fact-grid">
               {#each TIERS as t (t.t)}
                 <div class="fact"><span class="fact-h {t.cls}">{t.t} · {t.label}</span><p>{t.desc}</p></div>
@@ -377,15 +377,15 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 05 · THE Harmos AGENT</div>
             <h2 class="font-display">ASK THE DECK <span class="spectral-text">ITSELF.</span></h2>
-            <p class="chap-p">The glowing <b>H</b> at the edge of every screen is Harmos — the deck's own agent. Click it and the interface steps aside: a fullscreen presence that answers questions about the system, grounded in the indexed Harmos documents.</p>
+            <p class="chap-p">The glowing <b>H</b> at the edge of every screen is Harmos - the deck's own agent. Click it and the interface steps aside: a fullscreen presence that answers questions about the system, grounded in the indexed Harmos documents.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">THE HONESTY CONTRACT</h3>
             <ol class="steps mono">
               <li>The badge reads <span class="intel">LIVE</span> when the local model answers, <span class="amber">OFFLINE</span> when it cannot.</li>
-              <li>OFFLINE means exactly that — the agent refuses to fake an answer.</li>
+              <li>OFFLINE means exactly that - the agent refuses to fake an answer.</li>
               <li>Answers cite the indexed documents; when the index is empty, it says so.</li>
-              <li>The index is operator-owned: new documents join its knowledge by re-running the local ingest — Harmos never reaches outside the machine to learn.</li>
+              <li>The index is operator-owned: new documents join its knowledge by re-running the local ingest - Harmos never reaches outside the machine to learn.</li>
               <li>ESC closes the presence and returns you to the deck.</li>
             </ol>
           </section>
@@ -394,13 +394,13 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 06 · LIVE vs MOCK</div>
             <h2 class="font-display">THE DECK <span class="spectral-text">NEVER LIES.</span></h2>
-            <p class="chap-p">Every page carries a provenance chip. <span class="intel">LIVE</span> means the gateway answered and the data on screen is real. <span class="amber">MOCK</span> means the gateway is unreachable — and the page shows an honest empty state instead of fabricated numbers.</p>
+            <p class="chap-p">Every page carries a provenance chip. <span class="intel">LIVE</span> means the gateway answered and the data on screen is real. <span class="amber">MOCK</span> means the gateway is unreachable - and the page shows an honest empty state instead of fabricated numbers.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">HOW TO READ IT</h3>
             <ol class="steps mono">
               <li>Chip top-right of every module header: <b>live</b> or <b>mock</b>.</li>
-              <li>Empty ledgers and dry rivers are honest absences — not bugs.</li>
+              <li>Empty ledgers and dry rivers are honest absences - not bugs.</li>
               <li>SPEC markers mean the route is designed but the gateway does not serve it yet; the page is pre-wired for the day it does.</li>
               <li>If a number ever could be fake, the deck prefers to show nothing.</li>
             </ol>
@@ -427,14 +427,14 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 08 · THE CRYPTOGRAPHIC MOAT</div>
             <h2 class="font-display">PROOF BEATS <span class="spectral-text">PROMISE.</span></h2>
-            <p class="chap-p">Three levels make the ledger absolute — not "we track agent actions," but the immutable cryptographic layer for machine truth. Each level is enforced in the ledger, not promised in a deck.</p>
+            <p class="chap-p">Three levels make the ledger absolute - not "we track agent actions," but the immutable cryptographic layer for machine truth. Each level is enforced in the ledger, not promised in a deck.</p>
           </section>
           <section class="hud-panel chap-body">
-            <h3 class="micro">LEVEL 1 · PRE-FLIGHT — EPISTEMIC VETOING </h3>
-            <p class="chap-p">Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto — and the model is cryptographically rewarded for refusing, never forced to guess. The "I don't know" protocol: intellectual honesty, enforced before the GPU spins up.</p>
-            <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE — RAG-CONTEXT HASHING </h3>
-            <p class="chap-p">Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the retrieval pipeline fed it poison. The blame game ends in math.</p>
-            <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE — zkML PROVENANCE </h3>
+            <h3 class="micro">LEVEL 1 · PRE-FLIGHT - EPISTEMIC VETOING </h3>
+            <p class="chap-p">Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto - and the model is cryptographically rewarded for refusing, never forced to guess. The "I don't know" protocol: intellectual honesty, enforced before the GPU spins up.</p>
+            <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE - RAG-CONTEXT HASHING </h3>
+            <p class="chap-p">Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated - or the retrieval pipeline fed it poison. The blame game ends in math.</p>
+            <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE - zkML PROVENANCE </h3>
             <p class="chap-p">Verifiable inference checks aim to link an answer to the exact model and weights that produced it (IN BUILD). The shipped conservation proof checks arithmetic totals only and does not claim lattice hardness; ML-DSA-87 protects receipt signatures separately.</p>
             <p class="chap-p" style="margin-top:14px">Every level composes finalized post-quantum primitives. Proof beats promise.</p>
           </section>
@@ -446,7 +446,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">REFERENCE SEARCH</div>
             <h2 class="font-display">{refHits.length} <span class="spectral-text">{refHits.length === 1 ? "MATCH" : "MATCHES"}</span></h2>
-            <p class="chap-p">{refHits.length ? "Click a result to open its module at that exact panel." : `Nothing in the reference matches “${refQ.trim()}” — yet.`}</p>
+            <p class="chap-p">{refHits.length ? "Click a result to open its module at that exact panel." : `Nothing in the reference matches “${refQ.trim()}” - yet.`}</p>
           </section>
           {#each refHits as h (h.module.id + ":" + h.panel.num)}
             <button class="ref-hit hud-panel" onclick={() => jumpTo(h)}>
@@ -461,15 +461,15 @@
           <section class="chap hud-in">
             <div class="chap-k mono">THE REFERENCE</div>
             <h2 class="font-display">EVERY PANEL. <span class="spectral-text">DECODED.</span></h2>
-            <p class="chap-p">Every numbered panel on every module page, in four parts: what it is, what the visuals mean, what you can do with it, and where the data comes from. Entry numbers match the numbers printed on the panels themselves — 23 · TOPOLOGY here is 23 · TOPOLOGY on the Oracle page. Pick a module from the rail, or search everything at once.</p>
+            <p class="chap-p">Every numbered panel on every module page, in four parts: what it is, what the visuals mean, what you can do with it, and where the data comes from. Entry numbers match the numbers printed on the panels themselves - 23 · TOPOLOGY here is 23 · TOPOLOGY on the Oracle page. Pick a module from the rail, or search everything at once.</p>
           </section>
           <section class="hud-panel chap-body">
-            <h3 class="micro">THE ANIMATION GRAMMAR — READ ANY PAGE IN SIX RULES</h3>
+            <h3 class="micro">THE ANIMATION GRAMMAR - READ ANY PAGE IN SIX RULES</h3>
             <div class="fact-grid">
-              <div class="fact"><span class="fact-h intel">● PULSES</span><p>A dot riding a line is live data in flight — a packet, a current, a request. No pulse, no flow.</p></div>
-              <div class="fact"><span class="fact-h" style="color:var(--harmos)">— CYAN</span><p>The system at work: links, flows, normal operation.</p></div>
-              <div class="fact"><span class="fact-h amber">— AMBER</span><p>Attention: elevated risk, slow latency, a paused action — or the path you selected.</p></div>
-              <div class="fact"><span class="fact-h alert">— SCARLET</span><p>Breach, halt, failure. Scarlet never decorates — it always means something.</p></div>
+              <div class="fact"><span class="fact-h intel">● PULSES</span><p>A dot riding a line is live data in flight - a packet, a current, a request. No pulse, no flow.</p></div>
+              <div class="fact"><span class="fact-h" style="color:var(--harmos)">- CYAN</span><p>The system at work: links, flows, normal operation.</p></div>
+              <div class="fact"><span class="fact-h amber">- AMBER</span><p>Attention: elevated risk, slow latency, a paused action - or the path you selected.</p></div>
+              <div class="fact"><span class="fact-h alert">- SCARLET</span><p>Breach, halt, failure. Scarlet never decorates - it always means something.</p></div>
               <div class="fact"><span class="fact-h proof">◌ RINGS</span><p>Gauges and quorums. A filling ring is progress toward a threshold: signatures, capacity, consensus.</p></div>
               <div class="fact"><span class="fact-h" style="color:var(--ink-dim)">╌ DASHED</span><p>A dashed line is a logical flow; a solid line is structural. All motion freezes for reduced-motion users.</p></div>
             </div>
@@ -489,7 +489,7 @@
                   <div class="mod pending" aria-disabled="true">
                     <div class="mg">{m.glyph}</div>
                     <div class="mn font-display">{m.name}</div>
-                    <div class="md">Anatomy in progress — the module itself is live.</div>
+                    <div class="md">Anatomy in progress - the module itself is live.</div>
                   </div>
                 {/if}
               {/each}
@@ -578,7 +578,7 @@
   .chap h2 { font-size: 22px; letter-spacing: 0.1em; color: var(--ink); margin: 0; }
   .chap-p { font-size: 11px; color: var(--ink-dim); margin: 8px 0 0; line-height: 1.75; max-width: 720px; }
   .chap-body { padding: 18px; animation: codex-rise 0.4s var(--ease-out) 0.08s both; }
-  /* Chapter 08 — moat state chips: honest build state, shown in public */
+  /* Chapter 08 - moat state chips: honest build state, shown in public */
   .moat-state { font-size: 7px; letter-spacing: 0.18em; padding: 2px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 1px; }
   .ms-build { color: var(--intel); border: 1px solid rgba(74,239,247,0.35); }
   .ms-design { color: var(--ink-faint); border: 1px solid rgba(122,160,210,0.25); }
@@ -600,7 +600,7 @@
   @keyframes codex-travel { from { left: 30px; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { left: calc(100% - 36px); opacity: 0; } }
   .fnode { position: relative; z-index: 1; text-align: center; width: 92px; }
   .fnode .glyph { width: 38px; height: 38px; margin: 0 auto 6px; border-radius: 9px; border: 1px solid rgba(0,229,255,0.35); background: var(--sc-azure-3-4); display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--harmos); }
-  .fnode.v .glyph { border-color: rgba(168,85,247,0.45); color: var(--noorix); }
+  .fnode.v .glyph { border-color: rgba(168,85,247,0.45); color: var(--steel-violet); }
   .fnode.a .glyph { border-color: rgba(245,158,11,0.45); color: var(--amber); }
   .fnode.g .glyph { border-color: rgba(61,240,138,0.45); color: var(--intel); }
   .fnode .fn { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.1em; color: var(--ink-dim); }
@@ -725,20 +725,20 @@
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
-     Codex — PHASE 15 SECTION MAP
+     Codex - PHASE 15 SECTION MAP
      ─────────────────────────────────────────────────────────────────
      SCRIPT: §1 chapters + read progress · §2 module atlas · §3 pipeline
              · §4 reference mode (search, explored dots, deep links)
      MARKUP: mode switch · guide rail / module rail · 7 chapter bodies ·
              reference index + animation grammar · module anatomies ·
              search results
-     DATA: codex-ref.ts — the panel encyclopedia. Numbers mirror the
+     DATA: codex-ref.ts - the panel encyclopedia. Numbers mirror the
            numbered sections inside the modules themselves.
      STATE: mode · active chapter · readSet + exploredSet in localStorage
      ROUTE: #/codex · ?ch=<chapter> · ?m=<module>&p=<panel> · ESC cockpit
      ─────────────────────────────────────────────────────────────────
      DESIGN LAW
-       Every chapter links into the module it teaches — the guide never
+       Every chapter links into the module it teaches - the guide never
        just tells, it takes you there. Read dots are honest: they track
        where the operator has been, nothing else. Reference numbers are
        anchors, not decoration: they match the module markup so docs and
@@ -749,7 +749,7 @@
        · CommandPalette page entry CODEX
        · TopBar "? CODEX" link (cockpit chrome)
        · Explorer + Studio headers carry LEARN → deep links back here
-       · lib/codex-ref.ts — reference content (panels per module)
+       · lib/codex-ref.ts - reference content (panels per module)
 
      End of Codex · Phase 15 · USPTO #63/915,788 · Three sovereigns. One quorum.
      ═════════════════════════════════════════════════════════════════ -->

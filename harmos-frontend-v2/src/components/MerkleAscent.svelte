@@ -1227,7 +1227,7 @@
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     } catch (e) {
-      fatalError = "WEBGL CONTEXT UNAVAILABLE — this browser or device cannot open a 3D context ("
+      fatalError = "WEBGL CONTEXT UNAVAILABLE - this browser or device cannot open a 3D context ("
         + (e instanceof Error ? e.message : String(e))
         + "). Enable hardware acceleration or use a WebGL-capable browser to view the ascent.";
       return;

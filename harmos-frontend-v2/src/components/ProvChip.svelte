@@ -20,8 +20,8 @@
         : resolved === "sim"
           ? "Checking gateway"
           : resolved === "error"
-            ? "Request failed — retry"
-            : "Offline — no mock evidence"),
+            ? "Request failed - retry"
+            : "Offline - no mock evidence"),
   );
 </script>
 

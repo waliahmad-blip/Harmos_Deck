@@ -2,13 +2,13 @@
   import ProvChip from "../../components/ProvChip.svelte";
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // RealmPage — 6.3A "The Territory Gate" (18/26 · #/bazar/realm/:slug)
+  // RealmPage - 6.3A "The Territory Gate" (18/26 · #/bazar/realm/:slug)
   // The public storefront as a border crossing: two posts and a straight
   // lintel flying the realm's color, the law posted at the gate for all
   // to read before entering, and the listings as the street beyond.
-  // Public by design — trust precedes signup.
+  // Public by design - trust precedes signup.
   // Motifs unique to this screen: post-and-lintel gate, hanging realm
-  // banner, stone law slab, street-window listings. Straight beams only —
+  // banner, stone law slab, street-window listings. Straight beams only -
   // no arch anywhere (the arch belongs to the bazar shell).
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -61,11 +61,11 @@
 
       {#if r.tagline}<p class="bz-sub">{r.tagline}</p>{/if}
       <dl class="bz-mt">
-        <div class="bz-kv"><dt>MEMBERS</dt><dd>{r.member_count ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{r.deal_count ?? "—"}</dd></div>
+        <div class="bz-kv"><dt>MEMBERS</dt><dd>{r.member_count ?? "-"}</dd></div>
+        <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{r.deal_count ?? "-"}</dd></div>
         <div class="bz-kv"><dt>TITHE COVENANT</dt><dd>{r.fee_pct != null ? `${r.fee_pct}% per sealed deal` : "unarmed"}</dd></div>
         <div class="bz-kv"><dt>OWNER VERDICT</dt>
-          <dd style="color:{verdictColor(r.owner_verdict)}">{r.owner_verdict != null ? `V${r.owner_verdict}` : "—"}</dd></div>
+          <dd style="color:{verdictColor(r.owner_verdict)}">{r.owner_verdict != null ? `V${r.owner_verdict}` : "-"}</dd></div>
         <div class="bz-kv"><dt>FOUNDED</dt><dd>{fmtTs(r.created_at)}</dd></div>
       </dl>
     </div>
@@ -74,16 +74,16 @@
   {#if r.rules}
     <!-- the law, posted at the gate where all must pass it -->
     <section class="bz-panel bz-mt tg-slab">
-      <span class="bz-label">THE REALM'S LAW — POSTED AT THE GATE</span>
+      <span class="bz-label">THE REALM'S LAW - POSTED AT THE GATE</span>
       <p class="tg-rules">{r.rules}</p>
     </section>
   {/if}
 
   <!-- the street beyond -->
   <section class="bz-panel bz-mt">
-    <h3 class="bz-title" style="font-size:12px">THE STREET BEYOND — ON THE SHELVES</h3>
+    <h3 class="bz-title" style="font-size:12px">THE STREET BEYOND - ON THE SHELVES</h3>
     {#if shelves.length === 0}
-      <div class="bz-empty">THE SHELVES ARE BARE — this realm's first listing is one enter away.</div>
+      <div class="bz-empty">THE SHELVES ARE BARE - this realm's first listing is one enter away.</div>
     {:else}
       <div class="bz-grid three bz-mt">
         {#each shelves as c, i (c.listing_id)}

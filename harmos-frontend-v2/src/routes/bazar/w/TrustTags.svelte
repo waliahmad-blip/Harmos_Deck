@@ -5,12 +5,12 @@
   // Trust chips re-struck as assay punches: small SQUARE marks in
   // brushed metal, the tag glyph punched into the face, the category
   // tint living in the metal itself. A hallmark is how a silversmith
-  // says "tested, and here is the proof mark" — exactly what the
+  // says "tested, and here is the proof mark" - exactly what the
   // backend trust block is.
   //
-  //   SCAM ALERT        — ≥1 open sentinel flag (worst-first, always leads)
-  //   HARMOS VERIFIED   — verdict ≥70 · ≥3 sealed deals · 0 losses · 0 flags
-  //   VERIFY BEFORE PAY — young or middling passport, caution is honest
+  //   SCAM ALERT        - ≥1 open sentinel flag (worst-first, always leads)
+  //   HARMOS VERIFIED   - verdict ≥70 · ≥3 sealed deals · 0 losses · 0 flags
+  //   VERIFY BEFORE PAY - young or middling passport, caution is honest
   //
   // HONESTY CONTRACT (unchanged)
   //   No trust block → nothing renders. An empty tag list on a PRESENT
@@ -36,7 +36,7 @@
 
   interface TagMeta { label: string; cls: string; hint: string; glyph: string; }
 
-  // Worst-first — mirrors TAG_ORDER on the backend exactly.
+  // Worst-first - mirrors TAG_ORDER on the backend exactly.
   const TAG_META: Record<string, TagMeta> = {
     scam_alert: {
       label: "SCAM ALERT",
@@ -83,10 +83,10 @@
       </span>
     {:else}
       <!-- between the rails: verdict 60-69, ≥3 deals, no losses, no
-           flags — the ledger speaks well enough on its own -->
+           flags - the ledger speaks well enough on its own -->
       <span class="hm-mark hm-dim" role="listitem"
             title="No caution and no verified seal: a clean, proven-quiet ledger.">
-        <span class="hm-punch" aria-hidden="true">—</span>
+        <span class="hm-punch" aria-hidden="true">-</span>
         LEDGER CLEAN
       </span>
     {/each}
@@ -96,19 +96,19 @@
 <style>
   .hm { display: inline-flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
-  /* the hallmark: a square assay punch — chamfered corners, metal tint */
+  /* the hallmark: a square assay punch - chamfered corners, metal tint */
   .hm-mark { opacity: 1; transform: translateY(0) scale(1); 
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 8.5px; letter-spacing: 1.6px; font-weight: 600;
     padding: 3px 10px 3px 4px; border: 1px solid; border-radius: 2px;
-    /* the chamfer — one corner nicked like a struck hallmark */
+    /* the chamfer - one corner nicked like a struck hallmark */
     clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
     white-space: nowrap; cursor: help; user-select: none;
     
   }
   .hm-compact .hm-mark { font-size: 7.5px; letter-spacing: 1.2px; padding: 2px 8px 2px 3px; }
 
-  /* the punched glyph face — incised, never glowing */
+  /* the punched glyph face - incised, never glowing */
   .hm-punch {
     display: inline-flex; align-items: center; justify-content: center;
     width: 15px; height: 15px; flex: none;

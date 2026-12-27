@@ -1,14 +1,14 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // FlagDetail — 7.3A "The Glass-Box Hammer" (26/26)
-  // #/bazar/sentinel/flags/:id — one file, and the one hammer, mounted
+  // FlagDetail - 7.3A "The Glass-Box Hammer" (26/26)
+  // #/bazar/sentinel/flags/:id - one file, and the one hammer, mounted
   // behind glass like the emergency tool it is. Reading the file costs
   // nothing; reaching for the hammer LIFTS the glass first, and the
-  // swing is the resolve — written exactly once, never reopened.
-  // Acting routes to real access mechanics — passport suspension,
-  // roster closure — never to a Verdict.
+  // swing is the resolve - written exactly once, never reopened.
+  // Acting routes to real access mechanics - passport suspension,
+  // roster closure - never to a Verdict.
   // Motifs unique to this screen: the glass case, the lifting pane,
-  // the falling hammer. No gavel block — this hammer hangs on a wall.
+  // the falling hammer. No gavel block - this hammer hangs on a wall.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -123,7 +123,7 @@
       </dl>
 
       {#if flag.evidence?.length}
-        <span class="bz-label">STRUCTURED EVIDENCE — REFS, NOT ACCUSATIONS</span>
+        <span class="bz-label">STRUCTURED EVIDENCE - REFS, NOT ACCUSATIONS</span>
         <div class="gb-ev">
           {#each flag.evidence as ev, i (i)}
             <div class="gb-ev-row">
@@ -137,12 +137,12 @@
 
       {#if !isOpen}
         <hr class="bz-hr" />
-        <span class="bz-label">RESOLUTION — WRITTEN ONCE, FINAL</span>
+        <span class="bz-label">RESOLUTION - WRITTEN ONCE, FINAL</span>
         <dl>
           <div class="bz-kv"><dt>RESOLVED AS</dt><dd>{String(flag.status).toUpperCase()}</dd></div>
-          <div class="bz-kv"><dt>BY</dt><dd>{flag.resolved_by ?? "—"}</dd></div>
+          <div class="bz-kv"><dt>BY</dt><dd>{flag.resolved_by ?? "-"}</dd></div>
           <div class="bz-kv"><dt>AT</dt><dd>{fmtTs(flag.resolved_at)}</dd></div>
-          <div class="bz-kv"><dt>REASON</dt><dd>{flag.resolution_reason ?? "—"}</dd></div>
+          <div class="bz-kv"><dt>REASON</dt><dd>{flag.resolution_reason ?? "-"}</dd></div>
         </dl>
       {/if}
     </section>
@@ -165,9 +165,9 @@
 
         <p class="gb-p">Resolving writes once and never reopens. <b>Dismiss</b> says
           the record does not support the file. <b>Act</b> routes to real access
-          mechanics — suspension, roster closure — never to a Verdict.</p>
+          mechanics - suspension, roster closure - never to a Verdict.</p>
 
-        <label class="bz-label" for="gb-reason">PUBLIC REASON — REQUIRED, SEALED</label>
+        <label class="bz-label" for="gb-reason">PUBLIC REASON - REQUIRED, SEALED</label>
         <textarea id="gb-reason" class="bz-textarea" maxlength="500"
                   placeholder="Why, in plain words. This goes on the permanent record."
                   bind:value={reason}></textarea>
@@ -175,9 +175,9 @@
         {#if !confirmAction}
           <div class="bz-row bz-mt">
             <button class="bz-btn ghost" disabled={!reason.trim()}
-                    onclick={() => (confirmAction = "dismiss")}>LIFT THE GLASS — DISMISS</button>
+                    onclick={() => (confirmAction = "dismiss")}>LIFT THE GLASS - DISMISS</button>
             <button class="bz-btn danger" disabled={!reason.trim()}
-                    onclick={() => (confirmAction = "act")}>LIFT THE GLASS — ACT</button>
+                    onclick={() => (confirmAction = "act")}>LIFT THE GLASS - ACT</button>
           </div>
         {:else}
           <div class="bz-err bz-mt">

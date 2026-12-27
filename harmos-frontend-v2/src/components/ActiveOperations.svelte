@@ -1,26 +1,26 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ActiveOperations — IN-FLIGHT OPERATIONS TABLE (center, ops layer)
+  // ActiveOperations - IN-FLIGHT OPERATIONS TABLE (center, ops layer)
   // ─────────────────────────────────────────────────────────────────────
   // The deck's live work queue: every escrow awaiting signatures, every
   // open payment channel, every Machina order on the book, and the most
-  // recent sealed verifications — one table, four operation classes.
+  // recent sealed verifications - one table, four operation classes.
   // This information existed only behind FOCUS overlays before; the deck
   // surface now shows the work itself, not just module health.
   //
-  // DATA SOURCES (pre-existing wrappers only — zero new routes)
+  // DATA SOURCES (pre-existing wrappers only - zero new routes)
   //   gateway.conclave.escrowPending()  → ESCROW rows
   //   gateway.machina.channels()        → CHANNEL rows
   //   gateway.machina.orderbook()       → ORDER rows
   //   gateway.conclave.receipts(4)      → VERIFY rows (sealed receipts)
   //   20s cadence, matching the SystemDeck pull rhythm. Each row class
-  //   degrades independently — one dead endpoint never blanks the table.
+  //   degrades independently - one dead endpoint never blanks the table.
   //
   // HONESTY CONTRACT
   //   A class whose endpoint fails renders its SIM/MOCK fallback rows and
   //   the table header chip flips to the worst provenance in the set.
   //   The AGE column is computed from the payload timestamp when present,
-  //   else the pull time — never a fabricated duration.
+  //   else the pull time - never a fabricated duration.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -44,7 +44,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   const FALLBACK: Op[] = [];   // no invented operations: an empty class stays empty
 
-  // Throughput strip — ops sealed per hour over the last 24h. Mock ladder
+  // Throughput strip - ops sealed per hour over the last 24h. Mock ladder
   // until the receipts pull yields a real histogram; bars breathe gently
   // so the strip reads alive without competing with the radar/orbital.
   const THROUGHPUT_MOCK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -79,10 +79,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
           cls: "ESCROW",
           ref: `${String(e.id ?? e.escrow_id ?? "esc").slice(0, 12)} · ${String(e.subject ?? e.purpose ?? "threshold escrow").slice(0, 22)}`,
           counterparty: String(e.counterparty ?? e.parties ?? "council").slice(0, 18),
-          amount: e.amount != null ? `${Number(e.amount).toLocaleString("en-US")} cr` : "—",
+          amount: e.amount != null ? `${Number(e.amount).toLocaleString("en-US")} cr` : "-",
           status: `${signed}/${need} SIGNED`,
           tone: signed >= need ? "intel" : "amber",
-          age: ageOf(e.created_at ?? e.timestamp, "—"),
+          age: ageOf(e.created_at ?? e.timestamp, "-"),
         });
       }
       live++;
@@ -96,10 +96,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
           cls: "CHANNEL",
           ref: `${String(c.id ?? c.channel_id ?? "ch").slice(0, 12)} · payment channel`,
           counterparty: String(c.peer ?? c.counterparty ?? "mesh").slice(0, 18),
-          amount: c.rate != null ? `${c.rate} cr/h` : c.capacity != null ? `${c.capacity} cr` : "—",
+          amount: c.rate != null ? `${c.rate} cr/h` : c.capacity != null ? `${c.capacity} cr` : "-",
           status: String(c.status ?? "OPEN").toUpperCase(),
           tone: String(c.status ?? "open").toLowerCase() === "open" ? "intel" : "amber",
-          age: ageOf(c.opened_at ?? c.created_at, "—"),
+          age: ageOf(c.opened_at ?? c.created_at, "-"),
         });
       }
       live++;
@@ -113,10 +113,10 @@ import ActionRefusal from "./ActionRefusal.svelte";
           cls: "DISPATCH",
           ref: `${String(o.id ?? o.order_id ?? "ord").slice(0, 12)} · ${String(o.task ?? o.kind ?? "machine order").slice(0, 20)}`,
           counterparty: String(o.pool ?? o.worker ?? "fleet").slice(0, 18),
-          amount: o.credits != null ? `${o.credits} cr` : "—",
+          amount: o.credits != null ? `${o.credits} cr` : "-",
           status: String(o.status ?? "OPEN").toUpperCase(),
           tone: "proof",
-          age: ageOf(o.created_at ?? o.timestamp, "—"),
+          age: ageOf(o.created_at ?? o.timestamp, "-"),
         });
       }
       live++;
@@ -130,16 +130,16 @@ import ActionRefusal from "./ActionRefusal.svelte";
           cls: "VERIFY",
           ref: `${String(r.receipt_id ?? r.id ?? "rcpt").slice(0, 12)} · receipt`,
           counterparty: String(r.agent_id ?? r.agent ?? "conclave").slice(0, 18),
-          amount: "—",
+          amount: "-",
           status: String(r.verdict ?? "").toUpperCase() || "UNREPORTED",
           tone: "intel",
-          age: ageOf(r.timestamp, "—"),
+          age: ageOf(r.timestamp, "-"),
         });
       }
       live++;
     } catch { /* degrade */ }
 
-    // Per-class fallback merge — an endpoint that answers successfully
+    // Per-class fallback merge - an endpoint that answers successfully
     // but with an empty list must not starve the table: its class keeps
     // its blueprint rows, and the provenance chip already reflects the
     // mixed state via `liveClasses`.
@@ -188,11 +188,11 @@ import ActionRefusal from "./ActionRefusal.svelte";
         <span class="op-dim">{op.age}</span>
       </div>
     {:else}
-      <div class="ops-empty mono">no operations in flight — the queue is clear</div>
+      <div class="ops-empty mono">no operations in flight - the queue is clear</div>
     {/each}
   </div>
 
-  <!-- PHASE 21 — THE SQUARE TAPE: the bazar's live floor counters ride
+  <!-- PHASE 21 - THE SQUARE TAPE: the bazar's live floor counters ride
        the 15s moduleStats cycle (this panel owns no bazar fetch); the
        strip sits between the work queue and the quiet-lane footer so
        the market is one glance from the operations table. -->
@@ -201,8 +201,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
   <!-- Quiet-lane filler: when the center column is taller than the live
        queue (few ops in flight), the slack becomes an honest calm-state
        strip instead of dead black. Shrinks to a slim note when the table
-       is busy — it never invents rows. -->
-  <!-- Throughput histogram — the panel's slack becomes signal: ops sealed
+       is busy - it never invents rows. -->
+  <!-- Throughput histogram - the panel's slack becomes signal: ops sealed
        per hour, 24h window. Pinned to the panel foot so the table never
        floats in black; the quiet note rides above it when lanes are calm. -->
   <div class="ops-foot">
@@ -263,7 +263,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .otag { font-size: 7px; letter-spacing: 0.14em; padding: 2.5px 8px; border-radius: 3px; border: 1px solid; display: inline-block; }
   .t-escrow   { color: var(--amber);  border-color: rgba(255,176,0,0.4);  background: var(--amber-dim); }
   .t-channel  { color: var(--proof);  border-color: rgba(74,239,247,0.35); background: rgba(74,239,247,0.08); }
-  .t-dispatch { color: var(--noorix); border-color: rgba(168,85,247,0.4);  background: rgba(168,85,247,0.1); }
+  .t-dispatch { color: var(--steel-violet); border-color: rgba(168,85,247,0.4);  background: rgba(168,85,247,0.1); }
   .t-verify   { color: var(--intel);  border-color: rgba(61,240,138,0.4);  background: var(--intel-dim); }
 
   .op-ref { color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -278,7 +278,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     .ops-row { grid-template-columns: 80px 1.4fr 0.8fr 76px 84px 44px; font-size: 8px; }
   }
   @media (max-width: 640px) {
-    /* counterparty + age drop, four tracks remain — one row, no wrap */
+    /* counterparty + age drop, four tracks remain - one row, no wrap */
     .ops-row { grid-template-columns: 66px 1fr 70px 74px; gap: 0 8px; padding: 6px 0; }
     .ops-row > :nth-child(3), .ops-row > :nth-child(6) { display: none; }
     .ops-cols > :nth-child(3), .ops-cols > :nth-child(6) { display: none; }

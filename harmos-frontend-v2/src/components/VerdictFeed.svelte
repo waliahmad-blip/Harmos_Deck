@@ -1,16 +1,16 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // VerdictFeed — LATEST SYNOD RULINGS (left rail, bottom slot)
+  // VerdictFeed - LATEST SYNOD RULINGS (left rail, bottom slot)
   // ─────────────────────────────────────────────────────────────────────
   // Streams the council's most recent rulings into the rail: each row is
-  // one deliberation — reference, subject, and the verdict chip (AFFIRM /
+  // one deliberation - reference, subject, and the verdict chip (AFFIRM /
   // HELD / VETOED). This surface exists nowhere else on the deck; the
   // chamber shows the console, this shows the outcomes.
   //
   // DATA SOURCE
   //   gateway.synod.transcripts() → /v1/synod/transcripts (pre-existing
   //   wrapper). 15s cadence, aligned with moduleStats. Honest fallback
-  //   rows carry the SIM/MOCK chip — the rail never blanks.
+  //   rows carry the SIM/MOCK chip - the rail never blanks.
   //
   // SIZE CONTRACT
   //   Shares the rail-fill flex rule with RailTelemetry so the left rail
@@ -36,7 +36,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     ruling: "AFFIRM" | "HELD" | "VETOED";
   }
 
-  /** Blueprint-consistent offline rulings — the council's own history. */
+  /** Blueprint-consistent offline rulings - the council's own history. */
   const FALLBACK: Verdict[] = [];   // no invented rulings: a council decision is a record
 
   let rows = $state<Verdict[]>([]);
@@ -79,9 +79,9 @@ import ActionRefusal from "./ActionRefusal.svelte";
 <div data-nav class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onCardKey(e, "/synod")} aria-label="Verdict feed: latest Synod rulings, open Synod" title="Open Synod">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">
-    <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
+    <span class="dot breathe" style="background:var(--steel-violet); box-shadow:0 0 8px var(--steel-violet)"></span>
     <div class="titles">
-      <h3 class="hud-title" style="color:var(--noorix)">VERDICT FEED</h3>
+      <h3 class="hud-title" style="color:var(--steel-violet)">VERDICT FEED</h3>
       <span class="hud-sub">LATEST SYNOD RULINGS</span>
     </div>
     <span class="chip chip-{level}" title="Data source: {level}">{level}</span>

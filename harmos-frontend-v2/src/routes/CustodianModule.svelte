@@ -3,10 +3,10 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { link } from "../lib/live.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // CUSTODIAN — TREASURY & CUSTODY PLANE · DEEP CONSOLE
+  // CUSTODIAN - TREASURY & CUSTODY PLANE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.custodian.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
-  // Hero: VAULT DIAL — tumblers lock one-by-one as holds accumulate.
+  // Hero: VAULT DIAL - tumblers lock one-by-one as holds accumulate.
   // Custody mode is reported live from the gateway; the ledger is hash-chained and final.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
@@ -32,7 +32,7 @@ import FeedStale from "../components/FeedStale.svelte";
   interface LedgerEntry { entry_id: string; wallet_id: string; ts: string; kind: string; amount: number; balance_after: number; note: string }
 
   // ── stats strip ──────────────────────────────────────────────────
-  let stats = $state({ wallets: 0, total_balance: 0, total_held: 0, active_holds: 0, settlements_queued: 0, settlements_executed: 0, payouts_scheduled: 0, custody_mode: "—" });
+  let stats = $state({ wallets: 0, total_balance: 0, total_held: 0, active_holds: 0, settlements_queued: 0, settlements_executed: 0, payouts_scheduled: 0, custody_mode: "-" });
   let actionError = $state("");
   let sealRetry = $state<{ label: string; seconds: number; run: () => void } | null>(null);
 
@@ -74,10 +74,10 @@ import FeedStale from "../components/FeedStale.svelte";
 
   // ── VAULT DIAL hero ──────────────────────────────────────────────
   // Outer wheel rotates continuously (slow, mechanical). Five tumblers
-  // sit around the dial; each ACTIVE hold locks one tumbler — they
+  // sit around the dial; each ACTIVE hold locks one tumbler - they
   // slide inward one-by-one with staggered transitions, and the wheel
   // reads "SEALED" when at least one tumbler is home. Unique motion:
-  // radial pin slides + continuous wheel — no sweep, no wave.
+  // radial pin slides + continuous wheel - no sweep, no wave.
   let wheelAngle = $state(0);
   let activeHolds = $derived(holds.filter((h) => h.status === "ACTIVE").length);
   let lockedTumblers = $derived(Math.min(5, activeHolds));
@@ -98,7 +98,7 @@ import FeedStale from "../components/FeedStale.svelte";
       sealPulse = true;
       setTimeout(() => (sealPulse = false), 1500);
     } catch (e) {
-      actionError = e instanceof Error ? `SETTLEMENT REFUSED — ${e.message}` : "SETTLEMENT REFUSED";
+      actionError = e instanceof Error ? `SETTLEMENT REFUSED - ${e.message}` : "SETTLEMENT REFUSED";
     }
   }
 
@@ -113,7 +113,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "WALLET", seconds: sealRetrySeconds(e), run: () => void createWallet() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `WALLET REFUSED — ${e.message}` : "WALLET REFUSED";
+        actionError = e instanceof Error ? `WALLET REFUSED - ${e.message}` : "WALLET REFUSED";
       }
     }
     newOwner = ""; newLabel = "";
@@ -130,7 +130,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "FUND", seconds: sealRetrySeconds(e), run: () => void fundSelected() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `FUND REFUSED — ${e.message}` : "FUND REFUSED";
+        actionError = e instanceof Error ? `FUND REFUSED - ${e.message}` : "FUND REFUSED";
       }
     }
   }
@@ -148,7 +148,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "HOLD", seconds: sealRetrySeconds(e), run: () => void placeHold() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `HOLD REFUSED — ${e.message}` : "HOLD REFUSED";
+        actionError = e instanceof Error ? `HOLD REFUSED - ${e.message}` : "HOLD REFUSED";
       }
     }
     holdReason = "";
@@ -249,20 +249,20 @@ import FeedStale from "../components/FeedStale.svelte";
   async function freezeSelected() {
     const w = selWallet;
     if (!w || !freezeReason.trim()) return;
-    try { await gateway.custodian.freezeWallet(w.wallet_id, { reason: freezeReason.trim() }); walSrc = "LIVE"; await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `FREEZE REFUSED — ${e.message}` : "FREEZE REFUSED"; }
+    try { await gateway.custodian.freezeWallet(w.wallet_id, { reason: freezeReason.trim() }); walSrc = "LIVE"; await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `FREEZE REFUSED - ${e.message}` : "FREEZE REFUSED"; }
     freezeReason = "";
   }
 
   async function unfreezeSelected() {
     const w = selWallet;
     if (!w) return;
-    try { await gateway.custodian.unfreezeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `UNFREEZE REFUSED — ${e.message}` : "UNFREEZE REFUSED"; }
+    try { await gateway.custodian.unfreezeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `UNFREEZE REFUSED - ${e.message}` : "UNFREEZE REFUSED"; }
   }
 
   async function closeSelected() {
     const w = selWallet;
     if (!w || w.balance > 0) return;
-    try { await gateway.custodian.closeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `CLOSE REFUSED — ${e.message}` : "CLOSE REFUSED"; }
+    try { await gateway.custodian.closeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `CLOSE REFUSED - ${e.message}` : "CLOSE REFUSED"; }
   }
 
   async function loadStatement() {
@@ -270,7 +270,7 @@ import FeedStale from "../components/FeedStale.svelte";
     if (!w) return;
     try { statement = (await gateway.custodian.statement(w.wallet_id)) as Any; } catch (e) {
       statement = null;
-      actionError = e instanceof Error ? `STATEMENT REFUSED — ${e.message}` : "STATEMENT REFUSED";
+      actionError = e instanceof Error ? `STATEMENT REFUSED - ${e.message}` : "STATEMENT REFUSED";
     }
   }
 
@@ -287,12 +287,12 @@ import FeedStale from "../components/FeedStale.svelte";
   }
 
   async function extendHold(h: Hold) {
-    try { await gateway.custodian.extendHold(h.hold_id, { hours: 12 }); await refreshHolds(); } catch (e) { actionError = e instanceof Error ? `EXTEND REFUSED — ${e.message}` : "EXTEND REFUSED"; }
+    try { await gateway.custodian.extendHold(h.hold_id, { hours: 12 }); await refreshHolds(); } catch (e) { actionError = e instanceof Error ? `EXTEND REFUSED - ${e.message}` : "EXTEND REFUSED"; }
   }
 
   async function partialRelease(h: Hold) {
     const amt = Math.max(1, Math.floor(h.amount / 4));
-    try { await gateway.custodian.partialRelease(h.hold_id, { amount: amt }); await refreshHolds(); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `PARTIAL RELEASE REFUSED — ${e.message}` : "PARTIAL RELEASE REFUSED"; }
+    try { await gateway.custodian.partialRelease(h.hold_id, { amount: amt }); await refreshHolds(); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `PARTIAL RELEASE REFUSED - ${e.message}` : "PARTIAL RELEASE REFUSED"; }
   }
 
   async function releaseHoldFull(id: string) {
@@ -330,7 +330,7 @@ import FeedStale from "../components/FeedStale.svelte";
         sealRetry = { label: "SETTLEMENT", seconds: sealRetrySeconds(e), run: () => void queueSettlement() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `SETTLEMENT REFUSED — ${e.message}` : "SETTLEMENT REFUSED: nothing queued";
+        actionError = e instanceof Error ? `SETTLEMENT REFUSED - ${e.message}` : "SETTLEMENT REFUSED: nothing queued";
       }
     }
   }
@@ -343,7 +343,7 @@ import FeedStale from "../components/FeedStale.svelte";
       settlements = rows;
       actionError = "";
     } catch (e) {
-      actionError = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
+      actionError = e instanceof Error ? `CANCEL REFUSED - ${e.message}` : "CANCEL REFUSED";
     }
   }
 
@@ -359,7 +359,7 @@ import FeedStale from "../components/FeedStale.svelte";
       sealPulse = true;
       setTimeout(() => (sealPulse = false), 1500);
     } catch (e) {
-      actionError = e instanceof Error ? `BATCH EXECUTE REFUSED — ${e.message}` : "BATCH EXECUTE REFUSED";
+      actionError = e instanceof Error ? `BATCH EXECUTE REFUSED - ${e.message}` : "BATCH EXECUTE REFUSED";
     }
     void refreshWallets(); void refreshLedger();
   }
@@ -377,7 +377,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "custody-ledger.csv"; a.click();
       URL.revokeObjectURL(a.href);
-    } catch { /* SIM — export unavailable */ }
+    } catch { /* SIM - export unavailable */ }
   }
 
   async function schedulePayoutNow() {
@@ -428,11 +428,11 @@ import FeedStale from "../components/FeedStale.svelte";
     try {
       const res = (await gateway.custodian.requestWithdrawal({ wallet_id: w.wallet_id, amount: wdAmt, destination: wdDest.trim(), reason: wdReason, requested_by: "operator" })) as Any;
       cosignTarget = res as unknown as Withdrawal;
-      cosignLog = `reserved ${wdAmt.toFixed(2)} — available now ${Math.max(0, avail - wdAmt).toFixed(2)}`;
+      cosignLog = `reserved ${wdAmt.toFixed(2)} - available now ${Math.max(0, avail - wdAmt).toFixed(2)}`;
       await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      cosignLog = /insufficient/i.test(msg) ? "Insufficient available balance" : `WITHDRAWAL REFUSED — ${msg}`;
+      cosignLog = /insufficient/i.test(msg) ? "Insufficient available balance" : `WITHDRAWAL REFUSED - ${msg}`;
     }
     wdDest = ""; wdReason = "";
   }
@@ -448,11 +448,11 @@ import FeedStale from "../components/FeedStale.svelte";
       const res = (await gateway.custodian.cancelWithdrawal(id)) as Any;
       const released = Number(res?.amount ?? row?.amount ?? 0);
       cosignLog = released > 0
-        ? `reservation released — ${released.toFixed(2)} returned to available`
+        ? `reservation released - ${released.toFixed(2)} returned to available`
         : "withdrawal cancelled";
       await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
     } catch (e) {
-      cosignLog = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
+      cosignLog = e instanceof Error ? `CANCEL REFUSED - ${e.message}` : "CANCEL REFUSED";
     }
   }
 
@@ -497,9 +497,9 @@ import FeedStale from "../components/FeedStale.svelte";
 </script>
 
 <div class="module-page" class:ready>
-  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused - these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -518,7 +518,7 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /stats/flows</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Escrow & Co-Sign (Custodian) — hold funds safely until every required party approves release.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Escrow & Co-Sign (Custodian) - hold funds safely until every required party approves release.</p>
 
 
   <!-- stats strip -->
@@ -548,7 +548,7 @@ import FeedStale from "../components/FeedStale.svelte";
   <!-- VAULT DIAL hero -->
   <section class="mach-panel vd-hero">
     <div class="cu-head mono">
-      <span class="m-section-title">THE VAULT — {lockedTumblers}/5 TUMBLERS LOCKED</span>
+      <span class="m-section-title">THE VAULT - {lockedTumblers}/5 TUMBLERS LOCKED</span>
       <span class="src-chip" class:live={holdsSrc === "LIVE"}>{holdsSrc} HOLDS</span>
     </div>
     <svg class="vd-svg" viewBox="0 0 400 300" role="img" aria-label="Vault dial hero">
@@ -613,7 +613,7 @@ import FeedStale from "../components/FeedStale.svelte";
   {#if sealRetry}
     <div class="cu-sealretry mono" role="alert">
       <span class="sr-dot" aria-hidden="true"></span>
-      <span class="sr-text">SEAL SIGNER UNAVAILABLE — {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
+      <span class="sr-text">SEAL SIGNER UNAVAILABLE - {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
       <button type="button" class="cu-sr-retry mono"
               onclick={() => { const r = sealRetry; sealRetry = null; r?.run(); }}>RETRY</button>
       <button type="button" class="cu-sr-dismiss mono"
@@ -673,7 +673,7 @@ import FeedStale from "../components/FeedStale.svelte";
             </div>
           {/if}
           {#if auditError}
-            <div class="cu-audit cu-audit-error mono" role="alert">AUDIT UNAVAILABLE — {auditError}</div>
+            <div class="cu-audit cu-audit-error mono" role="alert">AUDIT UNAVAILABLE - {auditError}</div>
           {/if}
           {#if auditResult}
             <div class="cu-audit mono">
@@ -682,7 +682,7 @@ import FeedStale from "../components/FeedStale.svelte";
               </span>
               <span>reconstructed {auditResult.reconstructed_balance.toFixed(6)} vs wallet {auditResult.wallet_balance.toFixed(6)} · {auditResult.entries_checked} entries · hash-chain {auditResult.chain_valid ? "valid" : "BROKEN"} · balance {auditResult.balance_match ? "match" : "MISMATCH"}</span>
               {#if (auditResult.legacy_float_transcript_entries ?? 0) > 0}
-                <span class="cu-legacy-badge">LEGACY TRANSCRIPT · {auditResult.legacy_float_transcript_entries} pre-rebuild rows verify under the v1 formula — labelled, never v2</span>
+                <span class="cu-legacy-badge">LEGACY TRANSCRIPT · {auditResult.legacy_float_transcript_entries} pre-rebuild rows verify under the v1 formula - labelled, never v2</span>
               {/if}
               {#if (auditResult.issues?.length ?? 0) > 0}
                 <ul class="cu-audit-issues">
@@ -770,7 +770,7 @@ import FeedStale from "../components/FeedStale.svelte";
                   <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelBatch(s.batch_id)}>CANCEL</button>
                 </span>
               {:else}
-                <span class="cu-held">{s.reference ?? "—"}</span>
+                <span class="cu-held">{s.reference ?? "-"}</span>
               {/if}
             </div>
           {/each}
@@ -898,13 +898,13 @@ import FeedStale from "../components/FeedStale.svelte";
 
       <!-- policy editor -->
       <section class="mach-panel">
-        <div class="cu-head mono"><span class="m-section-title">WITHDRAWAL POLICY — {selWallet?.label ?? "—"}</span></div>
+        <div class="cu-head mono"><span class="m-section-title">WITHDRAWAL POLICY - {selWallet?.label ?? "-"}</span></div>
         <div class="cu-policy mono">
           <div class="cu-prow"><span>DAILY CAP</span><input class="cu-input mono cu-polin" type="number" min="1" bind:value={policy.daily_cap} onchange={savePolicy} aria-label="daily cap" /></div>
           <div class="cu-prow"><span>PER-TX CAP</span><input class="cu-input mono cu-polin" type="number" min="1" bind:value={policy.per_tx_cap} onchange={savePolicy} aria-label="per-tx cap" /></div>
           <div class="cu-prow"><span>CO-SIGN</span><button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: {policy.require_cosign ? AMBER : '#94a3b8'}" onclick={() => { policy.require_cosign = !policy.require_cosign; void savePolicy(); }}>{policy.require_cosign ? "REQUIRED" : "OFF"}</button></div>
           {#if policyHist.length}
-            <p class="cu-pnote">{policyHist.length} policy revisions on record — every override is audit-logged.</p>
+            <p class="cu-pnote">{policyHist.length} policy revisions on record - every override is audit-logged.</p>
           {:else}
             <p class="cu-pnote">Default policy rides with every wallet at creation. Edits here persist via PUT /policies/withdrawal.</p>
           {/if}
@@ -1055,7 +1055,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-k-settlein { color: var(--sc-mint-39); }
   .cu-k-settleout { color: var(--rose); }
   .cu-k-fee { color: rgba(122,160,210,0.5); }
-  .cu-k-payout { color: var(--noorix); }
+  .cu-k-payout { color: var(--steel-violet); }
   .cu-lamt { text-align: right; color: rgba(220,230,245,0.75); }
   .cu-lnote { color: rgba(122,160,210,0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

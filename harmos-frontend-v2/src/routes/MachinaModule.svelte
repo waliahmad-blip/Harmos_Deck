@@ -5,10 +5,10 @@
   import { link, auth } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // MACHINA — AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
+  // MACHINA - AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
   // 22 spec'd sections, endpoints wired 1:1 to gateway.machina.*
   // LIVE when the gateway serves; honest SIM badge on fallback.
-  // Charts: SVG + CSS keyframes only — zero animation libraries.
+  // Charts: SVG + CSS keyframes only - zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy, untrack } from "svelte";
   import { gateway, keyedRows, api } from "../lib/api";
@@ -124,7 +124,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const rows = keyedRows<Sla>((d as { agreements?: Sla[] }).agreements ?? (d as { slas?: Sla[] }).slas, "id");
       if (rows) slas = rows;
       slaState = "SEALED";
-    } catch (e) { slaState = "IDLE"; actionError = e instanceof Error ? `SLA — ${e.message}` : "SLA unavailable"; }
+    } catch (e) { slaState = "IDLE"; actionError = e instanceof Error ? `SLA - ${e.message}` : "SLA unavailable"; }
   }
   async function breachRun(id: string): Promise<void> {
     breachOut = null; breachRefusal = ""; actionError = "";
@@ -191,11 +191,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let ordPrice = $state(41.5);
   let ordQty = $state(10);
   let tradeSeq = 982;
-  // live wire may carry numbers as strings — coerce before math
+  // live wire may carry numbers as strings - coerce before math
   const num = (v: unknown): number => (typeof v === "number" ? v : parseFloat(String(v)) || 0);
-  let spread = $derived(asks.length && bids.length ? (num(asks[0].price) - num(bids[0].price)).toFixed(2) : "—");
-  let mid = $derived(asks.length && bids.length ? ((num(asks[0].price) + num(bids[0].price)) / 2).toFixed(2) : "—");
-  // ── 13 · LIQUIDITY FIELD — rolling orderbook heat field ─────────
+  let spread = $derived(asks.length && bids.length ? (num(asks[0].price) - num(bids[0].price)).toFixed(2) : "-");
+  let mid = $derived(asks.length && bids.length ? ((num(asks[0].price) + num(bids[0].price)) / 2).toFixed(2) : "-");
+  // ── 13 · LIQUIDITY FIELD - rolling orderbook heat field ─────────
   // Replaces the old depth polygons. Every book change (and a 1.5s
   // heartbeat) appends one time column; intensity = order size, color =
   // side, age dims toward the left. Truthful: columns are real snapshots.
@@ -213,7 +213,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     };
   }
   function pushHeat(): void {
-    // untracked read — the $effect caller must not subscribe to heatHist
+    // untracked read - the $effect caller must not subscribe to heatHist
     heatHist = [...untrack(() => heatHist).slice(-(HEAT_COLS - 1)), snapBook()];
   }
   function heatDomain(): HeatDom | null {
@@ -232,12 +232,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     heatFlash = { row: rowOf(price, d), key: ++heatFlashSeq };
   }
 
-  // ── 13b · DEPTH WAVE hero (finalized redesign — option A) ─────────
+  // ── 13b · DEPTH WAVE hero (finalized redesign - option A) ─────────
   // Two glowing cumulative waves collide at the spread line. The area
   // magnitudes are the real bid/ask depth; a slow sine shimmer travels
   // along the glow lines so the study reads alive without lying about
-  // liquidity. Unique motion vocabulary — no radar, no sweep, no chase.
-  // ── PRICE TAPE — execution stream hero (replaces the depth wave) ──
+  // liquidity. Unique motion vocabulary - no radar, no sweep, no chase.
+  // ── PRICE TAPE - execution stream hero (replaces the depth wave) ──
   // Every matched trade prints on the tape, newest at the right edge.
   // Tick-rule coloring: at/above the mid ⇒ buyer-initiated (emerald),
   // below the mid ⇒ seller-initiated (rose). The mid chip pulses on prints.
@@ -247,11 +247,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function tapeSide(price: number): string {
     return midNum && price < midNum ? "sell" : "buy";
   }
-  // ── SPREAD PULSE + MATCH SPARKS — twin micro-instruments under the tape ──
+  // ── SPREAD PULSE + MATCH SPARKS - twin micro-instruments under the tape ──
   // Left: ECG-style trace whose resting amplitude breathes with the live
   // spread; every print fires a sharp spike. Right: 24-cell price-level
-  // grid — each fill ignites its bucket (emerald = buyer, rose = seller)
-  // and the cell cools back to dark. No radar, no particles — new vocab.
+  // grid - each fill ignites its bucket (emerald = buyer, rose = seller)
+  // and the cell cools back to dark. No radar, no particles - new vocab.
   const SPARK_CELLS = 24;
   let pulseTrace = $state<number[]>(Array.from({ length: 48 }, () => 0));
   let sparks = $state<{ tone: "buy" | "sell" | null; tick: number }[]>(
@@ -283,7 +283,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     if (price !== undefined) { igniteSpark(price); flashHeat(price); }
   }
 
-  // heat field — derived grid: per column, per row, strongest side wins;
+  // heat field - derived grid: per column, per row, strongest side wins;
   // gaussian splash (±1 row) softens each wall into a glow
   let heatGrid = $derived.by(() => {
     const d = heatDomain();
@@ -346,11 +346,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     void tryLoad(gateway.machina.agentTelemetry, (d) => { const a = (d as { agents?: AgentT[] }).agents; { const rows = keyedRows<AgentT>(a, "name"); if (rows) agents = rows; } }, (s) => { teleSrc = s; });
     }
     ready = true;
-    // price tape — real executions poll from the gateway; LIVE prints
+    // price tape - real executions poll from the gateway; LIVE prints
     // arrive via matching + order flow. No synthetic prints.
-    // spread-pulse resting trace — 8fps scroll, spikes injected by prints
+    // spread-pulse resting trace - 8fps scroll, spikes injected by prints
     timers.push(setInterval(() => pushPulse(false), 120));
-    timers.push(setInterval(pushHeat, 1500)); // heat field heartbeat — time scrolls even when the book is quiet
+    timers.push(setInterval(pushHeat, 1500)); // heat field heartbeat - time scrolls even when the book is quiet
     timers.push(setInterval(() => {
       void gateway.machina.trades().then((d) => {
         const t = (d as { trades?: typeof trades }).trades;
@@ -374,7 +374,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="module-page mach-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING RECORDED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -385,7 +385,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/machina/passports</span><span>POST /v1/machina/channels/open</span><span>GET /v1/machina/exchange/orderbook</span><span>POST /v1/machina/sla/negotiate</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Agent Accounts (Machina) — identities, spending limits, and penalty records for AI workers.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Agent Accounts (Machina) - identities, spending limits, and penalty records for AI workers.</p>
 
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
@@ -410,12 +410,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     {#if netFault}<div class="mm-fault mono" role="status">{netFault}</div>{/if}
   </section>
 
-  <!-- PRICE TAPE — execution stream hero: every matched trade prints here,
+  <!-- PRICE TAPE - execution stream hero: every matched trade prints here,
        newest at the right edge. Tick-rule coloring: at/above mid = buyer
        initiated (emerald), below mid = seller initiated (rose). -->
   <section class="mach-panel tape-hero" aria-label="Exchange price tape">
     <div class="sp-head">
-      <div><div class="m-section-title mono">PRICE TAPE · EXECUTION STREAM</div><p class="sp-sub">Every matched print, streamed — live when the gateway serves trades</p></div>
+      <div><div class="m-section-title mono">PRICE TAPE · EXECUTION STREAM</div><p class="sp-sub">Every matched print, streamed - live when the gateway serves trades</p></div>
       <span class="src-chip mono" class:live={exchSrc === "LIVE"}>{exchSrc === "LIVE" ? "LIVE" : "SIM"}</span>
     </div>
     <div class="tape-band">
@@ -425,7 +425,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <span class="tc-spread">SPREAD {spread}</span>
       </div>
       <div class="tape-flow" aria-live="polite">
-        {#if trades.length === 0}<div class="m-empty mono">NO EXECUTIONS — the tape is empty.</div>{/if}
+        {#if trades.length === 0}<div class="m-empty mono">NO EXECUTIONS - the tape is empty.</div>{/if}
         {#each trades.slice(0, 14) as t (t.id)}
           <span class="print mono {tapeSide(t.price)}">
             <b>{num(t.price).toFixed(1)}</b>
@@ -560,7 +560,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 12–17 · EXCHANGE -->
       <section class="mach-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">12 · ORDERBOOK · 13 · DEPTH · 14 · SUBMIT · 15 · CANCEL · 16 · TRADES</div><p class="sp-sub">GET /v1/machina/exchange/orderbook · POST /order · DELETE /order/{'{id}'} · /trades — GPU_A100_HR</p></div>
+          <div><div class="m-section-title mono">12 · ORDERBOOK · 13 · DEPTH · 14 · SUBMIT · 15 · CANCEL · 16 · TRADES</div><p class="sp-sub">GET /v1/machina/exchange/orderbook · POST /order · DELETE /order/{'{id}'} · /trades - GPU_A100_HR</p></div>
           <span class="src-chip mono" class:live={exchSrc === "LIVE"}>{exchSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="ob-layout">
@@ -667,7 +667,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             <div class="sla-row">
               <span class="sl-id mono">{s.id}</span>
               <span class="sl-parties mono">{s.parties}</span>
-              <span class="sl-uptime mono">{s.uptime ? num(s.uptime).toFixed(2) + "%" : "—"}</span>
+              <span class="sl-uptime mono">{s.uptime ? num(s.uptime).toFixed(2) + "%" : "-"}</span>
               <span class="sl-status mono" class:st-open={s.status === "HONORED"} class:st-pend={s.status === "PENDING"} class:st-disp={s.status === "BREACHED"}>{s.status}</span>
               <button class="mach-btn mini mono" onclick={() => breachRun(s.id)}>BREACH</button>
             </div>
@@ -779,7 +779,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(245,158,11,0.07), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--aegis), var(--warn-hi) 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--aegis), var(--warn-hi) 50%, var(--steel-violet)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(245,190,90,0.5); border: 1px solid rgba(245,158,11,0.16); background: rgba(245,158,11,0.05); border-radius: 4px; padding: 3px 8px; }

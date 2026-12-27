@@ -211,7 +211,7 @@
         <div class="sx-stat"><b>{leaves.length}</b><span>ENTRIES</span></div>
         <div class="sx-stat"><b>{totalBytes.toLocaleString()}</b><span>CHARACTERS</span></div>
         <div class="sx-stat"><b>{rows.length}</b><span>IN VIEW</span></div>
-        <div class="sx-stat"><b>{fetchedAt === 0 ? "—" : new Date(fetchedAt).toLocaleTimeString()}</b><span>FETCHED</span></div>
+        <div class="sx-stat"><b>{fetchedAt === 0 ? "-" : new Date(fetchedAt).toLocaleTimeString()}</b><span>FETCHED</span></div>
       </div>
 
       <div class="sx-controls">

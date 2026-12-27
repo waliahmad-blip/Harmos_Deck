@@ -1,9 +1,9 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // AGORA — AGENT SERVICE MARKETPLACE · DEEP CONSOLE
+  // AGORA - AGENT SERVICE MARKETPLACE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.agora.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
-  // Hero: ORDER FLOW — buy chips stream from the left, sell chips from
+  // Hero: ORDER FLOW - buy chips stream from the left, sell chips from
   // the right, converging on a live order-book stack. Unique motion:
   // lateral edge-in flow; no sweep, no wave, no radar, no spokes.
   // ═════════════════════════════════════════════════════════════════════
@@ -87,7 +87,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const l = (await gateway.agora.createListing(body)) as unknown as Listing;
       listings = [l, ...listings];
     } catch (e) {
-      agoraErr = e instanceof Error ? `CREATE LISTING — ${e.message}` : "CREATE LISTING unavailable";
+      agoraErr = e instanceof Error ? `CREATE LISTING - ${e.message}` : "CREATE LISTING unavailable";
     }
     newTitle = "";
   }
@@ -100,7 +100,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const o = (await gateway.agora.placeOrder({ listing_id: l.listing_id, buyer: "operator", qty: ordQty })) as unknown as Order;
       orders = [o, ...orders];
     } catch (e) {
-      agoraErr = e instanceof Error ? `PLACE ORDER — ${e.message}` : "PLACE ORDER unavailable";
+      agoraErr = e instanceof Error ? `PLACE ORDER - ${e.message}` : "PLACE ORDER unavailable";
       busy = false;
       return;
     }
@@ -113,12 +113,12 @@ import FeedStale from "../components/FeedStale.svelte";
       await gateway.agora[action](id);
       await refreshOrders();
       if (action === "complete") { matchFlash = true; setTimeout(() => (matchFlash = false), 900); }
-    } catch (e) { agoraErr = e instanceof Error ? `${action.toUpperCase()} — ${e.message}` : `${action.toUpperCase()} unavailable`; }
+    } catch (e) { agoraErr = e instanceof Error ? `${action.toUpperCase()} - ${e.message}` : `${action.toUpperCase()} unavailable`; }
   }
 
   async function escalate(id: string) {
     try { await gateway.agora.dispute(id, { claim: "operator escalation from Q-Deck", opened_by: "BUYER" }); await refreshOrders(); }
-    catch (e) { agoraErr = e instanceof Error ? `DISPUTE — ${e.message}` : "DISPUTE unavailable"; }
+    catch (e) { agoraErr = e instanceof Error ? `DISPUTE - ${e.message}` : "DISPUTE unavailable"; }
   }
 
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
@@ -175,7 +175,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const res = (await gateway.agora.searchListings(searchQ.trim())) as Any;
       searchHits = ((res.listings ?? res.results ?? []) as Any[]).map((x) => ((x.listing ?? x) as unknown as Listing));
     } catch (e) {
-      agoraErr = e instanceof Error ? `SEARCH — ${e.message}` : "SEARCH unavailable";
+      agoraErr = e instanceof Error ? `SEARCH - ${e.message}` : "SEARCH unavailable";
     }
   }
 
@@ -184,14 +184,14 @@ import FeedStale from "../components/FeedStale.svelte";
     if (!l) return;
     try {
       const res = (await gateway.agora.viewListing(l.listing_id)) as Any;
-      viewLog = `view recorded — ${(res.views as number) ?? "—"} total views`;
-    } catch (e) { viewLog = e instanceof Error ? `VIEW — ${e.message}` : "VIEW unavailable"; }
+      viewLog = `view recorded - ${(res.views as number) ?? "-"} total views`;
+    } catch (e) { viewLog = e instanceof Error ? `VIEW - ${e.message}` : "VIEW unavailable"; }
   }
 
   async function featureSelected() {
     const l = listings[selLst];
     if (!l) return;
-    try { await gateway.agora.updateListing(l.listing_id, { featured: true }); await refreshListings(); viewLog = `${l.title} → FEATURED`; } catch (e) { viewLog = e instanceof Error ? `FEATURE — ${e.message}` : "FEATURE unavailable"; }
+    try { await gateway.agora.updateListing(l.listing_id, { featured: true }); await refreshListings(); viewLog = `${l.title} → FEATURED`; } catch (e) { viewLog = e instanceof Error ? `FEATURE - ${e.message}` : "FEATURE unavailable"; }
   }
 
   async function duplicateSelected() {
@@ -202,7 +202,7 @@ import FeedStale from "../components/FeedStale.svelte";
       await refreshListings();
       viewLog = `duplicated ${l.listing_id}`;
     } catch (e) {
-      viewLog = e instanceof Error ? `DUPLICATE — ${e.message}` : "DUPLICATE unavailable";
+      viewLog = e instanceof Error ? `DUPLICATE - ${e.message}` : "DUPLICATE unavailable";
     }
   }
 
@@ -213,7 +213,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const res = (await gateway.agora.listingHistory(l.listing_id)) as Any;
       history = (res.history ?? res.events ?? []) as Any[];
     } catch (e) {
-      agoraErr = e instanceof Error ? `HISTORY — ${e.message}` : "HISTORY unavailable";
+      agoraErr = e instanceof Error ? `HISTORY - ${e.message}` : "HISTORY unavailable";
     }
   }
 
@@ -224,7 +224,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const q = (await gateway.agora.quote(l.listing_id, { qty: ordQty })) as unknown as Quote;
       lastQuote = q;
     } catch (e) {
-      agoraErr = e instanceof Error ? `QUOTE — ${e.message}` : "QUOTE unavailable";
+      agoraErr = e instanceof Error ? `QUOTE - ${e.message}` : "QUOTE unavailable";
     }
   }
 
@@ -253,7 +253,7 @@ import FeedStale from "../components/FeedStale.svelte";
       const res = (await gateway.agora.searchOrders(ordSearchQ.trim())) as Any;
       ordHits = ((res.orders ?? res.results ?? []) as Any[]).map((x) => ((x.order ?? x) as unknown as Order));
     } catch (e) {
-      agoraErr = e instanceof Error ? `ORDER SEARCH — ${e.message}` : "ORDER SEARCH unavailable";
+      agoraErr = e instanceof Error ? `ORDER SEARCH - ${e.message}` : "ORDER SEARCH unavailable";
     }
   }
 
@@ -275,7 +275,7 @@ import FeedStale from "../components/FeedStale.svelte";
       await gateway.agora.rate(o.order_id, { rater: "operator", score: rateScore, comment: rateComment.trim() });
       rateLog = `rated ${o.order_id} ★${rateScore}`;
       await loadRatings();
-    } catch (e) { rateLog = e instanceof Error ? `RATE — ${e.message}` : "RATE unavailable"; }
+    } catch (e) { rateLog = e instanceof Error ? `RATE - ${e.message}` : "RATE unavailable"; }
     rateComment = "";
   }
 
@@ -372,9 +372,9 @@ import FeedStale from "../components/FeedStale.svelte";
 </script>
 
 <div class="module-page" class:ready>
-  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused - these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if agoraErr}<div class="ag-err mono" role="alert">{agoraErr}<button type="button" class="ag-dismiss mono" onclick={() => (agoraErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -392,7 +392,7 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /agents/:name</span><span>GET /buyers/:name</span><span>GET /leaderboard</span><span>GET /categories</span><span>GET /disputes</span><span>GET /funnel</span><span>GET /activity</span><span>GET /stats/gmv</span>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Agora — marketplace where AI agents negotiate, trade, and settle under strict limits.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Agora - marketplace where AI agents negotiate, trade, and settle under strict limits.</p>
 
 
   <!-- stats strip -->
@@ -422,7 +422,7 @@ import FeedStale from "../components/FeedStale.svelte";
   <!-- ORDER FLOW hero -->
   <section class="mach-panel ag-hero">
     <div class="ag-head mono">
-      <span class="m-section-title">ORDER FLOW — LIVE BOOK</span>
+      <span class="m-section-title">ORDER FLOW - LIVE BOOK</span>
       <span class="src-chip" class:live={ordSrc === "LIVE"}>{ordSrc} ORDERS</span>
     </div>
     <div class="ag-stage">
@@ -582,7 +582,7 @@ import FeedStale from "../components/FeedStale.svelte";
               <div class="ag-rrow mono">
                 <span class="ag-rscore">★{r.score}</span>
                 <span class="ag-rbody">
-                  <span class="ag-rcomment">{r.comment || "—"}</span>
+                  <span class="ag-rcomment">{r.comment || "-"}</span>
                   {#if r.response}<span class="ag-rresp">seller: {r.response}</span>{/if}
                 </span>
                 {#if !r.response}
@@ -611,7 +611,7 @@ import FeedStale from "../components/FeedStale.svelte";
               <span class="ag-ostatus">{q.used ? "USED" : "OPEN"}</span>
             </div>
           {/each}
-          {#if !quotes.length}<span class="ag-hint mono">no quotes yet — FEE QUOTE above issues one</span>{/if}
+          {#if !quotes.length}<span class="ag-hint mono">no quotes yet - FEE QUOTE above issues one</span>{/if}
         </div>
         {#if expiringQuotes.length}
           <div class="ag-expiring mono">
@@ -731,7 +731,7 @@ import FeedStale from "../components/FeedStale.svelte";
             {#each sellerBoard as s, i (i)}
               <div class="ag-boardrow mono">
                 <span class="ag-brank">#{i + 1}</span>
-                <span class="ag-bname">{String((s as Any).seller ?? (s as Any).name ?? "—")}</span>
+                <span class="ag-bname">{String((s as Any).seller ?? (s as Any).name ?? "-")}</span>
                 <span class="ag-bval">{(s as Any).orders_completed ?? (s as Any).total_sales ?? 0} done · ★{Number((s as Any).rating ?? (s as Any).avg_rating ?? 0).toFixed(1)}</span>
               </div>
             {/each}
@@ -741,7 +741,7 @@ import FeedStale from "../components/FeedStale.svelte";
             {#each buyerBoard as b, i (i)}
               <div class="ag-boardrow mono">
                 <span class="ag-brank">#{i + 1}</span>
-                <span class="ag-bname">{String((b as Any).buyer ?? (b as Any).name ?? "—")}</span>
+                <span class="ag-bname">{String((b as Any).buyer ?? (b as Any).name ?? "-")}</span>
                 <span class="ag-bval">{Number((b as Any).total_spent ?? (b as Any).spent ?? 0).toFixed(1)} HCR</span>
               </div>
             {/each}
@@ -757,7 +757,7 @@ import FeedStale from "../components/FeedStale.svelte";
             <span class="ag-gbar" style="height: {Math.max(4, (g / Math.max(...gmvSeries, 1)) * 48)}px" title={String(g)}></span>
           {/each}
         </div>
-        <span class="ag-hint mono">GMV trend · fees collected {feeStats ? Number((feeStats as Any).fees_collected ?? 0).toFixed(3) : "—"} HCR</span>
+        <span class="ag-hint mono">GMV trend · fees collected {feeStats ? Number((feeStats as Any).fees_collected ?? 0).toFixed(3) : "-"} HCR</span>
         <div class="ag-funnel" style="margin-top: 10px">
           {#each Object.entries(funnel) as [stage, n] (stage)}
             <div class="ag-frow mono">

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   polish.css — FRONTEND_POLISH_TASK.md phase 1 (platform polish).
+   polish.css - FRONTEND_POLISH_TASK.md phase 1 (platform polish).
 
    ADDITIVE LAYER. Nothing here edits or overrides an existing rule.
    Every class is prefixed .pl-, every custom property --pl-, every
@@ -31,7 +31,7 @@
      hover   ≥ 5.41 for all six signals  → usable for text (AA 4.5)
      active  ≥ 3.31                       → NON-TEXT only (borders, fills;
                                             1.4.11 needs 3.0). alert-active
-                                            3.95 and noorix-active 3.31 fail
+                                            3.95 and veritas-active 3.31 fail
                                             AA as text. Do not use for text.
      focus   ≥ 12.57                      → focus ring (1.4.11 / 2.4.7)
    Glow variants are decorative (alpha only) and are not text. */
@@ -41,7 +41,7 @@
   --pl-amber-hover: var(--amber);   --pl-amber-active: var(--amber);
   --pl-alert-hover: var(--alert);   --pl-alert-active: var(--alert);
   --pl-harmos-hover: var(--harmos); --pl-harmos-active: var(--harmos);
-  --pl-noorix-hover: var(--noorix); --pl-noorix-active: var(--noorix);
+  --pl-steel-violet-hover: var(--steel-violet); --pl-steel-violet-active: var(--steel-violet);
   --pl-focus-ring: var(--proof);
   --pl-surface-hover: var(--bg-card-hi);
   --pl-proof-glow: var(--proof-glow);
@@ -61,8 +61,8 @@
     --pl-alert-active:  color-mix(in oklab, var(--alert) 85%, var(--bg));
     --pl-harmos-hover:  color-mix(in oklab, var(--harmos) 85%, var(--ink));
     --pl-harmos-active: color-mix(in oklab, var(--harmos) 85%, var(--bg));
-    --pl-noorix-hover:  color-mix(in oklab, var(--noorix) 85%, var(--ink));
-    --pl-noorix-active: color-mix(in oklab, var(--noorix) 85%, var(--bg));
+    --pl-steel-violet-hover:  color-mix(in oklab, var(--steel-violet) 85%, var(--ink));
+    --pl-steel-violet-active: color-mix(in oklab, var(--steel-violet) 85%, var(--bg));
     --pl-focus-ring:    color-mix(in oklab, var(--proof) 90%, var(--ink));
     --pl-surface-hover: color-mix(in oklab, var(--bg-card) 92%, var(--ink));
     --pl-proof-glow:    color-mix(in oklab, var(--proof) 38%, transparent);
@@ -190,7 +190,7 @@
    Strength is set by measurement. At the worst-case overlap of all four
    peaks (2%, 1.5%, 1.5%, 1.5% over --bg) every token that clears AA 4.5 on
    plain --bg still clears it:
-     ink 15.49, ink-dim 7.09, noorix 4.62, alert 5.64.
+     ink 15.49, ink-dim 7.09, veritas 4.62, alert 5.64.
    These figures predate the --ink-faint fix of 2026-11-15, after which
    --ink-faint is 5.14 on plain --bg. The mesh peak is darker than
    --bg-card-hi, where --ink-faint measures 4.51.
@@ -221,7 +221,7 @@
       radial-gradient(ellipse 55% 40% at 22% 18%,
         color-mix(in oklab, var(--harmos) 2%, transparent), transparent 65%),
       radial-gradient(ellipse 50% 42% at 78% 30%,
-        color-mix(in oklab, var(--noorix) 1.5%, transparent), transparent 65%);
+        color-mix(in oklab, var(--steel-violet) 1.5%, transparent), transparent 65%);
   }
   .pl-mesh::after {
     background:

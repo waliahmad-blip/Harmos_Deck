@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toSpeechText } from "../lib/speechText.js";
   // ═════════════════════════════════════════════════════════════════════
-  // HarmosAgent — ASK Harmos · the sovereign agent dock
+  // HarmosAgent - ASK Harmos · the sovereign agent dock
   // ─────────────────────────────────────────────────────────────────────
   // A floating dock on every surface: visitors talk to Harmos itself.
   // Answers come from the presenter (loopback-only) through the gateway's
@@ -11,11 +11,11 @@
   // HONESTY CONTRACT (same law as PQC/zkML copy):
   //   · Header badge shows the real uplink state: LIVE / OFFLINE.
   //   · When the presenter is not reachable, the widget says so and refuses
-  //     to improvise — a canned reply dressed as AI would break trust.
+  //     to improvise - a canned reply dressed as AI would break trust.
   //   · Footer states the knowledge source and where the voice goes.
   //
   // GATE NOTE: mounted OUTSIDE .app-shell, so the observer gatekeeper
-  // never swallows its clicks — talking to Harmos IS the demo.
+  // never swallows its clicks - talking to Harmos IS the demo.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { api, gateway } from "../lib/api";
@@ -33,7 +33,7 @@
     }
   }
 
-  // Ready-made questions — ten starting points covering how to USE the
+  // Ready-made questions - ten starting points covering how to USE the
   const CHIPS = [
     "How do I use Harmos?",
     "How do I export a receipt for an audit or customs?",
@@ -49,7 +49,7 @@
     "Explain Harmos in one minute",
     "How do I independently verify a receipt?",
     "How does Harmos track physical shipments?",
-    "What do Aegis and Noorix do?",
+    "What do Aegis and Veritas do?",
     "What happens if an agent disputes a transaction?",
     "How does the Bazar marketplace work?",
     "What does the proof panel show?",
@@ -119,7 +119,7 @@
       if (err.status === 400 || err.status === 413) return "That request could not be completed. Please try again in a moment.";
       return "Something went wrong while I was preparing that answer. Please ask again.";
     }
-    return "Connection lost — the server did not answer. Nothing is fabricated here; try again once the assistant is back online.";
+    return "Connection lost - the server did not answer. Nothing is fabricated here; try again once the assistant is back online.";
   }
 
   // The speech is prepared before the text is shown, so words and voice start together.
@@ -247,7 +247,7 @@
 
   async function startVoice(): Promise<void> {
     if (busy || recording) return;
-    if (!voiceConsent) { say("Voice requires your consent. Press ENABLE VOICE — microphone audio is transcribed on Harmos hardware and never retained; spoken answers are synthesised by Fish Audio."); return; }
+    if (!voiceConsent) { say("Voice requires your consent. Press ENABLE VOICE - microphone audio is transcribed on Harmos hardware and never retained; spoken answers are synthesised by Fish Audio."); return; }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       say("Voice needs a secure connection. Open Harmos from this computer, or use the secure address, then try the mic again. You can type your question meanwhile.");
       return;
@@ -376,21 +376,21 @@
   $effect(() => {
     if (!open && recording) stopVoice();
   });
-  // the chamber owns the screen while open — freeze the deck behind it
+  // the chamber owns the screen while open - freeze the deck behind it
   $effect(() => {
     if (!open) return;
     return claimScreen();
   });
 </script>
 
-<!-- floating action orb — hidden while the chamber is open -->
+<!-- floating action orb - hidden while the chamber is open -->
 <button class="ha-fab" data-tour="agent" class:open class:stowed={overlays.depth > 0 && !open} onclick={toggle} aria-label={open ? "Close Harmos agent" : "Ask Harmos"} type="button">
   H
   <span class="ha-pulse" aria-hidden="true"></span>
 </button>
 
 {#if open}
-  <section class="ha-panel" aria-label="Ask Harmos — AI assistant">
+  <section class="ha-panel" aria-label="Ask Harmos - AI assistant">
     <div class="ha-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ha-col">
       <header class="ha-head">
@@ -415,7 +415,7 @@
         {#if msgs.length === 0}
           <div class="ha-hello">
             <p class="ha-hello-big">I am <b>Harmos</b>.</p>
-            <p>Ask me anything — how to use any module, how the Bazar works, where your receipts and results appear. I answer in plain words, step by step.</p>
+            <p>Ask me anything - how to use any module, how the Bazar works, where your receipts and results appear. I answer in plain words, step by step.</p>
             <p class="ha-honest mono">I answer from project docs via retrieval, on weights that never leave Harmos hardware. When I don't know, I say so.</p>
           </div>
         {/if}
@@ -481,7 +481,7 @@
   }
   @keyframes ha-pw { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
 
-  /* ── Fullscreen chamber — opening Harmos is an experience, not a widget ── */
+  /* ── Fullscreen chamber - opening Harmos is an experience, not a widget ── */
   .ha-panel {
     position: fixed; inset: 0; z-index: 9998;
     width: 100%; height: 100%; height: 100dvh;
@@ -637,7 +637,7 @@
   .ha-mic:disabled { opacity: 0.4; cursor: default; }
   .ha-src { padding: 0 20px calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 8px; letter-spacing: 0.12em; color: rgb(var(--pal-4d6a8f)); text-align: center; }
 
-  /* observer bar occupies the foot on hand-helds — keep the orb clear of
+  /* observer bar occupies the foot on hand-helds - keep the orb clear of
      its VERIFY button; on narrow screens the bar is centered and tall */
   @media (max-width: 1100px) {
     .ha-fab { bottom: 92px; }

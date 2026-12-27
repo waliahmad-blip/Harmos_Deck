@@ -20,7 +20,7 @@
   ];
 
   // The sovereign sequence is deliberately NOT rendered anywhere in the UI.
-  // It is issued offline to the operator. The lock stands on its own — no
+  // It is issued offline to the operator. The lock stands on its own - no
   // hint, no spoiler, no bypass. After one correct entry the device pass is
   // sealed into localStorage via trustGate; later launches skip the matrix.
   // Re-arm on a trusted machine: localStorage.removeItem("harmos.trusted-device")
@@ -143,7 +143,7 @@
       if (!r.ok || !d.device_pass) {
         attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);
         shake = true; verifying = false;
-        statusMsg = String(d.detail ?? "SOVEREIGN CONVERGENCE FAILED.") + " — ATTEMPT #" + attempts;
+        statusMsg = String(d.detail ?? "SOVEREIGN CONVERGENCE FAILED.") + " - ATTEMPT #" + attempts;
         setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
         return;
       }
@@ -210,12 +210,12 @@
   <div class="quantum-field"></div>
 
   <div class="gate-grid">
-    <!-- LEFT PANEL — REAL TELEMETRY -->
+    <!-- LEFT PANEL - REAL TELEMETRY -->
     <aside class="gate-panel gate-left">
       <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">ACCESS TELEMETRY</span><span class="mono panel-count">{probeCount} PROBES</span></div>
       <div class="panel-scroll">
         <div class="section"><span class="mono sec-label">GATEWAY</span><span class="mono sec-val" style="color:{gatewayUp===true?'#22c55e':gatewayUp===false?'#ef4444':'#7aa0d2'}">{gatewayUp===true?"ONLINE":gatewayUp===false?"OFFLINE":"PROBING…"}</span></div>
-        <div class="section"><span class="mono sec-label">ROUND-TRIP {liveLatency!==null?liveLatency+"ms":"—"}</span>
+        <div class="section"><span class="mono sec-label">ROUND-TRIP {liveLatency!==null?liveLatency+"ms":"-"}</span>
           <svg viewBox="0 0 200 30" class="spark-svg" preserveAspectRatio="none" aria-label="Gateway round-trip latency history"><polyline points={latencyPoints} fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/></svg>
           <div class="stat-grid mono">
             <span class="stat"><i>MIN</i>{latStats.min}ms</span>
@@ -251,7 +251,7 @@
       </div>
     </aside>
 
-    <!-- CENTER — GLYPH MATRIX -->
+    <!-- CENTER - GLYPH MATRIX -->
     <section class="gate-center">
       <div class="gate-inner" class:shake class:bloom>
         {#if bloom}
@@ -292,7 +292,7 @@
               <div class="seq-slot" class:filled={entered[slot]!==undefined}>
                 {#if entered[slot]!==undefined}
                   {@html glyphSVG(GLYPHS.find(g=>g.id===entered[slot])?.shape||"", GLYPHS.find(g=>g.id===entered[slot])?.color||"#fff")}
-                {:else}<span class="seq-placeholder">—</span>{/if}
+                {:else}<span class="seq-placeholder">-</span>{/if}
               </div>
             {/each}
           </div>
@@ -302,7 +302,7 @@
       </div>
     </section>
 
-    <!-- RIGHT PANEL — FACTUAL ARCHITECTURE + REAL POSTURE -->
+    <!-- RIGHT PANEL - FACTUAL ARCHITECTURE + REAL POSTURE -->
     <aside class="gate-panel gate-right">
       <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN ARCHITECTURE</span></div>
       <div class="panel-scroll">

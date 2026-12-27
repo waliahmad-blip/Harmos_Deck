@@ -46,5 +46,5 @@ export async function withProvenance<T>(
 
 /** Human badge text; components show it next to every sourced value. */
 export function badge(p: Pick<Prov<unknown>, "source">): string {
-  return p.source === "live" ? "LIVE" : p.source === "sample" ? "SAMPLE — NOT REAL DATA" : "UNAVAILABLE";
+  return p.source === "live" ? "LIVE" : p.source === "sample" ? "SAMPLE - NOT REAL DATA" : "UNAVAILABLE";
 }

@@ -2,13 +2,13 @@
   import CapabilityConsole from "../../components/CapabilityConsole.svelte";
 
   // ═════════════════════════════════════════════════════════════════════
-  // RealmDashboard — 6.2A "The Survey Map" (19/26 · #/bazar/realm/:slug/console)
+  // RealmDashboard - 6.2A "The Survey Map" (19/26 · #/bazar/realm/:slug/console)
   // The owner console as a surveyed territory: contour lines underfoot,
   // each live count a survey stake planted with its numbered flag, and
   // the doors out (roster, monitor, studio, widgets) read as compass
   // bearings in the map legend.
   // Motifs unique to this screen: contour lines, survey stakes with
-  // number flags, bearing entries. No radar sweep, no orbital rings —
+  // number flags, bearing entries. No radar sweep, no orbital rings -
   // this is land survey, not instruments.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -43,9 +43,9 @@
   const stakes = $derived.by(() => {
     if (!dash) return [] as { num: string; cap: string }[];
     return [
-      { num: String(dash.active_members ?? dash.member_count ?? "—"), cap: "MEMBERS" },
-      { num: String(dash.active_listings ?? "—"), cap: "LIVE LISTINGS" },
-      { num: String(dash.deal_count ?? "—"), cap: "SEALED DEALS" },
+      { num: String(dash.active_members ?? dash.member_count ?? "-"), cap: "MEMBERS" },
+      { num: String(dash.active_listings ?? "-"), cap: "LIVE LISTINGS" },
+      { num: String(dash.deal_count ?? "-"), cap: "SEALED DEALS" },
       { num: fmtMoney(dash.fees_collected ?? dash.tithe_total, dash.currency), cap: "TITHE FLOW" },
     ];
   });
@@ -125,16 +125,16 @@
 
     <dl class="bz-mt" style="position:relative">
       <div class="bz-kv"><dt>TITHE COVENANT</dt><dd>{dash.fee_pct != null ? `${dash.fee_pct}%` : "unarmed"}</dd></div>
-      <div class="bz-kv"><dt>COVENANT ARMED</dt><dd>{dash.fee_covenant_armed ? "YES — SEALED" : "NOT YET"}</dd></div>
+      <div class="bz-kv"><dt>COVENANT ARMED</dt><dd>{dash.fee_covenant_armed ? "YES - SEALED" : "NOT YET"}</dd></div>
       <div class="bz-kv"><dt>OPEN DISPUTES</dt><dd>{dash.open_disputes ?? 0}</dd></div>
-      <div class="bz-kv"><dt>APPEAL FLIP RATE (30D)</dt><dd>{dash.appeal_flip_rate_pct_30d != null ? `${dash.appeal_flip_rate_pct_30d}%` : "—"}</dd></div>
+      <div class="bz-kv"><dt>APPEAL FLIP RATE (30D)</dt><dd>{dash.appeal_flip_rate_pct_30d != null ? `${dash.appeal_flip_rate_pct_30d}%` : "-"}</dd></div>
       <div class="bz-kv"><dt>FOUNDED</dt><dd>{fmtTs(dash.created_at)}</dd></div>
     </dl>
   </section>
 
   <!-- the legend: four bearings off the owner's chair -->
   <section class="bz-panel bz-mt">
-    <h3 class="bz-title" style="font-size:12px">THE LEGEND — BEARINGS FROM THIS CHAIR</h3>
+    <h3 class="bz-title" style="font-size:12px">THE LEGEND - BEARINGS FROM THIS CHAIR</h3>
     <div class="sv-legend bz-mt">
       {#each bearings as b (b.dest)}
         <button class="sv-bearing" data-nav onclick={() => go(b.dest)}>

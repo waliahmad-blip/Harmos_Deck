@@ -1,13 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // MyPassport — 5.1A "The Open Passport" (6/26 · #/bazar/me)
+  // MyPassport - 5.1A "The Open Passport" (6/26 · #/bazar/me)
   // A booklet lying open on the counter: identity foil-stamped on the
-  // left page, live counters on the right — seal quota as punched visa
+  // left page, live counters on the right - seal quota as punched visa
   // boxes. The desk doors ride as index tabs protruding from the page
   // edge, the way a well-used passport carries its own bookmarks.
   // Motifs unique to this screen: foil double-rule, punched visa boxes,
   // protruding edge tabs. No arch, no thread, no stitches, no ledger
-  // gutter — this is a passport, not the deal ledger.
+  // gutter - this is a passport, not the deal ledger.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -49,7 +49,7 @@
   const herald = $derived(me?.herald ?? me ?? {});
 
   // Visa boxes: one punched square per free seal left, capped at a dozen
-  // on the page — the honest count stays in the caption either way.
+  // on the page - the honest count stays in the caption either way.
   const quotaBoxes = $derived(
     Math.max(0, Math.min(12, Number(herald.free_seals_left ?? 0))));
 
@@ -122,11 +122,11 @@
     try {
       await navigator.clipboard.writeText(freshKey);
       freshCopied = true;
-    } catch { /* clipboard denied — the text stays selectable */ }
+    } catch { /* clipboard denied - the text stays selectable */ }
   }
 
   function dismissFreshKey(): void {
-    // The row stores only the digest — dismissing is safe; the key is
+    // The row stores only the digest - dismissing is safe; the key is
     // unrecoverable after this and the herald mints a new one if lost.
     freshKey = ""; freshCopied = false;
   }
@@ -154,7 +154,7 @@
       <h2 class="bz-title">MY PASSPORT</h2>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Your Bazar standing, completed trades, and verification badges.</p>
 
-      <p class="bz-sub">The unmasked passport — Verdict score, seal quota, tier,
+      <p class="bz-sub">The unmasked passport - Verdict score, seal quota, tier,
         kept-word rate. It is yours; observers see the door, not the member.</p>
       <ObserverVeil
         plane="MY PASSPORT"
@@ -169,7 +169,7 @@
       <section class="bz-panel">
         <h3 class="bz-title" style="font-size:12px">HOW THE VERDICT MOVES</h3>
         <p class="pp-law">Sealed deals lift it. Lost disputes cut it. Vouches you hold
-          pull it both ways. Nothing else touches it — not you, not a realm owner,
+          pull it both ways. Nothing else touches it - not you, not a realm owner,
           not the platform. The chain decides.</p>
       </section>
     </div>
@@ -200,7 +200,7 @@
             </div>
             <dl class="bz-mt">
               <div class="bz-kv"><dt>HERALD ID</dt><dd class="bz-hash">{herald.herald_id}</dd></div>
-              <div class="bz-kv"><dt>PHONE</dt><dd>{herald.phone_masked ?? herald.phone_e164 ?? "—"}</dd></div>
+              <div class="bz-kv"><dt>PHONE</dt><dd>{herald.phone_masked ?? herald.phone_e164 ?? "-"}</dd></div>
               <div class="bz-kv"><dt>HOME REALM</dt><dd>{herald.home_realm_id ?? "genesis"}</dd></div>
               <div class="bz-kv"><dt>ON THE LEDGER SINCE</dt><dd>{fmtTs(herald.created_at)}</dd></div>
             </dl>
@@ -220,14 +220,14 @@
               <span class="pp-vbox" style="--i:{i}">✦</span>
             {/each}
             {#if quotaBoxes === 0}
-              <span class="pp-vbox-empty">NONE LEFT — seals are earned, not bought</span>
+              <span class="pp-vbox-empty">NONE LEFT - seals are earned, not bought</span>
             {/if}
           </div>
-          <p class="pp-quota-cap">{herald.seal_quota_text ?? `${herald.free_seals_left ?? "—"} free seals left`}</p>
+          <p class="pp-quota-cap">{herald.seal_quota_text ?? `${herald.free_seals_left ?? "-"} free seals left`}</p>
 
           <dl class="bz-mt">
             <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{herald.deal_count ?? 0}</dd></div>
-            <div class="bz-kv"><dt>KEPT WORD</dt><dd>{herald.kept_word_pct != null ? `${herald.kept_word_pct}%` : "—"}</dd></div>
+            <div class="bz-kv"><dt>KEPT WORD</dt><dd>{herald.kept_word_pct != null ? `${herald.kept_word_pct}%` : "-"}</dd></div>
           </dl>
         </div>
       </div>
@@ -248,15 +248,15 @@
   <!-- ── below the booklet: keys, signals, the law ────────────────── -->
   <div class="pp-grid bz-mt">
     <section class="bz-panel">
-      <h3 class="bz-title" style="font-size:12px">MACHINE KEYS — THE PUBLIC PROXY</h3>
+      <h3 class="bz-title" style="font-size:12px">MACHINE KEYS - THE PUBLIC PROXY</h3>
       <p class="pp-law" style="margin-top:6px">hmk_ keys let your code call the
-        OpenAI-compatible proxy (<span class="bz-hash">/v1/proxy/chat/completions</span>) —
+        OpenAI-compatible proxy (<span class="bz-hash">/v1/proxy/chat/completions</span>) -
         every call sealed with a receipt anyone can verify. The raw key is shown
         ONCE at mint; only its digest is stored.</p>
 
       {#if freshKey}
         <div class="pp-freshkey">
-          <div class="pp-freshkey-warn">SHOWN ONCE — copy it now. It cannot be recovered.</div>
+          <div class="pp-freshkey-warn">SHOWN ONCE - copy it now. It cannot be recovered.</div>
           <div class="pp-freshkey-row">
             <code class="pp-freshkey-val">{freshKey}</code>
             <button class="bz-btn" onclick={copyFreshKey}>{freshCopied ? "COPIED" : "COPY"}</button>
@@ -278,7 +278,7 @@
         <div class="bz-err" style="margin-top:10px">{keysErr}</div>
       {:else if keys.length === 0}
         <div class="bz-empty" style="padding:18px 10px">
-          NO MACHINE KEYS — the first one opens the sealed proxy to your code.
+          NO MACHINE KEYS - the first one opens the sealed proxy to your code.
         </div>
       {:else}
         <div class="pp-keys">
@@ -311,13 +311,13 @@
     <div class="pp-side">
       <section class="bz-panel">
         <h3 class="bz-title" style="font-size:12px">RECENT SIGNALS</h3>
-        <p class="pp-law" style="margin-top:6px">What the marketplace told you — every
+        <p class="pp-law" style="margin-top:6px">What the marketplace told you - every
           signal sealed, even the ones your own prefs muted.</p>
         {#if signalsErr}
           <div class="bz-err" style="margin-top:10px">{signalsErr}</div>
         {:else if signals.length === 0}
           <div class="bz-empty" style="padding:22px 10px">
-            NO SIGNALS YET — the first deal event on your rooms lands here.
+            NO SIGNALS YET - the first deal event on your rooms lands here.
           </div>
         {:else}
           <div class="pp-signals">
@@ -338,7 +338,7 @@
       <section class="bz-panel">
         <h3 class="bz-title" style="font-size:12px">HOW THE VERDICT MOVES</h3>
         <p class="pp-law">Sealed deals lift it. Lost disputes cut it. Vouches you hold
-          pull it both ways. Nothing else touches it — not you, not a realm owner,
+          pull it both ways. Nothing else touches it - not you, not a realm owner,
           not the platform. The chain decides.</p>
       </section>
     </div>

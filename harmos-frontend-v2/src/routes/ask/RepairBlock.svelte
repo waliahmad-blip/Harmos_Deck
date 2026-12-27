@@ -1,26 +1,26 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RepairBlock — the corrected-answer block (Ask screen 4/6)
+  // RepairBlock - the corrected-answer block (Ask screen 4/6)
   // ─────────────────────────────────────────────────────────────────────
   // When a verdict lands CHECK or DO_NOT_USE and the repair engine has
   // something honest to say, this block carries it: what was wrong,
-  // the narrowed corrected answer, the next step, and — in high-risk
-  // domains — the professional line, always.
+  // the narrowed corrected answer, the next step, and - in high-risk
+  // domains - the professional line, always.
   //
   // THE DOCTRINE, VISIBLE
   //   · The repair NEVER replaces the verdict. It sits under it,
   //     labeled as a repair, with its path (model / template) shown.
   //   · The issue line names the failed claim in quotes.
-  //   · The repair hash is visible — the repair is sealed too.
+  //   · The repair hash is visible - the repair is sealed too.
   //   · Accepting a repair is feedback, not a verdict upgrade.
   //
-  // NEW MOTIF (deck-clean): THE CORRECTION LOOM — the block's top
+  // NEW MOTIF (deck-clean): THE CORRECTION LOOM - the block's top
   // edge is a loom: 25 vertical warp threads waiting in violet half
   // -light. Opening the block sends ONE shuttle across, laying the
-  // weft thread in the triad spectrum (harmos→noorix→aegis); each
+  // weft thread in the triad spectrum (harmos→veritas→aegis); each
   // warp thread sways as the shuttle passes it. Inside, the wrong
-  // line's jagged thread UNRAVELS — pulled out of the weave until
-  // only its ghost remains — while the corrected answer weaves in
+  // line's jagged thread UNRAVELS - pulled out of the weave until
+  // only its ghost remains - while the corrected answer weaves in
   // row by row, each paragraph revealed behind a shuttle's bright
   // leading edge. No stitchwork, no ink-settle: this block owns the
   // loom.
@@ -28,10 +28,10 @@
   // COLLAPSE DOCTRINE
   //   Collapsed: issue line + idle loom + expand affordance.
   //   Expanded: corrected answer, next step, escalation, hash, accept.
-  //   The collapsed state exists so a DO_NOT_USE card stays SHORT —
+  //   The collapsed state exists so a DO_NOT_USE card stays SHORT -
   //   the verdict is the headline, the repair is the appendix.
   //
-  // THE SIX REPAIR LAWS (mirrored from the backend's _REPAIR_SYSTEM —
+  // THE SIX REPAIR LAWS (mirrored from the backend's _REPAIR_SYSTEM -
   // the UI assumes them and the parser enforces them)
   //   1. remove or qualify every failed claim
   //   2. add NO new claims
@@ -41,22 +41,22 @@
   //   6. no scaffolding leaks ("as an AI", "the verification")
   //
   // THE TWO PATHS
-  //   model    — a constrained rewrite, validated before paint
-  //   template — fixed honest guidance; cannot invent a fact because
+  //   model    - a constrained rewrite, validated before paint
+  //   template - fixed honest guidance; cannot invent a fact because
   //              it contains none
   // The path chip is always visible: the two are not equally strong
   // and the user is entitled to know which one they are reading.
   //
   // PARTS MAP (top to bottom)
-  //   loom        — warp threads, shuttle pass, spectrum weft on open
-  //   header      — title + path chip + chevron (the toggle)
-  //   issue line  — what failed, in quotes, always visible
-  //   tear        — the wrong line's thread; unravels when opened
-  //   body        — corrected answer / next step / escalation
-  //   actions     — accept, reject, hash copy
-  //   provenance  — path + hash + seal note
-  //   explainer   — "why didn't the verdict change?"
-  //   refusal     — when the engine declined, and why
+  //   loom        - warp threads, shuttle pass, spectrum weft on open
+  //   header      - title + path chip + chevron (the toggle)
+  //   issue line  - what failed, in quotes, always visible
+  //   tear        - the wrong line's thread; unravels when opened
+  //   body        - corrected answer / next step / escalation
+  //   actions     - accept, reject, hash copy
+  //   provenance  - path + hash + seal note
+  //   explainer   - "why didn't the verdict change?"
+  //   refusal     - when the engine declined, and why
   // ═════════════════════════════════════════════════════════════════════
 
   import { ASK_EVENTS, track } from "../../lib/ask.api";
@@ -90,7 +90,7 @@
     cardActions.feedbackGiven[queryId] === "repair_rejected",
   );
 
-  // Corrected answer paragraphs — each one is a weft row, revealed
+  // Corrected answer paragraphs - each one is a weft row, revealed
   // left to right behind a shuttle's leading edge (see .repair-ink).
   // Staggered by --settle-i so the correction weaves, not pops.
   const repairParagraphs = $derived(
@@ -127,7 +127,7 @@
     }
   }
 
-  // ── the honesty explainer — why the verdict didn't change ─────────
+  // ── the honesty explainer - why the verdict didn't change ─────────
   // The single most-misread thing about a repair: users assume a
   // correction upgrades the verdict. It does not. This block says so
   // in one breath, on demand, never by default.
@@ -137,7 +137,7 @@
     explainerOpen = !explainerOpen;
   }
 
-  // ── the path explainer — model vs template, in one line each ──────
+  // ── the path explainer - model vs template, in one line each ──────
   const pathExplain = $derived(
     repair.path === "model"
       ? "A model rewrote the answer under six constraints: remove or " +
@@ -158,18 +158,18 @@
   class:offered
   aria-label="Repair"
  title="Flagged issue with a recommended update or re-check." data-plain-subtitle="1">
-  <!-- ── the correction loom — warp, shuttle, weft ────────────────── -->
+  <!-- ── the correction loom - warp, shuttle, weft ────────────────── -->
   <div class="loom" aria-hidden="true">
     <svg class="loom-svg" viewBox="0 0 600 26"
          preserveAspectRatio="none" role="presentation">
       <defs>
         <linearGradient id="loom-spectrum" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="var(--harmos)" />
-          <stop offset="0.48" stop-color="var(--noorix)" />
+          <stop offset="0.48" stop-color="var(--steel-violet)" />
           <stop offset="1" stop-color="var(--aegis)" />
         </linearGradient>
       </defs>
-      <!-- the warp — 25 threads standing in violet half-light -->
+      <!-- the warp - 25 threads standing in violet half-light -->
       {#each Array(25) as _, i}
         <line
           class="warp-thread"
@@ -178,7 +178,7 @@
           style="--w: {i}"
         />
       {/each}
-      <!-- the weft — woven across only while the repair is open -->
+      <!-- the weft - woven across only while the repair is open -->
       <line
         class="weft-thread"
         class:woven={expanded}
@@ -188,22 +188,22 @@
         stroke-linecap="round"
         pathLength="100"
       />
-      <!-- the shuttle — one pass per opening, leading the weft -->
+      <!-- the shuttle - one pass per opening, leading the weft -->
       {#if expanded}
         <g class="shuttle">
-          <path d="M0 13 L8 9.5 L16 13 L8 16.5 Z" fill="var(--noorix)" />
+          <path d="M0 13 L8 9.5 L16 13 L8 16.5 Z" fill="var(--steel-violet)" />
         </g>
       {/if}
     </svg>
   </div>
 
-  <!-- ── the header row — always visible ───────────────────────────── -->
+  <!-- ── the header row - always visible ───────────────────────────── -->
   <button class="repair-head" onclick={handleToggle}
           aria-expanded={expanded}>
     <span class="repair-mark" aria-hidden="true">✚</span>
     <span class="repair-title">
       {#if offered}
-        SOMETHING WAS WRONG — HERE IS THE REPAIR
+        SOMETHING WAS WRONG - HERE IS THE REPAIR
       {:else}
         REPAIR NOT AVAILABLE
       {/if}
@@ -215,14 +215,14 @@
           aria-hidden="true">▾</span>
   </button>
 
-  <!-- ── the issue line — what was wrong, in quotes ────────────────── -->
+  <!-- ── the issue line - what was wrong, in quotes ────────────────── -->
   {#if repair.issue_line}
     <p class="issue-line">
       {repair.issue_line}
     </p>
-    <!-- the wrong line's thread — a jagged amber thread under the
+    <!-- the wrong line's thread - a jagged amber thread under the
          issue line. While the block is closed it lies intact; when
-         the loom opens, the thread is PULLED OUT of the weave —
+         the loom opens, the thread is PULLED OUT of the weave -
          it unravels rightward until only its ghost remains. -->
     <svg class="tear" viewBox="0 0 600 8" preserveAspectRatio="none"
          aria-hidden="true">
@@ -268,7 +268,7 @@
           </div>
         {/if}
 
-        <!-- the accept / reject rail — feedback, not a verdict vote -->
+        <!-- the accept / reject rail - feedback, not a verdict vote -->
         <div class="repair-actions">
           <span class="actions-prompt">Did the repair help?</span>
           <button
@@ -278,7 +278,7 @@
             disabled={accepted || rejected ||
                       cardActions.busy === "feedback"}
           >
-            {accepted ? "ACCEPTED ✓" : "YES — USE THE REPAIR"}
+            {accepted ? "ACCEPTED ✓" : "YES - USE THE REPAIR"}
           </button>
           <button
             class="repair-act reject"
@@ -298,7 +298,7 @@
           {/if}
         </div>
 
-        <!-- the provenance row — the repair is sealed too ─────────── -->
+        <!-- the provenance row - the repair is sealed too ─────────── -->
         <div class="provenance">
           <span class="prov-item">
             PATH <strong>{pathLabel}</strong>
@@ -312,26 +312,26 @@
             </span>
           {/if}
           <span class="prov-item prov-note">
-            Sealed with the verdict — expires with it, never outlives
+            Sealed with the verdict - expires with it, never outlives
             it. A cached verdict serves this repair with its hash
             intact; a tampered repair fails the hash and is refused
             before it ever paints.
           </span>
         </div>
 
-        <!-- the honesty explainer — one breath, on demand ─────────── -->
+        <!-- the honesty explainer - one breath, on demand ─────────── -->
         <button class="explainer-toggle" onclick={toggleExplainer}
                 aria-expanded={explainerOpen}>
           {explainerOpen
-            ? "HIDE — WHY THE VERDICT DIDN'T CHANGE"
+            ? "HIDE - WHY THE VERDICT DIDN'T CHANGE"
             : "WHY DIDN'T THE VERDICT CHANGE?"}
         </button>
         {#if explainerOpen}
           <div class="explainer">
             <p>
               The verdict judges the ORIGINAL answer against the
-              evidence. The repair is a courtesy copy — narrowed,
-              qualified, safer to read — but the sources didn't move,
+              evidence. The repair is a courtesy copy - narrowed,
+              qualified, safer to read - but the sources didn't move,
               so the verdict doesn't either. If the evidence changes,
               the watchtower sweeps and the verdict moves with it.
               That is the difference between a correction and a
@@ -343,7 +343,7 @@
           </div>
         {/if}
       {:else}
-        <!-- the honest refusal — repair was gated OFF, and we say why -->
+        <!-- the honest refusal - repair was gated OFF, and we say why -->
         <div class="refusal">
           <p class="refusal-line">
             {repair.refusal_reason ||
@@ -361,7 +361,7 @@
 
 <style>
   /* ── the block shell ─────────────────────────────────────────────── */
-  /* The repair block is the card's appendix, tinted toward noorix —
+  /* The repair block is the card's appendix, tinted toward veritas -
      the Intelligence owns rewrites in the triad's mythology, and the
      purple edge marks this as a REASONING artifact, not a proof one
      (proof stays cyan on the seal footer; caution stays amber on the
@@ -391,7 +391,7 @@
 
   /* ── the correction loom ─────────────────────────────────────────── */
   /* Geometry: the SVG is a 600×26 viewBox stretched to the block's
-     full width (preserveAspectRatio="none") — the warp spacing is
+     full width (preserveAspectRatio="none") - the warp spacing is
      exact on desktop and softens slightly on mobile, which reads as
      hand-woven rather than machined. The loom is decorative-semantic,
      not a measurement (the dial owns measurement; the loom owns the
@@ -408,7 +408,7 @@
     display: block;
   }
 
-  /* the warp — violet half-light while waiting, brightening as the
+  /* the warp - violet half-light while waiting, brightening as the
      shuttle works; each thread sways once, the moment the shuttle
      passes it (delay = thread index × 44ms ≈ the pass duration) */
   .warp-thread {
@@ -428,7 +428,7 @@
     70% { transform: translateX(-1px); }
   }
 
-  /* the weft — drawn across by dashoffset as the shuttle passes.
+  /* the weft - drawn across by dashoffset as the shuttle passes.
      Collapsed, the weft is unwoven: offset 100, invisible. */
   .weft-thread {
     stroke-dasharray: 100;
@@ -444,11 +444,11 @@
     filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.5));
   }
 
-  /* the shuttle — one pass per opening, 1.15s, exactly the weft's
+  /* the shuttle - one pass per opening, 1.15s, exactly the weft's
      draw time: the weft is never ahead of its shuttle. */
   .shuttle {
     animation: shuttle-pass 1.15s cubic-bezier(0.3, 0.7, 0.3, 1) both;
-    filter: drop-shadow(0 0 6px var(--noorix));
+    filter: drop-shadow(0 0 6px var(--steel-violet));
   }
 
   @keyframes shuttle-pass {
@@ -459,7 +459,7 @@
   }
 
   /* ── the header row ──────────────────────────────────────────────── */
-  /* The whole row is the toggle — one large tap target, header text
+  /* The whole row is the toggle - one large tap target, header text
      left, path chip center-right, chevron at the edge. aria-expanded
      rides the button so the state is announced without a live
      region of its own. */
@@ -484,7 +484,7 @@
     place-items: center;
     border-radius: 7px;
     border: 1px solid rgba(168, 85, 247, 0.5);
-    color: var(--noorix);
+    color: var(--steel-violet);
     font-size: 12px;
     text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
   }
@@ -520,13 +520,13 @@
 
   .repair-chevron.turned {
     transform: rotate(180deg);
-    color: var(--noorix);
+    color: var(--steel-violet);
   }
 
   /* ── the issue line ──────────────────────────────────────────────── */
   /* Amber, left-railed, quoted: the issue line is the moment the card
      says "here is exactly where the answer failed". It is always
-     visible — collapsed or expanded — because a repair that hides
+     visible - collapsed or expanded - because a repair that hides
      its reason is a press release, not a repair. */
   .issue-line {
     margin: 0;
@@ -563,7 +563,7 @@
   }
 
   /* The correction weaves in: each paragraph is a weft row, revealed
-     left → right by a clip sweep — never a blur, never a pop. A
+     left → right by a clip sweep - never a blur, never a pop. A
      repair is WOVEN: the user watches the corrected words get laid
      down, row by row, behind the shuttle's leading edge. */
   .repair-ink {
@@ -581,7 +581,7 @@
     to { clip-path: inset(-2px 0 -2px 0); }
   }
 
-  /* the row shuttle — the bright leading edge of each woven row */
+  /* the row shuttle - the bright leading edge of each woven row */
   .repair-ink::before {
     content: "";
     position: absolute;
@@ -590,8 +590,8 @@
     left: 0;
     width: 3px;
     border-radius: 2px;
-    background: var(--noorix);
-    box-shadow: 0 0 8px var(--noorix);
+    background: var(--steel-violet);
+    box-shadow: 0 0 8px var(--steel-violet);
     opacity: 0;
     pointer-events: none;
     animation: row-shuttle 0.7s cubic-bezier(0.3, 0.75, 0.3, 1) forwards;
@@ -605,7 +605,7 @@
   }
 
   /* ── the next step ───────────────────────────────────────────────── */
-  /* Proof-cyan, because the next step is a VERIFIABLE action — check
+  /* Proof-cyan, because the next step is a VERIFIABLE action - check
      the primary source, ask the professional, run the search again
      tomorrow. It is the one place the repair points forward, and the
      ink says so. */
@@ -634,7 +634,7 @@
     color: var(--ink);
   }
 
-  /* ── the escalation note — always loud in high-risk domains ──────── */
+  /* ── the escalation note - always loud in high-risk domains ──────── */
   .repair-escalation {
     display: flex;
     gap: 10px;
@@ -666,7 +666,7 @@
   }
 
   /* ── the accept / reject rail ────────────────────────────────────── */
-  /* Accepting a repair writes a `repair_accepted` feedback event —
+  /* Accepting a repair writes a `repair_accepted` feedback event -
      it feeds the repair-quality metric (Phase 28 dashboard) and the
      calibration sweep, nothing else. It does not annotate the card,
      it does not lift the verdict, and the receipt does not change.
@@ -744,7 +744,7 @@
     box-shadow: 0 0 12px var(--proof-glow);
   }
 
-  /* ── the refusal-state shell — cooler, quieter ───────────────────── */
+  /* ── the refusal-state shell - cooler, quieter ───────────────────── */
   .repair:not(.offered) {
     border-color: var(--line);
     background: linear-gradient(
@@ -771,7 +771,7 @@
   /* pathLength=100 normalizes the jagged polyline to 100 units, so
      dasharray 100 = fully threaded. Open the block and the thread is
      pulled OUT: offset sweeps to -100 (the thread exits rightward)
-     and only its ghost stays — the wrong line has been unraveled. */
+     and only its ghost stays - the wrong line has been unraveled. */
   .tear-line {
     stroke-dasharray: 100;
     stroke-dashoffset: 0;
@@ -823,7 +823,7 @@
   /* ── the honesty explainer ───────────────────────────────────────── */
   /* Closed by default, one tap to open, one breath to read. It exists
      because "the fix didn't fix the score" is the repair's most
-     misread surface — the toggle's label asks the question the user
+     misread surface - the toggle's label asks the question the user
      is already asking, verbatim. */
   .explainer-toggle {
     align-self: flex-start;
@@ -871,7 +871,7 @@
 
   /* ── the refusal ─────────────────────────────────────────────────── */
   /* A refused repair is a first-class outcome, not an error: the gate
-     (should_repair) said this verdict doesn't get a rewrite — a USE
+     (should_repair) said this verdict doesn't get a rewrite - a USE
      needs none, an UNKNOWN cannot have one (there is nothing to
      narrow), and a CHECK without failed claims defers to a deeper
      check. The refusal text comes from the backend verbatim. */
@@ -901,7 +901,7 @@
   .repair-act:focus-visible,
   .hash-chip:focus-visible,
   .explainer-toggle:focus-visible {
-    outline: 2px solid var(--noorix);
+    outline: 2px solid var(--steel-violet);
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -909,7 +909,7 @@
   /* ── mobile ──────────────────────────────────────────────────────── */
   /* The block goes full-width, the path chip hides (it rides the
      header's title attribute instead), and the action rail stacks
-     vertically — thumbs are the constraint, and 44px tap targets are
+     vertically - thumbs are the constraint, and 44px tap targets are
      the floor. The loom stays: it is the block's signature and it
      costs nothing on a small screen. */
   @media (max-width: 640px) {

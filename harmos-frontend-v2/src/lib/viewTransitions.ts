@@ -1,4 +1,4 @@
-// Route view transitions — FRONTEND_POLISH_TASK.md phase 1.
+// Route view transitions - FRONTEND_POLISH_TASK.md phase 1.
 //
 // Wraps the router's state update in document.startViewTransition, so every
 // route change crossfades: hash links, go() calls, back and forward alike.

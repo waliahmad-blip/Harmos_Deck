@@ -43,7 +43,7 @@
           if (okCount < 2) forgeErr = "One live proof probe did not answer.";
         } else {
           forgeSource = "mock";
-          forgeErr = "Gateway unreachable — sandbox below stays local only.";
+          forgeErr = "Gateway unreachable - sandbox below stays local only.";
         }
       } catch (e) {
         forgeSource = "mock";
@@ -309,7 +309,7 @@
 </main>
 
 <style>
-  /* ═══ THE CRYSTAL FORGE — High-Craft Cryptographic Instrument Stylesheet ═══ */
+  /* ═══ THE CRYSTAL FORGE - High-Craft Cryptographic Instrument Stylesheet ═══ */
   .forge-page {
     position: relative;
     min-height: 100vh;
@@ -338,7 +338,7 @@
       radial-gradient(42% 34% at 50% 95%, rgba(0, 229, 255, 0.07), transparent 70%);
   }
 
-  /* Perspective cyber-grid substrate floor — continuous with Threshold */
+  /* Perspective cyber-grid substrate floor - continuous with Threshold */
   .forge-page::after {
     content: "";
     position: fixed;
@@ -408,7 +408,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--noorix), var(--violet-soft), var(--harmos), transparent);
+    background: linear-gradient(90deg, transparent, var(--steel-violet), var(--violet-soft), var(--harmos), transparent);
     opacity: 0.85;
   }
 
@@ -531,7 +531,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--noorix), var(--violet-soft), var(--acc-soft), transparent);
+    background: linear-gradient(90deg, transparent, var(--steel-violet), var(--violet-soft), var(--acc-soft), transparent);
     opacity: 0.85;
   }
 
@@ -847,7 +847,7 @@
 
   .forge-btn.primary {
     color: var(--sc-violet-4);
-    background: linear-gradient(90deg, var(--sc-violet-92), var(--violet-soft), var(--noorix));
+    background: linear-gradient(90deg, var(--sc-violet-92), var(--violet-soft), var(--steel-violet));
     border: none;
     box-shadow: 0 8px 26px rgba(168, 85, 247, 0.38);
   }
@@ -1104,7 +1104,7 @@
 
   .lattice-level[data-root="true"] .lattice-node {
     color: var(--sc-violet-4);
-    background: linear-gradient(90deg, var(--sc-violet-95), var(--violet-soft), var(--noorix));
+    background: linear-gradient(90deg, var(--sc-violet-95), var(--violet-soft), var(--steel-violet));
     border: none;
     font-weight: 700;
     padding: 6px 13px;

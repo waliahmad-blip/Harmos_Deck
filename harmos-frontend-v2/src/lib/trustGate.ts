@@ -1,6 +1,6 @@
-// trustGate — server-verified trusted-device pass. The sovereign sequence
+// trustGate - server-verified trusted-device pass. The sovereign sequence
 // lives ONLY on the server (Argon2id). The client holds a server-issued,
-// signed, expiring, revocable device pass — never the answer.
+// signed, expiring, revocable device pass - never the answer.
 import { api } from "./api";
 
 const TRUST_KEY = "harmos.trusted-device";

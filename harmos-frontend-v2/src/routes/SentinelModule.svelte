@@ -1,12 +1,12 @@
 <script lang="ts">
   import { reasonOf, refusalCopy } from "../lib/dmsAccess";
   // ═══════════════════════════════════════════════════════════════════════
-  // SENTINEL MODULE — IMMUNE SYSTEM CONSOLE
+  // SENTINEL MODULE - IMMUNE SYSTEM CONSOLE
   // The watcher that never sleeps: circuit breakers across every subsystem,
   // the dead man's switch, quarantine, anomaly matrix, watchdogs, slashing
-  // and staking pool — the escalation ladder in one console.
+  // and staking pool - the escalation ladder in one console.
   // Self-contained SIM engine (honest SIM chips). Gateway contract for when
-  // the FastAPI backend (:8002) lands — every surface maps 1:1 to a frozen
+  // the FastAPI backend (:8002) lands - every surface maps 1:1 to a frozen
   // wrapper in api.ts:
   //   GET  /v1/sentinel/status                    → posture overview
   //   GET  /v1/sentinel/metrics                   → immune metrics
@@ -118,10 +118,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   ];
 
   const ISO_PRESETS: Array<{ kind: QuarantineEntry["kind"]; label: string; desc: string; name: string; reason: string; risk: QuarantineEntry["risk"]; icon: string }> = [
-    { kind: "agent", label: "ISOLATE AGENT", desc: "cut an agent from the mesh on suspicion", name: "AG-XX · suspect node", reason: "manual isolation — operator suspicion", risk: "high", icon: "&#9632;" },
-    { kind: "certificate", label: "ISOLATE CERT", desc: "suspend a certificate pending review", name: "CRT-XXX · under review", reason: "manual isolation — pending review", risk: "medium", icon: "&#9670;" },
-    { kind: "session", label: "KILL SESSION", desc: "terminate a noise session instantly", name: "noise session sXX", reason: "manual kill — operator override", risk: "low", icon: "&#10005;" },
-    { kind: "payload", label: "HOLD PAYLOAD", desc: "freeze a wasm blob before execution (IN BUILD)", name: "wasm blob pending", reason: "manual hold — pre-execution freeze", risk: "medium", icon: "&#9646;" },
+    { kind: "agent", label: "ISOLATE AGENT", desc: "cut an agent from the mesh on suspicion", name: "AG-XX · suspect node", reason: "manual isolation - operator suspicion", risk: "high", icon: "&#9632;" },
+    { kind: "certificate", label: "ISOLATE CERT", desc: "suspend a certificate pending review", name: "CRT-XXX · under review", reason: "manual isolation - pending review", risk: "medium", icon: "&#9670;" },
+    { kind: "session", label: "KILL SESSION", desc: "terminate a noise session instantly", name: "noise session sXX", reason: "manual kill - operator override", risk: "low", icon: "&#10005;" },
+    { kind: "payload", label: "HOLD PAYLOAD", desc: "freeze a wasm blob before execution (IN BUILD)", name: "wasm blob pending", reason: "manual hold - pre-execution freeze", risk: "medium", icon: "&#9646;" },
   ];
 
   // ── Seed breakers ────────────────────────────────────────────────────
@@ -175,7 +175,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let dmsThreshold = $state<number | null>(null);
   let dmsPulseSeen = $state(false);
   let dmsBusy = $state(false);
-  // Watchdog process state — the only authority for the dead-man panel.
+  // Watchdog process state - the only authority for the dead-man panel.
   // Any shape other than the documented one is treated as unreachable.
   interface WdState { tripped: boolean; last_seq: number; last_rearm_seq: number; seconds_since_pulse: number; timeout_s: number }
   let wd = $state<WdState | null>(null);
@@ -305,17 +305,17 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     breakers = breakers.map((x) => x.id === b.id
       ? { ...x, state: "open", lastTrip: sessionUptimeLabel(), spark: [...x.spark.slice(1), x.failRate] }
       : x);
-    log("err", `${b.subsystem} breaker TRIPPED — ${reason}`);
+    log("err", `${b.subsystem} breaker TRIPPED - ${reason}`);
   }
 
   function resetBreaker(b: Breaker) {
     breakers = breakers.map((x) => x.id === b.id ? { ...x, state: "closed", failRate: 0 } : x);
-    log("ok", `${b.subsystem} breaker reset — traffic resuming`);
+    log("ok", `${b.subsystem} breaker reset - traffic resuming`);
   }
 
   function halfOpenBreaker(b: Breaker) {
     breakers = breakers.map((x) => x.id === b.id ? { ...x, state: "half-open" } : x);
-    log("warn", `${b.subsystem} breaker half-open — probe requests only`);
+    log("warn", `${b.subsystem} breaker half-open - probe requests only`);
   }
 
   // ── Dead man's switch ────────────────────────────────────────────────
@@ -367,7 +367,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const msg = e instanceof Error ? e.message : String(e);
       if (/403/.test(msg)) {
         dmsCfgTone = "err";
-        dmsCfgMsg = canContain ? "invalid authorization token" : (refusalCopy(reasonOf(e)).headline + " — " + refusalCopy(reasonOf(e)).detail);
+        dmsCfgMsg = canContain ? "invalid authorization token" : (refusalCopy(reasonOf(e)).headline + " - " + refusalCopy(reasonOf(e)).detail);
       } else if (/503/.test(msg)) {
         dmsCfgTone = "warn"; dmsCfgMsg = "reconfiguration disabled: secret not set";
       } else if (/422/.test(msg)) {
@@ -379,11 +379,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function dmsRefusal(e: unknown, what: string): void {
     // Name the actual cause from the structured code before falling back.
     const rc = reasonOf(e);
-    if (rc) { const cp = refusalCopy(rc); log("err", `${cp.headline} — ${cp.detail}`); return; }
+    if (rc) { const cp = refusalCopy(rc); log("err", `${cp.headline} - ${cp.detail}`); return; }
     const status = (e as { status?: number }).status;
     const msg = e instanceof Error ? e.message : String(e);
     if (status === 403 || /403/.test(msg)) log("err", "Containment controls require a realm-owning tenant and the containment_override permission");
-    else log("err", `${what} refused — ${msg}`);
+    else log("err", `${what} refused - ${msg}`);
   }
 
   // A ping is a check-in, never a trip clear: only re-arm clears a trip.
@@ -404,20 +404,20 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function releaseEntry(q: QuarantineEntry) {
     quarantine = quarantine.filter((x) => x.id !== q.id);
     if (selectedQ === q.id) selectedQ = null;
-    log("ok", `${q.id} released from quarantine — ${q.name} cleared`);
+    log("ok", `${q.id} released from quarantine - ${q.name} cleared`);
   }
 
   function isolate(kind: QuarantineEntry["kind"], name: string, reason: string, risk: QuarantineEntry["risk"]) {
     seq++;
     const id = `Q-${200 + quarantine.length + seq}`;
     quarantine = [{ id, kind, name, reason, since: sessionUptimeLabel(), risk, autoRelease: null }, ...quarantine];
-    log("err", `${id} isolated — ${reason}`);
+    log("err", `${id} isolated - ${reason}`);
   }
 
   // ── Watchdog actions ─────────────────────────────────────────────────
   function petWatchdog(w: Watchdog) {
     watchdogs = watchdogs.map((x) => x.id === w.id ? { ...x, lastPat: Date.now(), fed: true } : x);
-    log("info", `${w.name} fed — next due in ${w.intervalMin}m`);
+    log("info", `${w.name} fed - next due in ${w.intervalMin}m`);
   }
 
   // ── Slashing votes ───────────────────────────────────────────────────
@@ -428,14 +428,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const majority = votes.slash >= 2 ? "slashed" : votes.spare >= 2 ? "acquitted" : x.status;
       return { ...x, votes, status: majority as SlashCert["status"] };
     });
-    log(spare ? "info" : "err", `${c.id} vote cast — ${spare ? "SPARE" : "SLASH"} (${c.agent})`);
+    log(spare ? "info" : "err", `${c.id} vote cast - ${spare ? "SPARE" : "SLASH"} (${c.agent})`);
   }
 
   // ── Anomaly acknowledge + drill ──────────────────────────────────────
   function ackCell() {
     acked++;
     // Acknowledgement is recorded; it never invents a decay in the matrix.
-    log("info", `anomaly cell acknowledged — ${anomalyHot} hot cells remain`);
+    log("info", `anomaly cell acknowledged - ${anomalyHot} hot cells remain`);
   }
 
   function runDrill(): void {
@@ -454,7 +454,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         quarantine = qa.map((a, i) => ({
           id: String(a.agent_id ?? a.id ?? `Q-${i}`), kind: "agent",
           name: String(a.agent_id ?? a.name ?? "agent"), reason: String(a.reason ?? "quarantined"),
-          since: String(a.since ?? a.quarantined_at ?? "—"),
+          since: String(a.since ?? a.quarantined_at ?? "-"),
           risk: String(a.risk ?? a.severity ?? "medium").toLowerCase() as QuarantineEntry["risk"],
           autoRelease: (a.auto_release as string | null) ?? null,
         }));
@@ -488,7 +488,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
 <div class="sn-page">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
-  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT - SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE - NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="sn-glow" aria-hidden="true"></div>
 
   <!-- ══ HEADER ══ -->
@@ -513,7 +513,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Safety Alerts (Sentinel) — spot unusual activity early and enforce automatic limits.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Safety Alerts (Sentinel) - spot unusual activity early and enforce automatic limits.</p>
 
   <SignInGate />
 
@@ -615,24 +615,24 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           <div class="sn-dms-side">
             <div class="sn-dms-readout mono">
               <span class="sn-dim">PULSE AGE</span>
-              <span class="sn-num">{wdKnown ? `${wd!.seconds_since_pulse.toFixed(1)}s` : "—"}</span>
+              <span class="sn-num">{wdKnown ? `${wd!.seconds_since_pulse.toFixed(1)}s` : "-"}</span>
               <span class="sn-dim">TIMEOUT</span>
-              <span class="sn-num">{wdKnown ? `${wd!.timeout_s.toFixed(0)}s` : "—"}</span>
+              <span class="sn-num">{wdKnown ? `${wd!.timeout_s.toFixed(0)}s` : "-"}</span>
               <span class="sn-dim">HEADROOM</span>
-              <span class="sn-num" class:sn-wd-neg={wdKnown && pulseStale}>{wdKnown ? `${(wd!.timeout_s - wd!.seconds_since_pulse).toFixed(1)}s` : "—"}</span>
+              <span class="sn-num" class:sn-wd-neg={wdKnown && pulseStale}>{wdKnown ? `${(wd!.timeout_s - wd!.seconds_since_pulse).toFixed(1)}s` : "-"}</span>
               <span class="sn-dim">SILENCE RATIO</span>
               <span class="sn-dms-ratio">
                 <span class="sn-dms-meter" aria-hidden="true"><span class="sn-dms-meter-fill" style="width:{dmsSilencePct ?? 0}%;background:{pulseColor}"></span></span>
-                <span class="sn-num">{dmsSilencePct !== null ? `${dmsSilencePct.toFixed(0)}%` : "—"}</span>
+                <span class="sn-num">{dmsSilencePct !== null ? `${dmsSilencePct.toFixed(0)}%` : "-"}</span>
               </span>
               <span class="sn-dim">SWITCH STATE</span>
               <span class="sn-wd-state" data-tone={pulseTone}>{pulseLabel}</span>
             </div>
             <div class="sn-wd-ledger mono" data-tone={pulseTone}>
               <span class="sn-wd-dot" aria-hidden="true"></span>
-              <span class="sn-wd-cell"><span class="sn-dim">SEQ</span><span class="sn-num">{wdKnown ? wd!.last_seq : "—"}</span></span>
+              <span class="sn-wd-cell"><span class="sn-dim">SEQ</span><span class="sn-num">{wdKnown ? wd!.last_seq : "-"}</span></span>
               <span class="sn-wd-sep" aria-hidden="true"></span>
-              <span class="sn-wd-cell"><span class="sn-dim">RE-ARM SEQ</span><span class="sn-num">{wdKnown ? wd!.last_rearm_seq : "—"}</span></span>
+              <span class="sn-wd-cell"><span class="sn-dim">RE-ARM SEQ</span><span class="sn-num">{wdKnown ? wd!.last_rearm_seq : "-"}</span></span>
               <span class="sn-wd-sep" aria-hidden="true"></span>
               <span class="sn-wd-cell"><span class="sn-dim">SOURCE</span><span class="sn-num">{wdKnown ? "watchdog" : "unreachable"}</span></span>
             </div>
@@ -676,7 +676,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             {#if dmsCfgMsg}
               <div class="sn-dms-cfg-msg mono" data-tone={dmsCfgTone}>{dmsCfgMsg}</div>
             {/if}
-            <div class="sn-dms-cfg-note mono sn-dim">A trip is cleared only by re-arm — a pulse never clears it. The token is sent once and never stored, logged or prefilled.</div>
+            <div class="sn-dms-cfg-note mono sn-dim">A trip is cleared only by re-arm - a pulse never clears it. The token is sent once and never stored, logged or prefilled.</div>
           </div>
         {:else if permsChecked}
           <div class="sn-dms-cfg-note mono sn-dim">Dead-man controls require containment officer permission.</div>
@@ -747,7 +747,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               <span class="sn-q-risk" style="background:{RISK_COLOR[q.risk]}"></span>
               <div class="sn-q-info">
                 <span class="mono">{q.id} · {q.name}</span>
-                <span class="sn-dim mono">{q.reason} — since {q.since}</span>
+                <span class="sn-dim mono">{q.reason} - since {q.since}</span>
                 {#if selectedQ === q.id}
                   <span class="sn-q-detail mono sn-dim">kind {q.kind} · risk {q.risk}{q.autoRelease ? ` · auto-release ${q.autoRelease}` : " · holds until manual release"}</span>
                 {/if}
@@ -758,7 +758,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               </div>
             </div>
           {:else}
-            <div class="sn-empty mono">zone is clear — nothing isolated.</div>
+            <div class="sn-empty mono">zone is clear - nothing isolated.</div>
           {/each}
         </div>
       </section>
@@ -798,7 +798,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               <div class="sn-sc-row" class:sn-sc-pending={c.status === "pending"}>
                 <div class="sn-sc-info">
                   <span class="mono">{c.id} · {c.agent}</span>
-                  <span class="sn-dim mono">{c.offense} — evidence {c.evidence}</span>
+                  <span class="sn-dim mono">{c.offense} - evidence {c.evidence}</span>
                 </div>
                 <span class="mono sn-sc-stake">{fmt(c.stake)} HOS</span>
                 <div class="sn-sc-votes mono">
@@ -878,7 +878,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </button>
           {/each}
         </div>
-        <div class="sn-iso-note mono sn-dim">Isolation is immediate and revocable. Released entities re-enter through full attestation — nothing walks out of quarantine on its own word.</div>
+        <div class="sn-iso-note mono sn-dim">Isolation is immediate and revocable. Released entities re-enter through full attestation - nothing walks out of quarantine on its own word.</div>
       </section>
 
       <!-- ESCALATION JOURNAL -->
@@ -900,7 +900,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </div>
 
 <style>
-  /* ═══ SENTINEL — Milled-Obsidian Tactical Containment Stylesheet ═══ */
+  /* ═══ SENTINEL - Milled-Obsidian Tactical Containment Stylesheet ═══ */
   .sn-page {
     position: relative;
     width: 100%;
