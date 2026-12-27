@@ -11,6 +11,7 @@
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import ProvChip from "../components/ProvChip.svelte";
   import { contractV1 } from "../lib/api";
+  import NotaryForensicStage from "../components/NotaryForensicStage.svelte";
 
   let { receiptId = "" }: { receiptId?: string } = $props();
 
@@ -35,6 +36,7 @@
   let latestStoreNotice = $state("no public receipt store initialized");
   let bundleVerifyStatus = $state("");
   let verifyingBundle = $state(false);
+  let bundleVerified = $state(false);
 
   const activeReceipt = $derived(activeMode === "live" ? receipt : offlineParsed);
 
