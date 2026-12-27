@@ -39,6 +39,7 @@ dependencies = [
     "liboqs-python>=0.16.0,<0.17",
     "numpy>=1.26",
     "webauthn>=2.0,<4",
+    "blake3>=1.0.11,<2.0.0",
 ]
 
 [project.optional-dependencies]

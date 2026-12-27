@@ -174,6 +174,22 @@ jobs:
 
       # Generate a signed revocation bundle — the gateway refuses to start
       # without one, and CI has no rotation timer.
+      # test_kun_rs_profile_scale_parity.py imports the PyO3 extension harmos_kun_rs.
+      # The crate builds as cdylib but nothing installed it into the venv, so the test
+      # died at collection with ModuleNotFoundError. Build the lib and install it in the
+      # same layout the dev venv has: harmos_kun_rs/__init__.py plus harmos_kun_rs.so.
+      - name: Build and install the harmos_kun_rs PyO3 extension
+        working-directory: harmos-kun-rs
+        env:
+          PYO3_PYTHON: ${{ github.workspace }}/harmos-backend/.venv/bin/python
+        run: |
+          cargo build --quiet --lib --features extension-module
+          SP=$(../harmos-backend/.venv/bin/python -c "import site; print(site.getsitepackages()[0])")
+          mkdir -p "$SP/harmos_kun_rs"
+          SUF=$(../harmos-backend/.venv/bin/python -c "import importlib.machinery as m; s=[x for x in m.EXTENSION_SUFFIXES if x.endswith('.so')]; print(s[0])")
+          cp target/debug/libharmos_kun_rs.so "$SP/harmos_kun_rs/harmos_kun_rs$SUF"
+          printf 'from .harmos_kun_rs import *\n' > "$SP/harmos_kun_rs/__init__.py"
+          ../harmos-backend/.venv/bin/python -c "import harmos_kun_rs; print('harmos_kun_rs installed', harmos_kun_rs.__file__)"
       - name: Generate revocation bundle
         run: |
           .venv/bin/python dev/ci/gen_revocation_bundle.py
