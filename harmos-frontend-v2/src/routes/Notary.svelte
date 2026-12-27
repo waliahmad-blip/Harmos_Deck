@@ -41,31 +41,53 @@
   const activeReceipt = $derived(activeMode === "live" ? receipt : offlineParsed);
 
   const sealPosture = $derived.by(() => {
-    if (loading) return { label: "VERIFYING", tone: "proof", sub: "Querying anonymous receipt endpoint..." };
-    if (errDetail && activeMode === "live") return { label: "VERIFICATION REFUSED", tone: "alert", sub: errDetail };
-    if (activeMode === "offline" && offlineParsed) {
+    if (loading || verifyingBundle) {
+      return {
+        label: "VERIFYING",
+        tone: "proof",
+        sub: verifyingBundle
+          ? "Submitting offline receipt bundle to POST /v1/receipts/verify..."
+          : "Querying anonymous receipt endpoint...",
+      };
+    }
+    if (errDetail && activeMode === "live") {
+      return { label: "VERIFICATION REFUSED", tone: "alert", sub: errDetail };
+    }
+    if (activeMode === "offline" && offlineParsed && !bundleVerified) {
       return {
         label: "STRUCTURAL INSPECTION ONLY",
         tone: "amber",
-        sub: "Parsed offline JSON bundle. Cryptographic signature verification requires live backend check.",
+        sub: "Parsed offline JSON bundle. Click VERIFY BUNDLE ON SERVER for authoritative cryptographic verification.",
       };
     }
-    if (!receipt) return { label: "AWAITING RECEIPT", tone: "mute", sub: "Enter a receipt_id or drop an exported receipt JSON bundle." };
-    if (receipt.overturned) return { label: "OVERTURNED ON APPEAL", tone: "amber", sub: receipt.overturn_note || "Verdict was reversed on appeal." };
-    const allOk = receipt.checks.signature_valid && receipt.checks.chain_link_valid && receipt.checks.evidence_root_valid;
+    const target = activeMode === "live" ? receipt : (bundleVerified ? offlineParsed : null);
+    if (!target) {
+      return { label: "AWAITING RECEIPT", tone: "mute", sub: "Enter a receipt_id or drop an exported receipt JSON bundle." };
+    }
+    if (target.overturned) {
+      return { label: "OVERTURNED ON APPEAL", tone: "amber", sub: target.overturn_note || "Verdict was reversed on appeal." };
+    }
+    const allOk = target.checks.signature_valid && target.checks.chain_link_valid && target.checks.evidence_root_valid;
     return allOk
       ? { label: "CRYPTOGRAPHICALLY VERIFIED", tone: "intel", sub: "Signature, chain linkage, and evidence root verified by gateway." }
       : { label: "INTEGRITY CHECK FAILED", tone: "alert", sub: "One or more server verification checks returned false." };
   });
 
   const pipelineStages = $derived.by(() => {
-    const r = receipt;
+    const r = activeMode === "live" ? receipt : (bundleVerified ? offlineParsed : null);
+    const busyNow = loading || verifyingBundle;
     return [
       {
         step: "01",
         name: "API LOOKUP",
-        state: loading ? "active" : r ? "pass" : errDetail ? "fail" : "idle",
-        detail: r ? `Found ${r.receipt_id.slice(0, 14)}` : errDetail ? "Lookup failed" : "GET /v1/ask/verify/&lcub;id&rcub;",
+        state: busyNow ? "active" : r ? "pass" : (activeMode === "live" ? errDetail : offlineErr) ? "fail" : "idle",
+        detail: r
+          ? "Found " + (r.receipt_id || "bundle").slice(0, 14)
+          : errDetail
+            ? "Lookup failed"
+            : activeMode === "offline"
+              ? "POST /v1/receipts/verify"
+              : "GET /v1/ask/verify/{id}",
       },
       {
         step: "02",
@@ -119,6 +141,7 @@
   function inspectOfflineJson(): void {
     offlineErr = "";
     offlineParsed = null;
+    bundleVerified = false;
     const trimmed = offlineRaw.trim();
     if (!trimmed) {
       offlineErr = "Paste or drop an exported receipt JSON payload to inspect its fields.";
@@ -163,7 +186,9 @@
       const okCount = [res.signature_valid, res.chain_link_valid, res.evidence_root_valid, res.domain_tag_valid].filter(Boolean).length;
       bundleVerifyStatus = `server verified (${okCount}/4 checks · tag ${tag}${res.overturned ? " · OVERTURNED" : ""})`;
       offlineParsed = normalizePublicReceipt({ ...(parsed as Record<string, unknown>), ...res });
+      bundleVerified = true;
     } catch (e) {
+      bundleVerified = false;
       const msg = e instanceof Error ? e.message : "server bundle verification failed";
       bundleVerifyStatus = `error: ${msg}`;
       offlineErr = msg;
@@ -277,35 +302,14 @@
       </div>
     </div>
 
-    <!-- Reticle + 5-Stage Pipeline -->
-    <div class="n-hero-grid">
-      <div class="n-reticle-box glass" data-tone={sealPosture.tone}>
-        <svg viewBox="0 0 120 120" class="n-reticle" aria-hidden="true">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.45" class="n-orbit-slow" />
-          <circle cx="60" cy="60" r="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="18 8" opacity="0.8" class:n-orbit-fast={loading} />
-          <polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
-          <circle cx="60" cy="60" r="10" fill="currentColor" opacity="0.22" class="q-sync" />
-          <circle cx="60" cy="60" r="4.5" fill="currentColor" />
-        </svg>
-        <div class="n-reticle-copy">
-          <div class="n-posture font-display">{sealPosture.label}</div>
-          <p class="mono">{sealPosture.sub}</p>
-        </div>
-      </div>
-
-      <div class="n-pipeline" aria-label="Five-stage cryptographic verification pipeline">
-        {#each pipelineStages as st}
-          <div class="n-stage glass" data-state={st.state}>
-            <div class="n-stage-top mono">
-              <span class="n-step">{st.step}</span>
-              <span class="pulse-dot" class:proof={st.state === "active"} class:amber={st.state === "warn"} class:alert={st.state === "fail"}></span>
-            </div>
-            <strong class="font-display">{st.name}</strong>
-            <span class="n-stage-detail mono">{st.detail}</span>
-          </div>
-        {/each}
-      </div>
-    </div>
+    <NotaryForensicStage
+      {sealPosture}
+      {pipelineStages}
+      busy={loading || verifyingBundle}
+      {activeMode}
+      {latestStoreNotice}
+      {bundleVerifyStatus}
+    />
   </header>
 
   <!-- Dual Verification Modes -->
@@ -535,84 +539,6 @@
     align-items: center;
     gap: 0.5rem;
   }
-  .n-hero-grid {
-    display: grid;
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-    gap: 1rem;
-    align-items: stretch;
-  }
-  .n-reticle-box {
-    padding: 1rem;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.28);
-    color: var(--proof);
-  }
-  .n-reticle-box[data-tone="intel"] { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.5); }
-  .n-reticle-box[data-tone="amber"] { color: var(--amber); border-color: rgb(var(--pal-f59e0b) / 0.5); }
-  .n-reticle-box[data-tone="alert"] { color: var(--alert); border-color: rgb(var(--pal-f59e0b) / 0.65); }
-  .n-reticle-box[data-tone="mute"] { color: var(--ink-dim); }
-  .n-reticle {
-    width: 82px;
-    height: 82px;
-    flex-shrink: 0;
-  }
-  .n-orbit-slow {
-    transform-origin: 60px 60px;
-    animation: spin 26s linear infinite;
-  }
-  .n-orbit-fast {
-    transform-origin: 60px 60px;
-    animation: spin 2.2s linear infinite;
-  }
-  .n-posture {
-    font-size: 0.84rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-  }
-  .n-reticle-copy p {
-    margin-top: 0.28rem;
-    font-size: 0.72rem;
-    color: var(--ink-dim);
-    line-height: 1.45;
-  }
-  .n-pipeline {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.6rem;
-  }
-  .n-stage {
-    padding: 0.75rem 0.7rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-223048));
-    display: flex;
-    flex-direction: column;
-    gap: 0.32rem;
-    animation: row-in 380ms ease-out both;
-  }
-  .n-stage[data-state="pass"] { border-color: rgb(var(--pal-3df08a) / 0.55); }
-  .n-stage[data-state="fail"] { border-color: rgb(var(--pal-f59e0b) / 0.7); }
-  .n-stage[data-state="warn"] { border-color: rgb(var(--pal-f59e0b) / 0.6); }
-  .n-stage[data-state="active"] { border-color: var(--proof); }
-  .n-stage-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.65rem;
-    color: var(--ink-faint);
-  }
-  .n-stage strong {
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
-    color: var(--ink);
-  }
-  .n-stage-detail {
-    font-size: 0.66rem;
-    color: var(--ink-dim);
-    overflow-wrap: anywhere;
-  }
   .n-work {
     padding: 1.25rem 1.35rem;
     display: flex;
@@ -829,11 +755,9 @@
     color: var(--ink-dim);
   }
   @media (max-width: 960px) {
-    .n-hero-grid { grid-template-columns: 1fr; }
-    .n-pipeline { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
     .n-hash-row { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .n-orbit-slow, .n-orbit-fast, .n-stage, .n-result { animation: none !important; }
+    .n-result { animation: none !important; }
   }
 </style>

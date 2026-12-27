@@ -12,18 +12,25 @@
   let provSource = $state<"live" | "error" | "mock">("mock");
   let errorDetail = $state("");
   let animatedQuantum = $state<number>(leg.quantumAccountingBits);
+  let motionPaused = $state(false);
+
+  const scaleTicks = Array.from({ length: 41 }, (_, i) => i);
 
   const obligationsText = $derived(
     claimState.obligations.length > 0
-      ? claimState.obligations.map((o: NormalizedObligation) => `${o.id} ${o.status}`).join(" · ")
+      ? claimState.obligations.map((o: NormalizedObligation) => o.id + " " + o.status).join(" · ")
       : "NOT REPORTED"
   );
 
-  const progressPct = $derived(
-    claimState.kun2000.available && claimState.kun2000.quantumBits
-      ? Math.min(100, Math.round((animatedQuantum / claimState.kun2000.quantumBits) * 100))
-      : 26
-  );
+  const rulerX = $derived.by(() => {
+    const mapX = (bits: number) => 28 + Math.min(1, Math.max(0, bits / 2200)) * 704;
+    return {
+      legacyQ: mapX(leg.quantumAccountingBits),
+      classical: mapX(claimState.publishedClassicalBits ?? leg.publishedClassicalBits),
+      floor2000: mapX(2000),
+      kun2000: mapX(claimState.kun2000.available && claimState.kun2000.quantumBits ? animatedQuantum : leg.quantumAccountingBits),
+    };
+  });
 
   function animateTo(target: number): () => void {
     const reduced =
@@ -45,6 +52,10 @@
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
+  }
+
+  function toggleMotion(): void {
+    motionPaused = !motionPaused;
   }
 
   onMount(() => {
@@ -80,22 +91,66 @@
   });
 </script>
 
-<section class="harmos-q-hero hud-panel proof glow-triad edge-hl" aria-label="Quantum accounting progression">
+<section
+  class="harmos-q-hero hud-panel proof glow-triad edge-hl"
+  class:motion-paused={motionPaused}
+  aria-label="Quantum accounting scale"
+>
   <span class="eh-t" aria-hidden="true"></span>
   <span class="eh-b" aria-hidden="true"></span>
+  <div class="qah-ambient" aria-hidden="true"></div>
 
   <div class="harmos-q-meta-row">
     <span class="harmos-q-pill mono">
       <ProvChip source={provSource} title={errorDetail || "GET /v1/kun/claim-status"} />
       <span>LIVE CONTRACT · GET /v1/kun/claim-status</span>
     </span>
-    <span class="badge badge-amber mono">
-      claimable: {String(claimState.kun2000.claimable)} · {kunRef.digestStatus} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
-    </span>
+    <div class="qah-right-meta">
+      <span class="badge badge-amber mono">
+        claimable: {String(claimState.kun2000.claimable)} · {kunRef.digestStatus} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
+      </span>
+      <button type="button" class="qah-motion mono" onclick={toggleMotion} aria-pressed={motionPaused}>
+        {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
+      </button>
+    </div>
+  </div>
+
+  <div class="qah-ruler-box">
+    <div class="qah-ruler-rail mono">
+      <span>CALIBRATED CRYPTOGRAPHIC ACCOUNTING RULER (0 - 2200 BITS)</span>
+      <span>NON-CLAIMABLE LEDGER ARITHMETIC · DIGEST UNDER REVISION</span>
+    </div>
+    <svg viewBox="0 0 760 88" class="qah-ruler-svg" role="img" aria-label="Calibrated bit security accounting scale from legacy profile to KUN-2000 development ledger">
+      <line x1="28" y1="46" x2="732" y2="46" class="qah-axis" />
+      {#each scaleTicks as tick}
+        {@const x = 28 + (tick / 40) * 704}
+        <line x1={x} y1={tick % 4 === 0 ? 34 : 40} x2={x} y2="46" class="qah-tick" class:major={tick % 4 === 0} />
+      {/each}
+
+      <rect x={rulerX.legacyQ} y="43" width={Math.max(0, rulerX.kun2000 - rulerX.legacyQ)} height="6" rx="3" class="qah-span" />
+      <rect x={rulerX.legacyQ} y="43" width="64" height="6" rx="3" class="qah-caliper-glint" />
+
+      <line x1={rulerX.legacyQ} y1="18" x2={rulerX.legacyQ} y2="66" class="qah-mark proof" />
+      <text x={rulerX.legacyQ} y="14" text-anchor="middle" class="qah-label proof">520b CONDITIONAL</text>
+
+      <line x1={rulerX.classical} y1="22" x2={rulerX.classical} y2="66" class="qah-mark intel" />
+      <text x={rulerX.classical} y="79" text-anchor="middle" class="qah-label intel">1000.0b CLASSICAL</text>
+
+      <line x1={rulerX.floor2000} y1="24" x2={rulerX.floor2000} y2="66" class="qah-mark mute" />
+      <text x={rulerX.floor2000 - 26} y="79" text-anchor="middle" class="qah-label mute">FLOOR 2000</text>
+
+      <g transform={"translate(" + rulerX.kun2000 + " 46)"}>
+        <polygon points="0,-16 7,-6 -7,-6" class="qah-cursor" />
+        <circle r="4" class="qah-cursor-dot" />
+      </g>
+      <text x={rulerX.kun2000} y="14" text-anchor="end" class="qah-label amber">
+        {claimState.kun2000.available ? animatedQuantum + "b DEV (UNDER REVISION)" : "KUN-2000 UNAVAILABLE"}
+      </text>
+    </svg>
   </div>
 
   <div class="harmos-q-grid">
-    <div class="harmos-q-card glass">
+    <div class="harmos-q-card">
       <div class="harmos-q-kicker mono">LEGACY PROFILE · {leg.id}</div>
       <div class="harmos-q-sub">{leg.quantumAccountingDisplay}</div>
       <div class="harmos-q-num font-display">{leg.quantumAccountingBits} <span>quantum bits (conditional)</span></div>
@@ -109,20 +164,10 @@
       <div class="harmos-q-line mono">
         512-bit quantum claim <strong class="text-amber">{claimState.claim512Status}</strong> · obligations {obligationsText}
       </div>
+      <i class="qah-scanline"></i>
     </div>
 
-    <div class="harmos-q-bridge" aria-hidden="true">
-      <div class="harmos-q-delta font-display">
-        {claimState.kun2000.available && claimState.kun2000.quantumBits !== null ? `${leg.quantumAccountingBits} -> ${animatedQuantum}` : "UNAVAILABLE"}
-      </div>
-      <span class="harmos-q-track">
-        <i class="harmos-q-fill" style={`width: ${progressPct}%`}></i>
-        <i class="harmos-q-runner"></i>
-      </span>
-      <span class="harmos-q-scale mono">QUANTUM FLOOR TARGET: 2000b</span>
-    </div>
-
-    <div class="harmos-q-card harmos-q-card-dev glass">
+    <div class="harmos-q-card harmos-q-card-dev">
       <div class="harmos-q-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {claimState.kun2000.status} · {kunRef.digestStatus.toUpperCase()}</div>
       {#if claimState.kun2000.available}
         <div class="harmos-q-sub">
@@ -137,130 +182,61 @@
         <div class="harmos-q-num harmos-q-num-dev font-display">UNAVAILABLE</div>
         <div class="harmos-q-line mono">No fabricated payload rendered. Connect gateway to inspect live /v1/kun/claim-status.</div>
       {/if}
+      <i class="qah-scanline amber"></i>
     </div>
   </div>
 </section>
 
 <style>
-  .harmos-q-hero {
-    padding: 1.1rem 1.25rem;
-    font-variant-numeric: tabular-nums;
-    animation: hud-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .harmos-q-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.85rem;
-  }
-  .harmos-q-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    color: var(--proof);
-  }
-  .harmos-q-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1.25fr);
-    gap: 1rem;
-    align-items: center;
-  }
-  .harmos-q-card {
-    padding: 0.95rem 1.05rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.22);
-    transition: border-color 220ms ease, transform 220ms ease;
-  }
-  .harmos-q-card:hover {
-    border-color: rgb(var(--pal-4aeff7) / 0.5);
-    transform: translateY(-2px);
-  }
-  .harmos-q-card-dev {
-    border-style: dashed;
-    border-color: rgb(var(--pal-f59e0b) / 0.55);
-  }
-  .harmos-q-kicker {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--ink);
-  }
-  .harmos-q-sub {
-    font-size: 0.76rem;
-    color: var(--proof);
-    margin-top: 0.22rem;
-  }
-  .harmos-q-num {
-    margin-top: 0.45rem;
-    font-size: clamp(1.6rem, 3vw, 2.5rem);
-    font-weight: 800;
-    line-height: 1.05;
-    color: var(--proof);
-    text-shadow: 0 0 22px rgb(var(--pal-4aeff7) / 0.35);
-  }
-  .harmos-q-num-dev {
-    color: var(--amber);
-    text-shadow: 0 0 22px rgb(var(--pal-f59e0b) / 0.35);
-  }
-  .harmos-q-num span {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 600;
-    opacity: 0.85;
-  }
-  .harmos-q-bridge {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .harmos-q-delta {
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--proof);
-  }
-  .harmos-q-track {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 7px;
-    border-radius: 999px;
-    background: rgb(var(--pal-223048) / 0.9);
-    overflow: hidden;
-  }
-  .harmos-q-fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: linear-gradient(90deg, var(--proof), var(--amber));
-    transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .harmos-q-runner {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgb(var(--pal-ffffff, 255 255 255) / 0.45), transparent);
-    animation: shimmer-x 2.2s linear infinite;
-  }
-  .harmos-q-scale {
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    color: var(--ink-faint);
-    text-align: center;
-  }
-  .harmos-q-line {
-    margin-top: 0.42rem;
-    font-size: 0.72rem;
-    color: var(--ink-dim);
-    overflow-wrap: anywhere;
-  }
-  @media (max-width: 1020px) {
+  .harmos-q-hero { position: relative; overflow: hidden; overflow: clip; padding: 1.15rem 1.3rem; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 0.9rem; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); isolation: isolate; }
+  .harmos-q-hero > :not(.qah-ambient) { position: relative; z-index: 1; }
+  .qah-ambient { position: absolute; inset: -35% -10% auto; height: 45%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-f59e0b) / 0.065), transparent 68%); animation: qah-ambient-breathe 7.2s ease-in-out infinite; }
+  .harmos-q-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
+  .qah-right-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .qah-motion { min-height: 30px; padding: 0.32rem 0.56rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.72); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.58rem; letter-spacing: 0.07em; }
+  .qah-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }
+  .harmos-q-pill { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--proof); }
+  .qah-ruler-box { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.82); overflow: hidden; }
+  .qah-ruler-rail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; padding: 0.42rem 0.68rem; border-bottom: 1px solid rgb(var(--pal-223048)); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--ink-faint); }
+  .qah-ruler-svg { width: 100%; height: auto; display: block; }
+  .qah-axis { stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.2; }
+  .qah-tick { stroke: rgb(var(--pal-94a3b8) / 0.3); stroke-width: 1; }
+  .qah-tick.major { stroke: rgb(var(--pal-4aeff7) / 0.55); }
+  .qah-span { fill: rgb(var(--pal-f59e0b) / 0.32); }
+  .qah-caliper-glint { fill: rgb(var(--pal-4aeff7) / 0.6); animation: qah-caliper-drift 4.4s ease-in-out infinite; }
+  .qah-mark { stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .qah-mark.proof { stroke: rgb(var(--pal-00e5ff)); }
+  .qah-mark.intel { stroke: rgb(var(--pal-3df08a)); }
+  .qah-mark.mute { stroke: rgb(var(--pal-94a3b8) / 0.65); }
+  .qah-label { font-family: monospace; font-size: 7.4px; font-weight: 700; letter-spacing: 0.06em; }
+  .qah-label.proof { fill: rgb(var(--pal-4aeff7)); }
+  .qah-label.intel { fill: rgb(var(--pal-3df08a)); }
+  .qah-label.amber { fill: rgb(var(--pal-f59e0b)); }
+  .qah-label.mute { fill: rgb(var(--pal-94a3b8)); }
+  .qah-cursor { fill: rgb(var(--pal-f59e0b)); }
+  .qah-cursor-dot { fill: rgb(var(--pal-ffffff)); stroke: rgb(var(--pal-f59e0b)); stroke-width: 1.6; }
+  .harmos-q-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; overflow: hidden; }
+  .harmos-q-card { position: relative; padding: 0.95rem 1.05rem; border-right: 1px solid rgb(var(--pal-223048)); background: rgb(var(--pal-05070c) / 0.55); }
+  .harmos-q-card:last-child { border-right: 0; }
+  .harmos-q-card-dev { background: rgb(var(--pal-f59e0b) / 0.035); }
+  .harmos-q-kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.11em; color: var(--ink); }
+  .harmos-q-sub { font-size: 0.74rem; color: var(--proof); margin-top: 0.22rem; }
+  .harmos-q-num { margin-top: 0.42rem; font-size: clamp(1.5rem, 2.7vw, 2.25rem); font-weight: 800; line-height: 1.05; color: var(--proof); }
+  .harmos-q-num-dev { color: var(--amber); }
+  .harmos-q-num span { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+  .harmos-q-line { margin-top: 0.42rem; font-size: 0.7rem; color: var(--ink-dim); overflow-wrap: anywhere; }
+  .qah-scanline { position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 1.5px; background: rgb(var(--pal-00e5ff) / 0.55); transform-origin: left; animation: qah-tick-scan 5.2s ease-in-out infinite; }
+  .qah-scanline.amber { background: rgb(var(--pal-f59e0b) / 0.65); animation-delay: -2.6s; }
+  .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  @keyframes qah-caliper-drift { 0%, 100% { transform: translateX(0px); opacity: 0.35; } 50% { transform: translateX(380px); opacity: 0.85; } }
+  @keyframes qah-tick-scan { 0%, 100% { transform: scaleX(0.12); opacity: 0.25; } 50% { transform: scaleX(1); opacity: 0.85; } }
+  @keyframes qah-ambient-breathe { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }
+  @media (max-width: 960px) {
     .harmos-q-grid { grid-template-columns: 1fr; }
+    .harmos-q-card { border-right: 0; border-bottom: 1px solid rgb(var(--pal-223048)); }
+    .harmos-q-card:last-child { border-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .harmos-q-hero, .harmos-q-runner { animation: none !important; }
+    .harmos-q-hero *, .harmos-q-hero *::before, .harmos-q-hero *::after { animation: none !important; transition-duration: 0.01ms !important; }
   }
 </style>

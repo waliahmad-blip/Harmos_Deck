@@ -333,7 +333,7 @@
               evidence. The repair is a courtesy copy - narrowed,
               qualified, safer to read - but the sources didn't move,
               so the verdict doesn't either. If the evidence changes,
-              the watchtower sweeps and the verdict moves with it.
+              the verification monitor sweeps and the verdict moves with it.
               That is the difference between a correction and a
               costume.
             </p>
