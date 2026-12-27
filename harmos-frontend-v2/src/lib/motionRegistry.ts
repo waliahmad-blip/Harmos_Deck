@@ -904,6 +904,62 @@ export const CALIBRATED_SURFACE_MOTION: readonly MotionEntry[] = [
   },
 ];
 
+/**
+ * Prime Vector universal return-to-Bastion instrument (src/components/PrimeVectorButton.svelte).
+ */
+export const PRIME_VECTOR_MOTION: readonly MotionEntry[] = [
+  {
+    id: "primeVector.ambient.edgeSweep",
+    kind: "ambient",
+    keyframes: "pvb-edge-sweep",
+    purpose: "Luminous beam sweeps periodically across the Prime Vector return chassis.",
+    rationale: "Makes the persistent return-to-Bastion control immediately findable on every route without pulling attention away from primary data.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "5.6s",
+    easing: "--ease-out",
+  },
+  {
+    id: "primeVector.ambient.gimbalOrbit",
+    kind: "ambient",
+    keyframes: "pvb-gimbal-orbit",
+    purpose: "Precision micro-gimbal arcs orbit the hexagonal Prime Vector emblem.",
+    rationale: "Provides a crisp aerospace-grade homing cue that tightens on pointer hover while respecting reduced-motion settings.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "11s",
+    easing: "linear",
+  },
+  {
+    id: "primeVector.ambient.originPulse",
+    kind: "ambient",
+    keyframes: "pvb-origin-pulse",
+    purpose: "Expanding ring radiates from the central origin node inside the emblem.",
+    rationale: "Signifies live navigation readiness back to the Bastion command screen across all five routes including isolated Notary.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "2.6s",
+    easing: "--ease-out",
+  },
+  {
+    id: "primeVector.progress.chevronWave",
+    kind: "progress",
+    keyframes: "pvb-chevron-wave",
+    purpose: "Three homing chevrons ripple sequentially toward the origin vector apex.",
+    rationale: "Conveys directional return movement visually so operators recognize the control's destination in a single glance.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "1.8s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "primeVector.ambient.railScan",
+    kind: "ambient",
+    keyframes: "pvb-rail-scan",
+    purpose: "Calibrated gradient hairline scans smoothly along the lower edge of the button.",
+    rationale: "Harmonizes the universal return button with the calibrated hairline instrumentation used throughout the Harmos console.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "4.2s",
+    easing: "--ease-in-out",
+  },
+];
+
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
@@ -914,6 +970,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...HOLO_BEAM_MOTION,
   ...LIVE_VIZ_MOTION,
   ...CALIBRATED_SURFACE_MOTION,
+  ...PRIME_VECTOR_MOTION,
 ];
 
 /**

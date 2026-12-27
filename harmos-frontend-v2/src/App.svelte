@@ -4,6 +4,7 @@
   import ClearanceGate from "./components/ClearanceGate.svelte";
   import BackendSyncBanner from "./components/BackendSyncBanner.svelte";
   import FeedHealth from "./components/FeedHealth.svelte";
+  import PrimeVectorButton from "./components/PrimeVectorButton.svelte";
   import Bastion from "./routes/Bastion.svelte";
   import { api } from "./lib/api";
   import { probeGateway } from "./lib/live.svelte";
@@ -111,6 +112,7 @@
         {/await}
       {/key}
     </div>
+    <PrimeVectorButton currentPage="notary" isolated={true} />
   </div>
 {:else}
   <div class="app-shell">
@@ -143,6 +145,7 @@
 
   <BackendSyncBanner />
   <FeedHealth />
+  <PrimeVectorButton currentPage={page} />
 {/if}
 
 <svelte:head>
