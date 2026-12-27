@@ -49,6 +49,6 @@
   "n0": 512,
   "profile_id": "KUN-2000-v1",
   "q_proof": 501,
-  "record_hash": "d475947fd91822da4829e3c0d3f189a91903a5975555611c642d3061de85838b",
+  "record_hash": "fa4fac143afaea616593b18e81e622ae6ffeca5062de094b8fe79530d01c9ff4",
   "scope": "H2a per-site order lemma instantiated for KUN-2000; no delta, no FS security claim"
 }

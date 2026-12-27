@@ -10,7 +10,7 @@ Invariants:
 """
 from __future__ import annotations
 
-import hashlib
+from blake3 import blake3
 import json
 import pathlib
 from typing import Any, Dict
@@ -67,7 +67,7 @@ def order_record() -> Dict[str, Any]:
         "scope": "H2a per-site order lemma instantiated for KUN-2000; no delta, no FS security claim",
     }
     payload = json.dumps(rec, sort_keys=True, separators=(",", ":"), default=str)
-    rec["record_hash"] = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    rec["record_hash"] = blake3(payload.encode("utf-8")).hexdigest()
     return rec
 
 

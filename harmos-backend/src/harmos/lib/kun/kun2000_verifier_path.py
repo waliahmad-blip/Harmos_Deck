@@ -11,7 +11,7 @@ Invariants:
 """
 from __future__ import annotations
 
-import hashlib
+from blake3 import blake3
 import json
 from typing import Any, Callable, Dict
 
@@ -136,7 +136,7 @@ def canonical_manifest_hash(manifest: Dict[str, Any]) -> str:
     """Hash the canonical JSON form of a manifest with no ambient state."""
     payload_dict = {k: v for k, v in manifest.items() if k != "manifest_hash"}
     payload = json.dumps(payload_dict, sort_keys=True, separators=(",", ":"), default=str)
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return blake3(payload.encode("utf-8")).hexdigest()
 
 
 def verify_kun2000_manifest(

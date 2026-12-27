@@ -52,7 +52,7 @@ def _noorix_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {NOORIX_AUTH_HEADER}"} if NOORIX_AUTH_HEADER else {}
 
 
-AGENT_MODEL: str = os.getenv("HARMOS_AGENT_MODEL", "bolt")
+AGENT_MODEL: str = os.getenv("HARMOS_AGENT_MODEL", "Noorix-Coder")
 EMBED_MODEL: str = os.getenv("HARMOS_AGENT_EMBED", "embed")  # naming doctrine: Noorix names only
 AGENT_INDEX: str = os.getenv("HARMOS_AGENT_INDEX", "/var/lib/harmos/agent-index.json")
 
