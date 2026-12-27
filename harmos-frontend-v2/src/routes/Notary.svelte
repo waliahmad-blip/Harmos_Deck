@@ -708,6 +708,8 @@
     font-family: var(--font-mono);
     font-size: 0.64rem;
   }
+  .n-copy:active { transform: scale(0.96); }
+  .n-copy:focus-visible { outline: 1px solid var(--proof); outline-offset: 2px; }
   .n-overturn {
     padding: 0.65rem 0.85rem;
     border-radius: 6px;

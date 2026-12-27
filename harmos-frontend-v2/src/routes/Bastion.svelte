@@ -352,6 +352,8 @@
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 1rem;
   }
+  .bastion-grid .b-panel:nth-child(2) { animation-delay: 70ms; }
+  .bastion-grid .b-panel:nth-child(3) { animation-delay: 140ms; }
   .b-panel {
     padding: 1.1rem 1.2rem;
     display: flex;

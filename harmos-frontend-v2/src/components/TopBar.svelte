@@ -154,6 +154,10 @@
     font-size: 0.62rem;
     color: var(--ink-faint);
   }
+  .tb-link:focus-visible {
+    outline: 1px solid var(--proof, rgb(var(--pal-00e5ff)));
+    outline-offset: 2px;
+  }
   .tb-link.active {
     border-color: var(--proof, rgb(var(--pal-00e5ff)));
     background: rgb(var(--pal-00e5ff) / 0.14);
