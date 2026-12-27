@@ -512,6 +512,17 @@ try:
 except Exception as _exc:
     chk("K6 KUN-2000 shipped verifier path record and claimable false", False, str(_exc))
 
+try:
+    from harmos.lib.kun import kun2000_verifier_path as _vp
+    _b = _vp.ledger_budget(0.0)
+    chk("K7 KUN-2000 H1 explicit L budget enforced",
+        _b["l_max_for_floor"] > 0 and _b["meets_floor"] is True and
+        _vp.ledger_budget(_b["l_max_for_floor"] + 1.0)["meets_floor"] is False and
+        _b["claimable"] is False,
+        "l_max=%.6f claimable=False" % _b["l_max_for_floor"])
+except Exception as _exc:
+    chk("K7 KUN-2000 H1 explicit L budget enforced", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))
