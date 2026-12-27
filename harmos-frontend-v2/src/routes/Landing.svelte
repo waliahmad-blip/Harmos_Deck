@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MerkleAscent from "../components/MerkleAscent.svelte";
+  const merkleAscentPromise = import("../components/MerkleAscent.svelte");
     // LANDING - THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
   // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
@@ -552,7 +552,9 @@
 
 <!-- Harmos PROVENANCE LATTICE HOLOGRAM -->
 <div class="lattice-container">
-  <MerkleAscent />
+  {#await merkleAscentPromise then { default: MerkleAscent }}
+    <MerkleAscent />
+  {/await}
   <div class="lattice-scanline" aria-hidden="true"></div>
   <div class="lattice-edge" aria-hidden="true"></div>
   <span class="lat-bracket tl" aria-hidden="true"></span>
