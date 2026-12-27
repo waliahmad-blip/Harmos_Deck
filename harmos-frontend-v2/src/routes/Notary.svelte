@@ -34,6 +34,7 @@
   let copiedField = $state("");
   let latestStoreNotice = $state("no public receipt store initialized");
   let bundleVerifyStatus = $state("");
+  let verifyingBundle = $state(false);
 
   const activeReceipt = $derived(activeMode === "live" ? receipt : offlineParsed);
 
@@ -131,6 +132,41 @@
       offlineParsed = norm;
     } catch {
       offlineErr = "Invalid JSON format. Provide a valid Harmos receipt JSON export.";
+    }
+  }
+
+  async function verifyOfflineBundle(): Promise<void> {
+    offlineErr = "";
+    const trimmed = offlineRaw.trim();
+    if (!trimmed) {
+      offlineErr = "Paste or drop an exported receipt JSON bundle before submitting to POST /v1/receipts/verify.";
+      return;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      offlineErr = "Invalid JSON format. Provide a valid Harmos receipt JSON export.";
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      offlineErr = "Bundle payload must be a JSON object.";
+      return;
+    }
+    verifyingBundle = true;
+    bundleVerifyStatus = "verifying...";
+    try {
+      const res = await contractV1.verifyReceiptBundle(parsed as Record<string, unknown>);
+      const tag = res.merkle_domain_tag || "harmos/merkle/leaf/v2-sha512";
+      const okCount = [res.signature_valid, res.chain_link_valid, res.evidence_root_valid, res.domain_tag_valid].filter(Boolean).length;
+      bundleVerifyStatus = `server verified (${okCount}/4 checks · tag ${tag}${res.overturned ? " · OVERTURNED" : ""})`;
+      offlineParsed = normalizePublicReceipt({ ...(parsed as Record<string, unknown>), ...res });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "server bundle verification failed";
+      bundleVerifyStatus = `error: ${msg}`;
+      offlineErr = msg;
+    } finally {
+      verifyingBundle = false;
     }
   }
 
@@ -328,7 +364,10 @@
         <textarea class="field mono" rows="5" bind:value={offlineRaw} placeholder="Paste exported receipt JSON payload"></textarea>
         <div class="n-row">
           <button type="button" class="btn-primary btn-sm mono" onclick={inspectOfflineJson}>INSPECT RECEIPT STRUCTURE</button>
-          <span class="mono n-caveat">Offline mode inspects fields and can submit bundles to POST /v1/receipts/verify ({bundleVerifyStatus || "ready"}). Latest store: {latestStoreNotice}.</span>
+          <button type="button" class="btn-ghost proof btn-sm mono" onclick={verifyOfflineBundle} disabled={verifyingBundle}>
+            {verifyingBundle ? "VERIFYING ON SERVER..." : "VERIFY BUNDLE ON SERVER"}
+          </button>
+          <span class="mono n-caveat">Offline mode inspects fields and submits bundles to POST /v1/receipts/verify ({bundleVerifyStatus || "ready"}). Latest store: {latestStoreNotice}.</span>
         </div>
         {#if offlineErr}
           <div class="n-err mono" role="alert">{offlineErr}</div>

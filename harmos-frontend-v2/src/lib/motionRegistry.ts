@@ -600,6 +600,91 @@ export const HOLO_BEAM_MOTION: readonly MotionEntry[] = [
 /**
  * The complete registry.
  */
+/**
+ * Real-time telemetry & graphic visualizations (LiveTelemetryDeck,
+ * WitnessSoundnessViz, InterceptGateViz, MandateVaultViz).
+ * Disabled cleanly under prefers-reduced-motion: reduce.
+ */
+export const LIVE_VIZ_MOTION: readonly MotionEntry[] = [
+  {
+    id: "viz.ambient.radarSpin",
+    kind: "ambient",
+    keyframes: "hv-radar-spin",
+    purpose: "Orbital sweep rotates across the live 5-plane gateway constellation.",
+    rationale:
+      "Conveys continuous active gateway polling across all five planes using transform-only rotation without repainting layout.",
+    usedOn: ["components/LiveTelemetryDeck"],
+    duration: "6.5s",
+    easing: "linear",
+  },
+  {
+    id: "viz.ambient.beaconPing",
+    kind: "ambient",
+    keyframes: "hv-beacon-ping",
+    purpose: "Expanding pulse marks the latest measured RTT point and active UP planes.",
+    rationale:
+      "Distinguishes the live leading edge of the latency oscilloscope and active gateway beacons from historical data points.",
+    usedOn: ["components/LiveTelemetryDeck", "routes/Bastion"],
+    duration: "2.4s",
+    easing: "--ease-out",
+  },
+  {
+    id: "viz.progress.packetMarch",
+    kind: "progress",
+    keyframes: "hv-packet-march",
+    purpose: "Dashed flow conduit marches along active pre-settlement telemetry rails.",
+    rationale:
+      "Shows directional instruction flow from ingress through policy interception to post-quantum sealing at a glance.",
+    usedOn: ["components/LiveTelemetryDeck", "components/InterceptGateViz", "routes/Bastion"],
+    duration: "1.6s",
+    easing: "linear",
+  },
+  {
+    id: "viz.progress.gateScan",
+    kind: "progress",
+    keyframes: "hv-gate-scan",
+    purpose: "Vertical aperture beam scans inside the Intercept policy chamber.",
+    rationale:
+      "Accelerates while a live instruction evaluation is in flight so operators immediately see active pre-settlement scrutiny.",
+    usedOn: ["components/InterceptGateViz"],
+    duration: "2.8s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "viz.ambient.vaultCw",
+    kind: "ambient",
+    keyframes: "hv-vault-cw",
+    purpose: "Outer custody ring rotates slowly around the Mandate authority status.",
+    rationale:
+      "Signals live institutional custody readiness and active policy governance with subtle, low-distraction concentric rotation.",
+    usedOn: ["components/MandateVaultViz"],
+    duration: "18s",
+    easing: "linear",
+  },
+  {
+    id: "viz.ambient.vaultCcw",
+    kind: "ambient",
+    keyframes: "hv-vault-ccw",
+    purpose: "Inner custody ring counter-rotates inside the Mandate vault emblem.",
+    rationale:
+      "Creates mechanical lock depth distinguishing fail-closed sealed custody from authenticated live authority posture.",
+    usedOn: ["components/MandateVaultViz"],
+    duration: "12s",
+    easing: "linear",
+  },
+  {
+    id: "viz.ambient.tilePulse",
+    kind: "ambient",
+    keyframes: "hv-tile-pulse",
+    purpose: "Staggered opacity wave ripples across live Assurance Gate check tiles.",
+    rationale:
+      "Confirms the advisor gate matrix represents live verified checks from GET /v1/assurance/gate rather than static artwork.",
+    usedOn: ["components/WitnessSoundnessViz"],
+    duration: "3.6s",
+    easing: "--ease-in-out",
+  },
+];
+
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
@@ -608,6 +693,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...PROOF_MOTION,
   ...PROFILE_MOTION,
   ...HOLO_BEAM_MOTION,
+  ...LIVE_VIZ_MOTION,
 ];
 
 /**

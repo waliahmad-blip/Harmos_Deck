@@ -5,6 +5,7 @@
   import { KUN_4000_DEV_REFERENCE, KUN_10000_DEV_REFERENCE, KUN_EXTENDED_LADDER_RUNGS, KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import { normalizeClaimStatus, type NormalizedClaimStatus } from "../lib/claimStatusNormalizer";
   import KunSpecPanel from "../components/KunSpecPanel.svelte";
+  import WitnessSoundnessViz from "../components/WitnessSoundnessViz.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
   const leg = KUN_SPEC_PROVENANCE.legacyProfileReference;
@@ -106,6 +107,8 @@
       <ProvChip source={claimProv} title={claimErr || "GET /v1/kun/claim-status"} />
     </div>
   </header>
+
+  <WitnessSoundnessViz {claim} {assurance} {assuranceProv} />
 
   <section class="w-grid">
     <article class="w-panel hud-panel glass-2 glow-raise">

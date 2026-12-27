@@ -11,6 +11,7 @@
   import { consoleState } from "../lib/suiteState.svelte";
   import { go } from "../lib/router.svelte";
   import QuantumAchievementHero from "../components/QuantumAchievementHero.svelte";
+  import LiveTelemetryDeck from "../components/LiveTelemetryDeck.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
   const merkleAscentPromise = import("../components/MerkleAscent.svelte");
@@ -125,9 +126,12 @@
               <stop offset="100%" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0.9" />
             </linearGradient>
           </defs>
-          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
-          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
-          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
+          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
+          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
+          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
+          <circle cx="132" cy="68" r="3" fill="rgb(var(--pal-00e5ff))" class="bs-pulse" />
+          <circle cx="278" cy="68" r="3" fill="rgb(var(--pal-3df08a))" class="bs-pulse" />
+          <circle cx="421" cy="68" r="3" fill="rgb(var(--pal-f59e0b))" class="bs-pulse" />
           <g transform="translate(12, 34)">
             <rect width="100" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-4aeff7) / 0.55)" stroke-width="1.2" />
             <text x="50" y="25" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="9" font-family="monospace">01 INGRESS</text>
@@ -158,6 +162,8 @@
       </div>
     </div>
   </section>
+
+  <LiveTelemetryDeck initialHealth={sysHealth} initialPipeline={pipeline} />
 
   <QuantumAchievementHero />
 
@@ -294,6 +300,10 @@
 
 <style>
   .bastion-page { max-width: 1400px; margin: 0 auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .bs-flow { animation: hv-packet-march 1.4s linear infinite; }
+  .bs-pulse { transform-box: fill-box; transform-origin: center; animation: hv-beacon-ping 2s ease-out infinite; }
+  @keyframes hv-packet-march { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+  @keyframes hv-beacon-ping { 0% { transform: scale(0.8); opacity: 0.95; } 100% { transform: scale(1.8); opacity: 0; } }
   .bastion-hero { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
   .bh-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
   .bh-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }

@@ -14,6 +14,7 @@
   import { contractV1, type VigilRefusalRow } from "../lib/api";
   import { go } from "../lib/router.svelte";
   import ProvChip from "../components/ProvChip.svelte";
+  import InterceptGateViz from "../components/InterceptGateViz.svelte";
 
   let mode = $state<"query" | "check">("query");
   let questionInput = $state("");
@@ -156,6 +157,8 @@
       <ProvChip source={cardProv} title={submitErr || "POST /v1/ask/query"} />
     </div>
   </header>
+
+  <InterceptGateViz {submitting} {activeCard} {historyRows} {charPct} refusalCount={refusalRows.length} />
 
   <section class="ic-panel hud-panel glass-2 edge-hl">
     <span class="eh-t" aria-hidden="true"></span>

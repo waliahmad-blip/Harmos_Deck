@@ -3,6 +3,7 @@
   import { askApi } from "../lib/ask.api";
   import { contractV1, type AuthorityStateResponse } from "../lib/api";
   import ProfileScreen from "../components/ProfileScreen.svelte";
+  import MandateVaultViz from "../components/MandateVaultViz.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
   let policy = $state<Record<string, unknown> | null>(null);
@@ -47,6 +48,8 @@
     <ProvChip source={policyProv} title={policyErr || "GET /v1/ask/meta/policy"} />
   </header>
 
+  <MandateVaultViz {authority} {policy} />
+
   <section class="m-grid">
     <article class="m-panel hud-panel glass-2">
       <header class="hud-head">
@@ -76,10 +79,10 @@
         {authority ? `Policy ${authority.policy_version} · ${authority.enforcement_mode} · ${authority.custody_backend} · revoked ${authority.revoked_count}` : (authorityErr || "Requires operator bearer token for GET /v1/authority/state.")}
       </p>
       <ul class="m-checklist mono">
-        <li class="glass"><span>Policy Version & Enforcement Mode</span><span class="badge badge-mute">GAP</span></li>
-        <li class="glass"><span>HSM / KMS Custody Posture</span><span class="badge badge-mute">GAP</span></li>
-        <li class="glass"><span>Active Signing Key & Rotation Audit</span><span class="badge badge-mute">GAP</span></li>
-        <li class="glass"><span>Revocation Registry</span><span class="badge badge-mute">GAP</span></li>
+        <li class="glass"><span>Policy Version & Enforcement Mode</span><span class="badge" class:badge-intel={Boolean(authority?.policy_version)} class:badge-amber={!authority?.policy_version}>{authority?.policy_version ? `${authority.policy_version} · ${authority.enforcement_mode}` : "LOCKED (401)"}</span></li>
+        <li class="glass"><span>HSM / KMS Custody Posture</span><span class="badge" class:badge-intel={Boolean(authority?.custody_backend)} class:badge-amber={!authority?.custody_backend}>{authority?.custody_backend || "LOCKED (401)"}</span></li>
+        <li class="glass"><span>Active Signing Key & Rotation Audit</span><span class="badge" class:badge-intel={authority?.status === "AVAILABLE"} class:badge-amber={authority?.status !== "AVAILABLE"}>{authority?.status || "LOCKED (401)"}</span></li>
+        <li class="glass"><span>Revocation Registry</span><span class="badge" class:badge-intel={typeof authority?.revoked_count === "number"} class:badge-amber={typeof authority?.revoked_count !== "number"}>{typeof authority?.revoked_count === "number" ? `${authority.revoked_count} REVOKED` : "LOCKED (401)"}</span></li>
       </ul>
     </article>
   </section>

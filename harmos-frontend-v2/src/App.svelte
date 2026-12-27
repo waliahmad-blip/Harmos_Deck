@@ -113,7 +113,8 @@
     </div>
   </div>
 {:else}
-  <div class="app-shell pl-mesh">
+  <div class="app-shell">
+    <div class="pl-mesh" aria-hidden="true"></div>
     <div class="quantum-bg" aria-hidden="true"></div>
     <div class="quantum-grid" aria-hidden="true"></div>
     <div class="stage-layer">
@@ -160,6 +161,7 @@
   .stage-layer {
     position: relative;
     z-index: 2;
+    pointer-events: auto;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
