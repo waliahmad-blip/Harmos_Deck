@@ -15,6 +15,9 @@ pub const GRINDING: u32 = 0;
 pub const T_ADVERSARY_BITS: u32 = 16;
 pub const QUERY_CAP: u64 = 4096;
 pub const FLOOR_QUANTUM_BITS: u64 = 2000;
+pub const DEEP_DOMAIN: &[u8] = b"kun/fri/deep/v5-2000";
+pub const LEAF_PREFIX: &[u8] = b"HARMOS-FRI-LEAF-2000\x00";
+pub const NODE_PREFIX: &[u8] = b"HARMOS-FRI-NODE-2000\x00";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Ledger {
