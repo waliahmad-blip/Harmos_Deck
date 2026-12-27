@@ -91,8 +91,8 @@
         <title id="wsv-chart-title">Live bit-security comparison</title>
         <desc id="wsv-chart-desc">Five measured security values against the withdrawn 512-bit line and the 1000-bit reference.</desc>
         <defs>
-          <filter id="wsv-bar-glow" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <linearGradient id="wsv-bar-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /><stop offset="0.5" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0.24" /><stop offset="1" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /></linearGradient>
+          <filter id="wsv-bar-glow" x="-35%" y="-160%" width="170%" height="420%"><feGaussianBlur stdDeviation="4.2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="wsv-bar-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /><stop offset="0.5" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0.48" /><stop offset="1" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /></linearGradient>
         </defs>
         {#each securityTicks as tick}
           <line x1={tickPosition(tick)} y1="40" x2={tickPosition(tick)} y2="202" class="wsv-scale-line" class:major={tick === 512 || tick === 1000} />
@@ -103,15 +103,18 @@
 
         {#each horizonBars as bar, index}
           {@const y = 47 + index * 30}
-          <text x="12" y={y + 12} class="wsv-row-label">{bar.label}</text>
-          <rect x="170" y={y} width="320" height="16" rx="2" class="wsv-bar-track" />
+          <text x="12" y={y + 12} class="wsv-row-label prominent">{bar.label}</text>
+          <rect x="170" y={y} width="320" height="18" rx="3" class="wsv-bar-track" />
           {#if bar.bits !== null}
-            <rect x="170" y={y} width={bar.width} height="16" rx="2" fill={bar.color} class="wsv-bar-rect" filter="url(#wsv-bar-glow)" />
-            <rect x="170" y={y} width={bar.width} height="16" rx="2" fill="url(#wsv-bar-sheen)" class="wsv-bar-sheen" />
-            <line x1={170 + bar.width} y1={y - 3} x2={170 + bar.width} y2={y + 19} stroke={bar.color} class="wsv-bar-cap" />
-            <text x="556" y={y + 12} text-anchor="end" class="wsv-value-label">{bar.bits.toFixed(1)} BITS</text>
+            <g class="wsv-soundness-pulse" style={"animation-delay: " + (index * -0.45) + "s"}>
+              <rect x="170" y={y} width={bar.width} height="18" rx="3" fill={bar.color} class="wsv-bar-rect" filter="url(#wsv-bar-glow)" />
+              <rect x="170" y={y} width={bar.width} height="18" rx="3" fill="url(#wsv-bar-sheen)" class="wsv-bar-sheen" />
+              <line x1={170 + bar.width} y1={y - 4} x2={170 + bar.width} y2={y + 22} stroke={bar.color} class="wsv-bar-cap" />
+              <circle cx={170 + bar.width} cy={y + 9} r="3.5" fill="rgb(var(--pal-ffffff))" class="wsv-cap-beacon" />
+            </g>
+            <text x="568" y={y + 13} text-anchor="end" class="wsv-value-label glow">{bar.bits.toFixed(1)} BITS</text>
           {:else}
-            <text x="556" y={y + 12} text-anchor="end" class="wsv-value-label">NOT AVAILABLE</text>
+            <text x="568" y={y + 13} text-anchor="end" class="wsv-value-label">PENDING LIVE SYNC</text>
           {/if}
         {/each}
       </svg>
@@ -214,11 +217,15 @@
   .wsv-scale-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7px; }
   .wsv-threshold-label { font-family: monospace; font-size: 6.5px; letter-spacing: 0.04em; }.wsv-threshold-label.danger { fill: rgb(var(--pal-ef4444)); }.wsv-threshold-label.safe { fill: rgb(var(--pal-3df08a)); }
   .wsv-row-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.5px; }
-  .wsv-value-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 7.5px; font-weight: 700; }
-  .wsv-bar-track { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-223048)); }
-  .wsv-bar-rect { opacity: 0.78; transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .wsv-bar-sheen { pointer-events: none; animation: wsv-sheen-pass 4.6s ease-in-out infinite; }
-  .wsv-bar-cap { stroke-width: 1.4; opacity: 0.9; }
+  .wsv-row-label.prominent { fill: rgb(var(--pal-e8ecf1)); font-weight: 700; letter-spacing: 0.04em; }
+  .wsv-value-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 8px; font-weight: 700; }
+  .wsv-value-label.glow { fill: rgb(var(--pal-4aeff7)); font-size: 8.6px; font-weight: 800; filter: drop-shadow(0 0 8px rgb(var(--pal-00e5ff) / 0.72)); }
+  .wsv-bar-track { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-4aeff7) / 0.32); }
+  .wsv-bar-rect { opacity: 0.96; transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .wsv-bar-sheen { pointer-events: none; animation: wsv-sheen-pass 3.2s ease-in-out infinite; }
+  .wsv-bar-cap { stroke-width: 2.2; opacity: 1; }
+  .wsv-cap-beacon { filter: drop-shadow(0 0 6px rgb(var(--pal-ffffff))); }
+  .wsv-soundness-pulse { transform-box: fill-box; transform-origin: left center; animation: wsv-soundness-glow 2.8s ease-in-out infinite; }
   .wsv-diffusion { display: flex; flex-direction: column; gap: 0.72rem; }
   .wsv-section-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.7rem; padding-top: 0.25rem; border-top: 1px solid rgb(var(--pal-223048)); }
   .wsv-section-title strong { display: block; margin-top: 0.25rem; font-size: 0.67rem; color: var(--ink-dim); }.wsv-section-title > span { color: var(--ink-faint); font-size: 0.54rem; }
@@ -243,7 +250,8 @@
   @keyframes wsv-ring-rotate { to { transform: rotate(360deg); } }
   @keyframes wsv-tile-breathe { 0%, 100% { opacity: 0.58; } 50% { opacity: 1; } }
   @keyframes wsv-material-drift { 0%, 100% { transform: translate(-4%, 0) scale(0.95); opacity: 0.55; } 50% { transform: translate(4%, 8%) scale(1.08); opacity: 1; } }
-  @keyframes wsv-sheen-pass { 0%, 100% { opacity: 0; transform: translateX(-20%); } 45%, 55% { opacity: 1; } 50% { transform: translateX(20%); } }
+  @keyframes wsv-sheen-pass { 0%, 100% { opacity: 0; transform: translateX(-24%); } 45%, 55% { opacity: 1; } 50% { transform: translateX(24%); } }
+  @keyframes wsv-soundness-glow { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
   @keyframes wsv-empty-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   @media (max-width: 1120px) { .wsv-grid { grid-template-columns: 1fr; }.wsv-assurance-card { min-height: auto; } }
   @media (max-width: 680px) { .wsv-card { padding: 1rem; }.wsv-gate-top { grid-template-columns: 1fr; }.wsv-tile-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }.wsv-segments { grid-template-columns: repeat(40, minmax(1px, 1fr)); gap: 1px; height: 14px; }.wsv-rail, .wsv-section-title { flex-direction: column; align-items: flex-start; }.wsv-motion { min-height: 44px; }.wsv-heading p { font-size: 0.875rem; } }

@@ -95,7 +95,10 @@ export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
     };
   }
 
-  const r = raw as Record<string, unknown>;
+  const env = raw as Record<string, unknown>;
+  const r = (env.data && typeof env.data === "object" && !Array.isArray(env.data)
+    ? env.data
+    : env) as Record<string, unknown>;
   const rawLedger = (r.ledger && typeof r.ledger === "object" ? r.ledger : {}) as Record<string, unknown>;
   const rawCeilings = (r.ceilings && typeof r.ceilings === "object" ? r.ceilings : {}) as Record<string, unknown>;
   const rawK = (r.kun_2000 && typeof r.kun_2000 === "object" ? r.kun_2000 : null) as Record<string, unknown> | null;

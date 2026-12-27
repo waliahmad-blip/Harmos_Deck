@@ -960,6 +960,19 @@ export const PRIME_VECTOR_MOTION: readonly MotionEntry[] = [
   },
 ];
 
+export const WITNESS_GLOW_MOTION: readonly MotionEntry[] = [
+  {
+    id: "witness.ambient.soundnessGlow",
+    kind: "ambient",
+    keyframes: "wsv-soundness-glow",
+    purpose: "Pulses the five live soundness ledger bars with calibrated luminance.",
+    rationale: "Makes verified ledger and ceiling metrics immediately prominent on Witness while honoring reduced-motion rules.",
+    usedOn: ["components/WitnessSoundnessViz"],
+    duration: "2.8s",
+    easing: "--ease-in-out",
+  },
+];
+
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
@@ -971,6 +984,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...LIVE_VIZ_MOTION,
   ...CALIBRATED_SURFACE_MOTION,
   ...PRIME_VECTOR_MOTION,
+  ...WITNESS_GLOW_MOTION,
 ];
 
 /**
