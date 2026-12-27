@@ -102,7 +102,7 @@ def residual_identity_equivalence(a_vals: list[int], b_vals: list[int],
     general_case_equivalence()."""
     n = len(domain)
 
-    def interp(vals):
+    def interp(vals) -> list:
         A = [[pow(domain[i], k, p) for k in range(n)] + [vals[i] % p]
              for i in range(n)]
         for col in range(n):

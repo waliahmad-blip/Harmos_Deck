@@ -37,7 +37,7 @@ from harmos.lib.kun.k6_low_degree_fixture import (
 
 def build_linked_chain(columns: list[list[int]], generator: int, offset: int,
                        size_exp: int = 8, rounds: int = 4,
-                       alphas=DEFAULT_ALPHAS, p: int = KOALABEAR_P):
+                       alphas=DEFAULT_ALPHAS, p: int = KOALABEAR_P) -> tuple:
     """Construct the linked chain: production commitment -> rho-combined
     word -> K6 MultiRoundChain. Returns (chain, levels, root0, rho)."""
     n0 = len(columns[0])

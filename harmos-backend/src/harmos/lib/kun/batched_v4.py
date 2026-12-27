@@ -462,14 +462,14 @@ class _R:
         self.i += n
         return v
 
-    def vals(self):
+    def vals(self) -> list:
         return [self.u32() for _ in range(self.u32())]
 
-    def path(self):
+    def path(self) -> list:
         n = self.u32()
         return [(self.raw(1)[0], self.raw(ROOT_BYTES)) for _ in range(n)]
 
-    def roots(self):
+    def roots(self) -> list:
         return [self.raw(ROOT_BYTES) for _ in range(self.u32())]
 
 
@@ -599,7 +599,7 @@ def batched_prove_v4_legacy(traces, n0=64, final_size=8, q=2, fold_factor=2):
                           roots[-1:], final_values, queries)
 
 
-def batched_verify_v4_legacy(pr):
+def batched_verify_v4_legacy(pr) -> tuple:
     T, f = pr.trace_count, pr.fold_factor
     if f < 2 or f & (f - 1):
         return False, "fold_factor"

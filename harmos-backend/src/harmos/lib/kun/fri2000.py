@@ -40,7 +40,7 @@ def _indices(roots, n0, q) -> list:
     return out
 
 
-def prove(vals, q=Q):
+def prove(vals, q=Q) -> dict:
     assert len(vals) == N0
     cur = list(vals)
     roots, levels, leaves_all = [], [], []

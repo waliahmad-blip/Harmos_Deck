@@ -37,7 +37,7 @@ def _domain_points():
     return dom.domains[0].points
 
 
-def build_trace(valid: bool):
+def build_trace(valid: bool) -> tuple:
     """Returns (columns, points, identity_name). Columns are exact
     low-degree codewords in BOTH cases — only the relation differs."""
     xs = _domain_points()
@@ -52,7 +52,7 @@ def build_trace(valid: bool):
     return [a, b, c], xs, name
 
 
-def low_degree_verdict(columns):
+def low_degree_verdict(columns) -> tuple:
     """Verdict 1 — the K6 chain on the columns (per-column and the
     rho-combined word). Returns (all_pass, details)."""
     chain = MultiRoundChain(generator=GENERATOR, offset=OFFSET,
@@ -70,7 +70,7 @@ def low_degree_verdict(columns):
     return all_pass, details
 
 
-def relation_verdict(columns, points):
+def relation_verdict(columns, points) -> tuple:
     """Verdict 2 — the relation check R(X) = c(X) - a(X)*b(X) on H.
     Returns (ok, failing_identity, residual_summary)."""
     a, b, c = columns
@@ -83,7 +83,7 @@ def relation_verdict(columns, points):
             "residual_sample": residuals[:4]}
 
 
-def full_opening_reference(columns, points):
+def full_opening_reference(columns, points) -> dict:
     """The advisor's deterministic reference verifier: reconstruct and
     check EVERY constraint at EVERY point. Not succinct, not ZK — the
     independent specification the sampled verifier is measured against."""

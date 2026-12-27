@@ -95,7 +95,7 @@ class Certificate:
         return bytes(out)
 
 
-def alphas_of(pr, qp=None):
+def alphas_of(pr, qp=None) -> list:
     """Return the fold alphas for a proof/query.
 
     K6-B1: when a QueryProof carries its own chain_roots, alphas derive from

@@ -44,7 +44,7 @@ class CosetDomain:
             for i in range(self.size)
         ]
 
-    def fiber_pairs(self):
+    def fiber_pairs(self) -> list:
         """Adjacent positions (2j, 2j+1) are x, -x under this map."""
         return [(self.points[2 * j], self.points[2 * j + 1])
                 for j in range(self.size // 2)]

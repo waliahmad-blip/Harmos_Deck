@@ -252,7 +252,7 @@ def purity_constraints(r1cs, witness, rho_re, rho_im, d):
 # ── Section 2 R1CS — power sums ──────────────────────────────────────────
 
 def complex_matmul_cell(r1cs, witness, a_re_vars, a_im_vars, a_re_vals, a_im_vals,
-                        b_re_vars, b_im_vars, b_re_vals, b_im_vals, k, label):
+                        b_re_vars, b_im_vars, b_re_vals, b_im_vals, k, label) -> tuple:
     """Add constraints for C = A·B where A, B are complex.
 
     Returns (c_re_var, c_im_var). Sets the witness values.

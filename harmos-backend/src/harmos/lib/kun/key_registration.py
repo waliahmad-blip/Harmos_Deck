@@ -65,7 +65,7 @@ class TenantKeyRegistry:
                 stack.append(a)
         return False
 
-    def revoke(self, kid):
+    def revoke(self, kid) -> None:
         if kid not in self._keys:
             raise KeyRegistrationError(f"unknown key: {kid}")
         self._keys[kid]["revoked"] = True
@@ -73,6 +73,6 @@ class TenantKeyRegistry:
     def get(self, kid):
         return dict(self._keys[kid]) if kid in self._keys else None
 
-    def active_for_tenant(self, tenant):
+    def active_for_tenant(self, tenant) -> list:
         return [k for k, v in self._keys.items()
                 if v["tenant"] == tenant and not v["revoked"]]

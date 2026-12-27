@@ -183,7 +183,7 @@ if __name__ == "__main__":
 
 # ── Density matrix validation ────────────────────────────────────────────
 
-def validate_density_matrix(rho, tol: float = 1e-9):
+def validate_density_matrix(rho, tol: float = 1e-9) -> tuple:
     """Check that rho is a valid density matrix.
 
     Three conditions:

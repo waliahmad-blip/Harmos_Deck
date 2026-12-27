@@ -391,7 +391,7 @@ def _gate_lifted(qp) -> None:
             "Widen the layout before wiring recursion to the lifted path.")
 
 
-def witness_from_query(pr, qp, alphas=None):
+def witness_from_query(pr, qp, alphas=None) -> tuple:
     """Build the K6-B1 witness for one query.
 
     K6-B1 uses a per-query rho_q and a per-query committed fold chain.

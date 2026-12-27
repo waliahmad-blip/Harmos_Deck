@@ -298,7 +298,7 @@ def batched_prove_v4_lifted(traces, n0=64, final_size=8, q=2, fold_factor=2):
                                 roots[-1:], final_values, queries)
 
 
-def batched_verify_v4_lifted(pr):
+def batched_verify_v4_lifted(pr) -> tuple:
     T, f = pr.trace_count, pr.fold_factor
     if f < 2 or f & (f - 1):
         return False, "fold_factor"
