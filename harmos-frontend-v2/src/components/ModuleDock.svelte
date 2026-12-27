@@ -50,8 +50,8 @@
    *  (identical accents, so muscle memory survives the swap). CORE and
    *  REALM are rail-only surfaces - they open the FocusOverlay instead. */
   const PRIMARY_ITEMS: DockItem[] = [
-    { id: "bazar",  name: "BAZAR",  icon: "⬡", accent: "var(--aegis)",  hasRoute: true, svg: true, big: true },
-    { id: "agora",  name: "AGORA",  icon: "⬢", accent: "var(--steel-violet)", hasRoute: true },
+    { id: "bazar",  name: "NOTARY",  icon: "⬡", accent: "var(--aegis)",  hasRoute: true, svg: true, big: true },
+    { id: "agora",  name: "MANDATE",  icon: "⬢", accent: "var(--steel-violet)", hasRoute: true },
     { id: "verify", name: "VERIFY", icon: "◈", accent: "var(--intel)",  hasRoute: true },
     { id: "kun",    name: "KUN",    icon: "⟁", accent: "var(--alert)",  hasRoute: true },
   ];
@@ -156,12 +156,12 @@
   .dock-item:focus-visible { outline: 2px solid var(--proof); outline-offset: 1px; }
 
   .di-icon { font-size: 12px; line-height: 1; filter: drop-shadow(0 0 5px currentColor); display: inline-flex; align-items: center; }
-  /* BAZAR hex-coin: 18px against the 12px glyph standard - visibly larger,
+  /* NOTARY hex-coin: 18px against the 12px glyph standard - visibly larger,
      on purpose. The gold ring glows a touch wider too. */
   .di-icon.big svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 0 7px currentColor); }
 
   /* Phase 20b: flagship motion - the coin's shine arc orbits on a slow
-     nine-second sweep, so the marketplace mark reads alive in the strip
+     nine-second sweep, so the notary mark reads alive in the strip
      it leads. Component-scoped keyframes only; the no-global-keyframes
      law stands, and reduced motion leaves the coin perfectly still. */
   .coin-shine {

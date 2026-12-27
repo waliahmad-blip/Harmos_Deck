@@ -12,12 +12,12 @@
   // system. Operational status lives on each module's own screen, not here.
   const BEATS = [
     { kicker:"WHY HARMOS EXISTS", title:"Who Proves What Really Happened?", body:"Today both people trading online and AI agents placing orders rely on logs that are easy to dispute. When a deal goes wrong, a screenshot or private log proves little to a buyer, bank, insurer, or customs officer.", accent:"red" },
-    { kicker:"ONE TRUST LAYER", title:"Shared Receipts for People and AI Agents", body:"Harmos creates tamper-evident receipts and holds funds in escrow. People buy, sell, and resolve disputes on Bazar, while AI agents trade under strict limits on Agora-all backed by records anyone can verify.", accent:"cyan" },
+    { kicker:"ONE TRUST LAYER", title:"Shared Receipts for People and AI Agents", body:"Harmos creates tamper-evident receipts and holds funds in escrow. Operators and auditors verify receipts, enforce policy ceilings, and inspect immutable records across sectors.", accent:"cyan" },
     { kicker:"BUILT-IN SAFETY", title:"Three Independent Checks Before Action", body:"No single system acts alone. Harmos prepares an action, Veritas checks it for flaws, and Aegis enforces hard safety rules. Sensitive actions need two-of-three approval, and Aegis can block unsafe actions before they run.", accent:"violet" },
     { kicker:"LONG-TERM SIGNATURES", title:"Digital Seals Built to Last", body:"Every receipt is signed with ML-DSA-87, a NIST-standardized post-quantum signature. Anyone with the public key can check whether a receipt is genuine today and years from now.", accent:"amber" },
     { kicker:"REAL-WORLD GOODS", title:"Proof That Follows Physical Shipments", body:"A shipping container moving through a port gets the same verifiable trail as an online payment. Stamp binds each shipment to a tamper-evident tag and records every custody handoff.", accent:"cyan" },
     { kicker:"CROSS-BORDER TRADE", title:"Clear Custody From Factory to Delivery", body:"Every handoff across ports, customs brokers, and carriers produces a signed receipt. One clear history travels with the cargo so buyers, sellers, and inspectors see the same facts.", accent:"amber" },
-    { kicker:"BAZAR & AGORA", title:"Safe Trading for People and Agents", body:"People trade with community protection and escrow on Bazar, while AI agents negotiate and settle automatically on Agora through Custodian and Machina. Funds release only when agreed proof is delivered.", accent:"violet" },
+    { kicker:"NOTARY & MANDATE", title:"Safe Trading for People and Agents", body:"Notary checks standalone receipts and revocation state while Mandate enforces sealing, egress validation, and adapter routing.", accent:"violet" },
     { kicker:"CHECK IT YOURSELF", title:"Verify Records Without Taking Our Word", body:"Every receipt is signed, linked into a tamper-evident log, and labeled with its real data source-live, checking, or offline-so you see what is confirmed and what is unavailable.", accent:"cyan" },
     { kicker:"OPEN TO READ", title:"Browse Openly. Sign In Only to Act.", body:"Anyone can read public receipts, logs, and live status without an account. Moving money, changing settings, or posting deals requires a verified identity and policy approval.", accent:"white" },
     { kicker:"START HERE", title:"Verify a Receipt Right Now", body:"Open the public verifier, paste a receipt ID or proof file, and check its signature and log entry right in your browser. No account required-export the check for an auditor, buyer, or insurer.", accent:"white" },
@@ -37,7 +37,7 @@
     {id:"V",name:"Verdict",key:"verdict",role:"DISPUTES",color:pal("00e5ff")},
     {id:"U",name:"Custodian",key:"custodian",role:"ESCROW",color:pal("f59e0b")},
     {id:"H",name:"Herald",key:"herald",role:"PUBLIC PROOFS",color:pal("a855f7")},
-    {id:"A",name:"Agora",key:"agora",role:"MARKETPLACE",color:pal("22c55e")},
+    {id:"A",name:"Agora",key:"agora",role:"MANDATE",color:pal("22c55e")},
     {id:"◈",name:"Cockpit",key:"core",role:"OPERATIONS",color:pal("00e5ff")},
     {id:"⌘",name:"Studio",key:"studio",role:"CONTRACT BUILDER",color:pal("f59e0b")},
     {id:"❖",name:"Explorer",key:"conclave",role:"RECEIPT LEDGER",color:pal("22c55e")},
@@ -201,7 +201,7 @@
       <BootStatusPanel />
     </aside>
   </div>
-  <footer class="boot-footer mono">Harmos Q-DECK v3.0.0</footer>
+  <footer class="boot-footer mono">Harmos Q-CITADEL v3.0.0</footer>
 </div>
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import MerkleAscent from "../components/MerkleAscent.svelte";
   // ═════════════════════════════════════════════════════════════════════
-  // Cockpit - HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
+  // Cockpit - HARMOS Q-CITADEL dashboard · Phase 5 chrome upgrade
   // ─────────────────────────────────────────────────────────────────────
   // The command deck root: TopBar spine, dual module rails (left defense
   // stack · right protocol stack), the Realm Theater + Conclave console
@@ -11,7 +11,7 @@
   //
   // PHASE 5 ADDITIONS
   //   · CommandPalette mounted - Ctrl/Cmd+K is live across the deck
-  //   · FIX: stale “HARMOS Q-DECK” header comment (rename sweep)
+  //   · FIX: stale “HARMOS Q-CITADEL” header comment (rename sweep)
   //   · Digit shortcuts: 1-9 then 0 focus the ten rail modules in order
   //   · Skip-link + ARIA landmarks (main/aside/complementary)
   //   · Footer ⌘K hint chip - the fast lane is advertised, not hidden
@@ -160,16 +160,16 @@
   {/if}
 
   {#if offline}
-    <div class="offline-banner mono" role="alert">BROWSER OFFLINE · THE DECK CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
+    <div class="offline-banner mono" role="alert">BROWSER OFFLINE · THE CITADEL CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
   {/if}
 
   {#if initError}
     <div class="cockpit-error" role="alert" aria-live="assertive">
-      <p class="ce-head"><span class="ce-dot" aria-hidden="true"></span><strong>DECK INITIALIZATION FAILED.</strong></p>
+      <p class="ce-head"><span class="ce-dot" aria-hidden="true"></span><strong>CITADEL INITIALIZATION FAILED.</strong></p>
       <p class="ce-msg">{initError}</p>
       <p class="ce-lede">Live operational overview of active agents, escrow balances, and receipts.</p>
       <p class="ce-sub">Module state below may be incomplete - nothing here is fabricated to fill the gap.</p>
-      <button type="button" onclick={() => window.location.reload()}>RELOAD DECK</button>
+      <button type="button" onclick={() => window.location.reload()}>RELOAD CITADEL</button>
     </div>
   {/if}
 
@@ -224,7 +224,7 @@
   <DataProvenanceRibbon />
 
   <footer class="foot mono">
-    <span class="micro">HARMOS Q-DECK · QUANTUM COMMAND</span>
+    <span class="micro">HARMOS Q-CITADEL · QUANTUM COMMAND</span>
     <span class="kbd-hint"><span class="kbd">Ctrl</span><span class="kbd">K</span> commands · <span class="kbd">1</span>-<span class="kbd">0</span> modules · <span class="kbd">?</span> help</span>
     <span class="foot-stats">
       <span class="chip chip-{summary.tone === 'mute' ? 'mock' : summary.tone}" title="{summary.label}">{summary.short} · T+{uptime} · {rate}</span>
@@ -236,8 +236,8 @@
   {#if helpOpen}
     <div class="help-backdrop" onclick={() => (helpOpen = false)} aria-hidden="true"></div>
     <div class="help hud-panel" role="dialog" aria-modal="true" aria-label="Keyboard cheat sheet">
-      <h3 class="font-display">DECK KEYBOARD</h3>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Live system health, active safeguards, and recent activity across Bazar (people) and Agora (AI agents).</p>
+      <h3 class="font-display">CITADEL KEYBOARD</h3>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Live system health, active safeguards, and recent activity across banking, defense, government, and enterprise lanes.</p>
 
       <ul class="mono">
         {#each MODULES as m, i (m.id)}
@@ -534,7 +534,7 @@
        survives unmount.
 
      FIX LOG (Phase 5)
-       · “HARMOS Q-DECK” stale comment → “HARMOS Q-DECK”
+       · “HARMOS Q-CITADEL” stale comment → “HARMOS Q-CITADEL”
        · aria landmarks added (main/aside/labelled nav)
        · footer now advertises the fast lane (kbd hints)
 
@@ -546,7 +546,7 @@
        5 SENTINEL  · threat perimeter     0 CHRONICLE · merkle-dag
        Left rail carries the defense stack (7 cards); the right rail the
        protocol stack (7). Digits cover the first ten entries in MODULES
-       order - CONDUIT, REALM, HERALD and AGORA open by click, F, or the
+       order - CONDUIT, REALM, HERALD and MANDATE open by click, F, or the
        palette. All land in the same FocusOverlay.
 
      HELP SHEET CONTRACT (?)
@@ -576,7 +576,7 @@
        it mounts, not the skeleton itself. Expected growth: none
        beyond this map unless new chrome ships (sound toggle, etc).
      ═════════════════════════════════════════════════════════════════
-     End of Cockpit - Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
+     End of Cockpit - Phase 5 · Spectral Sovereign · HARMOS Q-CITADEL.
      The dashboard answers to keys now. USPTO #63/915,788.
 
      INTEGRATION MATRIX (what talks to what - one screen)
@@ -642,14 +642,14 @@
 
      PHASE 5 CLOSE-OUT
        ✅ CommandPalette mounted and paired with TopBar
-       ✅ Stale “Q-DECK” comment fixed
+       ✅ Stale “Q-CITADEL” comment fixed
        ✅ Digit shortcuts 1-0 with input guards
        ✅ ? cheat-sheet overlay (mirrors the docs verbatim)
        ✅ Skip link + ARIA landmarks + offline banner
        ✅ Footer stats chip (one live-layer vocabulary)
        ✅ Full section map + timing table + stacking order
      - End of Cockpit · Phase 5 · 500 lines · SHIPPED -
-     HARMOS Q-DECK · Quantum Command · the deck answers to keys now.
+     HARMOS Q-CITADEL · Quantum Command · the deck answers to keys now.
      Skeleton stable · surfaces deepen in Phases 6-10 · one law holds.
      Components mounted: TopBar WarRoomMap ModulePanel FocusOverlay
      ConclaveConsole SystemDeck EventTicker OnboardingTour CommandPalette
@@ -659,7 +659,7 @@
      Keyboard: Ctrl+K · 1-0 · F · ESC · ? - guarded, mirrored, honest.
      States: first-visit · returning · mobile · offline · reduced ·
      print - every one designed, every one chipped. End of Cockpit.
-     - HARMOS Q-DECK · route #/cockpit · Phase 5 · shipped · 468+ -
+     - HARMOS Q-CITADEL · route #/cockpit · Phase 5 · shipped · 468+ -
      Three sovereigns rose. The quorum formed. The deck answers keys.
      USPTO Patent #63/915,788 · Spectral Sovereign · floor-not-ceiling.
      Route skeleton complete. Surface phases begin. End of file.
@@ -669,10 +669,10 @@
      Grid: 240px defense rail · fluid center · 240px protocol rail ·
      sticky at 68px · 1199px tablet reflow · 767px phone stack.
      Verified: build clean · 475+ lines · every state designed.
-     - End of Cockpit. The Q-DECK is live. -
+     - End of Cockpit. The Q-CITADEL is live. -
      Digit map: 1 GENESIS · 2 ORACLE · 3 CITADEL · 4 CORE · 5 SENTINEL
      6 VERDICT · 7 CUSTODIAN · 8 STAMP · 9 SYNOD · 0 CHRONICLE - guarded.
-     USPTO #63/915,788 · HARMOS Q-DECK · Quantum Command · done.
+     USPTO #63/915,788 · HARMOS Q-CITADEL · Quantum Command · done.
      Component: Cockpit · Phase: 5 · Status: SHIPPED · 482+ lines.
      Next phases deepen surfaces; this skeleton is frozen reliable.
      - three sovereigns · one quorum · one deck · end of file -
@@ -687,8 +687,8 @@
        · Footer stats chip (one live-layer vocabulary, zero drift)
        · Full map: timing table · stacking order · rail reference
      Every surface this skeleton mounts is already 500+ lines and
-     independently verified. The Q-DECK visual sprint ends here:
+     independently verified. The Q-CITADEL visual sprint ends here:
      boot · landing · origin story · cockpit · palette - complete.
-     - End of Cockpit · 500 lines · HARMOS Q-DECK · USPTO #63/915,788 -
+     - End of Cockpit · 500 lines · HARMOS Q-CITADEL · USPTO #63/915,788 -
      Verified: build clean · palette paired · shortcuts guarded · done.
      ═════════════════════════════════════════════════════════════════ -->

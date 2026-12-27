@@ -1,5 +1,5 @@
 <script lang="ts">
-  // DeckDock - "RETURN TO DECK" edge-rail tab (V5)
+  // DeckDock - "RETURN TO CITADEL" edge-rail tab (V5)
   // Fused to the left screen edge on every page except the Q-Deck itself.
   //
   // OVERLAP RULE: module pages render text from x=24px outward, so the resting
@@ -30,7 +30,7 @@
     <svg class="dock-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M15 5l-7 7 7 7"/>
     </svg>
-    <span class="dock-label mono">RETURN TO DECK</span>
+    <span class="dock-label mono">RETURN TO CITADEL</span>
     <span class="dock-scan" aria-hidden="true"></span>
   </button>
 {/if}

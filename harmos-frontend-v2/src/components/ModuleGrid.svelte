@@ -35,7 +35,7 @@
     { id: "command", label: "COMMAND" },
     { id: "modules", label: "MODULES" },
     { id: "proofs", label: "PROOFS & AUDIT" },
-    { id: "market", label: "MARKET & BAZAR" },
+    { id: "market", label: "MARKET & NOTARY" },
     { id: "ask", label: "ASK" },
     { id: "access", label: "IDENTITY & ACCESS" },
   ];
@@ -82,8 +82,8 @@
     {
       id: "bazar",
       path: "/bazar",
-      name: "Bazar Square",
-      role: "MARKETPLACE FLOOR",
+      name: "Notary Square",
+      role: "VERIFICATION FLOOR",
       category: "market",
       access: "PUBLIC",
       rgb: "245, 158, 11",
@@ -122,7 +122,7 @@
       access: "PUBLIC",
       rgb: "0, 229, 255",
       icon: "◎",
-      desc: "Portal overview with direct doors into the deck, verification, Ask, and Bazar.",
+      desc: "Portal overview with direct doors into the Citadel, verification, Ask, and Notary.",
     },
 
     // ── PLATFORM MODULES ──────────────────────────────────────────────
@@ -274,13 +274,13 @@
       id: "agora",
       statKey: "agora",
       path: "/agora",
-      name: "Agora",
+      name: "Mandate",
       role: "SERVICE BOOK",
       category: "modules",
       access: "SESSION",
       rgb: "251, 146, 60",
       icon: "⬢",
-      desc: "Service listings, quotes, orders, ratings, disputes, and marketplace leaderboards.",
+      desc: "Policy-bound routing, sealing envelopes, and audit controls.",
     },
 
     // ── PROOFS & AUDIT ────────────────────────────────────────────────
@@ -380,7 +380,7 @@
     {
       id: "marketplace",
       path: "/marketplace",
-      name: "Marketplace Admin",
+      name: "Policy Mandate",
       role: "REALM SIGNING",
       category: "access",
       access: "SESSION",
@@ -400,11 +400,11 @@
       desc: "Request onboarding clearance, receive a sealed ticket ID, and share referrals.",
     },
 
-    // ── BAZAR SUB-SURFACES ────────────────────────────────────────────
+    // ── NOTARY SUB-SURFACES ────────────────────────────────────────────
     {
       id: "bazar-join",
       path: "/bazar/join",
-      name: "Bazar Join",
+      name: "Notary Join",
       role: "PUBLIC ENROLMENT",
       category: "market",
       access: "PUBLIC",
@@ -415,7 +415,7 @@
     {
       id: "bazar-enter",
       path: "/bazar/enter",
-      name: "Bazar Enter",
+      name: "Notary Enter",
       role: "HERALD SIGN-IN",
       category: "market",
       access: "PUBLIC",
@@ -438,7 +438,7 @@
       id: "bazar-court",
       path: "/bazar/court",
       name: "Court Docket",
-      role: "BAZAR DISPUTES",
+      role: "NOTARY DISPUTES",
       category: "market",
       access: "HERALD",
       rgb: "251, 113, 133",
@@ -481,7 +481,7 @@
     {
       id: "bazar-sentinel",
       path: "/bazar/sentinel",
-      name: "Bazar Sentinel",
+      name: "Notary Sentinel",
       role: "MODERATION & TREASURY",
       category: "market",
       access: "HERALD",
@@ -491,7 +491,7 @@
     },
   ];
 
-  const BAZAR_SHORTCUTS = [
+  const NOTARY_SHORTCUTS = [
     { label: "My Passport", path: "/bazar/me" },
     { label: "Edit Profile", path: "/bazar/me/edit" },
     { label: "Settings", path: "/bazar/settings" },
@@ -615,13 +615,13 @@
             <span class="prov-dot breathe" aria-hidden="true"></span>
             {provState === "live" ? "LIVE GATEWAY" : "OFFLINE · NO MOCK DATA"}
           </span>
-          <span class="eyebrow-tag">Q-DECK COMMAND DIRECTORY</span>
+          <span class="eyebrow-tag">Q-CITADEL COMMAND DIRECTORY</span>
         </div>
         <h1 class="hero-title font-display">
           SOVEREIGN <span class="spectral-text">DIRECTORY</span>
         </h1>
         <p class="hero-sub">
-          Jump straight to any deck console, verification lab, Ask desk, or Bazar plane.
+          Jump straight to any Citadel console, verification lab, Ask desk, or Notary plane.
           Filter by keyword, press <kbd>/</kbd> to search, or switch to the compact menu table.
         </p>
       </div>
@@ -644,7 +644,7 @@
 
         <div class="quick-launch">
           <button data-nav type="button" class="ql-btn primary mono" onclick={() => go("/cockpit")}>
-            ⊞ Q-DECK
+            ⊞ Q-CITADEL
           </button>
           <button data-nav type="button" class="ql-btn alert mono" onclick={() => go("/kun")}>
             ⟁ KUN CLAIMS
@@ -831,13 +831,13 @@
       </section>
     {/if}
 
-    <footer class="dir-substrip hud-panel" aria-label="Additional Bazar shortcuts">
+    <footer class="dir-substrip hud-panel" aria-label="Additional Notary shortcuts">
       <div class="substrip-meta mono">
-        <span class="substrip-label">MORE BAZAR ROUTES</span>
-        <span class="substrip-note">Dynamic routes accept an ID or slug after the prefix (e.g. #/verify/RECEIPT_ID, #/bazar/realm/SLUG).</span>
+        <span class="substrip-label">MORE NOTARY ROUTES</span>
+        <span class="substrip-note">Dynamic routes accept an ID or slug after the prefix (e.g. #/verify/RECEIPT_ID, #/notary/realm/SLUG).</span>
       </div>
       <div class="substrip-links">
-        {#each BAZAR_SHORTCUTS as sc (sc.path)}
+        {#each NOTARY_SHORTCUTS as sc (sc.path)}
           <button data-nav type="button" class="sub-chip mono" onclick={() => go(sc.path)}>
             {sc.label} <span class="sub-path">#{sc.path}</span>
           </button>
@@ -1650,7 +1650,7 @@
     color: var(--ink-dim);
   }
 
-  /* ── Bazar extra route strip ───────────────────────────────────── */
+  /* ── Notary extra route strip ───────────────────────────────────── */
   .dir-substrip {
     padding: 16px 20px;
     border-radius: 12px;

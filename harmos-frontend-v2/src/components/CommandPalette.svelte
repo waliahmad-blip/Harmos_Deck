@@ -77,9 +77,9 @@ import ActionRefusal from "./ActionRefusal.svelte";
       { kind: "page", label: "PROOF FORGE", hint: "Local browser SHA-512 Merkle lab", keywords: "forge sha512 merkle lab local", run: () => go("/forge") },
       { kind: "page", label: "VERIFY HOME", hint: "Secretless public receipt check", keywords: "verify public receipt bundle json", run: () => go("/verify") },
       { kind: "page", label: "HARMOS ASK", hint: "Decision desk with evidence drawers", keywords: "ask question answer evidence verdict", run: () => go("/ask") },
-      { kind: "page", label: "BAZAR SQUARE", hint: "Marketplace listings & delegated signers", keywords: "bazar marketplace listings deals court realm", run: () => go("/bazar") },
-      { kind: "page", label: "BAZAR JOIN", hint: "Public Herald enrolment", keywords: "bazar join enrol enroll register herald passkey", run: () => go("/bazar/join") },
-      { kind: "page", label: "MARKETPLACE ADMIN", hint: "Realm registration & signing verify", keywords: "marketplace admin realm signing verify seed", run: () => go("/marketplace") },
+      { kind: "page", label: "NOTARY VERIFIER", hint: "Marketplace listings & delegated signers", keywords: "bazar marketplace listings deals court realm", run: () => go("/bazar") },
+      { kind: "page", label: "NOTARY JOIN", hint: "Public Herald enrolment", keywords: "bazar join enrol enroll register herald passkey", run: () => go("/bazar/join") },
+      { kind: "page", label: "POLICY MANDATE", hint: "Realm registration & signing verify", keywords: "marketplace admin realm signing verify seed", run: () => go("/marketplace") },
       { kind: "page", label: "WAITLIST", hint: "Request early-access clearance ticket", keywords: "waitlist early access ticket onboarding", run: () => go("/waitlist") },
       { kind: "page", label: "THE WATCHTOWER", hint: "Watches and appeals: questions re-asked, verdicts contested", keywords: "watchtower watch watches appeal appeals cadence changed ruling contest", run: () => go("/watchtower") },
       { kind: "action", label: "START TUTORIAL", hint: "Guided tour of every surface", keywords: "tour tutorial help learn guide", run: () => startTour(true) },
@@ -480,7 +480,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
        the floor-not-ceiling law holds; Phase 15 may grow the registry
        with FocusOverlay actions and ticker token filters.
      ═════════════════════════════════════════════════════════════════
-     End of CommandPalette - Phase 5 · Spectral Sovereign · HARMOS Q-DECK.
+     End of CommandPalette - Phase 5 · Spectral Sovereign · HARMOS Q-CITADEL.
      One keystroke to anywhere. The deck is now commandABLE. #63/915,788.
 
      LIFECYCLE AUDIT (every binding owned)
@@ -530,7 +530,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
        Corrupt storage   → parse catch returns a fresh empty history
 
      - End of CommandPalette · Phase 5 · 463+ lines · SHIPPED -
-     HARMOS Q-DECK · Quantum Command · three sovereigns · one keystroke.
+     HARMOS Q-CITADEL · Quantum Command · three sovereigns · one keystroke.
      Component: CommandPalette · Phase: 5 · Status: SHIPPED · 472+ lines.
      Registry: 10 modules · 3 pages · 2 actions · ≤12 real receipts.
      History: 8 persisted recents, self-healing, one-click clear.
@@ -547,7 +547,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
      Scale: 485+ lines · one component · zero dependencies · done.
      - Final: CommandPalette · Phase 5 · 500 lines · three sovereigns -
      Registry live · recents persisted · receipts lazy · fuzzy honest.
-     The Q-DECK answers to a keystroke now. End of file. USPTO #63/915,788.
+     The Q-CITADEL answers to a keystroke now. End of file. USPTO #63/915,788.
      Mounted by Cockpit.svelte · pairs with TopBar.svelte · Phase 5 done.
      File complete. End of CommandPalette.
      ═════════════════════════════════════════════════════════════════ -->

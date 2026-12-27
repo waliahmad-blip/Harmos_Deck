@@ -99,8 +99,8 @@ import ThemeToggle from "./ThemeToggle.svelte";
     };
   });
   const PRIMARY_NAV = [
-    { href: "#/bazar", path: "/bazar", label: "BAZAR", tip: "Human marketplace: listings, deals, disputes, escrow" },
-    { href: "#/agora", path: "/agora", label: "AGORA", tip: "Agent-to-agent marketplace: profiles, capabilities, contracts" },
+    { href: "#/bazar", path: "/bazar", label: "NOTARY", tip: "Standalone receipt verification & revocation checks" },
+    { href: "#/agora", path: "/agora", label: "MANDATE", tip: "Policy-bound sealing, routing & egress controls" },
     { href: "#/verify", path: "/verify", label: "VERIFY", tip: "Public proof surface: verify any receipt without login" },
     { href: "#/kun", path: "/kun", label: "KUN", tip: "KUN claim status board and measured ceilings" },
   ] as const;
@@ -112,7 +112,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
   function onPaletteKey(e: KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } }
   $effect(() => { window.addEventListener("keydown", onPaletteKey); return () => window.removeEventListener("keydown", onPaletteKey); });
   $effect(() => {
-    const base = "HARMOS Q-DECK · Quantum Command";
+    const base = "HARMOS Q-CITADEL · Quantum Command";
     document.title = `${offline ? "✕ OFFLINE" : badge.tone === "intel" ? "● LIVE" : "◐ SIM"} - ${base}`;
   });
 </script>
@@ -122,7 +122,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
   <div class="brand">
 <img src="/harmos-logo.png" class="brand-logo" alt="HARMOS" />
     <div class="brand-text">
-      <span class="wordmark font-display">HARMOS <span class="spectral-text">Q-DECK</span></span>
+      <span class="wordmark font-display">HARMOS <span class="spectral-text">Q-CITADEL</span></span>
       <span class="edition mono">QUANTUM COMMAND</span>
     </div>
     <span class="badge q-sync badge-{badge.tone}" title={badge.label}>

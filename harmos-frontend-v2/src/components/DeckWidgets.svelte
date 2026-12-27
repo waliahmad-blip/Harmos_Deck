@@ -145,7 +145,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 <section data-tour="widgets" class="widgets" aria-label="Deck widgets - live">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <div class="w-head mono">
-    <span class="wh-label">DECK WIDGETS</span>
+    <span class="wh-label">CITADEL WIDGETS</span>
     <span class="wh-count">3 LIVE SURFACES</span>
   </div>
   <div class="w-strip">
@@ -164,13 +164,13 @@ import ActionRefusal from "./ActionRefusal.svelte";
       </div>
     </div>
 
-    <!-- CONSENSUS ORBITAL - original orbiting seats, live synod state -->
+    <!-- WITNESS QUORUM - original orbiting seats, live synod state -->
     <div class="w-cell">
       <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--steel-violet)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital - open Synod" title="Open Synod">
         <header class="hud-head">
           <span class="dot breathe" style="background:var(--steel-violet); box-shadow:0 0 8px var(--steel-violet)"></span>
           <div class="titles">
-            <h3 class="hud-title" style="color:var(--steel-violet)">CONSENSUS ORBITAL</h3>
+            <h3 class="hud-title" style="color:var(--steel-violet)">WITNESS QUORUM</h3>
             <span class="hud-sub">SYNOD QUORUM</span>
           </div>
           <span class="chip chip-{orbitalLevel}" title="Data source: {orbitalLevel}">{orbitalLevel}</span>
