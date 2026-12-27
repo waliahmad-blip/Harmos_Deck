@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import {
+    ASK_LIMITS,
     askApi,
     normalizeCard,
     validateQuestionInput,
@@ -30,6 +31,8 @@
 
   let appealReason = $state("");
   let actionStatus = $state("");
+
+  const charPct = $derived(Math.min(100, Math.round((questionInput.length / ASK_LIMITS.QUESTION_MAX) * 100)));
 
   async function refreshLedgers(): Promise<void> {
     try {
@@ -127,36 +130,46 @@
 </script>
 
 <main class="ic-page">
-  <header class="ic-head">
+  <header class="ic-head hud-panel proof spectral-border">
     <div>
-      <div class="ic-kicker mono">INTERCEPT · INCOMING CHANNELS & VERIFICATION LOG</div>
-      <h1 class="ic-title font-display">INSTRUCTION INTERCEPT & APPEALS</h1>
+      <div class="micro">INTERCEPT · INCOMING CHANNELS & PRE-SETTLEMENT VERIFICATION</div>
+      <h1 class="ic-title font-display spectral-text">INSTRUCTION INTERCEPT & APPEALS</h1>
     </div>
-    <ProvChip source={cardProv} title={submitErr || "POST /v1/ask/query"} />
+    <div class="ic-head-right">
+      <span class="badge badge-proof mono">CHANNEL: WEB / API</span>
+      <ProvChip source={cardProv} title={submitErr || "POST /v1/ask/query"} />
+    </div>
   </header>
 
-  <section class="ic-panel">
+  <section class="ic-panel hud-panel glass-2 edge-hl">
+    <span class="eh-t" aria-hidden="true"></span>
+    <span class="eh-b" aria-hidden="true"></span>
+
     <div class="ic-tabs" role="tablist">
-      <button type="button" class="ic-tab mono" class:active={mode === "query"} onclick={() => (mode = "query")}>
-        POST /v1/ask/query
+      <button type="button" class="btn-ghost btn-sm mono" class:active-tab={mode === "query"} onclick={() => (mode = "query")}>
+        01 · POST /v1/ask/query
       </button>
-      <button type="button" class="ic-tab mono" class:active={mode === "check"} onclick={() => (mode = "check")}>
-        POST /v1/ask/check-answer
+      <button type="button" class="btn-ghost btn-sm mono" class:active-tab={mode === "check"} onclick={() => (mode = "check")}>
+        02 · POST /v1/ask/check-answer
       </button>
     </div>
 
     <form class="ic-form" onsubmit={onSubmit}>
-      <label class="ic-label mono" for="ic-q">INCOMING INSTRUCTION OR CLAIM</label>
-      <textarea id="ic-q" class="ic-textarea mono" rows="3" bind:value={questionInput} placeholder="Enter instruction or claim to evaluate before settlement"></textarea>
+      <div class="ic-label-row mono">
+        <label class="ic-label" for="ic-q">INCOMING INSTRUCTION OR CLAIM</label>
+        <span>{questionInput.length} / {ASK_LIMITS.QUESTION_MAX}</span>
+      </div>
+      <textarea id="ic-q" class="field mono" rows="3" bind:value={questionInput} placeholder="Enter instruction or claim to evaluate before settlement"></textarea>
+      <div class="ic-meter"><i style={`width: ${charPct}%`}></i></div>
 
       {#if mode === "check"}
         <label class="ic-label mono" for="ic-a">PROPOSED ANSWER / EXECUTION OUTPUT TO CHECK</label>
-        <textarea id="ic-a" class="ic-textarea mono" rows="3" bind:value={answerInput} placeholder="Paste candidate output to verify"></textarea>
+        <textarea id="ic-a" class="field mono" rows="3" bind:value={answerInput} placeholder="Paste candidate output to verify"></textarea>
       {/if}
 
       <div class="ic-actions">
-        <button type="submit" class="ic-submit mono" disabled={submitting}>
-          {submitting ? "EVALUATING..." : mode === "check" ? "CHECK ANSWER" : "RUN VERIFICATION"}
+        <button type="submit" class="btn-primary btn-sm mono" disabled={submitting}>
+          {submitting ? "EVALUATING PIPELINE..." : mode === "check" ? "CHECK ANSWER" : "RUN VERIFICATION"}
         </button>
         {#if submitErr}
           <span class="ic-err mono" role="alert">{submitErr}</span>
@@ -165,13 +178,13 @@
     </form>
 
     {#if activeCard}
-      <div class="ic-result">
+      <div class="ic-result glass">
         <div class="ic-res-top mono">
-          <span>VERDICT: <strong>{activeCard.verdict.state.toUpperCase()}</strong></span>
-          <span>TRUST: <strong>{activeCard.verdict.trust}</strong></span>
-          <span>RISK: <strong>{activeCard.verdict.risk}</strong></span>
+          <span class="badge badge-proof">VERDICT: {activeCard.verdict.state.toUpperCase()}</span>
+          <span class="badge badge-intel">TRUST: {activeCard.verdict.trust}</span>
+          <span class="badge badge-amber">RISK: {activeCard.verdict.risk}</span>
           {#if activeCard.receipt.receipt_id}
-            <button type="button" class="ic-link mono" data-nav onclick={() => go(`/notary/${encodeURIComponent(activeCard!.receipt.receipt_id)}`)}>
+            <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={() => go(`/notary/${encodeURIComponent(activeCard!.receipt.receipt_id)}`)}>
               VERIFY RECEIPT IN NOTARY
             </button>
           {/if}
@@ -179,11 +192,11 @@
         <p class="ic-answer">{activeCard.answer || activeCard.verdict.explanation || "No answer text returned."}</p>
 
         <div class="ic-controls mono">
-          <button type="button" class="ic-mini" onclick={() => submitFeedback("thumb_up")}>CONFIRM</button>
-          <button type="button" class="ic-mini" onclick={() => submitFeedback("thumb_down")}>FLAG</button>
-          <button type="button" class="ic-mini" onclick={submitWatch}>WATCH</button>
-          <input class="ic-inline" type="text" bind:value={appealReason} placeholder="Appeal reason (min 12 chars)" />
-          <button type="button" class="ic-mini" onclick={submitAppeal}>FILE APPEAL</button>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={() => submitFeedback("thumb_up")}>CONFIRM</button>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={() => submitFeedback("thumb_down")}>FLAG</button>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={submitWatch}>WATCH</button>
+          <input class="field ic-inline mono" type="text" bind:value={appealReason} placeholder="Appeal reason (min 12 chars)" />
+          <button type="button" class="btn-ghost proof btn-sm mono" onclick={submitAppeal}>FILE APPEAL</button>
         </div>
         {#if actionStatus}
           <p class="ic-status mono" role="status">{actionStatus}</p>
@@ -193,21 +206,25 @@
   </section>
 
   <section class="ic-grid">
-    <article class="ic-panel">
-      <header class="ic-subhead">
-        <h2 class="font-display">QUERY HISTORY</h2>
+    <article class="ic-panel hud-panel glass">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">QUERY HISTORY</h2>
+          <div class="hud-sub mono">GET /v1/ask/history</div>
+        </div>
         <ProvChip source={historyProv} title={historyErr || "GET /v1/ask/history"} />
       </header>
+      <div class="hud-rule"></div>
       {#if historyRows.length > 0}
         <ul class="ic-list mono">
           {#each historyRows as row}
-            <li>
-              <div>
-                <strong>{row.verdict_state.toUpperCase()}</strong>
+            <li class="glass">
+              <div class="ic-row-copy">
+                <span class="badge badge-proof">{row.verdict_state.toUpperCase()}</span>
                 <span>{row.question}</span>
               </div>
               {#if row.receipt_id}
-                <button type="button" class="ic-link" data-nav onclick={() => go(`/notary/${encodeURIComponent(row.receipt_id)}`)}>
+                <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={() => go(`/notary/${encodeURIComponent(row.receipt_id)}`)}>
                   NOTARY
                 </button>
               {/if}
@@ -215,20 +232,26 @@
           {/each}
         </ul>
       {:else}
-        <p class="ic-empty mono">{historyErr || "No history rows returned (sign in via ClearanceGate for operator history)."}</p>
+        <p class="ic-empty mono">{historyErr || "No history rows returned (activate operator session via ClearanceGate for history)."}</p>
       {/if}
     </article>
 
-    <article class="ic-panel">
-      <h2 class="font-display">APPEALS & WATCHLIST</h2>
-      <p class="ic-empty mono">
-        Active watches: {watchRows.length} · Appeals: {appealRows.length}. Dedicated refusal stream (/v1/vigil/refusals) is not served by the backend yet.
-      </p>
+    <article class="ic-panel hud-panel amber glass">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">APPEALS, WATCHLIST & REFUSAL GAP</h2>
+          <div class="hud-sub mono">WATCHES: {watchRows.length} · APPEALS: {appealRows.length}</div>
+        </div>
+      </header>
+      <div class="hud-rule"></div>
+      <div class="ic-gap glass mono">
+        Dedicated pre-settlement refusal stream (/v1/vigil/refusals) is not served by the backend yet. No synthetic refusal events are rendered.
+      </div>
       {#if appealRows.length > 0}
         <ul class="ic-list mono">
           {#each appealRows as a}
-            <li>
-              <strong>{a.status.toUpperCase()}</strong>
+            <li class="glass">
+              <span class="badge badge-amber">{a.status.toUpperCase()}</span>
               <span>{a.reason}</span>
             </li>
           {/each}
@@ -240,79 +263,79 @@
 
 <style>
   .ic-page {
-    max-width: 1380px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 1.1rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1.2rem;
   }
-  .ic-head, .ic-subhead {
+  .ic-head {
+    padding: 1.2rem 1.4rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
   }
-  .ic-kicker {
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-4aeff7));
+  .ic-head-right {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
   }
   .ic-title {
-    margin-top: 0.2rem;
-    font-size: 1.35rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    margin-top: 0.25rem;
+    font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+    letter-spacing: 0.12em;
   }
   .ic-panel {
-    padding: 1rem 1.15rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-080e16) / 0.92);
+    padding: 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 0.85rem;
   }
-  .ic-panel h2 {
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+  .ic-panel .hud-head {
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0;
   }
   .ic-tabs {
     display: flex;
-    gap: 0.45rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-  .ic-tab {
-    cursor: pointer;
-    padding: 0.42rem 0.78rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62));
-    background: rgb(var(--pal-05070c));
-    color: rgb(var(--pal-94a3b8, 148 163 184));
-    font-size: 0.72rem;
-  }
-  .ic-tab.active {
-    border-color: rgb(var(--pal-00e5ff));
-    color: rgb(var(--pal-00e5ff));
-    background: rgb(var(--pal-00e5ff) / 0.12);
+  .active-tab {
+    border-color: var(--proof) !important;
+    background: rgb(var(--pal-00e5ff) / 0.14) !important;
+    color: var(--proof) !important;
   }
   .ic-form {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.55rem;
+  }
+  .ic-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
   }
   .ic-label {
     font-size: 0.68rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
   }
-  .ic-textarea, .ic-inline {
-    padding: 0.6rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62));
-    background: rgb(var(--pal-05070c));
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-    font-size: 0.8rem;
+  .ic-meter {
+    height: 3px;
+    border-radius: 999px;
+    background: rgb(var(--pal-223048));
+    overflow: hidden;
+  }
+  .ic-meter i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--proof), var(--amber));
+    transition: width 150ms ease;
   }
   .ic-actions {
     display: flex;
@@ -320,42 +343,29 @@
     align-items: center;
     gap: 0.75rem;
   }
-  .ic-submit, .ic-mini, .ic-link {
-    cursor: pointer;
-    padding: 0.45rem 0.8rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.55);
-    background: rgb(var(--pal-00e5ff) / 0.14);
-    color: rgb(var(--pal-00e5ff));
-    font-size: 0.72rem;
-  }
   .ic-err {
     font-size: 0.75rem;
-    color: rgb(var(--pal-f59e0b));
+    color: var(--amber);
   }
   .ic-result {
-    padding: 0.85rem;
+    padding: 1rem;
     border-radius: 8px;
     border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
-    background: rgb(var(--pal-05070c));
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.75rem;
+    animation: hud-in 280ms ease-out both;
   }
   .ic-res-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.85rem;
-    font-size: 0.75rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
-  }
-  .ic-res-top strong {
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    gap: 0.55rem;
   }
   .ic-answer {
-    font-size: 0.84rem;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--ink);
   }
   .ic-controls {
     display: flex;
@@ -364,22 +374,29 @@
     align-items: center;
   }
   .ic-inline {
-    flex: 1 1 200px;
+    flex: 1 1 220px;
   }
   .ic-status, .ic-empty {
     font-size: 0.74rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
+  }
+  .ic-gap {
+    padding: 0.7rem 0.85rem;
+    border-radius: 6px;
+    border: 1px dashed rgb(var(--pal-f59e0b) / 0.45);
+    font-size: 0.74rem;
+    color: var(--ink-dim);
   }
   .ic-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1rem;
   }
   .ic-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.5rem;
     font-size: 0.74rem;
   }
   .ic-list li {
@@ -387,13 +404,14 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.5rem 0.65rem;
+    padding: 0.55rem 0.75rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-223048));
   }
-  .ic-list strong {
-    color: rgb(var(--pal-4aeff7));
-    margin-right: 0.5rem;
+  .ic-row-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--ink-dim);
   }
 </style>

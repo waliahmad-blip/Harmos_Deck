@@ -29,17 +29,23 @@
 </script>
 
 <main class="m-page">
-  <header class="m-head">
+  <header class="m-head hud-panel proof spectral-border">
     <div>
-      <div class="m-kicker mono">MANDATE · AUTHORITY POLICIES, REVOCATION & OPERATOR PROFILE</div>
-      <h1 class="m-title font-display">AUTHORITY & CUSTODY MANDATE</h1>
+      <div class="micro">MANDATE · AUTHORITY POLICIES, REVOCATION & OPERATOR PROFILE</div>
+      <h1 class="m-title font-display spectral-text">AUTHORITY & CUSTODY MANDATE</h1>
     </div>
     <ProvChip source={policyProv} title={policyErr || "GET /v1/ask/meta/policy"} />
   </header>
 
   <section class="m-grid">
-    <article class="m-panel">
-      <h2 class="font-display">SERVED POLICY CONTRACT</h2>
+    <article class="m-panel hud-panel glass-2">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">SERVED POLICY CONTRACT</h2>
+          <div class="hud-sub mono">GET /v1/ask/meta/policy</div>
+        </div>
+      </header>
+      <div class="hud-rule"></div>
       {#if policy}
         <pre class="m-pre mono">{JSON.stringify(policy, null, 2)}</pre>
       {:else}
@@ -47,11 +53,24 @@
       {/if}
     </article>
 
-    <article class="m-panel">
-      <h2 class="font-display">CUSTODY & HSM AUTHORITY STATE</h2>
+    <article class="m-panel hud-panel amber glass-2">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">CUSTODY & HSM AUTHORITY STATE</h2>
+          <div class="hud-sub mono">ENDPOINT READINESS MATRIX</div>
+        </div>
+        <span class="badge badge-amber mono">AWAITING BACKEND</span>
+      </header>
+      <div class="hud-rule"></div>
       <p class="m-gap mono">
         Backend endpoint /v1/authority/state is not served yet (see FRONTEND_API_GAPS.md). No HSM key rotation status, ceiling counters, or revocation counts are fabricated on this surface.
       </p>
+      <ul class="m-checklist mono">
+        <li class="glass"><span>Policy Version & Enforcement Mode</span><span class="badge badge-mute">GAP</span></li>
+        <li class="glass"><span>HSM / KMS Custody Posture</span><span class="badge badge-mute">GAP</span></li>
+        <li class="glass"><span>Active Signing Key & Rotation Audit</span><span class="badge badge-mute">GAP</span></li>
+        <li class="glass"><span>Revocation Registry</span><span class="badge badge-mute">GAP</span></li>
+      </ul>
     </article>
   </section>
 
@@ -60,63 +79,71 @@
 
 <style>
   .m-page {
-    max-width: 1380px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 1.1rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1.2rem;
   }
   .m-head {
+    padding: 1.2rem 1.4rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
   }
-  .m-kicker {
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-4aeff7));
-  }
   .m-title {
-    margin-top: 0.2rem;
-    font-size: 1.35rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    margin-top: 0.25rem;
+    font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+    letter-spacing: 0.12em;
   }
   .m-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1rem;
   }
   .m-panel {
-    padding: 1rem 1.15rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-080e16) / 0.92);
+    padding: 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.8rem;
   }
-  .m-panel h2 {
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+  .m-panel .hud-head {
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0;
   }
   .m-pre {
-    max-height: 300px;
+    max-height: 290px;
     overflow: auto;
-    padding: 0.75rem;
+    padding: 0.8rem;
     border-radius: 6px;
     background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-223048));
     font-size: 0.72rem;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    color: var(--ink-dim);
   }
   .m-empty, .m-gap {
     font-size: 0.76rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
     line-height: 1.55;
+  }
+  .m-checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.73rem;
+  }
+  .m-checklist li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-223048));
+    color: var(--ink-dim);
   }
 </style>

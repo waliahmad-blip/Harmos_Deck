@@ -3,6 +3,7 @@
   import { consoleState } from "../lib/suiteState.svelte";
   import { route, go } from "../lib/router.svelte";
   import { gate } from "../lib/gateState.svelte";
+  import { link } from "../lib/live.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
 
   const activePath = $derived(route.path);
@@ -21,23 +22,36 @@
   }
 </script>
 
-<header class="topbar" aria-label="Harmos AI console navigation">
+<header class="topbar glass-2" aria-label="Harmos AI console navigation">
   <div class="tb-brand">
-    <a class="tb-logo font-display" href="#/" data-nav>HARMOS AI</a>
-    <span class="tb-sub mono">PRE-SETTLEMENT SECURITY CONSOLE</span>
+    <a class="tb-emblem brand-logo" href="#/" data-nav aria-label="Harmos AI Bastion Home">
+      <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+        <polygon points="18,2 33,10.5 33,25.5 18,34 3,25.5 3,10.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65" />
+        <path d="M11 10 L15 10 L15 16.5 L21 16.5 L21 10 L25 10 L25 26 L21 26 L21 19.5 L15 19.5 L15 26 L11 26 Z" fill="currentColor" />
+      </svg>
+    </a>
+    <div class="tb-wordmark">
+      <a class="tb-logo font-display spectral-text" href="#/" data-nav>HARMOS AI</a>
+      <span class="tb-sub mono">
+        <span class="pulse-dot q-sync" class:proof={link.gatewayUp} class:amber={!link.gatewayUp}></span>
+        <span>{link.gatewayUp ? "GATEWAY LIVE" : "GATEWAY STANDBY"} · PRE-SETTLEMENT CONSOLE</span>
+      </span>
+    </div>
   </div>
 
   <nav class="tb-nav" aria-label="Primary routes">
-    {#each CONSOLE_ROUTES as item}
+    {#each CONSOLE_ROUTES as item, idx}
       {@const current = item.path === "/" ? activePath === "/" : activePath === item.path || activePath.startsWith(`${item.path}/`)}
       <button
         type="button"
-        class="tb-link mono"
+        class="tb-link btn-ghost mono"
         class:active={current}
+        class:notary-link={item.isolatedVerifierView}
         data-nav
         onclick={() => go(item.path)}
       >
-        {item.name}
+        <span class="tb-idx">0{idx + 1}</span>
+        <span>{item.name}</span>
       </button>
     {/each}
   </nav>
@@ -60,7 +74,7 @@
       >AUDITOR</button>
     </div>
 
-    <select class="tb-select mono" aria-label="Institutional sector profile" value={consoleState.sector} onchange={onSector}>
+    <select class="tb-select field mono" aria-label="Institutional sector profile" value={consoleState.sector} onchange={onSector}>
       {#each SECTOR_PROFILES as s}
         <option value={s.id}>{s.label}</option>
       {/each}
@@ -68,8 +82,9 @@
 
     <ThemeToggle />
 
-    <button type="button" class="tb-gate mono" data-nav onclick={openClearance}>
-      {gate.unlocked ? "CLEARANCE: ACTIVE" : "CLEARANCE GATE"}
+    <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance}>
+      <span class="pulse-dot" class:amber={!gate.unlocked}></span>
+      <span>{gate.unlocked ? "CLEARANCE ACTIVE" : "CLEARANCE GATE"}</span>
     </button>
   </div>
 </header>
@@ -84,27 +99,40 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.7rem 1.1rem;
-    background: rgb(var(--pal-05070c) / 0.92);
-    border-bottom: 1px solid rgb(var(--pal-4aeff7) / 0.22);
-    backdrop-filter: blur(12px);
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid rgb(var(--pal-4aeff7) / 0.24);
+    box-shadow: 0 10px 34px rgb(var(--pal-000000) / 0.45);
   }
   .tb-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .tb-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--proof, rgb(var(--pal-00e5ff)));
+    text-decoration: none;
+  }
+  .tb-wordmark {
     display: flex;
     flex-direction: column;
     gap: 0.1rem;
   }
   .tb-logo {
-    font-size: 0.98rem;
+    font-size: 1rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-00e5ff));
+    letter-spacing: 0.18em;
     text-decoration: none;
   }
   .tb-sub {
-    font-size: 0.64rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-size: 0.62rem;
     letter-spacing: 0.14em;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
   }
   .tb-nav {
     display: flex;
@@ -113,19 +141,31 @@
   }
   .tb-link {
     cursor: pointer;
-    padding: 0.42rem 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.44rem 0.8rem;
     border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62) / 0.65);
-    background: rgb(var(--pal-080e16) / 0.85);
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
+  .tb-idx {
+    font-size: 0.62rem;
+    color: var(--ink-faint);
+  }
   .tb-link.active {
-    border-color: rgb(var(--pal-00e5ff));
+    border-color: var(--proof, rgb(var(--pal-00e5ff)));
     background: rgb(var(--pal-00e5ff) / 0.14);
-    color: rgb(var(--pal-00e5ff));
+    color: var(--proof, rgb(var(--pal-00e5ff)));
+    box-shadow: 0 0 18px rgb(var(--pal-00e5ff) / 0.2);
+  }
+  .tb-link.active .tb-idx {
+    color: var(--proof, rgb(var(--pal-00e5ff)));
+  }
+  .tb-link.notary-link {
+    border-color: rgb(var(--pal-10b981) / 0.45);
+    color: var(--intel, rgb(var(--pal-3df08a)));
   }
   .tb-controls {
     display: flex;
@@ -137,36 +177,41 @@
     display: inline-flex;
     border-radius: 6px;
     overflow: hidden;
-    border: 1px solid rgb(var(--pal-3a4a62) / 0.65);
+    border: 1px solid rgb(var(--pal-3a4a62) / 0.7);
   }
   .tb-pill {
     cursor: pointer;
     border: none;
-    padding: 0.36rem 0.58rem;
-    font-size: 0.68rem;
+    padding: 0.4rem 0.62rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
     background: rgb(var(--pal-080e16));
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
+    transition: background 180ms ease, color 180ms ease;
   }
   .tb-pill.active {
-    background: rgb(var(--pal-00e5ff) / 0.2);
-    color: rgb(var(--pal-00e5ff));
+    background: rgb(var(--pal-00e5ff) / 0.18);
+    color: var(--proof, rgb(var(--pal-00e5ff)));
   }
   .tb-select {
-    padding: 0.36rem 0.55rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62) / 0.65);
-    background: rgb(var(--pal-080e16));
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    width: auto;
+    padding: 0.36rem 0.6rem;
     font-size: 0.7rem;
   }
   .tb-gate {
-    cursor: pointer;
-    padding: 0.4rem 0.72rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-f59e0b) / 0.55);
-    background: rgb(var(--pal-f59e0b) / 0.14);
-    color: rgb(var(--pal-f59e0b));
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.78rem;
+    border-color: rgb(var(--pal-f59e0b) / 0.55);
+    background: rgb(var(--pal-f59e0b) / 0.12);
+    color: var(--amber, rgb(var(--pal-f59e0b)));
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+  }
+  .tb-gate.unlocked {
+    border-color: rgb(var(--pal-3df08a) / 0.55);
+    background: rgb(var(--pal-3df08a) / 0.12);
+    color: var(--intel, rgb(var(--pal-3df08a)));
   }
 </style>

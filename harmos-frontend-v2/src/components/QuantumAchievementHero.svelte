@@ -19,6 +19,12 @@
       : "NOT REPORTED"
   );
 
+  const progressPct = $derived(
+    claimState.kun2000.available && claimState.kun2000.quantumBits
+      ? Math.min(100, Math.round((animatedQuantum / claimState.kun2000.quantumBits) * 100))
+      : 26
+  );
+
   function animateTo(target: number): () => void {
     const reduced =
       typeof window !== "undefined" &&
@@ -29,7 +35,7 @@
     }
     const start = performance.now();
     const from = leg.quantumAccountingBits;
-    const durationMs = 1050;
+    const durationMs = 1100;
     let rafId = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
@@ -58,7 +64,7 @@
           }
         } else {
           provSource = "error";
-          errorDetail = res.error ?? "claim-status unavailable";
+          errorDetail = typeof res.error === "string" ? res.error : "claim-status unavailable";
         }
       } catch (e) {
         if (!alive) return;
@@ -74,55 +80,62 @@
   });
 </script>
 
-<section class="harmos-q-hero" aria-label="Quantum accounting progression">
+<section class="harmos-q-hero hud-panel proof glow-triad edge-hl" aria-label="Quantum accounting progression">
+  <span class="eh-t" aria-hidden="true"></span>
+  <span class="eh-b" aria-hidden="true"></span>
+
   <div class="harmos-q-meta-row">
-    <span class="harmos-q-pill">
+    <span class="harmos-q-pill mono">
       <ProvChip source={provSource} title={errorDetail || "GET /v1/kun/claim-status"} />
-      <span>GET /v1/kun/claim-status</span>
+      <span>LIVE CONTRACT · GET /v1/kun/claim-status</span>
     </span>
-    <span class="harmos-q-pill harmos-q-pill-warn">
+    <span class="badge badge-amber mono">
       claimable: {String(claimState.kun2000.claimable)} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
     </span>
   </div>
 
   <div class="harmos-q-grid">
-    <div class="harmos-q-card">
-      <div class="harmos-q-kicker">LEGACY PROFILE ({leg.id})</div>
+    <div class="harmos-q-card glass">
+      <div class="harmos-q-kicker mono">LEGACY PROFILE · {leg.id}</div>
       <div class="harmos-q-sub">{leg.quantumAccountingDisplay}</div>
-      <div class="harmos-q-num">{leg.quantumAccountingBits} <span>quantum bits (conditional)</span></div>
-      <div class="harmos-q-line">
+      <div class="harmos-q-num font-display">{leg.quantumAccountingBits} <span>quantum bits (conditional)</span></div>
+      <div class="harmos-q-line mono">
         {#if claimState.mode === "live"}
           published classical figure {claimState.publishedClassicalBits !== null ? claimState.publishedClassicalBits.toFixed(1) : "NOT REPORTED"} bits · ledger prox {claimState.ledger.prox ?? "NOT REPORTED"} · fs {claimState.ledger.fs ?? "NOT REPORTED"} · commit {claimState.ledger.commit ?? "NOT REPORTED"} (binding: {claimState.ledger.bindingTerm || "NOT REPORTED"})
         {:else}
           Live claim-status unavailable ({errorDetail || "gateway offline"})
         {/if}
       </div>
-      <div class="harmos-q-line">
-        512-bit quantum claim {claimState.claim512Status} · obligations {obligationsText}
+      <div class="harmos-q-line mono">
+        512-bit quantum claim <strong class="text-amber">{claimState.claim512Status}</strong> · obligations {obligationsText}
       </div>
     </div>
 
     <div class="harmos-q-bridge" aria-hidden="true">
-      <span class="harmos-q-delta">
+      <div class="harmos-q-delta font-display">
         {claimState.kun2000.available && claimState.kun2000.quantumBits !== null ? `${leg.quantumAccountingBits} -> ${animatedQuantum}` : "UNAVAILABLE"}
+      </div>
+      <span class="harmos-q-track">
+        <i class="harmos-q-fill" style={`width: ${progressPct}%`}></i>
+        <i class="harmos-q-runner"></i>
       </span>
-      <span class="harmos-q-track"><i class="harmos-q-runner"></i></span>
+      <span class="harmos-q-scale mono">QUANTUM FLOOR TARGET: 2000b</span>
     </div>
 
-    <div class="harmos-q-card harmos-q-card-dev">
-      <div class="harmos-q-kicker">{claimState.kun2000.profileId || kunRef.profileId} ({claimState.kun2000.status})</div>
+    <div class="harmos-q-card harmos-q-card-dev glass">
+      <div class="harmos-q-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {claimState.kun2000.status}</div>
       {#if claimState.kun2000.available}
         <div class="harmos-q-sub">
           floor {claimState.kun2000.floorQuantumBits} quantum bits - ledger {claimState.kun2000.quantumBits} (arithmetic, IN DEVELOPMENT, not a claim)
         </div>
-        <div class="harmos-q-num harmos-q-num-dev">{animatedQuantum} <span>quantum bits (IN DEVELOPMENT)</span></div>
-        <div class="harmos-q-line">
+        <div class="harmos-q-num harmos-q-num-dev font-display">{animatedQuantum} <span>quantum bits (IN DEVELOPMENT)</span></div>
+        <div class="harmos-q-line mono">
           classical {claimState.kun2000.classicalBits} · degree {claimState.kun2000.degree} · {claimState.kun2000.spongeId} · {claimState.kun2000.lanes} lanes · {claimState.kun2000.capacityBits} cap · {claimState.kun2000.squeezes} squeezes · {claimState.kun2000.outputBytes} B · q {claimState.kun2000.q} · n0 {claimState.kun2000.n0}
         </div>
       {:else}
         <div class="harmos-q-sub">KUN-2000 block UNAVAILABLE from live API</div>
-        <div class="harmos-q-num harmos-q-num-dev">UNAVAILABLE</div>
-        <div class="harmos-q-line">No fabricated payload rendered. Connect gateway to inspect live /v1/kun/claim-status.</div>
+        <div class="harmos-q-num harmos-q-num-dev font-display">UNAVAILABLE</div>
+        <div class="harmos-q-line mono">No fabricated payload rendered. Connect gateway to inspect live /v1/kun/claim-status.</div>
       {/if}
     </div>
   </div>
@@ -130,80 +143,72 @@
 
 <style>
   .harmos-q-hero {
-    position: relative;
-    margin: 0.75rem auto;
-    max-width: 1380px;
-    padding: 0.9rem 1.1rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
-    background: var(--bg-card, rgb(var(--pal-0d1520)));
-    box-shadow: 0 0 24px rgb(var(--pal-4aeff7) / 0.12);
-    overflow: hidden;
+    padding: 1.1rem 1.25rem;
     font-variant-numeric: tabular-nums;
+    animation: hud-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .harmos-q-meta-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
   }
   .harmos-q-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.72rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
-    color: var(--acc-soft, var(--acc, currentColor));
-    background: rgb(var(--pal-4aeff7) / 0.08);
-  }
-  .harmos-q-pill-warn {
-    border-color: rgb(var(--pal-f59e0b) / 0.55);
-    color: var(--warn, currentColor);
-    background: rgb(var(--pal-f59e0b) / 0.12);
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--proof);
   }
   .harmos-q-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
-    gap: 0.9rem;
+    grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1.25fr);
+    gap: 1rem;
     align-items: center;
   }
   .harmos-q-card {
-    padding: 0.75rem 0.9rem;
+    padding: 0.95rem 1.05rem;
     border-radius: 8px;
-    border: 1px solid rgb(var(--pal-ffffff, 255 255 255) / 0.12);
-    background: rgb(var(--pal-060a10) / 0.65);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.22);
+    transition: border-color 220ms ease, transform 220ms ease;
+  }
+  .harmos-q-card:hover {
+    border-color: rgb(var(--pal-4aeff7) / 0.5);
+    transform: translateY(-2px);
   }
   .harmos-q-card-dev {
     border-style: dashed;
     border-color: rgb(var(--pal-f59e0b) / 0.55);
   }
   .harmos-q-kicker {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--text, currentColor);
+    letter-spacing: 0.12em;
+    color: var(--ink);
   }
   .harmos-q-sub {
-    font-size: 0.74rem;
-    color: var(--acc-soft, var(--acc, currentColor));
-    margin-top: 0.15rem;
+    font-size: 0.76rem;
+    color: var(--proof);
+    margin-top: 0.22rem;
   }
   .harmos-q-num {
-    margin-top: 0.35rem;
-    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+    margin-top: 0.45rem;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
     font-weight: 800;
     line-height: 1.05;
-    color: var(--viz-6, var(--text, currentColor));
-    animation: harmosPulse 2.8s ease-in-out infinite;
+    color: var(--proof);
+    text-shadow: 0 0 22px rgb(var(--pal-4aeff7) / 0.35);
   }
   .harmos-q-num-dev {
-    color: var(--warn, currentColor);
+    color: var(--amber);
+    text-shadow: 0 0 22px rgb(var(--pal-f59e0b) / 0.35);
   }
   .harmos-q-num span {
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     font-weight: 600;
     opacity: 0.85;
   }
@@ -211,48 +216,51 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
-    min-width: 112px;
+    gap: 0.4rem;
   }
   .harmos-q-delta {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 800;
-    color: var(--acc, currentColor);
+    letter-spacing: 0.08em;
+    color: var(--proof);
   }
   .harmos-q-track {
+    position: relative;
     display: block;
     width: 100%;
-    height: 6px;
+    height: 7px;
     border-radius: 999px;
-    background: rgb(var(--pal-ffffff, 255 255 255) / 0.12);
+    background: rgb(var(--pal-223048) / 0.9);
     overflow: hidden;
   }
+  .harmos-q-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(90deg, var(--proof), var(--amber));
+    transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .harmos-q-runner {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--viz-6, var(--acc, currentColor)), var(--acc, currentColor), var(--warn, currentColor));
-    animation: harmosFlow 1.9s linear infinite;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(var(--pal-ffffff, 255 255 255) / 0.45), transparent);
+    animation: shimmer-x 2.2s linear infinite;
+  }
+  .harmos-q-scale {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    text-align: center;
   }
   .harmos-q-line {
-    margin-top: 0.35rem;
+    margin-top: 0.42rem;
     font-size: 0.72rem;
-    color: var(--muted, currentColor);
+    color: var(--ink-dim);
     overflow-wrap: anywhere;
   }
-  @keyframes harmosPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.015); }
-  }
-  @keyframes harmosFlow {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-  }
-  @media (max-width: 980px) {
+  @media (max-width: 1020px) {
     .harmos-q-grid { grid-template-columns: 1fr; }
-    .harmos-q-bridge { flex-direction: row; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .harmos-q-num, .harmos-q-runner { animation: none !important; }
+    .harmos-q-hero, .harmos-q-runner { animation: none !important; }
   }
 </style>

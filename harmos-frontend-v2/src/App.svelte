@@ -6,6 +6,7 @@
   import FeedHealth from "./components/FeedHealth.svelte";
   import Bastion from "./routes/Bastion.svelte";
   import { api } from "./lib/api";
+  import { probeGateway } from "./lib/live.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
   import { isNotaryRoute } from "./lib/deepLink";
@@ -52,6 +53,9 @@
       gate.unlocked = api.hasToken();
     };
     syncAuth();
+    if (!isNotaryRoute(route.path)) {
+      void probeGateway();
+    }
     const onAuth = () => syncAuth();
     window.addEventListener("harmos-auth-ok", onAuth);
     window.addEventListener("harmos-auth-required", onAuth);
@@ -93,29 +97,43 @@
 
 {#if page === "notary"}
   <!-- Isolated regulator verifier: zero TopBar, zero ClearanceGate, zero internal telemetry -->
-  {#key notaryReceiptId}
-    {#await screen("notary")}
-      <div class="route-loading mono" aria-busy="true">Loading Notary verifier...</div>
-    {:then mod}
-      <mod.default receiptId={notaryReceiptId} />
-    {:catch err}
-      <p class="route-error mono" role="alert">Notary failed to load ({err?.message}). Reload to retry.</p>
-    {/await}
-  {/key}
+  <div class="notary-viewport">
+    <div class="quantum-bg" aria-hidden="true"></div>
+    <div class="quantum-grid" aria-hidden="true"></div>
+    <div class="stage-layer">
+      {#key notaryReceiptId}
+        {#await screen("notary")}
+          <div class="route-loading mono" aria-busy="true">Initializing isolated Notary verifier...</div>
+        {:then mod}
+          <mod.default receiptId={notaryReceiptId} />
+        {:catch err}
+          <p class="route-error mono" role="alert">Notary failed to load ({err?.message}). Reload to retry.</p>
+        {/await}
+      {/key}
+    </div>
+  </div>
 {:else}
-  <div class="app-shell">
-    <TopBar />
-    {#if page === "bastion"}
-      <Bastion />
-    {:else}
-      {#await screen(page)}
-        <div class="route-loading mono" aria-busy="true">Loading...</div>
-      {:then mod}
-        <mod.default />
-      {:catch err}
-        <p class="route-error mono" role="alert">Screen failed to load ({err?.message}). Reload to retry.</p>
-      {/await}
-    {/if}
+  <div class="app-shell pl-mesh">
+    <div class="quantum-bg" aria-hidden="true"></div>
+    <div class="quantum-grid" aria-hidden="true"></div>
+    <div class="stage-layer">
+      <TopBar />
+      {#key page}
+        <div class="route-stage">
+          {#if page === "bastion"}
+            <Bastion />
+          {:else}
+            {#await screen(page)}
+              <div class="route-loading mono" aria-busy="true">Loading surface...</div>
+            {:then mod}
+              <mod.default />
+            {:catch err}
+              <p class="route-error mono" role="alert">Screen failed to load ({err?.message}). Reload to retry.</p>
+            {/await}
+          {/if}
+        </div>
+      {/key}
+    </div>
   </div>
 
   {#if gate.lockOpen}
@@ -132,12 +150,49 @@
 </svelte:head>
 
 <style>
-  .route-loading, .route-error { padding: 32px 16px; font-size: 12px; color: var(--ink-dim); letter-spacing: 0.08em; }
+  .app-shell, .notary-viewport {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-0, rgb(var(--pal-020406)));
+    overflow-x: hidden;
+  }
+  .stage-layer {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .route-stage {
+    flex: 1;
+    animation: hud-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .route-loading, .route-error {
+    max-width: 1380px;
+    margin: 2rem auto;
+    padding: 24px 20px;
+    font-size: 12px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+  }
   .route-error { color: var(--alert); }
   :global(*) { margin: 0; padding: 0; box-sizing: border-box; }
-  :global(html, body, #app) { width: 100%; min-height: 100vh; background: rgb(var(--pal-020406)); color: rgb(var(--pal-e8ecf1, 232 236 241)); overflow-x: hidden; }
-  :global(body) { font-family: 'JetBrains Mono', system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  :global(.font-display) { font-family: 'Orbitron', sans-serif; }
-  .app-shell { width: 100%; min-height: 100vh; background: rgb(var(--pal-020406)); }
-  .mono { font-variant-numeric: tabular-nums; }
+  :global(html, body, #app) {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-0, rgb(var(--pal-020406)));
+    color: var(--ink, rgb(var(--pal-e8ecf1, 232 236 241)));
+    overflow-x: hidden;
+  }
+  :global(body) {
+    font-family: var(--font-mono, 'JetBrains Mono', system-ui, sans-serif);
+    font-size: 13px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  :global(.font-display) { font-family: var(--font-display, 'Orbitron', sans-serif); }
+  @media (prefers-reduced-motion: reduce) {
+    .route-stage { animation: none; }
+  }
 </style>

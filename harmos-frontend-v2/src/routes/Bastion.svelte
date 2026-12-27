@@ -73,45 +73,122 @@
 </script>
 
 <main class="bastion-page">
-  <section class="bastion-hero">
+  <section class="bastion-hero hud-panel proof spectral-border edge-hl">
+    <span class="eh-t" aria-hidden="true"></span>
+    <span class="eh-b" aria-hidden="true"></span>
+
     <div class="bh-meta mono">
-      <span>{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
-      <span>Depth: {consoleState.depthRole} · Sector: {activeSector.label}</span>
+      <span class="micro">{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
+      <span class="badge badge-proof">DEPTH: {consoleState.depthRole} · {activeSector.label.toUpperCase()}</span>
     </div>
-    <h1 class="bh-title font-display">BASTION COMMAND DASHBOARD</h1>
-    <p class="bh-sub">
-      Global institutional pre-settlement security console. Stop unauthorised AI and API instructions before settlement, seal approved instructions against future quantum attack, and allow regulators to verify offline. No core-banking replacement.
-    </p>
-    <div class="bh-sector mono">
-      Active deployment profile: <strong>{activeSector.label}</strong> - {activeSector.scope}
+
+    <div class="bh-layout">
+      <div class="bh-copy">
+        <h1 class="bh-title font-display spectral-text">BASTION COMMAND DASHBOARD</h1>
+        <p class="bh-sub">
+          Global institutional pre-settlement security console. Stop unauthorised AI and API instructions before settlement, seal approved instructions against future quantum attack, and allow regulators to verify offline. No core-banking replacement.
+        </p>
+        <div class="bh-sector mono glass">
+          <span class="pulse-dot proof q-sync"></span>
+          <span>Active deployment profile: <strong>{activeSector.label}</strong> - {activeSector.scope}</span>
+        </div>
+        <div class="bh-actions">
+          <button type="button" class="btn-primary btn-sm mono" data-nav onclick={() => go("/intercept")}>OPEN INTERCEPT CONSOLE</button>
+          <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={() => go("/witness")}>INSPECT KUN-2000 & SOUNDNESS</button>
+          <button type="button" class="btn-ghost btn-sm mono" data-nav onclick={() => go("/notary")}>LAUNCH ISOLATED NOTARY</button>
+        </div>
+      </div>
+
+      <!-- High-precision Pre-Settlement Execution Architecture Schematic -->
+      <div class="bh-schematic glass" aria-label="Pre-settlement verification pipeline schematic">
+        <div class="bs-label mono">PRE-SETTLEMENT INTERCEPTION TOPOLOGY</div>
+        <svg viewBox="0 0 540 164" class="bs-svg" role="img" aria-label="Instruction flow: AI or API Input to Pre-Settlement Gate to Post-Quantum Seal to Offline Notary">
+          <defs>
+            <linearGradient id="pipe-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.9" />
+              <stop offset="55%" stop-color="rgb(var(--pal-3df08a))" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0.9" />
+            </linearGradient>
+          </defs>
+
+          <!-- Flow conduits -->
+          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
+          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
+          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2" stroke-dasharray="6 4" class="bs-flow" />
+
+          <!-- Node 1: AI / API Instruction -->
+          <g transform="translate(12, 34)">
+            <rect width="100" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-4aeff7) / 0.55)" stroke-width="1.2" />
+            <text x="50" y="25" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="9" font-family="monospace">01 INGRESS</text>
+            <text x="50" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">AI / API</text>
+            <text x="50" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Instruction</text>
+          </g>
+
+          <!-- Node 2: Intercept Gate -->
+          <g transform="translate(152, 34)">
+            <rect width="106" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-f59e0b) / 0.65)" stroke-width="1.4" />
+            <text x="53" y="25" text-anchor="middle" fill="rgb(var(--pal-f59e0b))" font-size="9" font-family="monospace">02 INTERCEPT</text>
+            <text x="53" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">POLICY GATE</text>
+            <text x="53" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Halt or Approve</text>
+          </g>
+
+          <!-- Node 3: Post-Quantum Seal -->
+          <g transform="translate(298, 34)">
+            <rect width="106" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-00e5ff) / 0.65)" stroke-width="1.4" />
+            <text x="53" y="25" text-anchor="middle" fill="rgb(var(--pal-00e5ff))" font-size="9" font-family="monospace">03 SEAL</text>
+            <text x="53" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">PQ RECEIPT</text>
+            <text x="53" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Pre-Settlement</text>
+          </g>
+
+          <!-- Node 4: Isolated Notary -->
+          <g transform="translate(438, 34)">
+            <rect width="90" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-3df08a) / 0.65)" stroke-width="1.4" />
+            <text x="45" y="25" text-anchor="middle" fill="rgb(var(--pal-3df08a))" font-size="9" font-family="monospace">04 NOTARY</text>
+            <text x="45" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">REGULATOR</text>
+            <text x="45" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Offline Verify</text>
+          </g>
+
+          <!-- Bypass refusal branch -->
+          <path d="M 205 102 L 205 132 L 298 132" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.5)" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="306" y="136" fill="rgb(var(--pal-f59e0b))" font-size="9" font-family="monospace">UNAUTHORISED INSTRUCTION HALTED BEFORE SETTLEMENT</text>
+        </svg>
+      </div>
     </div>
   </section>
 
   <QuantumAchievementHero />
 
   <section class="bastion-grid" aria-label="Live gateway surfaces">
-    <article class="b-panel">
-      <header class="b-panel-head">
-        <h2 class="font-display">PUBLIC VERIFICATION STATS</h2>
+    <article class="b-panel hud-panel glow-raise">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">PUBLIC VERIFICATION STATS</h2>
+          <div class="hud-sub mono">GET /v1/ask/stats/public</div>
+        </div>
         <ProvChip source={statsProv} title={statsErr || "GET /v1/ask/stats/public"} />
       </header>
+      <div class="hud-rule"></div>
       {#if stats}
         <div class="b-metrics mono">
-          <div><span>Sealed Verifications</span><strong>{stats.verifications_sealed}</strong></div>
-          <div><span>Abstention Rate</span><strong>{(stats.abstention_rate * 100).toFixed(1)}%</strong></div>
-          <div><span>Cache Hit Share</span><strong>{(stats.cache_hit_share * 100).toFixed(1)}%</strong></div>
-          <div><span>Appeals Overturned</span><strong>{stats.appeals_overturned}</strong></div>
+          <div class="b-metric-cell"><span>Sealed Verifications</span><strong class="neon-text">{stats.verifications_sealed}</strong></div>
+          <div class="b-metric-cell"><span>Abstention Rate</span><strong>{(stats.abstention_rate * 100).toFixed(1)}%</strong></div>
+          <div class="b-metric-cell"><span>Cache Hit Share</span><strong>{(stats.cache_hit_share * 100).toFixed(1)}%</strong></div>
+          <div class="b-metric-cell"><span>Appeals Overturned</span><strong>{stats.appeals_overturned}</strong></div>
         </div>
       {:else}
-        <p class="b-empty mono">GET /v1/ask/stats/public unavailable ({statsErr || "connecting"}).</p>
+        <p class="b-empty mono">GET /v1/ask/stats/public unavailable ({statsErr || "connecting"}). Pipeline counters (/v1/pipeline/metrics) await backend rollout.</p>
       {/if}
     </article>
 
-    <article class="b-panel">
-      <header class="b-panel-head">
-        <h2 class="font-display">ASK PLANE HEALTH</h2>
+    <article class="b-panel hud-panel proof glow-raise">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">ASK PLANE HEALTH</h2>
+          <div class="hud-sub mono">GET /v1/ask/meta/health</div>
+        </div>
         <ProvChip source={healthProv} title={healthErr || "GET /v1/ask/meta/health"} />
       </header>
+      <div class="hud-rule"></div>
       {#if health}
         <dl class="b-kv mono">
           {#each Object.entries(health).slice(0, 8) as [k, v]}
@@ -122,15 +199,19 @@
           {/each}
         </dl>
       {:else}
-        <p class="b-empty mono">GET /v1/ask/meta/health unavailable ({healthErr || "connecting"}). System-wide health endpoint is not served yet.</p>
+        <p class="b-empty mono">GET /v1/ask/meta/health unavailable ({healthErr || "connecting"}). System-wide health (/v1/system/health) awaits backend rollout.</p>
       {/if}
     </article>
 
-    <article class="b-panel">
-      <header class="b-panel-head">
-        <h2 class="font-display">VERDICT LEGEND</h2>
+    <article class="b-panel hud-panel amber glow-raise">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">VERDICT LEGEND</h2>
+          <div class="hud-sub mono">GET /v1/ask/meta/verdict-legend</div>
+        </div>
         <ProvChip source={legendProv} title="GET /v1/ask/meta/verdict-legend" />
       </header>
+      <div class="hud-rule"></div>
       {#if legend && legend.verdicts}
         <ul class="b-legend mono">
           {#each Object.entries(legend.verdicts) as [code, item]}
@@ -147,13 +228,18 @@
   </section>
 
   <section class="bastion-routes" aria-label="Console surfaces">
-    <h2 class="br-heading font-display">OPERATIONAL SURFACES</h2>
+    <div class="br-top">
+      <h2 class="br-heading font-display">OPERATIONAL SURFACES</h2>
+      <span class="micro">ADOPTED 5-ROUTE ARCHITECTURE</span>
+    </div>
     <div class="br-grid">
-      {#each CONSOLE_ROUTES.filter((r) => r.id !== "bastion") as item}
-        <button type="button" class="br-card" data-nav onclick={() => go(item.path)}>
+      {#each CONSOLE_ROUTES.filter((r) => r.id !== "bastion") as item, i}
+        <button type="button" class="br-card hud-panel card-lift edge-hl" class:proof={item.isolatedVerifierView} data-nav onclick={() => go(item.path)}>
+          <span class="eh-t" aria-hidden="true"></span>
+          <span class="eh-b" aria-hidden="true"></span>
           <div class="br-card-top mono">
-            <strong>{item.name}</strong>
-            <span>{item.path}</span>
+            <strong>0{i + 2} · {item.name.toUpperCase()}</strong>
+            <span class="badge" class:badge-intel={item.isolatedVerifierView} class:badge-proof={!item.isolatedVerifierView}>{item.path}</span>
           </div>
           <p>{item.summary}</p>
         </button>
@@ -161,214 +247,259 @@
     </div>
   </section>
 
-  <section class="bastion-visual" aria-label="Cryptographic Merkle ascent visual">
-    {#await merkleAscentPromise then { default: MerkleAscent }}
-      <MerkleAscent />
-    {/await}
+  <section class="bastion-visual hud-panel proof" aria-label="Cryptographic Merkle ascent visual">
+    <header class="hud-head">
+      <div>
+        <h2 class="hud-title font-display">CRYPTOGRAPHIC COMMITMENT FIELD</h2>
+        <div class="hud-sub mono">REAL-TIME WEBGL RENDERER · FROZEN VISUAL LAYER</div>
+      </div>
+      <span class="badge badge-proof mono">3D INTERACTIVE VIEWPORT</span>
+    </header>
+    <div class="bv-frame">
+      {#await merkleAscentPromise then { default: MerkleAscent }}
+        <MerkleAscent />
+      {/await}
+    </div>
   </section>
 
-  <footer class="bastion-foot mono">
-    <span>Project: {KUN_SPEC_PROVENANCE.projectName}</span>
-    <span>Company: {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
-    <span>Code: {KUN_SPEC_PROVENANCE.codeLicence}</span>
-    <span>Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence}, {KUN_SPEC_PROVENANCE.whitepaperStatus})</span>
+  <footer class="bastion-foot glass mono">
+    <span>Project: <strong>{KUN_SPEC_PROVENANCE.projectName}</strong></span>
+    <span>Company: <strong>{KUN_SPEC_PROVENANCE.companyName}</strong> ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
+    <span>Code: <strong>{KUN_SPEC_PROVENANCE.codeLicence}</strong></span>
+    <span>Whitepaper: <strong>{KUN_SPEC_PROVENANCE.whitepaperId}</strong> ({KUN_SPEC_PROVENANCE.whitepaperLicence}, {KUN_SPEC_PROVENANCE.whitepaperStatus})</span>
   </footer>
 </main>
 
 <style>
   .bastion-page {
-    max-width: 1380px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 1.1rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 1.25rem;
   }
   .bastion-hero {
-    padding: 1.25rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.28);
-    background: rgb(var(--pal-080e16) / 0.9);
+    padding: 1.4rem 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 1rem;
   }
   .bh-meta {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-4aeff7));
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .bh-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .bh-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
   }
   .bh-title {
-    font-size: clamp(1.3rem, 2.4vw, 1.9rem);
-    letter-spacing: 0.12em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    font-size: clamp(1.45rem, 2.7vw, 2.15rem);
+    letter-spacing: 0.14em;
+    line-height: 1.15;
   }
   .bh-sub {
-    max-width: 82ch;
     font-size: 0.88rem;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    line-height: 1.6;
+    color: var(--ink-dim);
   }
   .bh-sector {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     font-size: 0.74rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.8rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
-    border: 1px solid rgb(var(--pal-223048));
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
   }
-  .bh-sector strong {
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+  .bh-sector strong { color: var(--ink); }
+  .bh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .bh-schematic {
+    padding: 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.25);
+  }
+  .bs-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: var(--proof);
+    margin-bottom: 0.45rem;
+  }
+  .bs-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .bs-flow {
+    animation: pulse-glow 2.4s ease-in-out infinite;
   }
   .bastion-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
   }
   .b-panel {
-    padding: 1rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-080e16) / 0.9);
+    padding: 1.1rem 1.2rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    animation: row-in 420ms ease-out both;
   }
-  .b-panel-head {
-    display: flex;
+  .b-panel .hud-head {
     justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .b-panel-head h2 {
-    font-size: 0.82rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    align-items: flex-start;
+    margin-bottom: 0;
   }
   .b-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.6rem;
   }
-  .b-metrics div {
-    padding: 0.6rem;
+  .b-metric-cell {
+    padding: 0.7rem 0.75rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
+    background: rgb(var(--pal-05070c) / 0.85);
     border: 1px solid rgb(var(--pal-223048));
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.22rem;
   }
-  .b-metrics span {
+  .b-metric-cell span {
     font-size: 0.66rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
-  .b-metrics strong {
-    font-size: 1rem;
-    color: rgb(var(--pal-00e5ff));
+  .b-metric-cell strong {
+    font-size: 1.15rem;
+    color: var(--proof);
   }
   .b-kv {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.42rem;
     font-size: 0.74rem;
   }
   .b-kv div {
     display: flex;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.35rem 0.55rem;
-    border-radius: 4px;
-    background: rgb(var(--pal-05070c));
+    padding: 0.4rem 0.6rem;
+    border-radius: 5px;
+    background: rgb(var(--pal-05070c) / 0.85);
+    border: 1px solid rgb(var(--pal-223048) / 0.75);
   }
-  .b-kv dt {
-    color: rgb(var(--pal-94a3b8, 148 163 184));
-  }
-  .b-kv dd {
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-    overflow-wrap: anywhere;
-    text-align: right;
-  }
+  .b-kv dt { color: var(--ink-faint); }
+  .b-kv dd { color: var(--ink); overflow-wrap: anywhere; text-align: right; }
   .b-legend {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.48rem;
     font-size: 0.74rem;
   }
   .b-legend li {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.45rem 0.6rem;
+    gap: 0.16rem;
+    padding: 0.5rem 0.65rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
+    background: rgb(var(--pal-05070c) / 0.85);
     border: 1px solid rgb(var(--pal-223048));
   }
-  .b-legend strong {
-    color: rgb(var(--pal-4aeff7));
-  }
-  .b-legend span {
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
-  }
+  .b-legend strong { color: var(--proof); }
+  .b-legend span { color: var(--ink-dim); }
   .b-empty {
-    font-size: 0.76rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    font-size: 0.75rem;
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+  .br-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
   }
   .br-heading {
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    color: rgb(var(--pal-4aeff7));
-    margin-bottom: 0.65rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.14em;
+    color: var(--proof);
   }
   .br-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.85rem;
   }
   .br-card {
     cursor: pointer;
     text-align: left;
-    padding: 0.95rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-3a4a62) / 0.75);
-    background: rgb(var(--pal-080e16));
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    padding: 1.05rem 1.15rem;
+    color: var(--ink);
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-  }
-  .br-card:hover {
-    border-color: rgb(var(--pal-00e5ff));
+    gap: 0.55rem;
   }
   .br-card-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.78rem;
-    color: rgb(var(--pal-00e5ff));
+    color: var(--proof);
   }
   .br-card p {
     font-size: 0.78rem;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    line-height: 1.5;
+    color: var(--ink-dim);
   }
   .bastion-visual {
-    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .bastion-visual .hud-head {
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .bv-frame {
+    border-radius: 8px;
     overflow: hidden;
-    border: 1px solid rgb(var(--pal-223048));
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.25);
+    min-height: 220px;
   }
   .bastion-foot {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1.1rem;
     border-radius: 8px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c));
-    font-size: 0.7rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+  }
+  .bastion-foot strong { color: var(--ink); }
+  @media (max-width: 1020px) {
+    .bh-layout { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-panel, .bs-flow { animation: none !important; }
   }
 </style>

@@ -40,13 +40,23 @@
 </script>
 
 <div class="cg-backdrop" role="dialog" aria-modal="true" aria-label="Harmos AI ClearanceGate">
-  <div class="cg-panel">
+  <div class="cg-panel hud-panel proof glass-3 spectral-border edge-hl">
+    <span class="eh-t" aria-hidden="true"></span>
+    <span class="eh-b" aria-hidden="true"></span>
+
     <div class="cg-head">
-      <div>
-        <div class="cg-kicker mono">{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</div>
-        <h2 class="cg-title font-display">CLEARANCE GATE</h2>
+      <div class="cg-id">
+        <svg class="cg-crest" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+          <polygon points="24,3 43,13.5 43,34.5 24,45 5,34.5 5,13.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6" />
+          <circle cx="24" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" class="cg-ring" />
+          <circle cx="24" cy="24" r="3.5" fill="currentColor" />
+        </svg>
+        <div>
+          <div class="micro">{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName}</div>
+          <h2 class="cg-title font-display spectral-text">CLEARANCE GATE</h2>
+        </div>
       </div>
-      <button type="button" class="cg-close mono" data-nav onclick={closeGate}>CONTINUE READ-ONLY</button>
+      <button type="button" class="btn-ghost btn-sm mono" data-nav onclick={closeGate}>CONTINUE READ-ONLY</button>
     </div>
 
     <p class="cg-lead">
@@ -54,24 +64,27 @@
     </p>
 
     <div class="cg-facts mono">
-      <span>Code licence: {KUN_SPEC_PROVENANCE.codeLicence}</span>
-      <span>Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence}, {KUN_SPEC_PROVENANCE.whitepaperStatus})</span>
+      <span class="badge badge-proof">{KUN_SPEC_PROVENANCE.companyJurisdiction}</span>
+      <span class="badge badge-intel">Code: {KUN_SPEC_PROVENANCE.codeLicence}</span>
+      <span class="badge badge-amber">Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence})</span>
     </div>
 
+    <div class="hud-rule"></div>
+
     <form class="cg-form" onsubmit={applyBearer}>
-      <label class="cg-label mono" for="cg-token">GATEWAY BEARER CREDENTIAL (OPTIONAL FOR READ-ONLY INSPECTION)</label>
+      <label class="cg-label mono" for="cg-token">OPERATOR BEARER CREDENTIAL (OPTIONAL FOR READ-ONLY INSPECTION)</label>
       <div class="cg-row">
         <input
           id="cg-token"
-          class="cg-input mono"
+          class="field mono"
           type="password"
           placeholder="Paste operator bearer token"
           bind:value={tokenInput}
           autocomplete="off"
         />
-        <button type="submit" class="cg-submit mono">ACTIVATE SESSION</button>
+        <button type="submit" class="btn-primary btn-sm mono">ACTIVATE SESSION</button>
         {#if gate.unlocked}
-          <button type="button" class="cg-clear mono" onclick={clearSession}>SIGN OUT</button>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={clearSession}>SIGN OUT</button>
         {/if}
       </div>
       {#if statusMsg}
@@ -85,7 +98,7 @@
 
     <div class="cg-foot">
       <span class="mono">External regulator? Open the isolated verifier with zero internal telemetry.</span>
-      <button type="button" class="cg-notary mono" data-nav onclick={openNotary}>OPEN NOTARY VERIFIER</button>
+      <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={openNotary}>OPEN NOTARY VERIFIER</button>
     </div>
   </div>
 </div>
@@ -99,107 +112,73 @@
     align-items: center;
     justify-content: center;
     padding: 1.25rem;
-    background: rgb(var(--pal-020406) / 0.88);
-    backdrop-filter: blur(14px);
+    background: rgb(var(--pal-020406) / 0.86);
+    backdrop-filter: blur(18px);
+    animation: hud-in 260ms ease-out both;
   }
   .cg-panel {
-    width: min(720px, 100%);
-    padding: 1.4rem;
-    border-radius: 12px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.38);
-    background: rgb(var(--pal-080e16));
-    box-shadow: 0 24px 64px rgb(var(--pal-000000) / 0.72);
+    width: min(760px, 100%);
+    padding: 1.6rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.05rem;
   }
   .cg-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
     gap: 1rem;
   }
-  .cg-kicker {
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-4aeff7));
+  .cg-id {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .cg-crest {
+    color: var(--proof, rgb(var(--pal-00e5ff)));
+    flex-shrink: 0;
+  }
+  .cg-ring {
+    transform-origin: 24px 24px;
+    animation: spin 18s linear infinite;
   }
   .cg-title {
-    margin-top: 0.25rem;
-    font-size: 1.25rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-  }
-  .cg-close {
-    cursor: pointer;
-    padding: 0.45rem 0.8rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62));
-    background: rgb(var(--pal-0d1520));
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-    font-size: 0.72rem;
+    margin-top: 0.2rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.16em;
   }
   .cg-lead {
     font-size: 0.86rem;
-    line-height: 1.55;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    line-height: 1.6;
+    color: var(--ink-dim);
   }
   .cg-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
-    font-size: 0.72rem;
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
-    background: rgb(var(--pal-05070c));
-    border: 1px solid rgb(var(--pal-223048));
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    gap: 0.5rem;
   }
   .cg-form {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
   .cg-label {
     font-size: 0.68rem;
     letter-spacing: 0.1em;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-faint);
   }
   .cg-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.55rem;
   }
-  .cg-input {
+  .cg-row .field {
     flex: 1 1 260px;
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-3a4a62));
-    background: rgb(var(--pal-05070c));
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-    font-size: 0.8rem;
-  }
-  .cg-submit {
-    cursor: pointer;
-    padding: 0.55rem 0.9rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-00e5ff));
-    background: rgb(var(--pal-00e5ff) / 0.16);
-    color: rgb(var(--pal-00e5ff));
-    font-size: 0.74rem;
-  }
-  .cg-clear {
-    cursor: pointer;
-    padding: 0.55rem 0.8rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-f59e0b) / 0.5);
-    background: transparent;
-    color: rgb(var(--pal-f59e0b));
-    font-size: 0.74rem;
   }
   .cg-msg {
     font-size: 0.74rem;
-    color: rgb(var(--pal-f59e0b));
+    color: var(--amber);
   }
   .cg-foot {
     display: flex;
@@ -207,18 +186,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding-top: 0.65rem;
+    padding-top: 0.75rem;
     border-top: 1px solid rgb(var(--pal-223048));
     font-size: 0.74rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    color: var(--ink-dim);
   }
-  .cg-notary {
-    cursor: pointer;
-    padding: 0.45rem 0.85rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-10b981) / 0.6);
-    background: rgb(var(--pal-10b981) / 0.14);
-    color: rgb(var(--pal-34d399));
-    font-size: 0.72rem;
+  @media (prefers-reduced-motion: reduce) {
+    .cg-backdrop, .cg-ring { animation: none !important; }
   }
 </style>

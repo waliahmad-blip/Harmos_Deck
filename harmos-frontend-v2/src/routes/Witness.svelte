@@ -20,6 +20,19 @@
   let policy = $state<Record<string, unknown> | null>(null);
   let policyProv = $state<"live" | "error" | "mock">("mock");
 
+  const ledgerBars = $derived.by(() => {
+    const items = [
+      { label: "Commit (binding)", val: claim.ledger.commit, max: 1200, tone: "intel" },
+      { label: "Fiat-Shamir (fs)", val: claim.ledger.fs, max: 1200, tone: "proof" },
+      { label: "Proximity (superseded)", val: claim.ledger.prox, max: 1200, tone: "mute" },
+      { label: "v4 Quantum Ceiling", val: claim.ceilings.v4QuantumCeilingBits, max: 1200, tone: "amber" },
+    ];
+    return items.map((it) => ({
+      ...it,
+      pct: it.val !== null ? Math.min(100, Math.round((it.val / it.max) * 100)) : 0,
+    }));
+  });
+
   onMount(() => {
     let alive = true;
 
@@ -32,7 +45,7 @@
           claimProv = "live";
         } else {
           claimProv = "error";
-          claimErr = res.error ?? "claim-status unavailable";
+          claimErr = typeof res.error === "string" ? res.error : "claim-status unavailable";
         }
       })
       .catch((e) => {
@@ -73,57 +86,95 @@
 </script>
 
 <main class="witness-page">
-  <header class="w-head">
+  <header class="w-head hud-panel proof spectral-border">
     <div>
-      <div class="w-kicker mono">WITNESS · SOUNDNESS LEDGER & CRYPTANALYSIS PROVENANCE</div>
-      <h1 class="w-title font-display">SOUNDNESS & KUN-2000 SPECIFICATION</h1>
+      <div class="micro">WITNESS · SOUNDNESS LEDGER & CRYPTANALYSIS PROVENANCE</div>
+      <h1 class="w-title font-display spectral-text">SOUNDNESS & KUN-2000 SPECIFICATION</h1>
     </div>
-    <ProvChip source={claimProv} title={claimErr || "GET /v1/kun/claim-status"} />
+    <div class="w-head-right">
+      <span class="badge badge-amber mono">512-BIT CLAIM: {claim.claim512Status}</span>
+      <ProvChip source={claimProv} title={claimErr || "GET /v1/kun/claim-status"} />
+    </div>
   </header>
 
   <section class="w-grid">
-    <article class="w-panel">
-      <h2 class="font-display">LEGACY SOUNDNESS LEDGER ({leg.id})</h2>
-      <p class="w-highlight mono">{leg.quantumAccountingDisplay}</p>
-      <div class="w-kv mono">
-        <div><span>Published Classical Figure</span><strong>{claim.publishedClassicalBits !== null ? `${claim.publishedClassicalBits.toFixed(1)} bits` : "UNAVAILABLE"}</strong></div>
-        <div><span>512-Bit Quantum Claim</span><strong class="w-warn">{claim.claim512Status}</strong></div>
-        <div><span>Binding Ledger Term</span><strong>{claim.ledger.bindingTerm || "UNAVAILABLE"}</strong></div>
-        <div><span>Commit Term</span><strong>{claim.ledger.commit ?? "UNAVAILABLE"}</strong></div>
-        <div><span>Fiat-Shamir Term (fs)</span><strong>{claim.ledger.fs ?? "UNAVAILABLE"}</strong></div>
-        <div><span>Proximity Term (non-binding, superseded)</span><strong>{claim.ledger.prox ?? "UNAVAILABLE"}</strong></div>
-        <div><span>v4 Quantum Ceiling (conditional)</span><strong>{claim.ceilings.v4QuantumCeilingBits ?? "UNAVAILABLE"}</strong></div>
+    <article class="w-panel hud-panel glass-2 glow-raise">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">LEGACY SOUNDNESS LEDGER ({leg.id})</h2>
+          <div class="hud-sub mono">PUBLISHED CLASSICAL: {claim.publishedClassicalBits !== null ? `${claim.publishedClassicalBits.toFixed(1)} BITS` : "UNAVAILABLE"}</div>
+        </div>
+      </header>
+      <div class="hud-rule"></div>
+
+      <p class="w-highlight glass mono">{leg.quantumAccountingDisplay}</p>
+
+      <!-- Proportional Live Ledger Bars (Zero Fabricated Values) -->
+      <div class="w-bars mono">
+        {#each ledgerBars as bar}
+          <div class="w-bar-row">
+            <div class="w-bar-meta">
+              <span>{bar.label}</span>
+              <strong>{bar.val !== null ? `${bar.val} bits` : "UNAVAILABLE"}</strong>
+            </div>
+            <div class="w-track">
+              <div class="w-fill" data-tone={bar.tone} style={`width: ${bar.pct}%`}></div>
+            </div>
+          </div>
+        {/each}
+      </div>
+
+      <div class="w-binding mono">
+        <span>Binding Term:</span>
+        <strong class="text-intel">{claim.ledger.bindingTerm || "UNAVAILABLE"}</strong>
       </div>
     </article>
 
-    <article class="w-panel">
-      <h2 class="font-display">FOUR PROOF OBLIGATIONS</h2>
+    <article class="w-panel hud-panel amber glass-2 glow-raise">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">FOUR PROOF OBLIGATIONS</h2>
+          <div class="hud-sub mono">WITHDRAWN 512-BIT QUANTUM CLAIM AUDIT</div>
+        </div>
+      </header>
+      <div class="hud-rule"></div>
+
       {#if claim.obligations.length > 0}
         <ul class="w-obs mono">
           {#each claim.obligations as ob}
-            <li>
-              <strong>{ob.id}</strong>
-              <span class:closed={ob.status === "CLOSED_IN_CODE"}>{ob.status}</span>
+            <li class="glass">
+              <div class="w-ob-id">
+                <span class="pulse-dot" class:amber={ob.status !== "CLOSED_IN_CODE"}></span>
+                <strong>{ob.id}</strong>
+              </div>
+              <span class="badge" class:badge-intel={ob.status === "CLOSED_IN_CODE"} class:badge-amber={ob.status !== "CLOSED_IN_CODE"}>
+                {ob.status}
+              </span>
             </li>
           {/each}
         </ul>
       {:else}
         <p class="w-empty mono">Obligations not reported ({claimErr || "awaiting live /v1/kun/claim-status"}).</p>
       {/if}
-      <p class="w-note mono">
-        Assurance gate API (/v1/assurance/gate) is not exposed by the backend yet. No gate pass counts are fabricated here.
-      </p>
+
+      <div class="w-gap glass mono">
+        <strong>BACKEND GAP NOTICE:</strong> Assurance gate API (/v1/assurance/gate) is not exposed by the backend yet. No gate pass counts are fabricated on this surface.
+      </div>
     </article>
   </section>
 
   <KunSpecPanel kun={claim.kun2000} provSource={claimProv} errorDetail={claimErr} />
 
   <section class="w-grid">
-    <article class="w-panel">
-      <header class="w-subhead">
-        <h2 class="font-display">SCHEMA REPORT</h2>
+    <article class="w-panel hud-panel proof glass">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">SCHEMA REPORT</h2>
+          <div class="hud-sub mono">GET /v1/ask/meta/schema-report</div>
+        </div>
         <ProvChip source={schemaProv} title={schemaErr || "GET /v1/ask/meta/schema-report"} />
       </header>
+      <div class="hud-rule"></div>
       {#if schemaReport}
         <pre class="w-pre mono">{JSON.stringify(schemaReport, null, 2)}</pre>
       {:else}
@@ -131,11 +182,15 @@
       {/if}
     </article>
 
-    <article class="w-panel">
-      <header class="w-subhead">
-        <h2 class="font-display">ACTIVE ASK POLICY</h2>
+    <article class="w-panel hud-panel glass">
+      <header class="hud-head">
+        <div>
+          <h2 class="hud-title font-display">ACTIVE ASK POLICY</h2>
+          <div class="hud-sub mono">GET /v1/ask/meta/policy</div>
+        </div>
         <ProvChip source={policyProv} title="GET /v1/ask/meta/policy" />
       </header>
+      <div class="hud-rule"></div>
       {#if policy}
         <pre class="w-pre mono">{JSON.stringify(policy, null, 2)}</pre>
       {:else}
@@ -147,119 +202,143 @@
 
 <style>
   .witness-page {
-    max-width: 1380px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 1.1rem;
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1.2rem;
   }
   .w-head {
+    padding: 1.2rem 1.4rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
   }
-  .w-kicker {
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-4aeff7));
+  .w-head-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
   }
   .w-title {
-    margin-top: 0.2rem;
-    font-size: 1.35rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    margin-top: 0.25rem;
+    font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+    letter-spacing: 0.12em;
   }
   .w-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 1rem;
   }
   .w-panel {
-    padding: 1rem 1.15rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-080e16) / 0.92);
+    padding: 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.8rem;
+    animation: row-in 380ms ease-out both;
   }
-  .w-panel h2 {
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-  }
-  .w-subhead {
-    display: flex;
+  .w-panel .hud-head {
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    margin-bottom: 0;
   }
   .w-highlight {
-    padding: 0.55rem 0.75rem;
+    padding: 0.65rem 0.85rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
-    color: rgb(var(--pal-4aeff7));
+    color: var(--proof);
     font-size: 0.78rem;
   }
-  .w-kv {
+  .w-bars {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.76rem;
+    gap: 0.65rem;
   }
-  .w-kv div {
+  .w-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  .w-bar-meta {
     display: flex;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.42rem 0.6rem;
+    font-size: 0.74rem;
+  }
+  .w-bar-meta span { color: var(--ink-dim); }
+  .w-bar-meta strong { color: var(--ink); }
+  .w-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgb(var(--pal-05070c));
+    border: 1px solid rgb(var(--pal-223048));
+    overflow: hidden;
+  }
+  .w-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: var(--proof);
+  }
+  .w-fill[data-tone="intel"] { background: var(--intel); }
+  .w-fill[data-tone="amber"] { background: var(--amber); }
+  .w-fill[data-tone="mute"] { background: var(--ink-faint); }
+  .w-binding {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
     border-radius: 6px;
     background: rgb(var(--pal-05070c));
-  }
-  .w-kv span {
-    color: rgb(var(--pal-94a3b8, 148 163 184));
-  }
-  .w-kv strong {
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-  }
-  .w-warn {
-    color: rgb(var(--pal-f59e0b)) !important;
+    border: 1px solid rgb(var(--pal-223048));
+    font-size: 0.76rem;
   }
   .w-obs {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.5rem;
     font-size: 0.78rem;
   }
   .w-obs li {
     display: flex;
     justify-content: space-between;
-    padding: 0.5rem 0.7rem;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-223048));
   }
-  .w-obs span {
-    color: rgb(var(--pal-f59e0b));
+  .w-ob-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
   }
-  .w-obs span.closed {
-    color: rgb(var(--pal-34d399));
+  .w-gap {
+    padding: 0.65rem 0.8rem;
+    border-radius: 6px;
+    border: 1px dashed rgb(var(--pal-f59e0b) / 0.45);
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+    line-height: 1.5;
   }
-  .w-note, .w-empty {
-    font-size: 0.74rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+  .w-gap strong { color: var(--amber); }
+  .w-empty {
+    font-size: 0.75rem;
+    color: var(--ink-dim);
   }
   .w-pre {
     max-height: 280px;
     overflow: auto;
-    padding: 0.75rem;
+    padding: 0.8rem;
     border-radius: 6px;
     background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-223048));
     font-size: 0.72rem;
-    color: rgb(var(--pal-cbd5e1, 203 213 225));
+    color: var(--ink-dim);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-panel { animation: none !important; }
   }
 </style>

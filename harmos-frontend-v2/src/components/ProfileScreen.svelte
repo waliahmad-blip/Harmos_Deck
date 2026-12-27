@@ -2,7 +2,7 @@
   import { api } from "../lib/api";
   import { gate } from "../lib/gateState.svelte";
   import { consoleState } from "../lib/suiteState.svelte";
-  import { SECTOR_PROFILES } from "../lib/consoleRoutes";
+  import { SECTOR_PROFILES, type SectorProfileId } from "../lib/consoleRoutes";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import PasskeySignIn from "./PasskeySignIn.svelte";
 
@@ -18,30 +18,58 @@
     api.clearToken();
     gate.unlocked = false;
   }
+
+  function pickSector(id: SectorProfileId): void {
+    consoleState.setSector(id);
+  }
 </script>
 
-<section class="ps-card" aria-label="Operator profile and session clearance">
+<section class="ps-card hud-panel proof glass-2 edge-hl" aria-label="Operator profile and session clearance">
+  <span class="eh-t" aria-hidden="true"></span>
+  <span class="eh-b" aria-hidden="true"></span>
+
   <header class="ps-head">
     <div>
-      <div class="ps-kicker mono">OPERATOR PROFILE & CLEARANCE</div>
-      <h2 class="ps-title font-display">SESSION IDENTITY</h2>
+      <div class="micro">OPERATOR PROFILE & CLEARANCE</div>
+      <h2 class="ps-title font-display spectral-text">SESSION IDENTITY</h2>
     </div>
-    <span class="ps-pill mono">{gate.unlocked ? "BEARER ACTIVE" : "READ-ONLY OBSERVER"}</span>
+    <span class="badge mono" class:badge-intel={gate.unlocked} class:badge-amber={!gate.unlocked}>
+      {gate.unlocked ? "BEARER ACTIVE" : "READ-ONLY OBSERVER"}
+    </span>
   </header>
 
+  <div class="hud-rule"></div>
+
   <div class="ps-grid mono">
-    <div class="ps-row"><span>Project</span><strong>{KUN_SPEC_PROVENANCE.projectName}</strong></div>
-    <div class="ps-row"><span>Company</span><strong>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</strong></div>
-    <div class="ps-row"><span>Console Depth</span><strong>{consoleState.depthRole}</strong></div>
-    <div class="ps-row"><span>Active Sector</span><strong>{activeSector.label}</strong></div>
-    <div class="ps-row"><span>Sector Scope</span><strong>{activeSector.scope}</strong></div>
-    <div class="ps-row"><span>Code / Whitepaper Licence</span><strong>{KUN_SPEC_PROVENANCE.codeLicence} / {KUN_SPEC_PROVENANCE.whitepaperLicence} ({KUN_SPEC_PROVENANCE.whitepaperId})</strong></div>
+    <div class="ps-row glass"><span>Project</span><strong>{KUN_SPEC_PROVENANCE.projectName}</strong></div>
+    <div class="ps-row glass"><span>Company</span><strong>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</strong></div>
+    <div class="ps-row glass"><span>Console Depth</span><strong class="text-proof">{consoleState.depthRole}</strong></div>
+    <div class="ps-row glass"><span>Active Sector</span><strong>{activeSector.label}</strong></div>
+    <div class="ps-row glass"><span>Code Licence</span><strong>{KUN_SPEC_PROVENANCE.codeLicence}</strong></div>
+    <div class="ps-row glass"><span>Whitepaper</span><strong>{KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence})</strong></div>
+  </div>
+
+  <div class="ps-sectors">
+    <div class="ps-sec-label mono">INSTITUTIONAL DEPLOYMENT PROFILE</div>
+    <div class="ps-sec-grid">
+      {#each SECTOR_PROFILES as s}
+        <button
+          type="button"
+          class="ps-sec-card glass card-lift"
+          class:active-sec={consoleState.sector === s.id}
+          onclick={() => pickSector(s.id)}
+        >
+          <strong class="mono">{s.label}</strong>
+          <span>{s.scope}</span>
+        </button>
+      {/each}
+    </div>
   </div>
 
   <div class="ps-actions">
-    <button type="button" class="ps-btn mono" data-nav onclick={openClearance}>OPEN CLEARANCE GATE</button>
+    <button type="button" class="btn-primary btn-sm mono" data-nav onclick={openClearance}>OPEN CLEARANCE GATE</button>
     {#if gate.unlocked}
-      <button type="button" class="ps-btn ps-warn mono" onclick={signOut}>CLEAR OPERATOR SESSION</button>
+      <button type="button" class="btn-ghost btn-sm mono" onclick={signOut}>CLEAR OPERATOR SESSION</button>
     {/if}
   </div>
 
@@ -52,13 +80,10 @@
 
 <style>
   .ps-card {
-    padding: 1.1rem 1.2rem;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.28);
-    background: rgb(var(--pal-080e16) / 0.92);
+    padding: 1.25rem 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 1rem;
   }
   .ps-head {
     display: flex;
@@ -67,65 +92,64 @@
     align-items: center;
     gap: 0.75rem;
   }
-  .ps-kicker {
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    color: rgb(var(--pal-4aeff7));
-  }
   .ps-title {
     margin-top: 0.2rem;
-    font-size: 1rem;
-    letter-spacing: 0.12em;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
-  }
-  .ps-pill {
-    font-size: 0.68rem;
-    padding: 0.22rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.45);
-    color: rgb(var(--pal-00e5ff));
-    background: rgb(var(--pal-00e5ff) / 0.1);
+    font-size: 1.1rem;
+    letter-spacing: 0.14em;
   }
   .ps-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 0.55rem;
   }
   .ps-row {
     padding: 0.6rem 0.75rem;
     border-radius: 6px;
-    background: rgb(var(--pal-05070c));
     border: 1px solid rgb(var(--pal-223048));
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
   }
   .ps-row span {
-    font-size: 0.66rem;
-    color: rgb(var(--pal-94a3b8, 148 163 184));
+    font-size: 0.64rem;
+    color: var(--ink-faint);
     text-transform: uppercase;
   }
   .ps-row strong {
     font-size: 0.78rem;
-    color: rgb(var(--pal-e8ecf1, 232 236 241));
+    color: var(--ink);
   }
+  .ps-sec-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 0.45rem;
+  }
+  .ps-sec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.6rem;
+  }
+  .ps-sec-card {
+    cursor: pointer;
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--pal-223048));
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  .ps-sec-card strong { font-size: 0.76rem; color: var(--ink); }
+  .ps-sec-card span { font-size: 0.7rem; color: var(--ink-dim); line-height: 1.45; }
+  .ps-sec-card.active-sec {
+    border-color: var(--proof);
+    background: rgb(var(--pal-00e5ff) / 0.1);
+  }
+  .ps-sec-card.active-sec strong { color: var(--proof); }
   .ps-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
-  }
-  .ps-btn {
-    cursor: pointer;
-    padding: 0.48rem 0.85rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.5);
-    background: rgb(var(--pal-00e5ff) / 0.14);
-    color: rgb(var(--pal-00e5ff));
-    font-size: 0.72rem;
-  }
-  .ps-warn {
-    border-color: rgb(var(--pal-f59e0b) / 0.55);
-    background: rgb(var(--pal-f59e0b) / 0.12);
-    color: rgb(var(--pal-f59e0b));
   }
 </style>
