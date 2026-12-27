@@ -17,8 +17,10 @@ _MOD = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MOD)
 
 FP = 3221225473
-INSTALLED = [2, 1] + [0] * 32 + [1]      # x^34 + x + 2
-CANDIDATE = [106, 1] + [0] * 32 + [1]    # x^34 + x + 106
+from harmos.lib.kun import ext_field34 as _ef34
+INSTALLED = list(_ef34.MOD)             # read from the live module, never typed
+RETIRED = [2, 1] + [0] * 32 + [1]       # x^34 + x + 2, reducible
+CANDIDATE = INSTALLED
 
 
 def test_candidate_modulus_is_irreducible():
@@ -31,3 +33,8 @@ def test_installed_modulus_is_irreducible():
     assert cert["irreducible"] is True, (
         "the installed challenge-field modulus is NOT irreducible: %r" % (cert,)
     )
+
+
+def test_retired_modulus_is_reducible():
+    cert = _MOD.rabin_certificate(RETIRED, FP)
+    assert cert["irreducible"] is False, cert

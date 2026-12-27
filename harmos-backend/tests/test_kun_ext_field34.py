@@ -10,19 +10,19 @@ import pathlib
 from harmos.lib.kun import ext_field34 as F
 
 
-def test_modulus_is_x34_plus_x_plus_2():
+def test_modulus_is_x34_plus_x_plus_106():
     assert F.DEG == 34
     assert len(F.MOD) == 35
-    assert F.MOD[34] == 1 and F.MOD[1] == 1 and F.MOD[0] == 2
+    assert F.MOD[34] == 1 and F.MOD[1] == 1 and F.MOD[0] == 106  # irreducible modulus, 2026-12-27
     assert F.FP == 3221225473
 
 
-def test_reduction_x34_equals_minus_x_minus_2():
+def test_reduction_x34_equals_minus_x_minus_106():
     x = (0, 1) + (0,) * 32
     x34 = F.ONE
     for _ in range(34):
         x34 = F.mul(x34, x)
-    assert x34 == F.neg((2, 1) + (0,) * 32)
+    assert x34 == F.neg((106, 1) + (0,) * 32)
 
 
 def test_field_axioms_on_sample_elements():
