@@ -36,7 +36,7 @@ NODE_PREFIX = b"kun/fri/deep/node/v5"
 TAG_ALPHA = b"kun/fri/deep/alpha/v5"
 
 
-def embed(v):
+def embed(v) -> tuple:
     """Base-field value -> element of F_{FP^34}; elements pass through."""
     if not isinstance(v, int):
         return v
@@ -51,12 +51,12 @@ def consumed_alphabet_bits() -> float:
     return DEG * math.log2(FP)
 
 
-def fs_alpha_ext34(round_index: int, root: bytes):
+def fs_alpha_ext34(round_index: int, root: bytes) -> tuple:
     """Deep folding challenge: 34 exact-uniform coefficients, own v5 tag."""
     return _cs._ext34_draw(TAG_ALPHA, root, int(round_index).to_bytes(4, "big"))
 
 
-def fold_ext(v1, v2, x, alpha):
+def fold_ext(v1, v2, x, alpha) -> tuple:
     """(f(x)+f(-x))/2 + alpha*(f(x)-f(-x))/(2x) over F_{FP^34}. Returns an ELEMENT."""
     a = embed(v1)
     b = embed(v2)
@@ -90,7 +90,7 @@ def node_hash(left: bytes, right: bytes) -> bytes:
     return _hash_digest(NODE_PREFIX + left + right, DIGEST_DOMAIN)
 
 
-def merkle_root(leaves):
+def merkle_root(leaves) -> bytes:
     level = list(leaves)
     while len(level) > 1:
         level = [node_hash(level[i], level[i + 1]) for i in range(0, len(level), 2)]
