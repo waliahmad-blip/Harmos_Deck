@@ -1,21 +1,24 @@
 <script lang="ts">
   import { copyText } from "../lib/ask.api";
   import { KUN_SPEC_PROVENANCE, KUN_WIDE_DIGEST_V2_RECORDS } from "../lib/kunNumbers";
-  import type { NormalizedKun2000 } from "../lib/claimStatusNormalizer";
+  import type { NormalizedKun2000, NormalizedKun10000 } from "../lib/claimStatusNormalizer";
   import ProvChip from "./ProvChip.svelte";
 
   let {
     kun,
+    kun10000 = null,
     provSource = "mock",
     errorDetail = "",
   }: {
     kun: NormalizedKun2000;
+    kun10000?: NormalizedKun10000 | null;
     provSource?: "live" | "sim" | "mock" | "error";
     errorDetail?: string;
   } = $props();
 
   const ref = KUN_SPEC_PROVENANCE.kun2000Reference;
   let copiedPoly = $state(false);
+  let copiedPoly10k = $state(false);
   let motionPaused = $state(false);
 
   const activeSpongeId = $derived.by(() => {
@@ -33,6 +36,14 @@
     if (await copyText(kun.fieldPolynomial)) {
       copiedPoly = true;
       setTimeout(() => (copiedPoly = false), 1800);
+    }
+  }
+
+  async function copyPoly10k(): Promise<void> {
+    if (!kun10000?.fieldPolynomial) return;
+    if (await copyText(kun10000.fieldPolynomial)) {
+      copiedPoly10k = true;
+      setTimeout(() => (copiedPoly10k = false), 1800);
     }
   }
 
@@ -149,6 +160,49 @@
     </div>
   {/if}
 
+
+  <div class="ksp-10k-section" aria-label="KUN-10000 live development specification">
+    <div class="ksp-v2-head mono">
+      <span>LIVE KUN-10000 PROFILE · GET /v1/kun/claim-status (kun_10000)</span>
+      <span class="text-amber">{kun10000?.available ? `${kun10000.status} · claimable: ${String(kun10000.claimable)}` : "UNAVAILABLE"}</span>
+    </div>
+    {#if kun10000?.available}
+      <div class="ksp-10k-body">
+        <div class="ksp-grid mono">
+          <div class="ksp-cell"><span>Profile ID</span><strong class="text-proof">{kun10000.profileId}</strong></div>
+          <div class="ksp-cell"><span>Status</span><strong class="text-amber">{kun10000.status}</strong></div>
+          <div class="ksp-cell"><span>Claimable</span><strong class="text-amber">{String(kun10000.claimable)}</strong></div>
+          <div class="ksp-cell"><span>Verifier Built</span><strong class="text-amber">{String(kun10000.verifierBuilt)}</strong></div>
+          <div class="ksp-cell"><span>Prototype Verifier</span><strong class="text-amber">{String(kun10000.prototypeVerifier)}</strong></div>
+          <div class="ksp-cell"><span>Benchmarks Exist</span><strong class="text-amber">{String(kun10000.benchmarksExist)}</strong></div>
+          <div class="ksp-cell"><span>Quantum Floor</span><strong class="text-proof">{kun10000.floorQuantumBits} bits</strong></div>
+          <div class="ksp-cell"><span>Quantum Ledger</span><strong class="text-amber">{kun10000.quantumBits} bits (unclaimable)</strong></div>
+          <div class="ksp-cell"><span>Classical Bits</span><strong>{kun10000.classicalBits}</strong></div>
+          <div class="ksp-cell"><span>Extension Degree</span><strong>{kun10000.degree}</strong></div>
+          <div class="ksp-cell"><span>Sponge ID</span><strong class="text-proof">{kun10000.spongeId}</strong></div>
+          <div class="ksp-cell"><span>Lanes</span><strong>{kun10000.lanes}</strong></div>
+          <div class="ksp-cell"><span>Capacity</span><strong>{kun10000.capacityBits} bits</strong></div>
+          <div class="ksp-cell"><span>Squeezes / Output</span><strong>{kun10000.squeezes} / {kun10000.outputBytes} B</strong></div>
+          <div class="ksp-cell"><span>Queries (q / n0)</span><strong>{kun10000.q} / {kun10000.n0}</strong></div>
+          <div class="ksp-cell"><span>Query Cap / Required</span><strong>{kun10000.queryCap} / {kun10000.requiredQueryCap}</strong></div>
+        </div>
+        <div class="ksp-poly mono">
+          <span class="ksp-poly-label">KUN-10000 FIELD POLYNOMIAL</span>
+          <code>{kun10000.fieldPolynomial || "NOT REPORTED"}</code>
+          {#if kun10000.fieldPolynomial}
+            <button type="button" class="btn-ghost proof btn-sm mono" onclick={copyPoly10k}>
+              {copiedPoly10k ? "COPIED" : "COPY"}
+            </button>
+          {/if}
+        </div>
+      </div>
+    {:else}
+      <div class="ksp-10k-unavail mono" role="status">
+        kun_10000 block reported UNAVAILABLE by live API ({errorDetail || "awaiting gateway /v1/kun/claim-status"}). No values fabricated.
+      </div>
+    {/if}
+  </div>
+
   <div class="ksp-v2-wrap">
     <div class="ksp-v2-head mono">
       <span>REGENERATED WIDE-DIGEST V2 RECORDS · COMMIT {ref.commit}</span>
@@ -224,6 +278,9 @@
   .ksp-poly-label { font-size: 0.66rem; letter-spacing: 0.1em; color: var(--ink-faint); }
   .ksp-poly code { flex: 1 1 260px; color: var(--proof); overflow-wrap: anywhere; }
   .ksp-unavail { padding: 0.85rem; border-radius: 8px; background: rgb(var(--pal-05070c) / 0.68); border: 1px solid rgb(var(--pal-f59e0b) / 0.45); color: var(--amber); font-size: 0.78rem; }
+  .ksp-10k-section { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.72); overflow: hidden; }
+  .ksp-10k-body { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+  .ksp-10k-unavail { padding: 0.75rem; color: var(--amber); font-size: 0.74rem; }
   .ksp-v2-wrap { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.78); overflow: hidden; }
   .ksp-v2-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid rgb(var(--pal-223048)); font-size: 0.58rem; letter-spacing: 0.08em; color: var(--ink-faint); }
   .ksp-v2-scroll { overflow-x: auto; }

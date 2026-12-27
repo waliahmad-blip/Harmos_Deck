@@ -191,7 +191,7 @@
     </article>
   </section>
 
-  <KunSpecPanel kun={claim.kun2000} provSource={claimProv} errorDetail={claimErr} />
+  <KunSpecPanel kun={claim.kun2000} kun10000={claim.kun10000} provSource={claimProv} errorDetail={claimErr} />
 
   <section class="w-grid">
     <article class="w-panel hud-panel proof glass">
