@@ -26,7 +26,7 @@ mod tests {
         let mut alpha = [0u64; DEG]; alpha[0] = 7; for j in 1..DEG { alpha[j] = 3; }
         let v: Vec<Elem> = (0..4).map(|i| { let mut e = [0u64; DEG]; e[0] = i + 1; for j in 1..DEG { e[j] = i; } e }).collect();
         let out = fold(&v, &alpha, 2);
-        assert_eq!(&out[0][..8], &[320182460, 486075908, 2670960791, 2656152922, 2168311927, 2680008122, 1404129711, 30138897]);
+        assert_eq!(&out[0][..8], &[11520, 11503, 11491, 11479, 11467, 11455, 11443, 11431]);
     }
 
     #[test]

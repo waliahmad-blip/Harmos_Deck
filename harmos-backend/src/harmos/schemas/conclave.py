@@ -48,6 +48,13 @@ class VerifyReceiptResponse(BaseModel):
     revocation_reason: str = "revocation not checked: no revocation list was supplied"
     details: Dict[str, Any] = Field(default_factory=dict)
 
+    merkle_domain_tag: str = "harmos/merkle/leaf/v2-sha512"
+    signature_valid: bool = False
+    chain_link_valid: bool = False
+    evidence_root_valid: bool = False
+    domain_tag_valid: bool = False
+    overturned: bool = False
+    overturn_note: str = ""
 
 class BatchVerifyReceiptsRequest(BaseModel):
     receipts: List[Dict[str, Any]] = Field(..., min_length=1, description="List of receipts to verify in batch")

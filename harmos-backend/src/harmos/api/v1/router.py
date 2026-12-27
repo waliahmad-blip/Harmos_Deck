@@ -32,12 +32,13 @@ from harmos.api.v1.agora import router as agora_router
 from harmos.api.v1.agent import router as agent_router
 from harmos.api.v1.presenter import router as presenter_router
 from harmos.api.v1.mcp import router as mcp_router
-from harmos.api.v1.bazar import router as bazar_router
+from harmos.api.v1.system_bridge import router as system_bridge_router
 from harmos.api.v1.proxy import receipts_router, router as proxy_router
 from harmos.api.v1.ask import router as ask_router
 from harmos.api.v1.oracle_news import router as oracle_news_router
 
 api_router = APIRouter(prefix="/v1")
+api_router.include_router(system_bridge_router, tags=["System Bridge"])
 
 api_router.include_router(conclave_router, tags=["Conclave"])
 api_router.include_router(identity_sso_router, tags=["Identity"])
@@ -65,10 +66,17 @@ api_router.include_router(agora_router, tags=["Agora"])
 api_router.include_router(agent_router, tags=["Agent"])
 api_router.include_router(presenter_router, tags=["Presenter"])
 api_router.include_router(mcp_router, tags=["MCP"])
-api_router.include_router(bazar_router, tags=["Bazar"])
+
 api_router.include_router(proxy_router, tags=["Proxy"])
 api_router.include_router(receipts_router, tags=["Receipts"])
 api_router.include_router(ask_router, tags=["Ask"])
 api_router.include_router(trees_router, tags=["Trees"])
 api_router.include_router(proof_router, tags=["Proof"])
 api_router.include_router(marketplace_router, tags=["Marketplace"])
+
+@api_router.api_route("/bazar", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+@api_router.api_route("/bazar/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+def marketplace_retired(rest: str = "") -> dict:
+    """Marketplace concept retired; fail closed with HTTP 410 Gone."""
+    from fastapi import HTTPException
+    raise HTTPException(status_code=410, detail="marketplace retired")

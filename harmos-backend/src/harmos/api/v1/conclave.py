@@ -512,7 +512,7 @@ async def verify_receipt(body: VerifyReceiptRequest):
     rcpt_id = receipt_data.get("receipt_id")
     merkle_root = receipt_data.get("merkle_root")
 
-    return VerifyReceiptResponse(
+    resp = VerifyReceiptResponse(
         verified=is_valid,
         receipt_id=rcpt_id,
         merkle_root=merkle_root,
@@ -527,6 +527,15 @@ async def verify_receipt(body: VerifyReceiptRequest):
             "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         },
     )
+    _tag = "harmos/merkle/leaf/v2-sha512"
+    resp.merkle_domain_tag = _tag
+    resp.signature_valid = bool(resp.pqc_valid)
+    resp.chain_link_valid = bool(resp.revocation_clear)
+    resp.evidence_root_valid = bool(resp.verified)
+    resp.domain_tag_valid = receipt_data.get('merkle_domain_tag') in (None, _tag)
+    resp.overturned = False
+    resp.overturn_note = ""
+    return resp
 
 
 @router.post("/receipts/batch-verify", response_model=BatchVerifyReceiptsResponse)

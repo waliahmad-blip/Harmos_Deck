@@ -1,0 +1,347 @@
+{
+  "ok": true,
+  "status": "AVAILABLE",
+  "commit": "ec6b4c38",
+  "recorded_at_utc": "2026-12-27T18:42:41Z",
+  "total_checks": 56,
+  "passed_checks": 56,
+  "failed_checks": 0,
+  "checks": [
+    {
+      "id": "1",
+      "name": "A4 deep digest is HARMOS-W2048 (256 bytes); legacy _sha_r4 still 128",
+      "status": "PASS",
+      "detail": "sha=256 r4=128"
+    },
+    {
+      "id": "2",
+      "name": "B1 rate = 0.32581 bits/query",
+      "status": "PASS",
+      "detail": "0.32580773"
+    },
+    {
+      "id": "3",
+      "name": "B2 mod-FP bias = 2^-992.42",
+      "status": "PASS",
+      "detail": "992.42"
+    },
+    {
+      "id": "4",
+      "name": "B4 ladder T=300 -> q=1207 n0=2048 deg=14",
+      "status": "PASS",
+      "detail": "computed 1207 2048 14"
+    },
+    {
+      "id": "5",
+      "name": "B4 ladder T=500 -> q=1821 n0=2048 deg=20",
+      "status": "PASS",
+      "detail": "computed 1821 2048 20"
+    },
+    {
+      "id": "6",
+      "name": "B4 ladder T=1000 -> q=3355 n0=4096 deg=36",
+      "status": "PASS",
+      "detail": "computed 3355 4096 36"
+    },
+    {
+      "id": "7",
+      "name": "B4 ladder T=2000 -> q=6425 n0=8192 deg=69",
+      "status": "PASS",
+      "detail": "computed 6425 8192 69"
+    },
+    {
+      "id": "8",
+      "name": "B4 ladder T=3000 -> q=9494 n0=16384 deg=101",
+      "status": "PASS",
+      "detail": "computed 9494 16384 101"
+    },
+    {
+      "id": "9",
+      "name": "B4 ladder T=5000 -> q=15632 n0=16384 deg=166",
+      "status": "PASS",
+      "detail": "computed 15632 16384 166"
+    },
+    {
+      "id": "10",
+      "name": "B4 ladder T=10000 -> q=30979 n0=32768 deg=327",
+      "status": "PASS",
+      "detail": "computed 30979 32768 327"
+    },
+    {
+      "id": "11",
+      "name": "B4 ladder T=20000 -> q=61672 n0=65536 deg=650",
+      "status": "PASS",
+      "detail": "computed 61672 65536 650"
+    },
+    {
+      "id": "12",
+      "name": "B4 ladder T=50000 -> q=153751 n0=262144 deg=1618",
+      "status": "PASS",
+      "detail": "computed 153751 262144 1618"
+    },
+    {
+      "id": "13",
+      "name": "B4 ladder T=100000 -> q=307215 n0=524288 deg=3231",
+      "status": "PASS",
+      "detail": "computed 307215 524288 3231"
+    },
+    {
+      "id": "14",
+      "name": "B4 ladder T=200000 -> q=614145 n0=1048576 deg=6458",
+      "status": "PASS",
+      "detail": "computed 614145 1048576 6458"
+    },
+    {
+      "id": "15",
+      "name": "D1 T=319 WITHIN_CAP at d=11 (classical ceiling is 319 bits)",
+      "status": "PASS",
+      "detail": "WITHIN_CAP q=987"
+    },
+    {
+      "id": "16",
+      "name": "D2 T=320 NOT_CERTIFIABLE at d=11 (commit-phase caps the figure)",
+      "status": "PASS",
+      "detail": "NOT_CERTIFIABLE"
+    },
+    {
+      "id": "17",
+      "name": "D3 commit_phase_bits == 319.29 at d=11",
+      "status": "PASS",
+      "detail": "319.29"
+    },
+    {
+      "id": "18",
+      "name": "D4 T=600 NOT_CERTIFIABLE at d=11 (300-bit quantum unreachable here)",
+      "status": "PASS",
+      "detail": "NOT_CERTIFIABLE"
+    },
+    {
+      "id": "19",
+      "name": "D5 T=600 d=20 still NOT_CERTIFIABLE (598.19 commit-phase bits < 600)",
+      "status": "PASS",
+      "detail": "NOT_CERTIFIABLE"
+    },
+    {
+      "id": "20",
+      "name": "D6 T=600 d=21 clears the ceiling: EXCEEDS_CAP at min_queries 1842",
+      "status": "PASS",
+      "detail": "EXCEEDS_CAP q=1842"
+    },
+    {
+      "id": "21",
+      "name": "D7 registry ceiling constants match the calculator at d=11",
+      "status": "PASS",
+      "detail": "registry 319.290/159.645 vs calc 319.29/159.65"
+    },
+    {
+      "id": "22",
+      "name": "D8 KUN-Q300-EXP claim WITHDRAWN on the PROOFS (numeric shortfall closed); verifier ability retained",
+      "status": "PASS",
+      "detail": "withdrawn=True entries=4 blocker=True measured_ceiling=526.15"
+    },
+    {
+      "id": "23",
+      "name": "D9 link3 record: l = T-1, NOT domain-derived, delta NOT delivered",
+      "status": "PASS",
+      "detail": "T=4 l=3 domain=256"
+    },
+    {
+      "id": "24",
+      "name": "D10 link3 record: rho coeff-0 projection re-derived and batched_verify agrees",
+      "status": "PASS",
+      "detail": "rho_match=True draw_len=11 verify=True"
+    },
+    {
+      "id": "25",
+      "name": "D11 full opening live: full tail opened, all tamper cases rejected, proximity NOT delivered",
+      "status": "PASS",
+      "detail": "live=True tamper_all_rejected=True proximity=False"
+    },
+    {
+      "id": "26",
+      "name": "D12 link4 composition: density handoff composed, l=T-1 held, Link-5 hop emitted",
+      "status": "PASS",
+      "detail": "fri_cfg=True l=True validated=True accepted=True fail_rejected=True hop='link4_density_processor'"
+    },
+    {
+      "id": "27",
+      "name": "D13 512-bit QUANTUM (T=1024): d=34 minimal over FP, exactly expressible, digest gap recorded",
+      "status": "PASS",
+      "detail": "d34 cpb=1052.3 q=3143 d33=NOT_CERTIFIABLE polylen=35 cert=True gap=512"
+    },
+    {
+      "id": "28",
+      "name": "D14 ext_field34: axioms hold, x^34 + x + 106, order = 34*log2(FP)",
+      "status": "PASS",
+      "detail": "deg=34 modlen=35 axioms=True order=1073.889"
+    },
+    {
+      "id": "29",
+      "name": "D15 digest construction cap: width-only 341.33 vs construction-qualified 170.67 quantum bits",
+      "status": "PASS",
+      "detail": "width=341.33 construction=170.67 required_out=1536"
+    },
+    {
+      "id": "30",
+      "name": "D27 distinct query sampling: q pairwise-distinct indices on both paths (H2b)",
+      "status": "PASS",
+      "detail": "shallow=130/130 deep=130/130"
+    },
+    {
+      "id": "31",
+      "name": "D16 HARMOS-W1536: capacity 1536, quantum collision 512, KAT matches live code",
+      "status": "PASS",
+      "detail": "cap=1536 out=1536 q=512 kat_match=True"
+    },
+    {
+      "id": "32",
+      "name": "D16b HARMOS-W2048: capacity 2048, quantum collision 682 (+170 margin over the 512 target), KAT matches live code",
+      "status": "PASS",
+      "detail": "cap=2048 out=2048 q=682 margin=170 perm_order=40 kat_match=True"
+    },
+    {
+      "id": "33",
+      "name": "D16c the LIVE digest is HARMOS-W2304: 256-byte output, capacity 2304, quantum 768",
+      "status": "PASS",
+      "detail": "id=HARMOS-W2304-v1 bytes=256 cap=2304"
+    },
+    {
+      "id": "34",
+      "name": "D16d HARMOS-W2304: capacity 2304, quantum 768 (44 lanes, shift 13, order 44), KAT matches live code",
+      "status": "PASS",
+      "detail": "cap=2304 q=768 order=44 kat_match=True"
+    },
+    {
+      "id": "35",
+      "name": "D17 width-34 exact-uniform draw: 34 coeffs in F_FP, domain-separated, 1073.889-bit space",
+      "status": "PASS",
+      "detail": "len=34 space_bits=1073.889"
+    },
+    {
+      "id": "36",
+      "name": "D18 v4 ladder over FP, ALL THREE rows (300 / 600 = the Q300 figure / 1024) + gate cross-check",
+      "status": "PASS",
+      "detail": "T1024=(3429, 4096, 36) T600=(2128, 4096, 23) T300=(1207, 2048, 14) gate300=(1207,2048)"
+    },
+    {
+      "id": "37",
+      "name": "D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtrip + tail tamper",
+      "status": "PASS",
+      "detail": "verify=True/ok tamper=False/fold_full_tail root0_len=256"
+    },
+    {
+      "id": "38",
+      "name": "D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, ceiling 526.15",
+      "status": "PASS",
+      "detail": "accept=True reject=True ceiling=526.15"
+    },
+    {
+      "id": "39",
+      "name": "D21 KUN claim-status endpoint agrees with the registry (Q300 claim withdrawn)",
+      "status": "PASS",
+      "detail": "q300=NOT_CERTIFIABLE measured=526.15"
+    },
+    {
+      "id": "40",
+      "name": "D22 v4 wire: round-trip verifies, roots 256 bytes, re-serialize is byte-identical",
+      "status": "PASS",
+      "detail": "ok=True len=15135 root=256"
+    },
+    {
+      "id": "41",
+      "name": "D23 v4 resource budget record: structure + sanity, Rust number cited not re-measured",
+      "status": "PASS",
+      "detail": "mul_us=34.81 hash_us=289.19 prove_ms=217.3 verify_ms=70.5 wire=7083"
+    },
+    {
+      "id": "42",
+      "name": "D24 founder ruling: adopted 2128 makes T=600 WITHIN_CAP (min 1842); default cap untouched",
+      "status": "PASS",
+      "detail": "default=EXCEEDS_CAP adopted=WITHIN_CAP min=1842 cap=2128"
+    },
+    {
+      "id": "43",
+      "name": "A12 deep challenge: FriConfig.challenge_bits == MEASURED consumed alphabet of the INSTALLED draw (fri_ext.fs_alpha_ext34)",
+      "status": "PASS",
+      "detail": "deg=34 flat=False bits=1073.888725039747 current=1073.888725039747 target=1073.888725039747"
+    },
+    {
+      "id": "44",
+      "name": "D25 v4 consumed alphabet is the INSTALLED F_{FP^34} element (measured) and no quoted figure exceeds it",
+      "status": "PASS",
+      "detail": "deg=34 bits=1073.888725039747 quoted_deep=1073.888725039747 quoted_v4=1073.888725039747"
+    },
+    {
+      "id": "45",
+      "name": "D26 v4 fold carries the FULL F_{FP^34} element (no coefficient-0 projection)",
+      "status": "PASS",
+      "detail": "out[0] type=tuple -> projection present, the 1073.889-bit alphabet is NOT delivered"
+    },
+    {
+      "id": "46",
+      "name": "C1 paired support delta=0.05 reject~delta",
+      "status": "PASS",
+      "detail": "0.0420"
+    },
+    {
+      "id": "47",
+      "name": "C1 paired support delta=0.10 reject~delta",
+      "status": "PASS",
+      "detail": "0.0965"
+    },
+    {
+      "id": "48",
+      "name": "C1 paired support delta=0.20 reject~delta",
+      "status": "PASS",
+      "detail": "0.1835"
+    },
+    {
+      "id": "49",
+      "name": "K1 KUN-2000 record on disk equals the module",
+      "status": "PASS",
+      "detail": "record match"
+    },
+    {
+      "id": "50",
+      "name": "K2 KUN-2000 quantum floor met",
+      "status": "PASS",
+      "detail": "quantum=2004.0"
+    },
+    {
+      "id": "51",
+      "name": "K3 KUN-2000 modulus irreducible (computed live)",
+      "status": "PASS",
+      "detail": "frobenius=True"
+    },
+    {
+      "id": "52",
+      "name": "K4 KUN-2000 sponge shape",
+      "status": "PASS",
+      "detail": "lanes=104 cap=6144 sqz=12 order=104"
+    },
+    {
+      "id": "53",
+      "name": "K5 KUN-2000 domain tags disjoint from legacy",
+      "status": "PASS",
+      "detail": "disjoint"
+    },
+    {
+      "id": "54",
+      "name": "K6 KUN-2000 shipped verifier path record and claimable false",
+      "status": "PASS",
+      "detail": "verifier_built=True claimable=False record match"
+    },
+    {
+      "id": "55",
+      "name": "K7 KUN-2000 H1 explicit L budget enforced",
+      "status": "PASS",
+      "detail": "l_max=26.875200 claimable=False"
+    },
+    {
+      "id": "56",
+      "name": "K8 KUN-2000 H2a per-site order lemma enforced",
+      "status": "PASS",
+      "detail": "order enforced claimable=False record match"
+    }
+  ]
+}
