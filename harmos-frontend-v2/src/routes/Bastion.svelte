@@ -126,12 +126,15 @@
               <stop offset="100%" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0.9" />
             </linearGradient>
           </defs>
-          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
-          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
-          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="6 4" class="bs-flow" />
-          <circle cx="132" cy="68" r="3" fill="rgb(var(--pal-00e5ff))" class="bs-pulse" />
-          <circle cx="278" cy="68" r="3" fill="rgb(var(--pal-3df08a))" class="bs-pulse" />
-          <circle cx="421" cy="68" r="3" fill="rgb(var(--pal-f59e0b))" class="bs-pulse" />
+          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
+          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
+          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
+          <circle cx="114" cy="68" r="3.2" fill="rgb(var(--pal-00e5ff))" class="bs-pulse bs-packet-a" />
+          <circle cx="260" cy="68" r="3.2" fill="rgb(var(--pal-3df08a))" class="bs-pulse bs-packet-b" />
+          <circle cx="406" cy="68" r="3.2" fill="rgb(var(--pal-f59e0b))" class="bs-pulse bs-packet-c" />
+          <circle cx="132" cy="68" r="7" fill="none" stroke="rgb(var(--pal-00e5ff) / 0.45)" class="bs-node-ring" />
+          <circle cx="278" cy="68" r="7" fill="none" stroke="rgb(var(--pal-3df08a) / 0.45)" class="bs-node-ring second" />
+          <circle cx="421" cy="68" r="7" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.45)" class="bs-node-ring third" />
           <g transform="translate(12, 34)">
             <rect width="100" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-4aeff7) / 0.55)" stroke-width="1.2" />
             <text x="50" y="25" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="9" font-family="monospace">01 INGRESS</text>
@@ -348,4 +351,21 @@
   .bastion-foot strong { color: var(--ink); }
   @media (max-width: 1020px) { .bh-layout { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .b-panel, .bs-flow { animation: none !important; } }
+
+  /* WORLDCLASS_BASTION_MOTION */
+
+  .bs-flow { animation: bs-packet-march 1.35s linear infinite; }
+  .bs-pulse { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px currentColor); }
+  .bs-packet-a { animation: bs-packet-travel-a 1.8s ease-in-out infinite; }
+  .bs-packet-b { animation: bs-packet-travel-b 1.8s ease-in-out infinite; animation-delay: -0.6s; }
+  .bs-packet-c { animation: bs-packet-travel-c 1.8s ease-in-out infinite; animation-delay: -1.2s; }
+  .bs-node-ring { transform-box: fill-box; transform-origin: center; animation: bs-node-breathe 2.4s ease-out infinite; }
+  .bs-node-ring.second { animation-delay: -0.8s; }.bs-node-ring.third { animation-delay: -1.6s; }
+  @keyframes bs-packet-march { to { stroke-dashoffset: -24; } }
+  @keyframes bs-packet-travel-a { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }
+  @keyframes bs-packet-travel-b { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }
+  @keyframes bs-packet-travel-c { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
+  @keyframes bs-node-breathe { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .bs-flow, .bs-pulse, .bs-node-ring { animation: none !important; } }
+
 </style>

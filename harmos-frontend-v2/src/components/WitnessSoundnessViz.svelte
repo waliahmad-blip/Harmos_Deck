@@ -13,52 +13,29 @@
     assuranceProv?: "live" | "error" | "mock";
   } = $props();
 
+  let motionPaused = $state(false);
   const diffusionProfiles = [
-    {
-      name: "LEGACY W2304",
-      digest: "wide_digest2304",
-      coneLanes: 44,
-      totalLanes: 44,
-      status: "UNAFFECTED (44 <= 56-lane cone)",
-      ok: true,
-    },
-    {
-      name: "KUN-2000 (2004)",
-      digest: "wide_digest6144",
-      coneLanes: 56,
-      totalLanes: 104,
-      status: "DIGEST UNDER REVISION · 56 / 104 LANES",
-      ok: false,
-    },
-    {
-      name: "KUN-4000 (4003.29)",
-      digest: "wide_digest12032",
-      coneLanes: 56,
-      totalLanes: 196,
-      status: "DIGEST UNDER REVISION · 56 / 196 LANES",
-      ok: false,
-    },
-    {
-      name: "KUN-10000-DEV (10004)",
-      digest: "wide_digest30208",
-      coneLanes: 56,
-      totalLanes: 480,
-      status: "DIGEST UNDER REVISION · 56 / 480 LANES",
-      ok: false,
-    },
+    { name: "LEGACY W2304", digest: "wide_digest2304", coneLanes: 44, totalLanes: 44, status: "UNAFFECTED · 44 OF 44 LANES", ok: true },
+    { name: "KUN-2000 (2004)", digest: "wide_digest6144", coneLanes: 56, totalLanes: 104, status: "DIGEST UNDER REVISION · 56 OF 104 LANES", ok: false },
+    { name: "KUN-4000 (4003.29)", digest: "wide_digest12032", coneLanes: 56, totalLanes: 196, status: "DIGEST UNDER REVISION · 56 OF 196 LANES", ok: false },
+    { name: "KUN-10000-DEV (10004)", digest: "wide_digest30208", coneLanes: 56, totalLanes: 480, status: "DIGEST UNDER REVISION · 56 OF 480 LANES", ok: false },
   ] as const;
+
+  const securityTicks = [0, 256, 512, 768, 1000, 1200];
+  const matrixSegments = Array.from({ length: 40 }, (_, index) => index);
+  const ringTicks = Array.from({ length: 36 }, (_, index) => index);
 
   const horizonBars = $derived.by(() => {
     const rows = [
-      { label: "Fiat-Shamir (fs)", bits: claim.ledger.fs, color: "rgb(var(--pal-00e5ff))" },
-      { label: "Proximity (prox)", bits: claim.ledger.prox, color: "rgb(var(--pal-94a3b8))" },
-      { label: "Commit (binding)", bits: claim.ledger.commit, color: "rgb(var(--pal-3df08a))" },
-      { label: "v4 Digest Quantum", bits: claim.ceilings.v4DigestQuantumBits, color: "rgb(var(--pal-a855f7))" },
-      { label: "v4 Quantum Ceiling", bits: claim.ceilings.v4QuantumCeilingBits, color: "rgb(var(--pal-f59e0b))" },
+      { label: "Fiat-Shamir Security", bits: claim.ledger.fs, color: "rgb(var(--pal-00e5ff))" },
+      { label: "Proximity Security", bits: claim.ledger.prox, color: "rgb(var(--pal-94a3b8))" },
+      { label: "Commitment Binding", bits: claim.ledger.commit, color: "rgb(var(--pal-3df08a))" },
+      { label: "Version 4 Digest Quantum", bits: claim.ceilings.v4DigestQuantumBits, color: "rgb(var(--pal-a855f7))" },
+      { label: "Version 4 Quantum Ceiling", bits: claim.ceilings.v4QuantumCeilingBits, color: "rgb(var(--pal-f59e0b))" },
     ];
-    return rows.map((r) => ({
-      ...r,
-      width: r.bits !== null ? Math.min(310, Math.max(4, Math.round((r.bits / 1200) * 310))) : 0,
+    return rows.map((row) => ({
+      ...row,
+      width: row.bits !== null ? Math.min(320, Math.max(3, (row.bits / 1200) * 320)) : 0,
     }));
   });
 
@@ -69,19 +46,15 @@
       failed_checks?: number;
     };
     if (Array.isArray(extended.checks) && extended.checks.length > 0) {
-      return extended.checks.map((c, idx) => ({
-        id: c.name || c.id || `check-${idx + 1}`,
-        passed: c.passed !== false && c.ok !== false,
+      return extended.checks.map((check, idx) => ({
+        id: check.name || check.id || "Assurance check " + (idx + 1),
+        passed: check.passed !== false && check.ok !== false,
         idx,
       }));
     }
     const total = Math.max(0, Math.min(120, assurance.total_checks ?? 0));
     const passed = Math.max(0, Math.min(total, assurance.passed_checks ?? 0));
-    return Array.from({ length: total }, (_, idx) => ({
-      id: `gate-check-${idx + 1}`,
-      passed: idx < passed,
-      idx,
-    }));
+    return Array.from({ length: total }, (_, idx) => ({ id: "Assurance check " + (idx + 1), passed: idx < passed, idx }));
   });
 
   const gateRatio = $derived(
@@ -89,246 +62,191 @@
       ? assurance.passed_checks / assurance.total_checks
       : 0
   );
-  const ringCircumference = 2 * Math.PI * 34;
+  const ringCircumference = 2 * Math.PI * 42;
   const ringOffset = $derived(ringCircumference * (1 - gateRatio));
+  const gatePercentage = $derived(Math.round(gateRatio * 100));
+  function toggleMotion(): void { motionPaused = !motionPaused; }
+  function tickPosition(bits: number): number { return 170 + (bits / 1200) * 320; }
 </script>
 
-<section class="wsv-grid" aria-label="Soundness horizon, diffusion coverage, and assurance matrix">
+<section class="wsv-grid" class:motion-paused={motionPaused} aria-label="Soundness horizon, diffusion coverage, and assurance matrix">
   <article class="wsv-card hud-panel holo-card proof glass-2 edge-hl">
-    <span class="eh-t" aria-hidden="true"></span>
-    <span class="eh-b" aria-hidden="true"></span>
-
+    <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
+    <div class="wsv-material" aria-hidden="true"></div>
     <header class="wsv-head">
-      <div>
+      <div class="wsv-heading">
         <div class="micro">SOUNDNESS MARGIN HORIZON · LIVE /v1/kun/claim-status</div>
-        <h2 class="hud-title font-display">BIT-SECURITY LEDGER GRAPH</h2>
+        <h2 class="hud-title font-display">BIT-SECURITY LEDGER INSTRUMENT</h2>
+        <p>Five live security measures on one calibrated twelve-hundred-bit scale.</p>
       </div>
-      <span class="badge badge-amber mono">512b LINE: {claim.claim512Status}</span>
+      <div class="wsv-head-actions">
+        <span class="badge badge-amber mono">512-BIT LINE: {claim.claim512Status}</span>
+        <button class="wsv-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>{motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}</button>
+      </div>
     </header>
 
-    <div class="wsv-svg-box glass">
-      <svg viewBox="0 0 460 194" class="wsv-svg" role="img" aria-label="Comparative bit security chart against 512-bit withdrawn threshold">
-        <!-- 512-bit withdrawn marker -->
-        <line x1="252" y1="12" x2="252" y2="176" stroke="rgb(var(--pal-ef4444) / 0.75)" stroke-dasharray="4 3" stroke-width="1.2" />
-        <text x="256" y="21" fill="rgb(var(--pal-ef4444))" font-size="8" font-family="monospace">512b WITHDRAWN</text>
+    <div class="wsv-svg-box">
+      <div class="wsv-rail mono"><span>COMPARATIVE SECURITY MAGNITUDE</span><span>SCALE · 0 TO 1200 BITS</span></div>
+      <svg viewBox="0 0 580 236" class="wsv-svg" role="img" aria-labelledby="wsv-chart-title wsv-chart-desc">
+        <title id="wsv-chart-title">Live bit-security comparison</title>
+        <desc id="wsv-chart-desc">Five measured security values against the withdrawn 512-bit line and the 1000-bit reference.</desc>
+        <defs>
+          <filter id="wsv-bar-glow" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="wsv-bar-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /><stop offset="0.5" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0.24" /><stop offset="1" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /></linearGradient>
+        </defs>
+        {#each securityTicks as tick}
+          <line x1={tickPosition(tick)} y1="40" x2={tickPosition(tick)} y2="202" class="wsv-scale-line" class:major={tick === 512 || tick === 1000} />
+          <text x={tickPosition(tick)} y="220" text-anchor="middle" class="wsv-scale-label">{tick}</text>
+        {/each}
+        <text x={tickPosition(512) + 5} y="31" class="wsv-threshold-label danger">512-BIT WITHDRAWN</text>
+        <text x={tickPosition(1000) + 5} y="31" class="wsv-threshold-label safe">1000-BIT REFERENCE</text>
 
-        <!-- 1000-bit classical marker -->
-        <line x1="378" y1="12" x2="378" y2="176" stroke="rgb(var(--pal-3df08a) / 0.55)" stroke-dasharray="3 4" stroke-width="1.2" />
-        <text x="382" y="21" fill="rgb(var(--pal-3df08a))" font-size="8" font-family="monospace">1000b</text>
-
-        {#each horizonBars as bar, i}
-          {@const y = 36 + i * 28}
-          <text x="10" y={y + 11} fill="rgb(var(--pal-94a3b8))" font-size="8.5" font-family="monospace">{bar.label}</text>
-          <rect x="120" y={y} width="310" height="14" rx="4" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-223048))" stroke-width="1" />
-          <rect x="120" y={y} width={bar.width} height="14" rx="4" fill={bar.color} opacity="0.86" class="wsv-bar-rect" />
-          <text x="436" y={y + 11} text-anchor="end" fill="rgb(var(--pal-e8ecf1))" font-size="8.5" font-weight="700" font-family="monospace">
-            {bar.bits !== null ? bar.bits.toFixed(1) : "N/A"}
-          </text>
+        {#each horizonBars as bar, index}
+          {@const y = 47 + index * 30}
+          <text x="12" y={y + 12} class="wsv-row-label">{bar.label}</text>
+          <rect x="170" y={y} width="320" height="16" rx="2" class="wsv-bar-track" />
+          {#if bar.bits !== null}
+            <rect x="170" y={y} width={bar.width} height="16" rx="2" fill={bar.color} class="wsv-bar-rect" filter="url(#wsv-bar-glow)" />
+            <rect x="170" y={y} width={bar.width} height="16" rx="2" fill="url(#wsv-bar-sheen)" class="wsv-bar-sheen" />
+            <line x1={170 + bar.width} y1={y - 3} x2={170 + bar.width} y2={y + 19} stroke={bar.color} class="wsv-bar-cap" />
+            <text x="556" y={y + 12} text-anchor="end" class="wsv-value-label">{bar.bits.toFixed(1)} BITS</text>
+          {:else}
+            <text x="556" y={y + 12} text-anchor="end" class="wsv-value-label">NOT AVAILABLE</text>
+          {/if}
         {/each}
       </svg>
     </div>
 
     <div class="wsv-diffusion">
-      <div class="micro">12-ROUND DIFFUSION CONE COVERAGE (56-LANE CONE VS SPONGE WIDTH)</div>
-      {#each diffusionProfiles as dp}
-        {@const pct = Math.round((dp.coneLanes / dp.totalLanes) * 100)}
+      <div class="wsv-section-title">
+        <div><div class="micro">TWELVE-ROUND DIFFUSION CONE COVERAGE</div><strong>FIFTY-SIX-LANE CONE AGAINST TOTAL SPONGE WIDTH</strong></div>
+        <span class="mono">SEGMENTED COVERAGE MAP</span>
+      </div>
+      {#each diffusionProfiles as profile}
+        {@const percent = Math.round((profile.coneLanes / profile.totalLanes) * 100)}
+        {@const activeSegments = Math.round((percent / 100) * matrixSegments.length)}
         <div class="wsv-diff-row mono">
           <div class="wsv-diff-meta">
-            <strong>{dp.name} · {dp.digest}</strong>
-            <span class:text-intel={dp.ok} class:text-amber={!dp.ok}>{dp.status}</span>
+            <div><strong>{profile.name}</strong><span>{profile.digest}</span></div>
+            <span class:text-intel={profile.ok} class:text-amber={!profile.ok}>{profile.status}</span>
           </div>
-          <div class="wsv-diff-track">
-            <div class="wsv-diff-fill" class:ok={dp.ok} style={`width: ${pct}%`}></div>
+          <div class="wsv-diff-visual">
+            <div class="wsv-segments" role="img" aria-label={profile.name + " diffusion coverage " + percent + " percent"}>
+              {#each matrixSegments as segment}
+                <i class:active={segment < activeSegments} class:ok={profile.ok} style={"transition-delay: " + segment * 8 + "ms"}></i>
+              {/each}
+            </div>
+            <strong class:text-intel={profile.ok} class:text-amber={!profile.ok}>{percent}%</strong>
           </div>
         </div>
       {/each}
     </div>
   </article>
 
-  <article class="wsv-card hud-panel holo-card amber glass-2 edge-hl">
-    <span class="eh-t" aria-hidden="true"></span>
-    <span class="eh-b" aria-hidden="true"></span>
-
+  <article class="wsv-card hud-panel holo-card amber glass-2 edge-hl wsv-assurance-card">
+    <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
+    <div class="wsv-material secondary" aria-hidden="true"></div>
     <header class="wsv-head">
-      <div>
+      <div class="wsv-heading">
         <div class="micro">ADVISOR GATE LIVE RECORD · GET /v1/assurance/gate</div>
         <h2 class="hud-title font-display">LIVE ASSURANCE MATRIX</h2>
+        <p>Individual gate checks arranged as a live verification field.</p>
       </div>
       <ProvChip source={assuranceProv} title="GET /v1/assurance/gate" />
     </header>
 
     <div class="wsv-gate-top">
-      <svg viewBox="0 0 92 92" class="wsv-ring-svg" role="img" aria-label="Assurance gate pass ratio ring">
-        <circle cx="46" cy="46" r="34" fill="none" stroke="rgb(var(--pal-223048))" stroke-width="7" />
-        <circle
-          cx="46"
-          cy="46"
-          r="34"
-          fill="none"
-          stroke={gateRatio === 1 ? "rgb(var(--pal-3df08a))" : "rgb(var(--pal-f59e0b))"}
-          stroke-width="7"
-          stroke-linecap="round"
-          stroke-dasharray={ringCircumference}
-          stroke-dashoffset={ringOffset}
-          transform="rotate(-90 46 46)"
-          class="wsv-ring-arc"
-        />
-        <text x="46" y="45" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="14" font-weight="800" font-family="monospace">
-          {assurance && assurance.status === "AVAILABLE" ? `${assurance.passed_checks}/${assurance.total_checks}` : "N/A"}
-        </text>
-        <text x="46" y="58" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="7" font-family="monospace">
-          {assurance?.status || "UNAVAILABLE"}
-        </text>
-      </svg>
+      <div class="wsv-ring-wrap">
+        <svg viewBox="0 0 120 120" class="wsv-ring-svg" role="img" aria-label="Assurance gate pass ratio">
+          <g class="wsv-ring-dial">
+            {#each ringTicks as tick}
+              <line x1="60" y1="3" x2="60" y2={tick % 3 === 0 ? 9 : 6} transform={"rotate(" + tick * 10 + " 60 60)"} class="wsv-ring-tick" />
+            {/each}
+          </g>
+          <circle cx="60" cy="60" r="42" class="wsv-ring-track" />
+          <circle cx="60" cy="60" r="42" class="wsv-ring-arc" class:complete={gateRatio === 1} stroke-dasharray={ringCircumference} stroke-dashoffset={ringOffset} transform="rotate(-90 60 60)" />
+          <circle cx="60" cy="60" r="31" class="wsv-ring-core" />
+          <text x="60" y="57" text-anchor="middle" class="wsv-ring-value">{assurance && assurance.status === "AVAILABLE" ? gatePercentage + "%" : "N/A"}</text>
+          <text x="60" y="70" text-anchor="middle" class="wsv-ring-label">CHECKS PASSED</text>
+        </svg>
+        <span class="wsv-ring-status mono" class:text-intel={gateRatio === 1} class:text-amber={gateRatio < 1}>{assurance?.status || "UNAVAILABLE"}</span>
+      </div>
 
       <div class="wsv-gate-meta mono">
-        <div><span>RECORD COMMIT:</span> <strong class="text-proof">{assurance?.commit || "UNAVAILABLE"}</strong></div>
-        <div><span>PASSED CHECKS:</span> <strong class="text-intel">{assurance?.passed_checks ?? "--"}</strong></div>
-        <div><span>TOTAL CHECKS:</span> <strong>{assurance?.total_checks ?? "--"}</strong></div>
-        <div><span>SOURCE:</span> <strong>LIVE GATEWAY ONLY</strong></div>
+        <div><span>RECORD COMMIT</span><strong class="text-proof">{assurance?.commit || "UNAVAILABLE"}</strong></div>
+        <div><span>PASSED CHECKS</span><strong class="text-intel">{assurance?.passed_checks ?? "--"}</strong></div>
+        <div><span>TOTAL CHECKS</span><strong>{assurance?.total_checks ?? "--"}</strong></div>
+        <div><span>VERIFICATION SOURCE</span><strong>LIVE GATEWAY ONLY</strong></div>
       </div>
     </div>
 
+    <div class="wsv-matrix-head mono"><span>INDIVIDUAL CHECK FIELD</span><span>{gateTiles.length} RECORDED CHECKS</span></div>
     {#if gateTiles.length > 0}
       <div class="wsv-tile-grid" aria-label="Individual assurance check tiles">
         {#each gateTiles as tile}
-          <span
-            class="wsv-tile"
-            class:pass={tile.passed}
-            class:fail={!tile.passed}
-            style={`animation-delay: ${(tile.idx % 14) * 140}ms`}
-            title={`${tile.id}: ${tile.passed ? "PASS" : "FAIL"}`}
-          ></span>
+          <span class="wsv-tile" class:pass={tile.passed} class:fail={!tile.passed} style={"animation-delay: " + (tile.idx % 14) * 120 + "ms"} title={tile.id + ": " + (tile.passed ? "PASS" : "FAIL")}><i></i></span>
         {/each}
       </div>
+      <div class="wsv-matrix-legend mono"><span><i class="pass"></i>PASSED CHECK</span><span><i class="fail"></i>FAILED CHECK</span></div>
     {:else}
-      <p class="wsv-empty mono">Assurance gate tile matrix awaiting AVAILABLE record from GET /v1/assurance/gate.</p>
+      <div class="wsv-empty mono"><span class="wsv-empty-scanner" aria-hidden="true"></span><p>Assurance check matrix awaiting an AVAILABLE record from GET /v1/assurance/gate.</p></div>
     {/if}
   </article>
 </section>
 
 <style>
-  .wsv-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1rem;
-  }
-  .wsv-card {
-    padding: 1.15rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-  .wsv-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.6rem;
-  }
-  .wsv-svg-box {
-    padding: 0.5rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.25);
-    background: rgb(var(--pal-05070c) / 0.85);
-  }
-  .wsv-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .wsv-bar-rect {
-    transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .wsv-diffusion {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .wsv-diff-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0.22rem;
-    font-size: 0.68rem;
-  }
-  .wsv-diff-meta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.4rem;
-  }
-  .wsv-diff-meta strong { color: var(--ink); }
-  .wsv-diff-track {
-    height: 7px;
-    border-radius: 999px;
-    background: rgb(var(--pal-05070c));
-    border: 1px solid rgb(var(--pal-223048));
-    overflow: hidden;
-  }
-  .wsv-diff-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgb(var(--pal-f59e0b)), rgb(var(--pal-ef4444)));
-  }
-  .wsv-diff-fill.ok {
-    background: linear-gradient(90deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-3df08a)));
-  }
-  .wsv-gate-top {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .wsv-ring-svg {
-    width: 92px;
-    height: 92px;
-    flex-shrink: 0;
-  }
-  .wsv-ring-arc {
-    transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .wsv-gate-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
-    font-size: 0.72rem;
-    color: var(--ink-dim);
-  }
-  .wsv-gate-meta strong { color: var(--ink); }
-  .wsv-tile-grid {
-    display: grid;
-    grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: 5px;
-    padding: 0.65rem;
-    border-radius: 8px;
-    background: rgb(var(--pal-05070c));
-    border: 1px solid rgb(var(--pal-223048));
-  }
-  .wsv-tile {
-    aspect-ratio: 1;
-    border-radius: 3px;
-    animation: hv-tile-pulse 3.6s ease-in-out infinite;
-  }
-  .wsv-tile.pass {
-    background: rgb(var(--pal-3df08a) / 0.8);
-    box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.35);
-  }
-  .wsv-tile.fail {
-    background: rgb(var(--pal-ef4444) / 0.9);
-    box-shadow: 0 0 8px rgb(var(--pal-ef4444) / 0.45);
-  }
-  .wsv-empty {
-    font-size: 0.74rem;
-    color: var(--ink-dim);
-  }
-  @keyframes hv-tile-pulse {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
-  }
-  @media (max-width: 1020px) {
-    .wsv-grid { grid-template-columns: 1fr; }
-    .wsv-tile-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wsv-tile { animation: none !important; opacity: 0.9; }
-  }
+  .wsv-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.9fr); align-items: start; gap: 1rem; isolation: isolate; }
+  .wsv-card { position: relative; overflow: hidden; overflow: clip; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.95rem; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); transition: transform 180ms ease-out, border-color 180ms ease-out; }
+  .wsv-card:hover { transform: translateY(-2px); border-color: rgb(var(--pal-f59e0b) / 0.36); }
+  .wsv-card > :not(.wsv-material) { position: relative; z-index: 1; }
+  .wsv-material { position: absolute; width: 70%; height: 45%; right: -20%; top: -20%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.075), transparent 68%); animation: wsv-material-drift 8s ease-in-out infinite; }
+  .wsv-material.secondary { background: radial-gradient(ellipse, rgb(var(--pal-f59e0b) / 0.075), transparent 68%); animation-delay: -4s; }
+  .wsv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.7rem; }
+  .wsv-heading { display: flex; flex-direction: column; gap: 0.28rem; }
+  .wsv-heading p { margin: 0; color: var(--ink-dim); font-size: 0.78rem; line-height: 1.5; max-width: 60ch; }
+  .wsv-head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
+  .wsv-motion { min-height: 32px; padding: 0.38rem 0.58rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.62); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.6rem; letter-spacing: 0.07em; transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }
+  .wsv-motion:hover { color: var(--ink); border-color: rgb(var(--pal-f59e0b) / 0.65); }.wsv-motion:active { transform: scale(0.97); }.wsv-motion:focus-visible { outline: 2px solid rgb(var(--pal-f59e0b)); outline-offset: 3px; }
+  .wsv-svg-box { overflow: hidden; border: 1px solid rgb(var(--pal-4aeff7) / 0.22); border-radius: 8px; background: rgb(var(--pal-05070c) / 0.85); }
+  .wsv-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.48rem 0.65rem; border-bottom: 1px solid rgb(var(--pal-223048)); color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.08em; }
+  .wsv-svg { width: 100%; height: auto; display: block; }
+  .wsv-scale-line { stroke: rgb(var(--pal-223048)); stroke-width: 0.8; stroke-dasharray: 2 5; }
+  .wsv-scale-line.major { stroke-dasharray: 5 4; stroke: rgb(var(--pal-f59e0b) / 0.52); }
+  .wsv-scale-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7px; }
+  .wsv-threshold-label { font-family: monospace; font-size: 6.5px; letter-spacing: 0.04em; }.wsv-threshold-label.danger { fill: rgb(var(--pal-ef4444)); }.wsv-threshold-label.safe { fill: rgb(var(--pal-3df08a)); }
+  .wsv-row-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.5px; }
+  .wsv-value-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 7.5px; font-weight: 700; }
+  .wsv-bar-track { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-223048)); }
+  .wsv-bar-rect { opacity: 0.78; transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .wsv-bar-sheen { pointer-events: none; animation: wsv-sheen-pass 4.6s ease-in-out infinite; }
+  .wsv-bar-cap { stroke-width: 1.4; opacity: 0.9; }
+  .wsv-diffusion { display: flex; flex-direction: column; gap: 0.72rem; }
+  .wsv-section-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.7rem; padding-top: 0.25rem; border-top: 1px solid rgb(var(--pal-223048)); }
+  .wsv-section-title strong { display: block; margin-top: 0.25rem; font-size: 0.67rem; color: var(--ink-dim); }.wsv-section-title > span { color: var(--ink-faint); font-size: 0.54rem; }
+  .wsv-diff-row { display: flex; flex-direction: column; gap: 0.34rem; font-size: 0.63rem; }
+  .wsv-diff-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; }.wsv-diff-meta > div { display: flex; flex-wrap: wrap; gap: 0.45rem; }.wsv-diff-meta strong { color: var(--ink); }.wsv-diff-meta > div span { color: var(--ink-faint); }
+  .wsv-diff-visual { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 0.6rem; }.wsv-diff-visual > strong { text-align: right; font-size: 0.66rem; }
+  .wsv-segments { display: grid; grid-template-columns: repeat(40, minmax(1px, 1fr)); gap: 2px; height: 12px; }
+  .wsv-segments i { display: block; background: rgb(var(--pal-223048)); transform: scaleY(0.55); transition: transform 180ms ease-out, background-color 180ms ease-out, opacity 180ms ease-out; }
+  .wsv-segments i.active { transform: scaleY(1); background: rgb(var(--pal-f59e0b) / 0.82); box-shadow: 0 0 5px rgb(var(--pal-f59e0b) / 0.24); }.wsv-segments i.active.ok { background: rgb(var(--pal-3df08a) / 0.86); box-shadow: 0 0 5px rgb(var(--pal-3df08a) / 0.28); }
+  .wsv-gate-top { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 1rem; padding-block: 0.3rem; }
+  .wsv-ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }.wsv-ring-svg { width: 128px; height: 128px; overflow: visible; }.wsv-ring-status { font-size: 0.56rem; letter-spacing: 0.08em; }
+  .wsv-ring-dial { transform-origin: 60px 60px; animation: wsv-ring-rotate 28s linear infinite; }.wsv-ring-tick { stroke: rgb(var(--pal-f59e0b) / 0.48); stroke-width: 1; }
+  .wsv-ring-track { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 6; }.wsv-ring-arc { fill: none; stroke: rgb(var(--pal-f59e0b)); stroke-width: 6; stroke-linecap: butt; transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1); filter: drop-shadow(0 0 4px rgb(var(--pal-f59e0b) / 0.45)); }.wsv-ring-arc.complete { stroke: rgb(var(--pal-3df08a)); filter: drop-shadow(0 0 4px rgb(var(--pal-3df08a) / 0.45)); }
+  .wsv-ring-core { fill: rgb(var(--pal-f59e0b) / 0.035); stroke: rgb(var(--pal-223048)); }.wsv-ring-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 17px; font-weight: 800; }.wsv-ring-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 5.5px; letter-spacing: 0.06em; }
+  .wsv-gate-meta { display: flex; flex-direction: column; min-width: 0; font-size: 0.66rem; }.wsv-gate-meta > div { display: grid; grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1fr); gap: 0.5rem; padding: 0.58rem 0; border-bottom: 1px solid rgb(var(--pal-223048)); }.wsv-gate-meta span { color: var(--ink-faint); }.wsv-gate-meta strong { color: var(--ink); overflow-wrap: anywhere; }
+  .wsv-matrix-head { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.07em; }
+  .wsv-tile-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; padding: 0.75rem; border: 1px solid rgb(var(--pal-223048)); background: rgb(var(--pal-05070c) / 0.8); }
+  .wsv-tile { position: relative; aspect-ratio: 1; background: rgb(var(--pal-223048)); overflow: hidden; animation: wsv-tile-breathe 3.8s ease-in-out infinite; }.wsv-tile i { position: absolute; inset: 2px; display: block; }.wsv-tile.pass i { background: rgb(var(--pal-3df08a) / 0.78); box-shadow: 0 0 7px rgb(var(--pal-3df08a) / 0.32); }.wsv-tile.fail i { background: rgb(var(--pal-ef4444) / 0.88); box-shadow: 0 0 7px rgb(var(--pal-ef4444) / 0.4); }
+  .wsv-matrix-legend { display: flex; gap: 1rem; color: var(--ink-faint); font-size: 0.56rem; }.wsv-matrix-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }.wsv-matrix-legend i { width: 7px; height: 7px; }.wsv-matrix-legend i.pass { background: rgb(var(--pal-3df08a)); }.wsv-matrix-legend i.fail { background: rgb(var(--pal-ef4444)); }
+  .wsv-empty { position: relative; overflow: hidden; min-height: 92px; display: grid; place-items: center; border: 1px dashed rgb(var(--pal-223048)); color: var(--ink-dim); font-size: 0.7rem; text-align: center; }.wsv-empty p { position: relative; max-width: 45ch; line-height: 1.6; }.wsv-empty-scanner { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(var(--pal-f59e0b) / 0.06), transparent); animation: wsv-empty-scan 3s ease-in-out infinite; }
+  .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  @keyframes wsv-ring-rotate { to { transform: rotate(360deg); } }
+  @keyframes wsv-tile-breathe { 0%, 100% { opacity: 0.58; } 50% { opacity: 1; } }
+  @keyframes wsv-material-drift { 0%, 100% { transform: translate(-4%, 0) scale(0.95); opacity: 0.55; } 50% { transform: translate(4%, 8%) scale(1.08); opacity: 1; } }
+  @keyframes wsv-sheen-pass { 0%, 100% { opacity: 0; transform: translateX(-20%); } 45%, 55% { opacity: 1; } 50% { transform: translateX(20%); } }
+  @keyframes wsv-empty-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @media (max-width: 1120px) { .wsv-grid { grid-template-columns: 1fr; }.wsv-assurance-card { min-height: auto; } }
+  @media (max-width: 680px) { .wsv-card { padding: 1rem; }.wsv-gate-top { grid-template-columns: 1fr; }.wsv-tile-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }.wsv-segments { grid-template-columns: repeat(40, minmax(1px, 1fr)); gap: 1px; height: 14px; }.wsv-rail, .wsv-section-title { flex-direction: column; align-items: flex-start; }.wsv-motion { min-height: 44px; }.wsv-heading p { font-size: 0.875rem; } }
+  @media (prefers-reduced-motion: reduce) { .wsv-grid *, .wsv-grid *::before, .wsv-grid *::after { animation: none !important; transition-duration: 0.01ms !important; }.wsv-card:hover { transform: none; } }
 </style>

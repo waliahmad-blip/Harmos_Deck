@@ -11,11 +11,8 @@
     initialPipeline?: PipelineMetricsResponse | null;
   } = $props();
 
-  interface RttSample {
-    ts: number;
-    ms: number;
-    ok: boolean;
-  }
+  interface RttSample { ts: number; ms: number; ok: boolean; }
+  interface ChartPoint { x: number; y: number; ms: number; ok: boolean; }
 
   let liveHealth = $state<SystemHealthResponse | null>(null);
   let livePipeline = $state<PipelineMetricsResponse | null>(null);
@@ -24,16 +21,17 @@
   let pollError = $state("");
   let lastSyncUtc = $state("");
   let tickingUptime = $state<number | null>(null);
+  let motionPaused = $state(false);
 
   const effectiveHealth = $derived(liveHealth ?? initialHealth);
   const effectivePipeline = $derived(livePipeline ?? initialPipeline);
 
   const PLANE_COORDS = [
-    { key: "kun", label: "KUN", x: 140, y: 34 },
-    { key: "ask", label: "ASK", x: 236, y: 88 },
-    { key: "vigil", label: "VIGIL", x: 204, y: 186 },
-    { key: "authority", label: "AUTH", x: 76, y: 186 },
-    { key: "notary", label: "NOTARY", x: 44, y: 88 },
+    { key: "kun", label: "KUN", x: 160, y: 28 },
+    { key: "ask", label: "ASK", x: 272, y: 82 },
+    { key: "vigil", label: "VIGIL", x: 230, y: 198 },
+    { key: "authority", label: "AUTHORITY", x: 90, y: 198 },
+    { key: "notary", label: "NOTARY", x: 48, y: 82 },
   ] as const;
 
   const planeNodes = $derived.by(() => {
@@ -41,21 +39,17 @@
     return PLANE_COORDS.map((node) => {
       const entry = planes[node.key];
       const status = entry?.status ? String(entry.status).toUpperCase() : "PENDING";
-      return {
-        ...node,
-        status,
-        up: status === "UP",
-        detail: entry?.detail ?? "awaiting probe",
-      };
+      return { ...node, status, up: status === "UP", detail: entry?.detail ?? "awaiting probe" };
     });
   });
 
-  const upPlaneCount = $derived(planeNodes.filter((n) => n.up).length);
+  const upPlaneCount = $derived(planeNodes.filter((node) => node.up).length);
+  const dialTicks = Array.from({ length: 48 }, (_, index) => index);
 
   const rttStats = $derived.by(() => {
     if (samples.length === 0) return { latest: null, avg: null, min: null, max: null };
-    const vals = samples.map((s) => s.ms);
-    const sum = vals.reduce((a, b) => a + b, 0);
+    const vals = samples.map((sample) => sample.ms);
+    const sum = vals.reduce((total, value) => total + value, 0);
     return {
       latest: vals[vals.length - 1],
       avg: sum / vals.length,
@@ -64,87 +58,97 @@
     };
   });
 
-  const chartGeom = $derived.by(() => {
-    const W = 440;
-    const H = 132;
-    const padX = 14;
-    const padY = 14;
-    if (samples.length === 0) {
-      return { line: "", area: "", lastX: padX, lastY: H - padY, ceilingMs: 50, points: [] as Array<{ x: number; y: number; ms: number; ok: boolean }> };
+  function makeSmoothPath(points: ChartPoint[]): string {
+    if (points.length === 0) return "";
+    if (points.length === 1) return "M " + points[0].x + " " + points[0].y;
+    let path = "M " + points[0].x + " " + points[0].y;
+    for (let i = 0; i < points.length - 1; i += 1) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(points.length - 1, i + 2)];
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      path += " C " + c1x.toFixed(1) + " " + c1y.toFixed(1) + ", " + c2x.toFixed(1) + " " + c2y.toFixed(1) + ", " + p2.x + " " + p2.y;
     }
-    const maxObserved = Math.max(...samples.map((s) => s.ms), 5);
+    return path;
+  }
+
+  const chartGeom = $derived.by(() => {
+    const width = 560;
+    const height = 190;
+    const padX = 30;
+    const padY = 24;
+    if (samples.length === 0) {
+      return { path: "", areaPath: "", lastX: width - padX, lastY: height - padY, ceilingMs: 50, averageY: height / 2, points: [] as ChartPoint[] };
+    }
+    const maxObserved = Math.max(...samples.map((sample) => sample.ms), 5);
     const ceilingMs = Math.max(10, Math.ceil((maxObserved * 1.25) / 5) * 5);
     const span = Math.max(1, samples.length - 1);
-    const pts = samples.map((s, i) => {
-      const x = samples.length === 1 ? W - padX : padX + (i / span) * (W - padX * 2);
-      const ratio = Math.min(1, s.ms / ceilingMs);
-      const y = H - padY - ratio * (H - padY * 2);
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), ms: s.ms, ok: s.ok };
+    const points = samples.map((sample, index) => {
+      const x = samples.length === 1 ? width - padX : padX + (index / span) * (width - padX * 2);
+      const ratio = Math.min(1, sample.ms / ceilingMs);
+      const y = height - padY - ratio * (height - padY * 2);
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), ms: sample.ms, ok: sample.ok };
     });
-    const line = pts.map((p) => `${p.x},${p.y}`).join(" ");
-    const first = pts[0];
-    const last = pts[pts.length - 1];
-    const area = `${first.x},${H - padY} ${line} ${last.x},${H - padY}`;
-    return { line, area, lastX: last.x, lastY: last.y, ceilingMs, points: pts };
+    const path = makeSmoothPath(points);
+    const last = points[points.length - 1];
+    const areaPath = path + " L " + last.x + " " + (height - padY) + " L " + points[0].x + " " + (height - padY) + " Z";
+    const average = samples.reduce((total, sample) => total + sample.ms, 0) / samples.length;
+    const averageY = height - padY - Math.min(1, average / ceilingMs) * (height - padY * 2);
+    return { path, areaPath, lastX: last.x, lastY: last.y, ceilingMs, averageY: Number(averageY.toFixed(1)), points };
   });
 
   function formatUptime(sec: number | null): string {
     if (sec === null || !Number.isFinite(sec)) return "--:--:--";
-    const s = Math.max(0, Math.floor(sec));
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const r = s % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    const total = Math.max(0, Math.floor(sec));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
   }
+
+  function toggleMotion(): void { motionPaused = !motionPaused; }
 
   onMount(() => {
     let alive = true;
-
     async function probe(): Promise<void> {
-      const t0 = performance.now();
+      const started = performance.now();
       try {
-        const [hRes, pRes] = await Promise.all([
+        const [healthResponse, pipelineResponse] = await Promise.all([
           contractV1.systemHealth(),
           contractV1.pipelineMetrics().catch(() => null),
         ]);
-        const elapsed = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+        const elapsed = Math.max(0.1, Number((performance.now() - started).toFixed(2)));
         if (!alive) return;
-        const ok = Boolean(hRes && hRes.ok !== false);
+        const ok = Boolean(healthResponse && healthResponse.ok !== false);
         if (ok) {
-          liveHealth = hRes;
+          liveHealth = healthResponse;
           prov = "live";
           pollError = "";
-          if (typeof hRes.uptime_s === "number") {
-            tickingUptime = hRes.uptime_s;
-          }
-          lastSyncUtc = hRes.timestamp_utc || new Date().toISOString().slice(11, 19) + "Z";
+          if (typeof healthResponse.uptime_s === "number") tickingUptime = healthResponse.uptime_s;
+          lastSyncUtc = healthResponse.timestamp_utc || new Date().toISOString().slice(11, 19) + "Z";
         } else {
           prov = "error";
           pollError = "health probe non-ok";
         }
-        if (pRes && pRes.ok !== false) {
-          livePipeline = pRes;
-        }
+        if (pipelineResponse && pipelineResponse.ok !== false) livePipeline = pipelineResponse;
         samples = [...samples.slice(-23), { ts: Date.now(), ms: elapsed, ok }];
-      } catch (e) {
-        const elapsed = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+      } catch (error) {
+        const elapsed = Math.max(0.1, Number((performance.now() - started).toFixed(2)));
         if (!alive) return;
         prov = "error";
-        pollError = e instanceof Error ? e.message : "gateway probe failed";
+        pollError = error instanceof Error ? error.message : "gateway probe failed";
         samples = [...samples.slice(-23), { ts: Date.now(), ms: elapsed, ok: false }];
       }
     }
-
     void probe();
-    const pollId = setInterval(() => {
-      void probe();
-    }, 4000);
+    const pollId = setInterval(() => { void probe(); }, 4000);
     const tickId = setInterval(() => {
-      if (tickingUptime !== null && prov === "live") {
-        tickingUptime += 1;
-      }
+      if (tickingUptime !== null && prov === "live") tickingUptime += 1;
     }, 1000);
-
     return () => {
       alive = false;
       clearInterval(pollId);
@@ -153,307 +157,248 @@
   });
 </script>
 
-<section class="ltd-grid" aria-label="Real-time gateway telemetry graphics">
+<section class="ltd-grid" class:motion-paused={motionPaused} aria-label="Real-time gateway telemetry graphics">
   <article class="ltd-card hud-panel holo-card proof glass-2 edge-hl">
-    <span class="eh-t" aria-hidden="true"></span>
-    <span class="eh-b" aria-hidden="true"></span>
-
+    <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
+    <div class="ltd-ambient" aria-hidden="true"></div>
     <header class="ltd-head">
-      <div>
-        <div class="micro">REAL-TIME GATEWAY PROBE · 4S CADENCE</div>
-        <h2 class="hud-title font-display">LIVE RTT OSCILLOSCOPE</h2>
+      <div class="ltd-heading">
+        <div class="micro">REAL-TIME GATEWAY PROBE · FOUR-SECOND CADENCE</div>
+        <h2 class="hud-title font-display">LIVE ROUND-TRIP OSCILLOSCOPE</h2>
+        <p>Measured gateway response time, rendered as a calibrated signal trace.</p>
       </div>
       <div class="ltd-badges mono">
-        <ProvChip source={prov} title={pollError || "Live GET /v1/system/health RTT"} />
+        <ProvChip source={prov} title={pollError || "Live GET /v1/system/health round-trip time"} />
         <span class="badge badge-intel">UPTIME {formatUptime(tickingUptime ?? effectiveHealth?.uptime_s ?? null)}</span>
+        <button class="ltd-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>
+          <span class:paused={motionPaused} aria-hidden="true"></span>{motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
+        </button>
       </div>
     </header>
 
     <div class="ltd-kpi-strip mono">
-      <div class="ltd-kpi glass">
-        <span>LATEST RTT</span>
-        <strong class="text-proof">{rttStats.latest !== null ? `${rttStats.latest.toFixed(1)} ms` : "PROBING"}</strong>
-      </div>
-      <div class="ltd-kpi glass">
-        <span>MEAN ({samples.length})</span>
-        <strong>{rttStats.avg !== null ? `${rttStats.avg.toFixed(1)} ms` : "--"}</strong>
-      </div>
-      <div class="ltd-kpi glass">
-        <span>MIN / MAX</span>
-        <strong>{rttStats.min !== null && rttStats.max !== null ? `${rttStats.min.toFixed(1)} / ${rttStats.max.toFixed(1)} ms` : "--"}</strong>
-      </div>
-      <div class="ltd-kpi glass">
-        <span>COMMIT</span>
-        <strong class="text-intel">{effectiveHealth?.commit || "CONNECTING"}</strong>
-      </div>
+      <div class="ltd-kpi"><span>LATEST ROUND-TRIP TIME</span><strong class="text-proof">{rttStats.latest !== null ? rttStats.latest.toFixed(1) + " ms" : "PROBING"}</strong><i class="ltd-kpi-line"></i></div>
+      <div class="ltd-kpi"><span>MEAN ACROSS {samples.length} SAMPLES</span><strong>{rttStats.avg !== null ? rttStats.avg.toFixed(1) + " ms" : "--"}</strong><i class="ltd-kpi-line"></i></div>
+      <div class="ltd-kpi"><span>MINIMUM / MAXIMUM</span><strong>{rttStats.min !== null && rttStats.max !== null ? rttStats.min.toFixed(1) + " / " + rttStats.max.toFixed(1) + " ms" : "--"}</strong><i class="ltd-kpi-line"></i></div>
+      <div class="ltd-kpi"><span>COMMIT IDENTIFIER</span><strong class="text-intel">{effectiveHealth?.commit || "CONNECTING"}</strong><i class="ltd-kpi-line"></i></div>
     </div>
 
-    <div class="ltd-scope glass">
-      <svg viewBox="0 0 440 132" class="ltd-svg" role="img" aria-label="Real-time measured gateway HTTP round-trip latency graph">
+    <div class="ltd-scope">
+      <div class="ltd-scope-rail mono"><span>GATEWAY RESPONSE CHANNEL</span><span>WINDOW · {samples.length} / 24 SAMPLES</span></div>
+      <svg viewBox="0 0 560 190" class="ltd-svg" role="img" aria-labelledby="ltd-chart-title ltd-chart-desc">
+        <title id="ltd-chart-title">Measured gateway round-trip latency</title>
+        <desc id="ltd-chart-desc">A live trace of the last twenty-four health probe responses with mean and extrema.</desc>
         <defs>
           <linearGradient id="ltd-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.38" />
-            <stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.02" />
+            <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.01" />
           </linearGradient>
+          <filter id="ltd-line-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <clipPath id="ltd-chart-clip"><rect x="30" y="24" width="500" height="142" rx="3" /></clipPath>
         </defs>
 
-        <line x1="14" y1="24" x2="426" y2="24" stroke="rgb(var(--pal-223048))" stroke-dasharray="3 4" stroke-width="1" />
-        <line x1="14" y1="68" x2="426" y2="68" stroke="rgb(var(--pal-223048))" stroke-dasharray="3 4" stroke-width="1" />
-        <line x1="14" y1="118" x2="426" y2="118" stroke="rgb(var(--pal-3a4a62))" stroke-width="1" />
+        {#each [0, 1, 2, 3, 4] as row}
+          <line x1="30" y1={24 + row * 35.5} x2="530" y2={24 + row * 35.5} class="ltd-grid-line" />
+        {/each}
+        {#each [0, 1, 2, 3, 4, 5, 6] as column}
+          <line x1={30 + column * 83.33} y1="24" x2={30 + column * 83.33} y2="166" class="ltd-grid-line minor" />
+        {/each}
+        <text x="34" y="20" class="ltd-axis-text">{chartGeom.ceilingMs} MILLISECONDS</text>
+        <text x="34" y="185" class="ltd-axis-text">OLDEST SAMPLE</text>
+        <text x="526" y="185" text-anchor="end" class="ltd-axis-text">LATEST SAMPLE</text>
 
-        <text x="18" y="21" fill="rgb(var(--pal-94a3b8))" font-size="8" font-family="monospace">{chartGeom.ceilingMs}ms</text>
-        <text x="18" y="65" fill="rgb(var(--pal-94a3b8))" font-size="8" font-family="monospace">{Math.round(chartGeom.ceilingMs / 2)}ms</text>
-        <text x="342" y="21" fill="rgb(var(--pal-4aeff7))" font-size="8" font-family="monospace">MEASURED HTTP RTT</text>
-
-        {#if chartGeom.area}
-          <polygon points={chartGeom.area} fill="url(#ltd-area-grad)" />
-          <polyline
-            points={chartGeom.line}
-            fill="none"
-            stroke="rgb(var(--pal-00e5ff))"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          {#each chartGeom.points as pt}
-            <circle
-              cx={pt.x}
-              cy={pt.y}
-              r="2.2"
-              fill={pt.ok ? "rgb(var(--pal-3df08a))" : "rgb(var(--pal-ef4444))"}
-            />
-          {/each}
-          <circle cx={chartGeom.lastX} cy={chartGeom.lastY} r="7" fill="rgb(var(--pal-00e5ff) / 0.28)" class="ltd-ping" />
-          <circle cx={chartGeom.lastX} cy={chartGeom.lastY} r="3.4" fill="rgb(var(--pal-ffffff))" />
+        {#if chartGeom.path}
+          <g clip-path="url(#ltd-chart-clip)">
+            <line x1="30" y1={chartGeom.averageY} x2="530" y2={chartGeom.averageY} class="ltd-average-line" />
+            <text x="524" y={chartGeom.averageY - 5} text-anchor="end" class="ltd-average-text">MEAN RESPONSE</text>
+            {#each chartGeom.points as point}
+              <line x1={point.x} y1={point.y} x2={point.x} y2="166" class="ltd-sample-stem" class:failed={!point.ok} />
+            {/each}
+            <path d={chartGeom.areaPath} fill="url(#ltd-area-grad)" />
+            <path d={chartGeom.path} class="ltd-trace-halo" />
+            <path d={chartGeom.path} class="ltd-trace" filter="url(#ltd-line-glow)" />
+            {#each chartGeom.points as point}
+              <circle cx={point.x} cy={point.y} r="2.4" class="ltd-sample-point" class:failed={!point.ok} />
+            {/each}
+            <line x1={chartGeom.lastX} y1="24" x2={chartGeom.lastX} y2="166" class="ltd-cursor-line" />
+          </g>
+          <g transform={"translate(" + chartGeom.lastX + " " + chartGeom.lastY + ")"} class="ltd-live-beacon">
+            <circle r="13" class="ltd-beacon-ring outer" /><circle r="7" class="ltd-beacon-ring" /><circle r="3.2" class="ltd-beacon-core" />
+          </g>
         {:else}
-          <text x="220" y="72" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="10" font-family="monospace">
-            ACQUIRING LIVE RTT SAMPLES FROM /v1/system/health...
-          </text>
+          <g class="ltd-acquiring">
+            <circle cx="280" cy="92" r="24" /><circle cx="280" cy="92" r="14" />
+            <text x="280" y="132" text-anchor="middle">ACQUIRING LIVE SAMPLES FROM /v1/system/health</text>
+          </g>
         {/if}
       </svg>
     </div>
 
     <div class="ltd-foot mono">
-      <span>PIPELINE WINDOW: {effectivePipeline?.window_s ?? "--"}s · EVALUATED: {effectivePipeline?.instructions_evaluated ?? 0} · SEALED: {effectivePipeline?.instructions_sealed ?? 0}</span>
-      <span>SYNC {lastSyncUtc || "PENDING"}</span>
+      <span>PIPELINE WINDOW: {effectivePipeline?.window_s ?? "--"} SECONDS · EVALUATED: {effectivePipeline?.instructions_evaluated ?? 0} · SEALED: {effectivePipeline?.instructions_sealed ?? 0}</span>
+      <span>LAST SYNCHRONIZATION {lastSyncUtc || "PENDING"}</span>
     </div>
   </article>
 
-  <article class="ltd-card hud-panel holo-card glass-2 edge-hl">
-    <span class="eh-t" aria-hidden="true"></span>
-    <span class="eh-b" aria-hidden="true"></span>
-
+  <article class="ltd-card hud-panel holo-card glass-2 edge-hl ltd-network-card">
+    <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
+    <div class="ltd-ambient secondary" aria-hidden="true"></div>
     <header class="ltd-head">
-      <div>
-        <div class="micro">LIVE GATEWAY CONSTELLATION · 5 PLANES</div>
-        <h2 class="hud-title font-display">PLANE ORBITAL RADAR</h2>
+      <div class="ltd-heading">
+        <div class="micro">LIVE GATEWAY CONSTELLATION · FIVE PLANES</div>
+        <h2 class="hud-title font-display">PLANE ORBITAL NETWORK</h2>
+        <p>Directional health conduits between the Harmos core and every gateway plane.</p>
       </div>
-      <span class="badge mono" class:badge-intel={upPlaneCount === 5} class:badge-amber={upPlaneCount < 5}>
-        {upPlaneCount} / 5 PLANES UP
-      </span>
+      <span class="badge mono ltd-plane-badge" class:badge-intel={upPlaneCount === 5} class:badge-amber={upPlaneCount < 5}>{upPlaneCount} / 5 PLANES UP</span>
     </header>
 
     <div class="ltd-radar-wrap">
-      <svg viewBox="0 0 280 220" class="ltd-radar-svg" role="img" aria-label="Five-plane gateway constellation radar">
+      <svg viewBox="0 0 320 240" class="ltd-radar-svg" role="img" aria-label="Five-plane directional gateway network">
         <defs>
-          <radialGradient id="ltd-core-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
-          </radialGradient>
+          <radialGradient id="ltd-core-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.42" /><stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" /></radialGradient>
+          <marker id="ltd-arrow-up" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-3df08a))" /></marker>
+          <marker id="ltd-arrow-pending" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-f59e0b))" /></marker>
+          <filter id="ltd-node-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
         </defs>
+        <circle cx="160" cy="116" r="100" class="ltd-orbit-line outer" />
+        <circle cx="160" cy="116" r="76" class="ltd-orbit-line" />
+        <circle cx="160" cy="116" r="46" fill="url(#ltd-core-glow)" class="ltd-orbit-line core" />
+        <g class="ltd-dial">
+          {#each dialTicks as tick}
+            <line x1="160" y1="12" x2="160" y2={tick % 4 === 0 ? 18 : 15} transform={"rotate(" + tick * 7.5 + " 160 116)"} class="ltd-dial-tick" />
+          {/each}
+        </g>
+        <g class="ltd-sweep-group"><path d="M 160 116 L 160 16 A 100 100 0 0 1 242 58 Z" class="ltd-sweep-wedge" /><line x1="160" y1="116" x2="160" y2="16" class="ltd-sweep-line" /></g>
 
-        <circle cx="140" cy="116" r="84" fill="none" stroke="rgb(var(--pal-223048))" stroke-dasharray="3 5" stroke-width="1" />
-        <circle cx="140" cy="116" r="54" fill="none" stroke="rgb(var(--pal-223048))" stroke-width="1" />
-        <circle cx="140" cy="116" r="24" fill="url(#ltd-core-glow)" stroke="rgb(var(--pal-00e5ff) / 0.55)" stroke-width="1.2" />
+        {#each planeNodes as node, index}
+          {@const next = planeNodes[(index + 1) % planeNodes.length]}
+          <line x1={node.x} y1={node.y} x2={next.x} y2={next.y} class="ltd-neighbor-link" />
+          <line x1="160" y1="116" x2={node.x} y2={node.y} class="ltd-conduit" class:pending={!node.up} marker-end={node.up ? "url(#ltd-arrow-up)" : "url(#ltd-arrow-pending)"} />
+        {/each}
 
-        <g class="ltd-sweep-group">
-          <path d="M 140 116 L 140 32 A 84 84 0 0 1 212 74 Z" fill="rgb(var(--pal-00e5ff) / 0.14)" />
-          <line x1="140" y1="116" x2="140" y2="32" stroke="rgb(var(--pal-4aeff7) / 0.7)" stroke-width="1.4" />
+        <g class="ltd-core">
+          <circle cx="160" cy="116" r="30" class="ltd-core-shell" />
+          <circle cx="160" cy="116" r="23" class="ltd-core-inner" />
+          <text x="160" y="113" text-anchor="middle" class="ltd-core-title">HARMOS</text>
+          <text x="160" y="124" text-anchor="middle" class="ltd-core-subtitle">GATEWAY CORE</text>
         </g>
 
         {#each planeNodes as node}
-          <line
-            x1="140"
-            y1="116"
-            x2={node.x}
-            y2={node.y}
-            stroke={node.up ? "rgb(var(--pal-3df08a) / 0.55)" : "rgb(var(--pal-f59e0b) / 0.45)"}
-            stroke-width="1.3"
-            stroke-dasharray="4 4"
-            class="ltd-conduit"
-          />
-          <g transform={`translate(${node.x}, ${node.y})`}>
-            <circle
-              r="14"
-              fill="rgb(var(--pal-05070c))"
-              stroke={node.up ? "rgb(var(--pal-3df08a))" : "rgb(var(--pal-f59e0b))"}
-              stroke-width="1.6"
-            />
-            {#if node.up}
-              <circle r="18" fill="none" stroke="rgb(var(--pal-3df08a) / 0.35)" stroke-width="1" class="ltd-ping" />
-            {/if}
-            <text y="3" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="7.5" font-weight="700" font-family="monospace">
-              {node.label}
-            </text>
+          <g transform={"translate(" + node.x + " " + node.y + ")"} class="ltd-plane-node" class:pending={!node.up}>
+            <title>{node.label + ": " + node.status + " - " + node.detail}</title>
+            {#if node.up}<circle r="22" class="ltd-node-pulse" />{/if}
+            <circle r="16" class="ltd-node-shell" filter="url(#ltd-node-glow)" />
+            <circle r="11" class="ltd-node-inner" />
+            <circle cy="-5" r="2.2" class="ltd-node-light" />
+            <text y="5" text-anchor="middle" class="ltd-node-label">{node.label}</text>
           </g>
         {/each}
-
-        <text x="140" y="114" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="8" font-weight="800" font-family="monospace">HARMOS</text>
-        <text x="140" y="124" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="6.5" font-family="monospace">CORE</text>
       </svg>
 
       <ul class="ltd-plane-list mono">
-        {#each planeNodes as node}
-          <li class="glass">
+        {#each planeNodes as node, index}
+          <li>
+            <span class="ltd-p-index">{String(index + 1).padStart(2, "0")}</span>
             <span class="ltd-p-dot" class:up={node.up}></span>
             <strong>{node.label}</strong>
             <span class="ltd-p-state" class:text-intel={node.up} class:text-amber={!node.up}>{node.status}</span>
           </li>
         {/each}
+        <li class="ltd-network-summary"><span>NETWORK POSTURE</span><strong class:text-intel={upPlaneCount === 5} class:text-amber={upPlaneCount < 5}>{upPlaneCount === 5 ? "ALL PLANES RESPONDING" : "DEGRADED VISIBILITY"}</strong></li>
       </ul>
     </div>
   </article>
 </section>
 
 <style>
-  .ltd-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1rem;
-  }
-  .ltd-card {
-    padding: 1.15rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-  }
-  .ltd-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.6rem;
-  }
-  .ltd-badges {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-  .ltd-kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .ltd-kpi {
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-223048));
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-  .ltd-kpi span {
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    color: var(--ink-faint);
-  }
-  .ltd-kpi strong {
-    font-size: 0.78rem;
-    color: var(--ink);
-  }
-  .ltd-scope {
-    padding: 0.5rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.25);
-    background: rgb(var(--pal-05070c) / 0.82);
-  }
-  .ltd-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .ltd-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.66rem;
-    color: var(--ink-dim);
-  }
-  .ltd-radar-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(130px, 0.85fr);
-    gap: 0.75rem;
-    align-items: center;
-  }
-  .ltd-radar-svg {
-    width: 100%;
-    max-width: 280px;
-    height: auto;
-    margin: 0 auto;
-    display: block;
-  }
-  .ltd-sweep-group {
-    transform-origin: 140px 116px;
-    animation: hv-radar-spin 6.5s linear infinite;
-  }
-  .ltd-ping {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: hv-beacon-ping 2.4s ease-out infinite;
-  }
-  .ltd-conduit {
-    animation: hv-packet-march 1.8s linear infinite;
-  }
-  .ltd-plane-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.42rem;
-    font-size: 0.7rem;
-  }
-  .ltd-plane-list li {
-    display: grid;
-    grid-template-columns: 8px 1fr auto;
-    align-items: center;
-    gap: 0.48rem;
-    padding: 0.44rem 0.62rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-223048));
-  }
-  .ltd-p-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: rgb(var(--pal-f59e0b));
-  }
-  .ltd-p-dot.up {
-    background: rgb(var(--pal-3df08a));
-    box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.8);
-  }
-  .ltd-p-state {
-    font-size: 0.64rem;
-    letter-spacing: 0.08em;
-  }
-  @keyframes hv-radar-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @keyframes hv-beacon-ping {
-    0% { transform: scale(0.82); opacity: 0.85; }
-    100% { transform: scale(1.45); opacity: 0; }
-  }
-  @keyframes hv-packet-march {
-    from { stroke-dashoffset: 16; }
-    to { stroke-dashoffset: 0; }
-  }
-  @media (max-width: 1020px) {
-    .ltd-grid { grid-template-columns: 1fr; }
-    .ltd-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ltd-radar-wrap { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ltd-sweep-group, .ltd-ping, .ltd-conduit { animation: none !important; }
-  }
+  .ltd-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(360px, 0.92fr); gap: 1rem; isolation: isolate; }
+  .ltd-card { position: relative; overflow: hidden; overflow: clip; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.95rem; background-image: linear-gradient(145deg, rgb(var(--pal-4aeff7) / 0.035), transparent 42%), repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); transition: transform 180ms ease-out, border-color 180ms ease-out; }
+  .ltd-card:hover { transform: translateY(-2px); border-color: rgb(var(--pal-4aeff7) / 0.38); }
+  .ltd-card > :not(.ltd-ambient) { position: relative; z-index: 1; }
+  .ltd-ambient { position: absolute; inset: -30% -10% auto; height: 45%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.09), transparent 68%); animation: ltd-ambient-breathe 6s ease-in-out infinite; }
+  .ltd-ambient.secondary { background: radial-gradient(ellipse, rgb(var(--pal-3df08a) / 0.065), transparent 68%); animation-delay: -3s; }
+  .ltd-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  .ltd-heading { display: flex; flex-direction: column; gap: 0.28rem; }
+  .ltd-heading p { margin: 0; color: var(--ink-dim); font-size: 0.78rem; line-height: 1.5; max-width: 62ch; }
+  .ltd-badges { display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; flex-wrap: wrap; }
+  .ltd-motion { min-height: 32px; display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.38rem 0.58rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.62); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.6rem; letter-spacing: 0.07em; transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }
+  .ltd-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }
+  .ltd-motion:active { transform: scale(0.97); }
+  .ltd-motion:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
+  .ltd-motion > span { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--pal-3df08a)); box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.65); animation: ltd-status-pulse 1.8s ease-in-out infinite; }
+  .ltd-motion > span.paused { background: rgb(var(--pal-f59e0b)); box-shadow: none; animation: none; }
+  .ltd-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid rgb(var(--pal-223048)); }
+  .ltd-kpi { position: relative; min-width: 0; padding: 0.7rem 0.75rem; display: flex; flex-direction: column; gap: 0.28rem; border-right: 1px solid rgb(var(--pal-223048)); }
+  .ltd-kpi:last-child { border-right: 0; }
+  .ltd-kpi span { font-size: 0.57rem; letter-spacing: 0.08em; color: var(--ink-faint); white-space: normal; }
+  .ltd-kpi strong { font-size: 0.78rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+  .ltd-kpi-line { position: absolute; left: 0.75rem; right: 0.75rem; bottom: -1px; height: 1px; background: rgb(var(--pal-00e5ff) / 0.55); transform-origin: left; animation: ltd-kpi-scan 4.8s ease-in-out infinite; }
+  .ltd-kpi:nth-child(2) .ltd-kpi-line { animation-delay: -1.2s; }.ltd-kpi:nth-child(3) .ltd-kpi-line { animation-delay: -2.4s; }.ltd-kpi:nth-child(4) .ltd-kpi-line { animation-delay: -3.6s; }
+  .ltd-scope { overflow: hidden; border: 1px solid rgb(var(--pal-4aeff7) / 0.24); border-radius: 8px; background: rgb(var(--pal-05070c) / 0.84); box-shadow: inset 0 0 28px rgb(var(--pal-00e5ff) / 0.025); }
+  .ltd-scope-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.48rem 0.65rem; border-bottom: 1px solid rgb(var(--pal-223048)); color: var(--ink-faint); font-size: 0.57rem; letter-spacing: 0.09em; }
+  .ltd-svg { width: 100%; height: auto; display: block; }
+  .ltd-grid-line { stroke: rgb(var(--pal-223048)); stroke-width: 0.8; stroke-dasharray: 2 5; }
+  .ltd-grid-line.minor { opacity: 0.5; }
+  .ltd-axis-text, .ltd-average-text { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7px; letter-spacing: 0.06em; }
+  .ltd-average-line { stroke: rgb(var(--pal-f59e0b) / 0.52); stroke-width: 1; stroke-dasharray: 7 5; }
+  .ltd-average-text { fill: rgb(var(--pal-f59e0b)); }
+  .ltd-sample-stem { stroke: rgb(var(--pal-00e5ff) / 0.11); stroke-width: 5; }
+  .ltd-sample-stem.failed { stroke: rgb(var(--pal-ef4444) / 0.2); }
+  .ltd-trace-halo { fill: none; stroke: rgb(var(--pal-00e5ff) / 0.16); stroke-width: 8; }
+  .ltd-trace { fill: none; stroke: rgb(var(--pal-00e5ff)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; animation: ltd-trace-arrive 1.1s ease-out both; }
+  .ltd-sample-point { fill: rgb(var(--pal-3df08a)); stroke: rgb(var(--pal-05070c)); stroke-width: 1; }
+  .ltd-sample-point.failed { fill: rgb(var(--pal-ef4444)); }
+  .ltd-cursor-line { stroke: rgb(var(--pal-4aeff7) / 0.32); stroke-width: 1; stroke-dasharray: 2 3; }
+  .ltd-beacon-ring { fill: none; stroke: rgb(var(--pal-00e5ff) / 0.72); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: ltd-beacon-expand 2.2s ease-out infinite; }
+  .ltd-beacon-ring.outer { animation-delay: -1.1s; }
+  .ltd-beacon-core { fill: rgb(var(--pal-ffffff)); filter: drop-shadow(0 0 5px rgb(var(--pal-00e5ff))); }
+  .ltd-acquiring circle { fill: none; stroke: rgb(var(--pal-00e5ff) / 0.55); stroke-dasharray: 5 4; transform-origin: 280px 92px; animation: ltd-radar-spin 5s linear infinite; }
+  .ltd-acquiring circle + circle { animation-direction: reverse; animation-duration: 3s; }
+  .ltd-acquiring text { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 8px; letter-spacing: 0.05em; }
+  .ltd-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.61rem; line-height: 1.5; color: var(--ink-dim); }
+  .ltd-radar-wrap { display: grid; grid-template-columns: minmax(240px, 1.15fr) minmax(150px, 0.85fr); gap: 0.8rem; align-items: center; flex: 1; }
+  .ltd-radar-svg { width: 100%; max-width: 340px; height: auto; margin: 0 auto; display: block; overflow: visible; }
+  .ltd-orbit-line { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 0.85; stroke-dasharray: 2 5; }
+  .ltd-orbit-line.outer { stroke: rgb(var(--pal-4aeff7) / 0.22); stroke-dasharray: 1 7; }
+  .ltd-orbit-line.core { stroke: rgb(var(--pal-00e5ff) / 0.45); stroke-dasharray: none; }
+  .ltd-dial { transform-origin: 160px 116px; animation: ltd-radar-spin 36s linear infinite; }
+  .ltd-dial-tick { stroke: rgb(var(--pal-4aeff7) / 0.42); stroke-width: 1; }
+  .ltd-sweep-group { transform-origin: 160px 116px; animation: ltd-radar-spin 7s linear infinite; }
+  .ltd-sweep-wedge { fill: rgb(var(--pal-00e5ff) / 0.09); }
+  .ltd-sweep-line { stroke: rgb(var(--pal-4aeff7) / 0.65); stroke-width: 1; }
+  .ltd-neighbor-link { stroke: rgb(var(--pal-223048) / 0.8); stroke-width: 1; stroke-dasharray: 3 5; }
+  .ltd-conduit { stroke: rgb(var(--pal-3df08a) / 0.65); stroke-width: 1.25; stroke-dasharray: 5 5; animation: ltd-packet-flow 1.8s linear infinite; }
+  .ltd-conduit.pending { stroke: rgb(var(--pal-f59e0b) / 0.6); }
+  .ltd-core-shell { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-00e5ff) / 0.8); stroke-width: 1.4; stroke-dasharray: 4 3; transform-origin: 160px 116px; animation: ltd-radar-spin 12s linear infinite; }
+  .ltd-core-inner { fill: rgb(var(--pal-00e5ff) / 0.08); stroke: rgb(var(--pal-4aeff7) / 0.42); }
+  .ltd-core-title { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 8px; font-weight: 800; letter-spacing: 0.08em; }
+  .ltd-core-subtitle { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 5.5px; }
+  .ltd-node-shell { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-3df08a)); stroke-width: 1.3; }
+  .ltd-node-inner { fill: rgb(var(--pal-3df08a) / 0.07); stroke: rgb(var(--pal-3df08a) / 0.28); }
+  .ltd-node-light { fill: rgb(var(--pal-3df08a)); }
+  .ltd-node-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 5.6px; font-weight: 700; }
+  .ltd-node-pulse { fill: none; stroke: rgb(var(--pal-3df08a) / 0.5); transform-box: fill-box; transform-origin: center; animation: ltd-node-expand 2.6s ease-out infinite; }
+  .ltd-plane-node.pending .ltd-node-shell { stroke: rgb(var(--pal-f59e0b)); }.ltd-plane-node.pending .ltd-node-inner { fill: rgb(var(--pal-f59e0b) / 0.07); stroke: rgb(var(--pal-f59e0b) / 0.28); }.ltd-plane-node.pending .ltd-node-light { fill: rgb(var(--pal-f59e0b)); }
+  .ltd-plane-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 0.64rem; }
+  .ltd-plane-list li { display: grid; grid-template-columns: 18px 8px minmax(0, 1fr) auto; align-items: center; gap: 0.42rem; min-height: 38px; padding: 0.42rem 0; border-bottom: 1px solid rgb(var(--pal-223048)); }
+  .ltd-p-index { color: var(--ink-faint); font-size: 0.54rem; }
+  .ltd-p-dot { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--pal-f59e0b)); }
+  .ltd-p-dot.up { background: rgb(var(--pal-3df08a)); box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.75); animation: ltd-status-pulse 2.2s ease-in-out infinite; }
+  .ltd-p-state { font-size: 0.58rem; letter-spacing: 0.06em; }
+  .ltd-plane-list .ltd-network-summary { grid-template-columns: 1fr; gap: 0.22rem; margin-top: 0.45rem; padding: 0.65rem; border: 1px dashed rgb(var(--pal-223048)); }
+  .ltd-network-summary span { color: var(--ink-faint); font-size: 0.54rem; letter-spacing: 0.1em; }.ltd-network-summary strong { font-size: 0.64rem; }
+  .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  @keyframes ltd-radar-spin { to { transform: rotate(360deg); } }
+  @keyframes ltd-beacon-expand { from { transform: scale(0.45); opacity: 0.9; } to { transform: scale(1.45); opacity: 0; } }
+  @keyframes ltd-node-expand { from { transform: scale(0.65); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
+  @keyframes ltd-packet-flow { to { stroke-dashoffset: -20; } }
+  @keyframes ltd-status-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes ltd-ambient-breathe { 0%, 100% { transform: translateX(-3%) scale(0.94); opacity: 0.55; } 50% { transform: translateX(3%) scale(1.06); opacity: 1; } }
+  @keyframes ltd-kpi-scan { 0%, 100% { transform: scaleX(0.08); opacity: 0.2; } 50% { transform: scaleX(1); opacity: 0.8; } }
+  @keyframes ltd-trace-arrive { from { stroke-dashoffset: 1200; opacity: 0.3; } to { stroke-dashoffset: 0; opacity: 1; } }
+  @media (max-width: 1120px) { .ltd-grid { grid-template-columns: 1fr; }.ltd-radar-wrap { grid-template-columns: minmax(260px, 1fr) minmax(190px, 0.65fr); } }
+  @media (max-width: 680px) { .ltd-card { padding: 1rem; }.ltd-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }.ltd-kpi:nth-child(2) { border-right: 0; }.ltd-kpi:nth-child(-n+2) { border-bottom: 1px solid rgb(var(--pal-223048)); }.ltd-radar-wrap { grid-template-columns: 1fr; }.ltd-motion { min-height: 44px; }.ltd-scope-rail { flex-direction: column; }.ltd-heading p { font-size: 0.875rem; } }
+  @media (prefers-reduced-motion: reduce) { .ltd-grid *, .ltd-grid *::before, .ltd-grid *::after { animation: none !important; transition-duration: 0.01ms !important; }.ltd-trace { stroke-dasharray: none; }.ltd-card:hover { transform: none; } }
 </style>
