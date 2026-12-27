@@ -419,13 +419,19 @@
       "id": "70",
       "name": "K8 KUN-2000 H2a per-site order lemma enforced",
       "status": "PASS"
+    },
+    {
+      "detail": "q=2501 required_query_cap=4096 quantum=10004.0 degree=768 required_degree=634",
+      "id": "71",
+      "name": "K9 KUN-10000 ledger and required query cap equal profile_for(10000)",
+      "status": "PASS"
     }
   ],
-  "commit": "42ae0508",
+  "commit": "3343e872",
   "failed_checks": 0,
   "ok": true,
-  "passed_checks": 70,
-  "recorded_at_utc": "2026-12-27T23:20:32Z",
+  "passed_checks": 71,
+  "recorded_at_utc": "2026-12-27T23:38:27Z",
   "status": "AVAILABLE",
-  "total_checks": 70
+  "total_checks": 71
 }
