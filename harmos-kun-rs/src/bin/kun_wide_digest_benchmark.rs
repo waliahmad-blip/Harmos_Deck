@@ -1,3 +1,4 @@
+//! kun wide digest benchmark - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::batched::sha512;
 use std::time::Instant;
 

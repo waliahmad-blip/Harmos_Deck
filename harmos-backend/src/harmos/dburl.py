@@ -1,3 +1,4 @@
+"""Database URL resolution (SQLite for CI and tests)."""
 from __future__ import annotations
 
 from sqlalchemy.engine import URL, make_url

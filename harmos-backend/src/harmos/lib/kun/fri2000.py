@@ -24,11 +24,11 @@ def leaf(e) -> bytes:
     return W.hash6144(P.LEAF_PREFIX + _enc(e), P.DEEP_DOMAIN)
 
 
-def _alpha(roots, k):
+def _alpha(roots, k) -> tuple:
     return CS.alpha(roots[-1], k)
 
 
-def _indices(roots, n0, q):
+def _indices(roots, n0, q) -> list:
     seed = W.hash6144(b"".join(roots), P.DEEP_DOMAIN)
     out, ctr = [], 0
     while len(out) < q:

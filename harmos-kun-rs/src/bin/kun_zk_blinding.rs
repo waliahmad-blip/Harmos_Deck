@@ -1,3 +1,4 @@
+//! kun zk blinding - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::zk_blinding::{derive_challenge, reconstruct, split_seeded};
 
 fn main() {

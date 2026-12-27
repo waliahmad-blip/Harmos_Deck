@@ -1,3 +1,4 @@
+//! kun fold diff - KUN differential CLI (Rust side of the parity gate).
 use std::io::Read;
 use harmos_kun_rs::folding::{fold, satisfies, FoldedInstance, Instance};
 use serde_json::json;

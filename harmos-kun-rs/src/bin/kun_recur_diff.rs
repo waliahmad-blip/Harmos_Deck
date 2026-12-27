@@ -1,3 +1,4 @@
+//! kun recur diff - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::recursion::{deserialize, verify_inner};
 use std::io::Read;
 

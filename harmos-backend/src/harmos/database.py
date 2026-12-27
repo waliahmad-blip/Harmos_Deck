@@ -1,3 +1,4 @@
+"""Database engine and session setup for harmos-backend."""
 from __future__ import annotations
 
 # Assumptions, recorded here because the modules around this one are outside this file:

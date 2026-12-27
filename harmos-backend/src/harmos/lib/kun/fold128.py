@@ -8,7 +8,7 @@ from __future__ import annotations
 from harmos.lib.kun import ext_field128 as E
 
 
-def fold(vals, alpha, f: int):
+def fold(vals, alpha, f: int) -> list:
     if len(vals) % f:
         raise ValueError("fold requires level length divisible by fold factor")
     out = []

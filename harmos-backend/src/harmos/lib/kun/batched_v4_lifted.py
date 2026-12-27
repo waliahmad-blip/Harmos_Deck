@@ -66,11 +66,11 @@ def encode_elem(v) -> bytes:
     return b"".join(int(c % P).to_bytes(4, "big") for c in e)
 
 
-def draw_alpha(root: bytes, k: int):
+def draw_alpha(root: bytes, k: int) -> tuple:
     return _cs._ext34_draw(TAG_ALPHA, root, _be4(k))
 
 
-def draw_rho(root0: bytes, idx0: int | None = None):
+def draw_rho(root0: bytes, idx0: int | None = None) -> tuple:
     if idx0 is None:
         return _cs._ext34_draw(TAG_RHO, root0)
     return _cs._ext34_draw(TAG_RHO, root0, _be4(idx0))
@@ -85,7 +85,7 @@ def _leafk(v) -> bytes:
     return _h(TAG_LEAFK, encode_elem(v))
 
 
-def merkle_levels(leaves):
+def merkle_levels(leaves) -> list:
     levels = [list(leaves)]
     while len(levels[-1]) > 1:
         cur = levels[-1]
@@ -405,7 +405,7 @@ MAGIC_V5 = b"KUN-BATCH-V5\x00"
 ELEM_BYTES = DEG * 4
 
 
-def decode_elem(b: bytes):
+def decode_elem(b: bytes) -> tuple:
     """Inverse of encode_elem, validated by round-trip (no endianness guess)."""
     if len(b) != ELEM_BYTES:
         raise ValueError("element must be %d bytes, got %d" % (ELEM_BYTES, len(b)))
@@ -452,7 +452,7 @@ def serialize_v5(pr) -> bytes:
     return bytes(out)
 
 
-def deserialize_v5(data: bytes):
+def deserialize_v5(data: bytes) -> object:
     from harmos.lib.kun import batched_v4 as _B4
     r = _B4._R(data)
     if r.raw(len(MAGIC_V5)) != MAGIC_V5:

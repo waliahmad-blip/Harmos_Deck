@@ -1,3 +1,4 @@
+//! kun eigenpair r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section4_eigenpair_r1cs::{constraint_counts, residuals};
 
 fn main() {

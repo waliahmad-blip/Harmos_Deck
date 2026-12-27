@@ -1,3 +1,4 @@
+//! kun biortho r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::biorthogonality_r1cs::{constraint_counts, verify_witness, witness_assignment};
 
 fn main() {

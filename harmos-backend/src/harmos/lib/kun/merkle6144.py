@@ -58,7 +58,7 @@ def verify(root_hex: bytes, leaf: bytes, index: int, path_: list[bytes], count: 
     return h == root_hex
 
 
-def build(leaves):
+def build(leaves) -> list:
     """All hash levels of the tree, computed ONCE (paths become O(log n) lookups)."""
     levels = [list(leaves)]
     cur = list(leaves)
@@ -68,7 +68,7 @@ def build(leaves):
     return levels
 
 
-def path_from(levels, index):
+def path_from(levels, index) -> list:
     p = []
     i = index
     for lvl in levels[:-1]:

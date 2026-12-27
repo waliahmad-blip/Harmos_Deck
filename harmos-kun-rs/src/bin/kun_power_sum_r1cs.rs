@@ -1,3 +1,4 @@
+//! kun power sum r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section2_power_sums_r1cs::{constraint_counts, witness_assignment};
 
 fn main() {

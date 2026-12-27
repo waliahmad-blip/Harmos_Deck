@@ -1,3 +1,4 @@
+//! kun cross field - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::cross_field::{cross_field_check, golden_vector};
 
 fn parse_ints(args: &[String]) -> Vec<i64> {

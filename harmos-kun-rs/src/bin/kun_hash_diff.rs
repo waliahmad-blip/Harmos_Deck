@@ -1,3 +1,4 @@
+//! kun hash diff - KUN differential CLI (Rust side of the parity gate).
 use std::io::Read;
 use harmos_kun_rs::blake3::{blake3, derive_key, mac};
 use harmos_kun_rs::poseidon2_hb::{hash_pair, hash_elems};

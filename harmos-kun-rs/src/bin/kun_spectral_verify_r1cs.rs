@@ -1,3 +1,4 @@
+//! kun spectral verify r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section2_spectral_verify_r1cs::{constraint_counts, residuals};
 
 fn main() {

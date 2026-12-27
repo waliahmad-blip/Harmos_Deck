@@ -1,3 +1,4 @@
+//! kun lookup argument - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section5_lookup_argument::{
     constraint_counts, honest_lookup_totals, verify_witness, witness_assignment,
 };

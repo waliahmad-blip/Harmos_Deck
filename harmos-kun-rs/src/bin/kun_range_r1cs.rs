@@ -1,3 +1,4 @@
+//! kun range r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section5_range_r1cs::{
     constraint_counts, limb_constraint_counts, lookup_constraint_counts,
     lookup_count, verify_witness, witness_assignment,

@@ -1,3 +1,4 @@
+//! kun wide digest2304 benchmark - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::wide_digest2304 as W;
 
 fn hex(b: &[u8]) -> String {

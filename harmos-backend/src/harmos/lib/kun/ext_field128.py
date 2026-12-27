@@ -16,15 +16,15 @@ ZERO = (0,) * DEG
 ONE = (1,) + (0,) * (DEG - 1)
 
 
-def add(a, b):
+def add(a, b) -> tuple:
     return tuple((a[i] + b[i]) % FP for i in range(DEG))
 
 
-def neg(a):
+def neg(a) -> tuple:
     return tuple((-a[i]) % FP for i in range(DEG))
 
 
-def mul(a, b):
+def mul(a, b) -> tuple:
     r = [0] * (2 * DEG - 1)
     for i in range(DEG):
         ai = a[i]
@@ -40,12 +40,12 @@ def mul(a, b):
     return tuple(x % FP for x in r[:DEG])
 
 
-def scalar(c, a):
+def scalar(c, a) -> tuple:
     c %= FP
     return tuple((c * a[i]) % FP for i in range(DEG))
 
 
-def is_zero(a):
+def is_zero(a) -> bool:
     return all(x % FP == 0 for x in a)
 
 
@@ -99,7 +99,7 @@ def _psub(a, b):
                   for i in range(n)])
 
 
-def inv(a):
+def inv(a) -> tuple:
     if is_zero(a):
         raise ZeroDivisionError("0 has no inverse in F_{FP^128}")
     g, s = _pgcdext(_trim(list(a)), list(MOD))

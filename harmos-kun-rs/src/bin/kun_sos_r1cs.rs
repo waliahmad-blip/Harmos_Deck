@@ -1,3 +1,4 @@
+//! kun sos r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section6_sos_r1cs::{
     certificate_witness, constraint_counts, four_square, verify_witness,
 };

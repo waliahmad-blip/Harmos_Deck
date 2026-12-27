@@ -1,3 +1,4 @@
+//! kun newton r1cs - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::section3_newton_r1cs::{
     constraint_counts, elementary_from_power_sums, power_sums_from_eigenvalues,
 };

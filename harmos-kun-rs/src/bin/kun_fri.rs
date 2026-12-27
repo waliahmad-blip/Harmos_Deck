@@ -1,3 +1,4 @@
+//! kun fri - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::fri::{prove, prove_configured, verify, verify_configured, FriProof, FP, RawFriConfig};
 use serde_json::{json, Value};
 

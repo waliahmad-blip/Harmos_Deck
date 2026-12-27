@@ -16,7 +16,7 @@ TAG_RHO = b"kun2000/rho"
 TAG_ALPHA = b"kun2000/alpha"
 
 
-def _chunks(seed_parts):
+def _chunks(seed_parts) -> object:
     """Yield 512-bit chunks from the sponge in counter mode."""
     ctr = 0
     while True:

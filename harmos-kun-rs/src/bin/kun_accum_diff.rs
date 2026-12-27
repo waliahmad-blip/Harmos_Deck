@@ -1,3 +1,4 @@
+//! kun accum diff - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::accumulate::parse;
 use std::io::Read;
 

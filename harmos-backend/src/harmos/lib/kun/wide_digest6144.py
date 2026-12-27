@@ -17,11 +17,11 @@ assert LANES % 4 == 0
 assert LANES * 64 - RATE_LANES * 64 == CAPACITY_BITS
 
 
-def _rotl(x, n):
+def _rotl(x, n) -> int:
     return ((x << n) | (x >> (64 - n))) & MASK
 
 
-def _mk_rc(i):
+def _mk_rc(i) -> int:
     x = (0x9E3779B97F4A7C15 * (i + 1)) & MASK
     x ^= x >> 29
     x = (x * 0xBF58476D1CE4E5B9) & MASK
@@ -33,7 +33,7 @@ ROUND_CONSTANTS = tuple(_mk_rc(i) for i in range(ROUNDS))
 _LANE_PERM = tuple((j + LANE_SHIFT) % LANES for j in range(LANES))
 
 
-def _perm_order():
+def _perm_order() -> int:
     p = list(_LANE_PERM)
     cur = list(range(LANES))
     for k in range(1, 5000):
@@ -43,7 +43,7 @@ def _perm_order():
     return -1
 
 
-def permute(s):
+def permute(s) -> list:
     M = MASK
     for r in range(ROUNDS):
         for i in range(0, LANES, 4):
@@ -62,7 +62,7 @@ def permute(s):
     return s
 
 
-def _pad(msg, rate=RATE_BYTES):
+def _pad(msg, rate=RATE_BYTES) -> bytes:
     out = bytearray(msg)
     out.append(0x01)
     while len(out) % rate:

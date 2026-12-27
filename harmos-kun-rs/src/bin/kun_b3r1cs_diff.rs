@@ -1,3 +1,4 @@
+//! kun b3r1cs diff - KUN differential CLI (Rust side of the parity gate).
 use harmos_kun_rs::batched_r1cs::{build_cs, counts, satisfy, synth_witness};
 use std::io::Read;
 
