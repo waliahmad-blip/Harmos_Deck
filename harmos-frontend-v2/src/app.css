@@ -1,7 +1,7 @@
 /* ==========================================================================
-   HARMOS Q-DECK · SPECTRAL SOVEREIGN DESIGN SYSTEM · v4.1
+   HARMOS.AI SUITE A · SPECTRAL SOVEREIGN DESIGN SYSTEM · v4.1
    --------------------------------------------------------------------------
-   Three AI sovereigns - HARMOS (#00E5FF) · VERITAS (#A855F7) ·
+   Three AI sovereigns - HARMOS (#00E5FF) · WITNESS (#A855F7) ·
    AEGIS (#F59E0B) - woven through every surface as the triad spectrum.
 
    THE THREE SOVEREIGNS ARE THE INTERFACE.
@@ -166,7 +166,7 @@
 
   /* ── Data-viz palette (chart series, DAG, depth, heat) ─────────────── */
   --viz-1: #00e5ff;   /* series 1 - harmos cyan                        */
-  --viz-2: #a855f7;   /* series 2 - veritas violet                       */
+  --viz-2: #a855f7;   /* series 2 - witness violet                       */
   --viz-3: #f59e0b;   /* series 3 - aegis amber                        */
   --viz-4: #3df08a;   /* series 4 - intel emerald                       */
   --viz-5: #ff4d5e;   /* series 5 - scarlet                             */
@@ -297,7 +297,7 @@ a:hover { color: var(--harmos); }
     repeating-linear-gradient(0deg, rgba(140, 180, 230, 0.018) 0px, rgba(140, 180, 230, 0.011) 1px, transparent 2px, transparent 4px),
     var(--bg-deep);
 }
-/* Aurora layer A - Harmos cyan + Veritas violet, slow volumetric drift */
+/* Aurora layer A - Harmos cyan + Witness violet, slow volumetric drift */
 .quantum-bg::before {
   content: "";
   position: absolute;
@@ -1283,7 +1283,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 
 /* ==========================================================================
    §14 · HARDENING - graceful degradation for every environment the
-   Q-Deck can be operated from: legacy GL, print audits, forced-colors
+   Suite A can be operated from: legacy GL, print audits, forced-colors
    accessibility mode, reduced-transparency OS settings, small viewports.
    ========================================================================== */
 

@@ -78,7 +78,7 @@
   const DOMAIN_NODE_DISP = "harmos/merkle/node/v2-sha512\u2400";
   const ENC = new TextEncoder();
 
-  // Authentic HARMOS Q-DECK v3.0.0 Material Palette
+  // Authentic HARMOS.AI SUITE A v3.0.0 Material Palette
   const COLORS = {
     canon: 0xab5df7,       // Sovereign Amethyst
     stub: 0x646266,        // Raw Tungsten Slate
@@ -1692,7 +1692,7 @@
     <div class="q-hud q-frame">
       <div class="eyebrow">
         <span class="dot" class:warn={!stats.webcrypto}></span>
-        HARMOS Q-DECK v3.0.0 &middot; MERKLE PROOF ASCENT &middot; SHA-512
+        HARMOS.AI SUITE A v3.0.0 &middot; MERKLE PROOF ASCENT &middot; SHA-512
       </div>
       <div class="stats">
         {#if fatalError}

@@ -117,7 +117,7 @@ import FeedStale from "../components/FeedStale.svelte";
   }
 
   async function escalate(id: string) {
-    try { await gateway.agora.dispute(id, { claim: "operator escalation from Q-Deck", opened_by: "BUYER" }); await refreshOrders(); }
+    try { await gateway.agora.dispute(id, { claim: "operator escalation from Citadel", opened_by: "BUYER" }); await refreshOrders(); }
     catch (e) { agoraErr = e instanceof Error ? `DISPUTE - ${e.message}` : "DISPUTE unavailable"; }
   }
 

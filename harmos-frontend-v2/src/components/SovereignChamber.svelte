@@ -79,11 +79,11 @@
 
   const fleetNodes = [
     { sovereign: "HARMOS", x: 22, y: 32 }, { sovereign: "HARMOS", x: 42, y: 22 },
-    { sovereign: "VERITAS", x: 58, y: 38 }, { sovereign: "VERITAS", x: 68, y: 28 },
+    { sovereign: "WITNESS", x: 58, y: 38 }, { sovereign: "WITNESS", x: 68, y: 28 },
     { sovereign: "AEGIS",  x: 32, y: 52 }, { sovereign: "AEGIS",  x: 52, y: 58 },
-    { sovereign: "HARMOS", x: 38, y: 42 }, { sovereign: "VERITAS", x: 62, y: 48 },
+    { sovereign: "HARMOS", x: 38, y: 42 }, { sovereign: "WITNESS", x: 62, y: 48 },
     { sovereign: "AEGIS",  x: 48, y: 35 }, { sovereign: "HARMOS", x: 28, y: 58 },
-    { sovereign: "HARMOS", x: 55, y: 25 }, { sovereign: "VERITAS", x: 72, y: 42 },
+    { sovereign: "HARMOS", x: 55, y: 25 }, { sovereign: "WITNESS", x: 72, y: 42 },
   ];
 
   function push(kind: Entry["kind"], text: string, tone = ""): void {
@@ -97,7 +97,7 @@
       awaitingOverride = false; light = "calm"; push("sys", "countersign accepted · room clears · resuming");
       return;
     }
-    if (v) push("cmd", `operator@q-deck:~$ ${v}`);
+    if (v) push("cmd", `operator@citadel:~$ ${v}`);
   }
 
   async function run(): Promise<void> {
@@ -105,7 +105,7 @@
     const sc = SCENARIOS[Math.min(scenarioIdx, SCENARIOS.length - 1)];
     busy = true; light = "reasoning"; awaitingOverride = false;
     wardLit = [false,false,false,false,false]; wardProgress = 0; edictVisible = false;
-    push("cmd", `operator@q-deck:~$ evaluate · ${sc.label}`);
+    push("cmd", `operator@citadel:~$ evaluate · ${sc.label}`);
 
     // The arc does not light on a timer. Five wards igniting on a fixed
     // stagger would claim five deliberations while one request is in flight.
@@ -237,7 +237,7 @@
       <div class="rt-globe">
         <div class="rt-grid"></div>
         {#each fleetNodes as n}
-          <span class="rt-node" class:h={n.sovereign==="HARMOS"} class:n={n.sovereign==="VERITAS"} class:a={n.sovereign==="AEGIS"}
+          <span class="rt-node" class:h={n.sovereign==="HARMOS"} class:n={n.sovereign==="WITNESS"} class:a={n.sovereign==="AEGIS"}
                 style="left:{n.x}%; top:{n.y}%;"></span>
         {/each}
         <div class="rt-ring"></div>
@@ -301,7 +301,7 @@
         {/each}
       </div>
       <div class="ch-term">
-        <span class="term-prompt">operator@q-deck:~$</span>
+        <span class="term-prompt">operator@citadel:~$</span>
         <input class="term-input" bind:value={input} onkeydown={onInputKey}
                placeholder={awaitingOverride ? "override --countersign" : "command…"} />
         <span class="term-cursor" class:blink={!busy}>▮</span>

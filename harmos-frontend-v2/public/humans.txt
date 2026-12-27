@@ -1,6 +1,6 @@
 /* TEAM */
 Founder & Engineer: Wali Ahmad
-Sovereigns: Harmos (Engineer) · Veritas (Intelligence) · Aegis (Watcher)
+Suite A: Citadel · Witness · Intercept · Mandate · Notary
 Contact: harmos.ai
 
 /* SITE */

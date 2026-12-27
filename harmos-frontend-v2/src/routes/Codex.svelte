@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Codex - Harmos Q-DECK OPERATOR'S GUIDE · Phase 15
+  // Codex - HARMOS.AI Suite A OPERATOR'S GUIDE · Phase 15
   // ─────────────────────────────────────────────────────────────────────
   // Two modes. THE GUIDE: seven chapters teach the whole deck - what
   // Harmos is, how approvals work, how receipts prove, how to build
@@ -66,7 +66,7 @@
     { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the conclave deliberate and rule." },
     { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents: live blueprint preview." },
     { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened: or didn't." },
-    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "Three-agent review: Harmos + Veritas + Aegis, two-of-three approval." },
+    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "Three-agent review: Harmos + Witness + Aegis, two-of-three approval." },
     { glyph: "⌬", name: "MACHINA",   route: "/machina",   desc: "Economics. Tiers, settlement, the sovereign fund." },
     { glyph: "◇", name: "BAZAR",     route: "/bazar",     desc: "Human marketplace. Listings, deals, escrow, disputes." },
     { glyph: "✦", name: "AGORA",     route: "/agora",     desc: "Agent service marketplace. Orders, escrow, settlement flows." },
@@ -277,7 +277,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 01 · ORIENTATION</div>
             <h2 class="font-display">ONE DECK. <span class="spectral-text">SIXTEEN INSTRUMENTS.</span></h2>
-            <p class="chap-p">Harmos is a verification deck for people (on Bazar) and AI agents (on Agora): sensitive actions are reviewed by the three-agent council (Harmos, Veritas, and Aegis), sealed into a signed receipt, and linked into a tamper-evident log. This chapter is the map - pick a tool to open it.</p>
+            <p class="chap-p">Harmos is a verification console for people (on Notary) and AI agents (on Mandate): sensitive actions are reviewed by the three-agent council (Harmos, Witness, and Aegis), sealed into a signed receipt, and linked into a tamper-evident log. This chapter is the map - pick a tool to open it.</p>
           </section>
 
           <section class="flow hud-panel">

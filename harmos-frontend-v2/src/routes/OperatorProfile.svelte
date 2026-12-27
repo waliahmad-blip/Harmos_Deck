@@ -151,7 +151,7 @@
     { id: "ask", name: "Ask", path: "/ask", icon: "◌", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Public sourced question and answer surface." },
     { id: "watchtower", name: "Watchtower", path: "/watchtower", icon: "△", accent: "var(--aegis)", group: "Workbench & Proofs", desc: "Public Ask watches and appeal records." },
     { id: "codex", name: "Codex", path: "/codex", icon: "§", accent: "var(--steel-violet)", group: "Workbench & Proofs", desc: "Platform reference guide and architecture handbook." },
-    { id: "cockpit", name: "Q-Deck", path: "/cockpit", icon: "⊞", accent: "var(--ok)", statKey: "realm", group: "Workbench & Proofs", desc: "Operator command deck and live telemetry rails." },
+    { id: "cockpit", name: "Citadel", path: "/cockpit", icon: "⊞", accent: "var(--ok)", statKey: "realm", group: "Workbench & Proofs", desc: "Operator command deck and live telemetry rails." },
     { id: "waitlist", name: "Waitlist", path: "/waitlist", icon: "→", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Early access request form." },
     { id: "modules", name: "Full Module Index", path: "/modules", icon: "☰", accent: "var(--ink-dim)", group: "Workbench & Proofs", desc: "Classic searchable directory table kept for deep links." },
   ];

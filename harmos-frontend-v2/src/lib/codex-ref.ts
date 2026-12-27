@@ -455,12 +455,12 @@ export const REFERENCE: ModuleRef[] = [
     name: "SYNOD",
     route: "/synod",
     thesis:
-      "The governance review. Three agents: Harmos, Veritas, Aegis: rule by 2-of-3 quorum over the consequential. Every deliberation seals with ML-DSA-87 and anchors to the Chronicle receipt ledger.",
+      "The governance review. Three agents: Harmos, Witness, Aegis: rule by 2-of-3 quorum over the consequential. Every deliberation seals with ML-DSA-87 and anchors to the Chronicle receipt ledger.",
     panels: [
       {
         num: "01",
         title: "CONSENSUS MATRIX",
-        what: "Harmos, Veritas, and Aegis positions on the live question, side by side.",
+        what: "Harmos, Witness, and Aegis positions on the live question, side by side.",
         see: "Cells breathe gently (cell-breathe) while deliberation is open; when a sovereign commits, its cell settles. The matrix is the quorum made visible - watch two of three align.",
         act: "Read-only during deliberation.",
         src: "Live deliberation feed · SIM when offline",
@@ -500,7 +500,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "10",
         title: "AGENT PROFILES",
-        what: "Harmos, Veritas, and Aegis: their roles, weights, and dispositions.",
+        what: "Harmos, Witness, and Aegis: their roles, weights, and dispositions.",
         see: "Profile cards per agent; the voting weight on each card is what the Arbiter's math uses.",
         act: "Read-only.",
         src: "Live · SIM",

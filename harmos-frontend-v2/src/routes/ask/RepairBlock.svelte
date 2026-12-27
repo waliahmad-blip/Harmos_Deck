@@ -17,7 +17,7 @@
   // NEW MOTIF (deck-clean): THE CORRECTION LOOM - the block's top
   // edge is a loom: 25 vertical warp threads waiting in violet half
   // -light. Opening the block sends ONE shuttle across, laying the
-  // weft thread in the triad spectrum (harmos→veritas→aegis); each
+  // weft thread in the triad spectrum (harmos→witness→aegis); each
   // warp thread sways as the shuttle passes it. Inside, the wrong
   // line's jagged thread UNRAVELS - pulled out of the weave until
   // only its ghost remains - while the corrected answer weaves in
@@ -361,7 +361,7 @@
 
 <style>
   /* ── the block shell ─────────────────────────────────────────────── */
-  /* The repair block is the card's appendix, tinted toward veritas -
+  /* The repair block is the card's appendix, tinted toward witness -
      the Intelligence owns rewrites in the triad's mythology, and the
      purple edge marks this as a REASONING artifact, not a proof one
      (proof stays cyan on the seal footer; caution stays amber on the

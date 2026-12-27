@@ -2,7 +2,7 @@
   import SdkExport from "../components/SdkExport.svelte";
 
   // ═════════════════════════════════════════════════════════════════════
-  // Studio - HARMOS Q-DECK AGENT BUILDER · Phase 12
+  // Studio - HARMOS.AI SUITE A AGENT BUILDER · Phase 12
   // ─────────────────────────────────────────────────────────────────────
   // The place where operators create, configure, test, and deploy their
   // autonomous agents. Lists the studio agents from the real gateway,

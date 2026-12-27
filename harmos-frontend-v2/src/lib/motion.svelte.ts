@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// motion.svelte.ts - HARMOS Q-DECK MOTION ENGINE
+// motion.svelte.ts - HARMOS.AI SUITE A MOTION ENGINE
 // ─────────────────────────────────────────────────────────────────────
 // The single authority for every JavaScript-driven animation in the deck.
 // CSS keyframes own ambient loops (app.css §13); this module owns the
@@ -172,7 +172,7 @@ export interface CountUpOptions {
   onComplete?: () => void;
 }
 
-/** Numeric roll 0→N. Integer-clamped because every Q-Deck counter is a
+/** Numeric roll 0→N. Integer-clamped because every Suite A counter is a
  *  count of things (fields, receipts, operators ahead in the queue). */
 export function countUp(opts: CountUpOptions): TweenHandle {
   return tween({

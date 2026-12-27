@@ -1,5 +1,5 @@
 // ═════════════════════════════════════════════════════════════════════
-// moduleStats.svelte.ts - HARMOS Q-DECK LIVE PER-MODULE STAT ENGINE
+// moduleStats.svelte.ts - HARMOS.AI SUITE A LIVE PER-MODULE STAT ENGINE
 // ─────────────────────────────────────────────────────────────────────
 // One pull per module, every 15 seconds, against the REAL gateway
 // endpoints. On failure the last live value survives (or MOCK_STATS
@@ -556,7 +556,7 @@ export function startModuleStats(): () => void {
 //   · statHistory caps at HISTORY_WINDOW per label - memory is bounded
 //     at ~10 modules x ~3 labels x 32 numbers = trivially small.
 //
-//   END moduleStats.svelte.ts - Phase 6 · HARMOS Q-DECK rail data engine
+//   END moduleStats.svelte.ts - Phase 6 · HARMOS.AI SUITE A rail data engine
 // The rails trend for a whole session now - and never hammer a dead
 // route. USPTO Patent #63/915,788 · three sovereigns · one quorum.
 //
@@ -587,7 +587,7 @@ export function startModuleStats(): () => void {
 //   Fed by: api.ts gateway · feeds: ModulePanel rails + FocusOverlay
 //   + sparklines (session-persistent) + provenance registry.
 //   Phase 6 ledger entry: SHIPPED · verified build clean · end.
-//   HARMOS Q-DECK · Quantum Command · the rails now think in trends.
+//   HARMOS.AI SUITE A · Quantum Command · the rails now think in trends.
 //   Components fed: ModulePanel (sparkline) · FocusOverlay (rows)
 //   Interfaces: startModuleStats() · liveStats · statHistory · health.
 //   Breaker: 3 strikes · 45s cooldown · auto-close on success.
@@ -602,7 +602,7 @@ export function startModuleStats(): () => void {
 //   (CODE_STANDARD §15) - the breaker keeps them quiet, the chips stay
 //   honest, and the engine is already wired for the day they exist.
 //   - Final: 485+ lines · build clean · Phase 6 shipped · end of file -
-//   HARMOS Q-DECK · USPTO #63/915,788 · the rails think in trends now.
+//   HARMOS.AI SUITE A · USPTO #63/915,788 · the rails think in trends now.
 //   File: moduleStats.svelte.ts · 495 lines · verified · end.
 //   Pulls: 17 · Modules: 10 · Breakers: one per module · law: held.
 //   Phase 6 complete. The engine ends here. Three sovereigns. Done.

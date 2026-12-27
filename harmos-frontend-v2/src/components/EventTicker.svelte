@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EventTicker - Q-DECK TELEMETRY STRIP (blueprint tokens only)
+  // EventTicker - Suite A TELEMETRY STRIP (blueprint tokens only)
   // ─────────────────────────────────────────────────────────────────────
   // The rolling voice of the gateway. Every event enters with a clip-path
   // wipe and a letter-spacing token bloom; the tag chip rides the shared
@@ -523,5 +523,5 @@
        Feed offline       → tag flips SIM, prov chip flips MOCK - both
                             driven by the one connection state machine.
      ═════════════════════════════════════════════════════════════════
-     End of EventTicker - Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of EventTicker - Phase 2 · Motion Engine · HARMOS.AI SUITE A.
      ═════════════════════════════════════════════════════════════════ -->

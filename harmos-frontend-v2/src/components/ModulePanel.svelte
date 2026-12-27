@@ -49,7 +49,7 @@
     mod.color === "amber" ? "var(--amber)"
     : mod.color === "proof" ? "var(--proof)"
     : mod.color === "harmos" ? "var(--harmos)"
-    : mod.color === "veritas" ? "var(--steel-violet)"
+    : mod.color === "witness" ? "var(--steel-violet)"
     : mod.color === "aegis" ? "var(--aegis)"
     : "var(--intel)",
   );
@@ -538,5 +538,5 @@
        Phase 6 also considers: hover-scrub readout on the sparkline and
        a per-module EPM badge fed from feedStats.
      ═════════════════════════════════════════════════════════════════
-     End of ModulePanel - Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of ModulePanel - Phase 2 · Motion Engine · HARMOS.AI SUITE A.
      ═════════════════════════════════════════════════════════════════ -->

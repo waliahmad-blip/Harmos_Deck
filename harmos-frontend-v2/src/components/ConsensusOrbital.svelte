@@ -12,7 +12,7 @@
   <div class="orbit-ring" aria-hidden="true"></div>
 
   <span class="seat s-h" title="Harmos: drafts the action"><span class="seat-label mono">H</span></span>
-  <span class="seat s-n" title="Veritas: stress-tests for flaws"><span class="seat-label mono">N</span></span>
+  <span class="seat s-n" title="Witness: stress-tests for flaws"><span class="seat-label mono">N</span></span>
   <span class="seat s-a" title="Aegis: enforces safety and compliance"><span class="seat-label mono">A</span></span>
 
   {#if vetoReady}

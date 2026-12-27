@@ -525,7 +525,7 @@
             </div>
             <div class="auth-actions wide">
               <button data-nav class="btn-primary" type="button" onclick={() => go("/cockpit")}>
-                ENTER Q-DECK
+                ENTER CITADEL
               </button>
               <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/profile")}>
                 MANAGE KEYS & SESSIONS

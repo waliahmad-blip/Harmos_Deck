@@ -1,9 +1,9 @@
 // ═════════════════════════════════════════════════════════════════════
-// api.ts - HARMOS Q-DECK GATEWAY CLIENT · THE ONE FETCH AUTHORITY
+// api.ts - HARMOS.AI SUITE A GATEWAY CLIENT · THE ONE FETCH AUTHORITY
 // ─────────────────────────────────────────────────────────────────────
 // Every gateway call in the deck goes through this file. No component
 // or lib owns raw fetch() - this client is the single seam between
-// the Q-DECK and the Harmos verification gateway (:8002 via proxy).
+// the Suite A and the Harmos verification gateway (:8002 via proxy).
 //
 // ARCHITECTURE
 //   HarmosApiClient (class)  - the typed core: auth, evaluate, fleet,
@@ -72,7 +72,7 @@
 //
 //   - api.ts · Phase 8 · SHIPPED · build clean · USPTO #63/915,788 -
 //   498 lines · 6 Phase 8 wrappers · one fetch authority · law held.
-//   End of api.ts - the seam between the Q-DECK and the sovereign gateway.
+//   End of api.ts - the seam between the Suite A and the sovereign gateway.
 //
 //   Runs a simulated conclave pass without executing anything. On
 //   a SPEC gap it reports UNAVAILABLE - the operator never fires a

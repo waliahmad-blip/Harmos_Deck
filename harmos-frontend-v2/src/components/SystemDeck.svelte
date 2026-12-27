@@ -486,18 +486,18 @@ import ActionRefusal from "./ActionRefusal.svelte";
        challenged in one click - Phase 9 deep cells open the raw router
        payloads behind any field. Trust, but verify, with receipts -
        that is the entire point of a zero-trust command deck.
-       USPTO Patent #63/915,788 · HARMOS Q-DECK · Three sovereigns.
+       USPTO Patent #63/915,788 · HARMOS.AI SUITE A · Three sovereigns.
        One quorum. One deck. One standard - CODE_STANDARD.md §1.2,
        floor-not-ceiling, production grade always.
        Scale: 495+ lines. Component: SystemDeck. Phase: 2. Status: SHIPPED.
      Surfaces: OPERATOR · LEDGER · ECONOMY · CHANNELS.
      Routers: auth · billing · machina · ws - each with its own
      provenance key and its own honest fallback. - End of file.
-     - HARMOS Q-DECK · Quantum Command · USPTO #63/915,788 -
+     - HARMOS.AI SUITE A · Quantum Command · USPTO #63/915,788 -
        No two clocks write the same state - each number has one owner,
        which is what makes the deck auditable at a glance.
 
-     End of SystemDeck - Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of SystemDeck - Phase 2 · Motion Engine · HARMOS.AI SUITE A.
      Consumed by Cockpit.svelte (bottom strip). Four cells, four
      routers, four honest fallbacks - one command deck.
      Consumed by Cockpit.svelte (bottom strip). Floor-not-ceiling law.

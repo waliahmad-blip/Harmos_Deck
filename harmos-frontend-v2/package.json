@@ -2,7 +2,7 @@
   "name": "harmos-frontend-v2",
   "version": "3.0.0",
   "private": true,
-  "description": "HARMOS Q-DECK \u2014 QUANTUM COMMAND (Svelte 5 + Vite) USPTO #63/915,788",
+  "description": "HARMOS.AI Suite A \u2014 Multi-Sector Security Integration Architecture (Svelte 5 + Vite) USPTO #63/915,788",
   "type": "module",
   "scripts": {
     "dev": "vite",

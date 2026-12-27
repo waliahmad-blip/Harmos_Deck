@@ -1,4 +1,4 @@
-// feed.ts - Q-DECK telemetry ticker.
+// feed.ts - Suite A telemetry ticker.
 // Honest offline notice only. No fabricated telemetry, no fake PQ evidence.
 // Real events arrive from the gateway event stream; when it is unreachable
 // the ticker shows a single offline notice rather than invented seals.

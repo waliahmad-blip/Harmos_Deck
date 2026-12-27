@@ -48,7 +48,7 @@
       { label: "WORKFLOWS", run: () => gateway.studio.workflows() },
     ],
     oracle: [
-      { label: "ROUTE REQUEST", run: () => gateway.oracle.route({ input: "q-deck probe" }) },
+      { label: "ROUTE REQUEST", run: () => gateway.oracle.route({ input: "citadel probe" }) },
       { label: "EPISTEMIC SCAN", run: () => gateway.oracle.epistemic({ query: "drift" }) },
       { label: "DRIFT SCAN", run: () => gateway.oracle.driftScan({ window: "1h" }) },
       { label: "RAG SEARCH", run: () => gateway.oracle.search({ q: "invariants" }) },
@@ -78,7 +78,7 @@
     stamp: [
       { label: "STAMP STATUS", run: () => gateway.stamp.status() },
       { label: "TWINS", run: () => gateway.stamp.twins() },
-      { label: "CREATE TWIN", run: () => gateway.stamp.createTwin({ name: "q-deck-twin" }) },
+      { label: "CREATE TWIN", run: () => gateway.stamp.createTwin({ name: "citadel-twin" }) },
       { label: "CREATE ESCROW", run: () => gateway.stamp.escrowCreate({ threshold: 3, of: 4 }) },
       { label: "FX RATES", run: () => gateway.stamp.fxRates() },
     ],
@@ -607,13 +607,13 @@
        hold-to-confirm, per-module extended actions (seal/unseal, DMS
        configure, TPM quote, deep-reasoning, escrow sign/dispute).
      ═════════════════════════════════════════════════════════════════
-     End of FocusOverlay - Phase 2 · Motion Engine · HARMOS Q-DECK.
+     End of FocusOverlay - Phase 2 · Motion Engine · HARMOS.AI SUITE A.
      The showpiece modal: three sovereigns frame every command.
      One quorum. One modal. One law: CODE_STANDARD §1.2 - end of file.
      Component: FocusOverlay · Phase: 2 · Status: SHIPPED · 492+ lines.
      Modules served: all 10 rails + conclave - 55 operator actions.
      Every action real, every result evidence, every failure honest.
-     HARMOS Q-DECK · Quantum Command · USPTO Patent #63/915,788 · v4.0
+     HARMOS.AI SUITE A · Quantum Command · USPTO Patent #63/915,788 · v4.0
      Spectral Sovereign design system · three sovereigns · one heart.
      - Phase 2 complete for this component. End of FocusOverlay. -
      Wired for: wipe-in (#31) · blur-in (#31) · bracket-draw (#31)

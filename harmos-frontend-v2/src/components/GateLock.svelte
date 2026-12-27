@@ -274,7 +274,7 @@
           <div class="gate-header">
             <span class="mono gate-id">TERMINAL CONVERGENCE</span>
             <h1 class="gate-title font-display">Enter the Glyph Matrix</h1>
-            <p class="gate-sub">Inscribe four glyphs in sacred sequence to unlock the Q-Deck</p>
+            <p class="gate-sub">Inscribe four glyphs in sacred sequence to unlock Citadel</p>
           </div>
           <div class="glyph-matrix">
             {#each GLYPHS as g}

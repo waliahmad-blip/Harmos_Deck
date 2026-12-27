@@ -1,6 +1,6 @@
 <script lang="ts">
   // DeckDock - "RETURN TO CITADEL" edge-rail tab (V5)
-  // Fused to the left screen edge on every page except the Q-Deck itself.
+  // Fused to the left screen edge on every page except Citadel itself.
   //
   // OVERLAP RULE: module pages render text from x=24px outward, so the resting
   // state is a 20px-wide rail handle at the extreme left edge (x 0–20) - left
@@ -24,8 +24,8 @@
     data-nav
     onclick={home}
     type="button"
-    aria-label="Return to Q-Deck"
-    title="Return to Q-Deck"
+    aria-label="Return to Citadel"
+    title="Return to Citadel"
   >
     <svg class="dock-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M15 5l-7 7 7 7"/>

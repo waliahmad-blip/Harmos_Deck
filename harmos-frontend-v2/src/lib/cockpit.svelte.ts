@@ -8,7 +8,7 @@ export interface ModuleDef {
   name: string;
   subtitle: string;
   rail: RailSide;
-  color: "intel" | "amber" | "proof" | "harmos" | "veritas" | "aegis";
+  color: "intel" | "amber" | "proof" | "harmos" | "witness" | "aegis";
   /** One-line blueprint-accurate explanation for tooltips + tutorial */
   brief: string;
   /** What the operator can DO in this module (tutorial step copy) */
@@ -53,7 +53,7 @@ export const MODULES: readonly ModuleDef[] = [
     hint: "The phase strip shows the mission lifecycle: Initiation → Validation → Execution → Settlement.",
   },
   { id: "synod",    name: "SYNOD",    subtitle: "TRI-AGENT COUNCIL", rail: "right", color: "aegis",
-    brief: "Harmos (rgb(var(--pal-00e5ff))) + Veritas (rgb(var(--pal-a855f7))) + Aegis (rgb(var(--pal-f59e0b))). 2-of-3 quorum; Aegis holds unconditional veto.",
+    brief: "Harmos (rgb(var(--pal-00e5ff))) + Witness (rgb(var(--pal-a855f7))) + Aegis (rgb(var(--pal-f59e0b))). 2-of-3 quorum; Aegis holds unconditional veto.",
     hint: "Live votes stream from /ws/synod. FOCUS opens deliberation transcripts and quorum simulation.",
   },
   { id: "chronicle", name: "CHRONICLE", subtitle: "MERKLE AUDIT TRAIL", rail: "right", color: "proof",

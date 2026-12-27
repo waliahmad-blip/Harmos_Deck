@@ -1,6 +1,6 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Explorer - HARMOS Q-DECK CHRONICLE EXPLORER · Phase 13
+  // Explorer - HARMOS.AI SUITE A CHRONICLE EXPLORER · Phase 13
   // ─────────────────────────────────────────────────────────────────────
   // The evidence surface: browse the receipt ledger, open the Merkle-DAG
   // graph, verify inclusion proofs. Every

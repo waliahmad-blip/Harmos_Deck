@@ -41,7 +41,7 @@ export const MOCK_STATS: Record<string, Stat[]> = {
   ],
   synod: [
     { label: "HARMOS", value: "OFFLINE" },
-    { label: "VERITAS", value: "OFFLINE" },
+    { label: "WITNESS", value: "OFFLINE" },
     { label: "AEGIS", value: "OFFLINE" },
   ],
   chronicle: [

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // COMMAND ORB - the Q-Deck's quick-action speed dial.
+  // COMMAND ORB - the Suite A's quick-action speed dial.
   // One glass orb, bottom-center. Opens UPWARD as a labeled command stack
   // (never clipped by the viewport - the old radial fan sent two buttons
   // below the fold). All animation is CSS keyframes per the sacred system.

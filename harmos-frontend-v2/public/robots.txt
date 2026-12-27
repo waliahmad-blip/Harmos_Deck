@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════
-# HARMOS Q-DECK — robots policy
+# HARMOS.AI Suite A — robots policy
 # Zero-trust gateway, open front door: every
 # legitimate crawler is welcome at the deck.
 # ═══════════════════════════════════════════════

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// live.svelte.ts - HARMOS Q-DECK LIVE DATA LAYER
+// live.svelte.ts - HARMOS.AI SUITE A LIVE DATA LAYER
 // ─────────────────────────────────────────────────────────────────────
 // Strategy ladder (highest wins, honest degradation at every rung):
 //   1. WEBSOCKET   /v1/ws/live - push telemetry the moment it happens
@@ -558,6 +558,6 @@ export function dominantToken(): string {
 //   FEED_TOKENS - one token table for ticker, boot lines, map pulses
 //
 // ═══════════════════════════════════════════════════════════════════════
-// END live.svelte.ts - Phase 2 · Motion Engine deck (HARMOS Q-DECK)
+// END live.svelte.ts - Phase 2 · Motion Engine deck (HARMOS.AI SUITE A)
 // Three sovereigns. One quorum. One heartbeat.
 // ═══════════════════════════════════════════════════════════════════════

@@ -31,7 +31,7 @@
      hover   ≥ 5.41 for all six signals  → usable for text (AA 4.5)
      active  ≥ 3.31                       → NON-TEXT only (borders, fills;
                                             1.4.11 needs 3.0). alert-active
-                                            3.95 and veritas-active 3.31 fail
+                                            3.95 and witness-active 3.31 fail
                                             AA as text. Do not use for text.
      focus   ≥ 12.57                      → focus ring (1.4.11 / 2.4.7)
    Glow variants are decorative (alpha only) and are not text. */
@@ -190,7 +190,7 @@
    Strength is set by measurement. At the worst-case overlap of all four
    peaks (2%, 1.5%, 1.5%, 1.5% over --bg) every token that clears AA 4.5 on
    plain --bg still clears it:
-     ink 15.49, ink-dim 7.09, veritas 4.62, alert 5.64.
+     ink 15.49, ink-dim 7.09, witness 4.62, alert 5.64.
    These figures predate the --ink-faint fix of 2026-11-15, after which
    --ink-faint is 5.14 on plain --bg. The mesh peak is darker than
    --bg-card-hi, where --ink-faint measures 4.51.

@@ -49,7 +49,7 @@
     "Explain Harmos in one minute",
     "How do I independently verify a receipt?",
     "How does Harmos track physical shipments?",
-    "What do Aegis and Veritas do?",
+    "What do Aegis and Witness do?",
     "What happens if an agent disputes a transaction?",
     "How does the Bazar marketplace work?",
     "What does the proof panel show?",
@@ -661,7 +661,7 @@
     .ha-panel { animation: none; }
   }
 
-  /* added from the Q-DECK design, rules not present in this file before */
+  /* added from the Suite A design, rules not present in this file before */
   .ha-chips { display: flex; gap: 8px; padding: 0 20px 12px; flex-wrap: wrap; justify-content: center; }
   .ha-chip { font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
     border: 1px solid rgba(120,170,255,0.28); color: var(--sc-azure-78-2); background: rgba(10,18,30,0.6);

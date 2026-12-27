@@ -2,7 +2,7 @@
   const merkleAscentPromise = import("../components/MerkleAscent.svelte");
     // LANDING - THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
-  // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
+  // with live photon tethers feeding the gimbaled Citadel sovereign core.
   // House ambient (void, aurora, grid-floor, drifting motes) preserved
   // untouched. Pure CSS + SVG, zero libraries.
   import { go } from "../lib/router.svelte";
@@ -107,7 +107,7 @@
       id: "cockpit",
       code: "05",
       keyNum: "5",
-      name: "Q-DECK",
+      name: "CITADEL",
       tag: "OPERATOR",
       line: "The sovereign command console: every plane, one quorum, sealed behind your key.",
       primitive: "MULTI-PLANE QUORUM · KEY-GATED",
@@ -119,7 +119,7 @@
       glow: "rgba(34, 197, 94, 0.36)",
       cta: "ENTER THE DECK",
       operator: true,
-      aria: "Q-Deck: the sovereign command console"
+      aria: "Citadel: the Suite A command console"
     }
   ];
 
@@ -199,7 +199,7 @@
         <path d="M20 14v36M44 14v36M20 32h24" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
       </svg>
       <div class="brand-text">
-        <span class="wordmark font-display">Harmos <span class="spectral">Q-DECK</span></span>
+        <span class="wordmark font-display">Harmos <span class="spectral">SUITE A</span></span>
         <span class="edition mono">SOVEREIGN THRESHOLD · v3.0.0</span>
       </div>
     </div>
@@ -367,7 +367,7 @@
           <span class="node-sub mono">LOCAL · OPEN</span>
         </button>
 
-        <!-- 05 Q-DECK (GIMBALED SOVEREIGN CORE AT CENTER) -->
+        <!-- 05 SUITE A (GIMBALED SOVEREIGN CORE AT CENTER) -->
         <button type="button" class="core-sanctum"
                 class:is-active={activeId === "cockpit"}
                 class:is-unlocked={gate.unlocked}
@@ -384,7 +384,7 @@
           </svg>
           <div class="core-badge">
             <span class="core-code mono">05 · [5] CORE</span>
-            <span class="core-title font-display">Q-DECK</span>
+            <span class="core-title font-display">CITADEL</span>
             <span class="core-state mono">{gate.unlocked ? "◈ SESSION ACTIVE" : "◈ OPEN TO EXPLORE"}</span>
           </div>
         </button>
@@ -733,7 +733,7 @@
   .node-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--sc-azure-97-4); }
   .node-sub { font-size: 6.5px; letter-spacing: 0.16em; color: rgba(148, 182, 226, 0.55); }
 
-  /* Gimbaled Sovereign Core at Center (05 Q-DECK) */
+  /* Gimbaled Sovereign Core at Center (05 SUITE A) */
   .core-sanctum {
     position: relative;
     width: 154px;
