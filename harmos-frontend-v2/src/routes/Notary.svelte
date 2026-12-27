@@ -10,6 +10,7 @@
   } from "../lib/ask.api";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import ProvChip from "../components/ProvChip.svelte";
+  import { contractV1 } from "../lib/api";
 
   let { receiptId = "" }: { receiptId?: string } = $props();
 
@@ -31,6 +32,8 @@
   let legend = $state<AskLegend | null>(null);
   let legendProv = $state<"live" | "error" | "mock">("mock");
   let copiedField = $state("");
+  let latestStoreNotice = $state("no public receipt store initialized");
+  let bundleVerifyStatus = $state("");
 
   const activeReceipt = $derived(activeMode === "live" ? receipt : offlineParsed);
 
@@ -187,6 +190,15 @@
         legendProv = "error";
       });
 
+    contractV1.latestReceipts(20)
+      .then((res) => {
+        if (!alive) return;
+        if (res) {
+          latestStoreNotice = res.detail || (res.receipts?.length ? `${res.receipts.length} public receipts` : "no public receipt store initialized");
+        }
+      })
+      .catch(() => {});
+
     if (receiptId) {
       inputId = receiptId;
       void verify(receiptId);
@@ -316,7 +328,7 @@
         <textarea class="field mono" rows="5" bind:value={offlineRaw} placeholder="Paste exported receipt JSON payload"></textarea>
         <div class="n-row">
           <button type="button" class="btn-primary btn-sm mono" onclick={inspectOfflineJson}>INSPECT RECEIPT STRUCTURE</button>
-          <span class="mono n-caveat">Offline mode inspects fields only. POST /v1/receipts/verify awaits backend rollout; client-side RFC 6962 recomputation is prohibited.</span>
+          <span class="mono n-caveat">Offline mode inspects fields and can submit bundles to POST /v1/receipts/verify ({bundleVerifyStatus || "ready"}). Latest store: {latestStoreNotice}.</span>
         </div>
         {#if offlineErr}
           <div class="n-err mono" role="alert">{offlineErr}</div>

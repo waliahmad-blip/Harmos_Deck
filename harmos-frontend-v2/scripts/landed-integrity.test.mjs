@@ -39,7 +39,7 @@ test("zero marketplace or legacy console identifiers remain in src/", () => {
 });
 
 test("API clients never call unbuilt GAP endpoints", () => {
-  const gapRe = /\/api\/proof\/(summary|verify)|\/v1\/receipts\/(verify|latest)|\/v1\/pipeline\/metrics|\/v1\/vigil\/refusals|\/v1\/assurance\/gate|\/v1\/system\/health|\/v1\/authority\/state/;
+  const gapRe = /\/api\/proof\/(summary|verify)/;
   for (const rel of ["lib/api.ts", "lib/ask.api.ts", "lib/api-contract.ts"]) {
     assert.doesNotMatch(read(join(SRC, rel)), gapRe, `src/${rel} references an unbuilt GAP endpoint`);
   }

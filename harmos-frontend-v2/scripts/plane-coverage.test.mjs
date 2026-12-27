@@ -20,13 +20,6 @@ const REQUIRED_PATHS = [
 const FORBIDDEN_PATHS = [
   "/api/proof/summary",
   "/api/proof/verify",
-  "/v1/receipts/verify",
-  "/v1/receipts/latest",
-  "/v1/pipeline/metrics",
-  "/v1/vigil/refusals",
-  "/v1/assurance/gate",
-  "/v1/system/health",
-  "/v1/authority/state",
 ];
 
 test("API_PLANES is exported and includes kun and ask", () => {

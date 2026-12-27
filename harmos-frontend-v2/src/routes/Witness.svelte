@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { gateway } from "../lib/api";
+  import { contractV1, gateway, type AssuranceGateResponse } from "../lib/api";
   import { askApi } from "../lib/ask.api";
-  import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
+  import { KUN_10000_DEV_REFERENCE, KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import { normalizeClaimStatus, type NormalizedClaimStatus } from "../lib/claimStatusNormalizer";
   import KunSpecPanel from "../components/KunSpecPanel.svelte";
   import ProvChip from "../components/ProvChip.svelte";
@@ -19,6 +19,8 @@
 
   let policy = $state<Record<string, unknown> | null>(null);
   let policyProv = $state<"live" | "error" | "mock">("mock");
+  let assurance = $state<AssuranceGateResponse | null>(null);
+  let assuranceProv = $state<"live" | "error" | "mock">("mock");
 
   const ledgerBars = $derived.by(() => {
     const items = [
@@ -78,6 +80,14 @@
         if (!alive) return;
         policyProv = "error";
       });
+
+    contractV1.assuranceGate()
+      .then((res) => {
+        if (!alive) return;
+        if (res && res.ok !== false) { assurance = res; assuranceProv = "live"; }
+        else assuranceProv = "error";
+      })
+      .catch(() => { if (alive) assuranceProv = "error"; });
 
     return () => {
       alive = false;
@@ -158,7 +168,15 @@
       {/if}
 
       <div class="w-gap glass mono">
-        <strong>BACKEND GAP NOTICE:</strong> Assurance gate API (/v1/assurance/gate) is not exposed by the backend yet. No gate pass counts are fabricated on this surface.
+        <ProvChip source={assuranceProv} title="GET /v1/assurance/gate" />
+        {#if assurance && assurance.status === "AVAILABLE"}
+          <strong>ASSURANCE GATE:</strong> {assurance.passed_checks}/{assurance.total_checks} passed (commit {assurance.commit || "n/a"})
+        {:else}
+          <strong>ASSURANCE GATE:</strong> {assurance?.status || "UNAVAILABLE"} - no gate counts fabricated.
+        {/if}
+      </div>
+      <div class="w-gap glass mono">
+        <strong>DEV PROFILE ({KUN_10000_DEV_REFERENCE.profileId}):</strong> {KUN_10000_DEV_REFERENCE.spongeId} · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} (ledger arithmetic, {KUN_10000_DEV_REFERENCE.status}, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, NOT an established security claim).
       </div>
     </article>
   </section>

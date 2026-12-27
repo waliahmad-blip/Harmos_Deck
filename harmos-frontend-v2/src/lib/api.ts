@@ -1294,3 +1294,125 @@ export const gateway = {
 // it only borrows the resolved base URL from here.
 // ═════════════════════════════════════════════════════════════════════
 export const AGENT_BASE: string = API_BASE;
+
+export interface PlaneHealthEntry {
+  status: "UP" | "DEGRADED" | "UNAVAILABLE" | string;
+  detail?: string;
+}
+
+export interface SystemHealthResponse {
+  ok: boolean;
+  service: string;
+  commit?: string;
+  uptime_s?: number;
+  timestamp_utc?: string;
+  planes?: Record<string, PlaneHealthEntry>;
+}
+
+export interface PipelineMetricsResponse {
+  ok: boolean;
+  window_s?: number;
+  measured: boolean;
+  instructions_evaluated: number;
+  instructions_sealed: number;
+  instructions_refused: number;
+  p50_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  p99_latency_ms: number | null;
+  last_event_at: string | null;
+  detail?: string;
+}
+
+export interface VigilRefusalRow {
+  refusal_id?: string;
+  timestamp_utc?: string;
+  channel?: string;
+  reason_code?: string;
+  reason_detail?: string;
+  policy_rule?: string;
+  actor_fingerprint?: string;
+  receipt_id?: string | null;
+}
+
+export interface VigilRefusalsResponse {
+  ok: boolean;
+  total: number;
+  has_more: boolean;
+  rows: VigilRefusalRow[];
+  detail?: string;
+}
+
+export interface AssuranceCheckItem {
+  id: string;
+  name: string;
+  status: "PASS" | "FAIL" | "SKIP" | string;
+  detail?: string;
+}
+
+export interface AssuranceGateResponse {
+  ok: boolean;
+  status: "AVAILABLE" | "UNAVAILABLE" | string;
+  commit?: string;
+  recorded_at_utc?: string | null;
+  total_checks: number;
+  passed_checks: number;
+  failed_checks: number;
+  checks: AssuranceCheckItem[];
+}
+
+export interface AuthorityRevocationItem {
+  key_or_actor_id: string;
+  revoked_at_utc: string;
+  reason: string;
+}
+
+export interface AuthorityStateResponse {
+  ok: boolean;
+  status: "AVAILABLE" | "UNAVAILABLE" | string;
+  policy_version: string;
+  enforcement_mode: "ENFORCE" | "UNCONFIGURED" | string;
+  custody_backend: "SOFTWARE_DEV" | "UNCONFIGURED" | string;
+  signing_algorithm: string | null;
+  active_key_id: string | null;
+  key_rotated_at_utc: string | null;
+  revoked_count: number;
+  revocations: AuthorityRevocationItem[];
+}
+
+export interface LatestReceiptsResponse {
+  ok: boolean;
+  status: "AVAILABLE" | "UNAVAILABLE" | string;
+  receipts: Record<string, unknown>[];
+  detail?: string;
+}
+
+export interface VerifyReceiptBundleResponse {
+  ok: boolean;
+  verified: boolean;
+  receipt_id?: string;
+  signer?: string;
+  digest_algorithm?: string;
+  merkle_domain_tag?: string;
+  signature_valid?: boolean;
+  chain_link_valid?: boolean;
+  evidence_root_valid?: boolean;
+  domain_tag_valid?: boolean;
+  overturned?: boolean;
+  overturn_note?: string;
+}
+
+export const contractV1 = {
+  systemHealth: () => api.request<SystemHealthResponse>("/v1/system/health"),
+  pipelineMetrics: () => api.request<PipelineMetricsResponse>("/v1/pipeline/metrics"),
+  vigilRefusals: (limit = 50, offset = 0) =>
+    api.request<VigilRefusalsResponse>(`/v1/vigil/refusals?limit=${limit}&offset=${offset}`),
+  assuranceGate: () => api.request<AssuranceGateResponse>("/v1/assurance/gate"),
+  authorityState: () => api.request<AuthorityStateResponse>("/v1/authority/state"),
+  latestReceipts: (limit = 20) =>
+    api.request<LatestReceiptsResponse>(`/v1/receipts/latest?limit=${limit}`),
+  verifyReceiptBundle: (bundle: Record<string, unknown>) =>
+    api.request<VerifyReceiptBundleResponse>("/v1/receipts/verify", {
+      method: "POST",
+      body: JSON.stringify(bundle),
+    }),
+};

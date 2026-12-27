@@ -11,6 +11,7 @@
     type AskHistoryRow,
     type AskWatch,
   } from "../lib/ask.api";
+  import { contractV1, type VigilRefusalRow } from "../lib/api";
   import { go } from "../lib/router.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
@@ -28,6 +29,8 @@
 
   let watchRows = $state<AskWatch[]>([]);
   let appealRows = $state<AskAppeal[]>([]);
+  let refusalRows = $state<VigilRefusalRow[]>([]);
+  let refusalNotice = $state("Awaiting operator bearer token for GET /v1/vigil/refusals.");
 
   let appealReason = $state("");
   let actionStatus = $state("");
@@ -50,6 +53,19 @@
       watchRows = w.rows ?? [];
     } catch {
       watchRows = [];
+    }
+
+    try {
+      const r = await contractV1.vigilRefusals(50, 0);
+      if (r && r.ok !== false) {
+        refusalRows = r.rows ?? [];
+        refusalNotice = r.detail || `Total refusals: ${r.total ?? 0}`;
+      } else {
+        refusalNotice = r?.detail || "Refusal log unavailable (401/503 without configured HARMOS_OPERATOR_TOKEN).";
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "operator bearer required";
+      refusalNotice = `Refusal log failed closed (401/503): ${msg}`;
     }
 
     try {
@@ -245,7 +261,7 @@
       </header>
       <div class="hud-rule"></div>
       <div class="ic-gap glass mono">
-        Dedicated pre-settlement refusal stream (/v1/vigil/refusals) is not served by the backend yet. No synthetic refusal events are rendered.
+        {refusalNotice} · rows: {refusalRows.length}
       </div>
       {#if appealRows.length > 0}
         <ul class="ic-list mono">

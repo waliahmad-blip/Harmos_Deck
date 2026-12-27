@@ -9,6 +9,25 @@ export interface ProvenanceObligation {
  * commit-pinned reference records document the exact backend commits that
  * produced each verified figure and enforce forbidden-figure boundaries.
  */
+export const KUN_10000_DEV_REFERENCE = {
+  profileId: "KUN-10000-DEV",
+  spongeId: "W30208",
+  lanes: 480,
+  capacityBits: 30208,
+  outputBits: 12288,
+  squeezes: 59,
+  avalanchePct: 46.3,
+  q: 2501,
+  n0: 4096,
+  prox: 20008.0,
+  fs: 24241.251200897812,
+  classicalBits: 15080.0,
+  quantumLedgerBits: 10004,
+  claimable: false,
+  status: "IN DEVELOPMENT",
+  commit: "dc37752e",
+} as const;
+
 export const KUN_SPEC_PROVENANCE = {
   repoCommit: "93a2224e",
   registryCorrectionCommit: "641ea108",

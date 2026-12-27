@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { askApi } from "../lib/ask.api";
+  import { contractV1, type AuthorityStateResponse } from "../lib/api";
   import ProfileScreen from "../components/ProfileScreen.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
   let policy = $state<Record<string, unknown> | null>(null);
   let policyProv = $state<"live" | "error" | "mock">("mock");
   let policyErr = $state("");
+  let authority = $state<AuthorityStateResponse | null>(null);
+  let authorityErr = $state("");
 
   onMount(() => {
     let alive = true;
@@ -22,6 +25,13 @@
         policyProv = "error";
         policyErr = e instanceof Error ? e.message : "policy unavailable";
       });
+    contractV1.authorityState()
+      .then((res) => {
+        if (!alive) return;
+        if (res && res.ok !== false) authority = res;
+        else authorityErr = "401/503: operator bearer required";
+      })
+      .catch((e) => { if (alive) authorityErr = e instanceof Error ? e.message : "authority unavailable"; });
     return () => {
       alive = false;
     };
@@ -59,11 +69,11 @@
           <h2 class="hud-title font-display">CUSTODY & HSM AUTHORITY STATE</h2>
           <div class="hud-sub mono">ENDPOINT READINESS MATRIX</div>
         </div>
-        <span class="badge badge-amber mono">AWAITING BACKEND</span>
+        <span class="badge mono" class:badge-intel={authority?.status === "AVAILABLE"} class:badge-amber={authority?.status !== "AVAILABLE"}>{authority?.status || "FAIL-CLOSED"}</span>
       </header>
       <div class="hud-rule"></div>
       <p class="m-gap mono">
-        Backend endpoint /v1/authority/state is not served yet (see FRONTEND_API_GAPS.md). No HSM key rotation status, ceiling counters, or revocation counts are fabricated on this surface.
+        {authority ? `Policy ${authority.policy_version} · ${authority.enforcement_mode} · ${authority.custody_backend} · revoked ${authority.revoked_count}` : (authorityErr || "Requires operator bearer token for GET /v1/authority/state.")}
       </p>
       <ul class="m-checklist mono">
         <li class="glass"><span>Policy Version & Enforcement Mode</span><span class="badge badge-mute">GAP</span></li>
