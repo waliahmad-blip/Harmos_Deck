@@ -152,3 +152,33 @@ mod tests {
         assert!(ob < raw_path, "sharing must shrink the opened nodes");
     }
 }
+
+#[cfg(test)]
+mod h2a_compact_order {
+    use super::*;
+    use crate::fri2000::prove;
+
+    fn vals() -> Vec<E::Elem> {
+        (0..N0).map(|i| {
+            let mut e = [0u64; E::DEG];
+            e[0] = (i + 1) as u64;
+            for j in 1..E::DEG { e[j] = (i % 7) as u64; }
+            e
+        }).collect()
+    }
+
+    #[test]
+    fn compact_swapped_indices_are_rejected() {
+        let mut cp = compact(&prove(vals()));
+        assert!(verify_compact(&cp));
+        cp.queries.swap(0, 1);
+        assert!(!verify_compact(&cp));
+    }
+
+    #[test]
+    fn compact_tampered_root_changes_indices_and_is_rejected() {
+        let mut cp = compact(&prove(vals()));
+        cp.roots[0][0] ^= 1;
+        assert!(!verify_compact(&cp));
+    }
+}

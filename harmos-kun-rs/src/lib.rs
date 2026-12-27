@@ -120,9 +120,20 @@ fn operator_nnz(n: usize, params_json: &str) -> PyResult<usize> {
     Ok(operator::assemble_operator(n, &params).nnz())
 }
 
+/// Section 23 generator bridge: Rust profile_for(Q) as JSON, Python is the oracle.
+#[pyfunction]
+fn profile_scale_json(q_target: u64, grinding: u64, l: f64, query_cap: u64) -> PyResult<String> {
+    match crate::profile_scale::profile_for(q_target, grinding, l, query_cap) {
+        Ok(p) => serde_json::to_string(&p)
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("profile_scale: {}", e))),
+        Err(e) => Err(pyo3::exceptions::PyValueError::new_err(e)),
+    }
+}
+
 #[pymodule]
 fn harmos_kun_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(operator_entries_json, m)?)?;
+    m.add_function(wrap_pyfunction!(profile_scale_json, m)?)?;
     m.add_function(wrap_pyfunction!(operator_nnz, m)?)?;
     m.add_function(wrap_pyfunction!(power_sums_json, m)?)?;
     m.add_function(wrap_pyfunction!(newton_coefficients_json, m)?)?;

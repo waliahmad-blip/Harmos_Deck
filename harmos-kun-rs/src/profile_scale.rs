@@ -4,18 +4,19 @@
 //! this is the Rust production core, parity proven by the generated KAT below.
 //! Fail closed on grinding credit, invalid QROM loss and QUERY_CAP overflow.
 use crate::ext_field128 as E;
-use crate::profile_kun2000::QUERY_CAP;
 
 const LOG2_FP: f64 = E::FP as f64;
 const T_ADVERSARY_BITS: f64 = 16.0;
 const RATE_BITS: usize = 512;
 
-#[derive(Debug, Clone, PartialEq)]
+use serde::Serialize;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Profile {
     pub q_target: u64, pub q: u64, pub n0: usize, pub degree: usize,
     pub lanes: usize, pub capacity: usize, pub squeezes: usize, pub out_bits: usize,
     pub prox: f64, pub challenge: f64, pub fs: f64, pub hash_bits: usize,
-    pub commit_minus_24: f64, pub quantum: f64,
+    pub commit_minus_24: f64, pub quantum: f64, pub required_query_cap: u64,
 }
 
 pub fn next_pow2(n: u64) -> u64 {
@@ -24,12 +25,12 @@ pub fn next_pow2(n: u64) -> u64 {
     p
 }
 
-pub fn profile_for(q_target: u64, grinding: u64, l: f64) -> Result<Profile, String> {
+pub fn profile_for(q_target: u64, grinding: u64, l: f64, query_cap: u64) -> Result<Profile, String> {
     if q_target == 0 { return Err("zero_quantum_floor".to_string()); }
     if grinding != 0 { return Err("grinding_exceeds_implementation".to_string()); }
     if l < 0.0 || !l.is_finite() { return Err("invalid_qrom_loss".to_string()); }
     let q = q_target / 4 + 1;
-    if q > QUERY_CAP { return Err("query_count_exceeds_cap".to_string()); }
+    if q > query_cap { return Err("query_count_exceeds_cap".to_string()); }
     let log2_fp = LOG2_FP.log2();
     let degree = ((2.0 * q_target as f64 + T_ADVERSARY_BITS + 2.0 * l) / log2_fp).ceil() as usize;
     let mut lanes = ((3.0 * q_target as f64 + 512.0) / 64.0).ceil() as usize;
@@ -46,7 +47,8 @@ pub fn profile_for(q_target: u64, grinding: u64, l: f64) -> Result<Profile, Stri
     let commit_minus_24 = hash_bits as f64 - 24.0;
     let quantum = (4.0 * q as f64).min((fs - l) / 2.0).min(capacity as f64 / 3.0);
     Ok(Profile { q_target, q, n0, degree, lanes, capacity, squeezes, out_bits,
-                 prox, challenge, fs, hash_bits, commit_minus_24, quantum })
+                 prox, challenge, fs, hash_bits, commit_minus_24, quantum,
+                 required_query_cap: q })
 }
 const PY_PROFILES: &[(u64, u64, usize, usize, usize, usize, usize, usize, f64)] = &[
     (2000, 501, 512, 128, 104, 6144, 12, 6144, 2004.000000000000),
@@ -64,7 +66,8 @@ mod tests {
     #[test]
     fn parity_with_python_generator() {
         for &(qt, q, n0, degree, lanes, capacity, squeezes, out_bits, quantum) in PY_PROFILES {
-            let p = profile_for(qt, 0, 0.0).unwrap();
+            let p = profile_for(qt, 0, 0.0, u64::MAX).unwrap();
+            assert_eq!(p.required_query_cap, q, "Q={}", qt);
             assert_eq!((p.q, p.n0, p.degree, p.lanes, p.capacity, p.squeezes, p.out_bits),
                        (q, n0, degree, lanes, capacity, squeezes, out_bits), "Q={}", qt);
             assert!((p.quantum - quantum).abs() < 1e-9, "Q={}", qt);
@@ -73,7 +76,7 @@ mod tests {
     }
     #[test]
     fn q2000_matches_shipped_profile() {
-        let p = profile_for(2000, 0, 0.0).unwrap();
+        let p = profile_for(2000, 0, 0.0, crate::profile_kun2000::QUERY_CAP).unwrap();
         assert_eq!(p.q, crate::profile_kun2000::Q_PROOF as u64);
         assert_eq!(p.n0, crate::profile_kun2000::N0);
         assert_eq!(p.capacity, crate::wide_digest6144::CAPACITY_BITS);
@@ -81,16 +84,18 @@ mod tests {
     }
     #[test]
     fn no_ceiling_q100000_is_generated() {
-        let p = profile_for(100000, 0, 0.0).unwrap();
+        let p = profile_for(100000, 0, 0.0, u64::MAX).unwrap();
         assert_eq!(p.q_target, 100000);
         assert!(p.quantum >= 100000.0);
     }
     #[test]
     fn invalid_inputs_fail_closed() {
-        assert!(profile_for(0, 0, 0.0).is_err());
-        assert!(profile_for(2000, 1, 0.0).is_err());
-        assert!(profile_for(2000, 0, -1.0).is_err());
-        assert!(profile_for(2000, 0, f64::NAN).is_err());
-        assert!(profile_for(20000, 0, 0.0).is_err());
+        let cap = crate::profile_kun2000::QUERY_CAP;
+        assert!(profile_for(0, 0, 0.0, cap).is_err());
+        assert!(profile_for(2000, 1, 0.0, cap).is_err());
+        assert!(profile_for(2000, 0, -1.0, cap).is_err());
+        assert!(profile_for(2000, 0, f64::NAN, cap).is_err());
+        assert!(profile_for(20000, 0, 0.0, cap).is_err());
+        assert!(profile_for(20000, 0, 0.0, u64::MAX).is_ok());
     }
 }
