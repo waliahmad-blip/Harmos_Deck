@@ -42,6 +42,17 @@ pub fn ledger_terms() -> Ledger {
     Ledger { prox, challenge_bits: challenge, fs, hash_bits, commit, classical, quantum }
 }
 
+/// Largest explicit QROM loss L (with grinding = 0) that still meets the 2000 floor.
+pub fn l_max_for_floor() -> f64 {
+    ledger_terms().fs - 2.0 * FLOOR_QUANTUM_BITS as f64
+}
+
+/// Difference between fs and twice the printed quantum term (the L budget for 2004).
+pub fn l_max_for_printed_quantum() -> f64 {
+    let l = ledger_terms();
+    l.fs - 2.0 * l.quantum
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,6 +70,13 @@ mod tests {
         assert!((l.prox - 4008.0).abs() < 1e-9);
         assert!((l.commit - 3048.0).abs() < 1e-9);
         assert!((l.classical - 3048.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn h1_explicit_l_budgets() {
+        assert!((l_max_for_floor() - 26.875200149635475).abs() < 1e-9);
+        assert!((l_max_for_printed_quantum() - 18.875200149635475).abs() < 1e-9);
+        assert!(l_max_for_floor() > l_max_for_printed_quantum());
     }
 
     #[test]

@@ -62,6 +62,10 @@ pub fn verify_compact(cp: &CompactProof) -> bool {
     if seen.len() != Q {
         return false;
     }
+    let want = crate::fri2000::indices(&cp.roots, N0, Q);
+    if cp.queries != want {
+        return false;
+    }
     let nlev = cp.roots.len();
     for i in &cp.queries {
         let mut j = *i;
