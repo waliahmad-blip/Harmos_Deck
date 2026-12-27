@@ -280,9 +280,9 @@ class HarmosApiClient {
 
   // ── DROP 5 ADDITION (additive only - nothing above is touched) ──────
   // requestAs: like request(), but the caller carries the bearer. The
-  // Bazar owns its own 30-day herald session (localStorage, minted by
+  // Notary owns its own 30-day herald session (localStorage, minted by
   // OTP verify) which must never clobber the deck token on `this`.
-  // It also reads the Bazar error contract: detail is an OBJECT
+  // It also reads the Notary error contract: detail is an OBJECT
   // ({ok, error, message, context}) - the machine code surfaces, not
   // "[object Object]".
   async requestAs<T>(path: string, token: string | null,
@@ -329,7 +329,7 @@ class HarmosApiClient {
 
   /** Raw Response fetch against the gateway base URL WITHOUT attaching the deck
    *  bearer token. Used for public probes, glyph unlock, presenter uplink,
-   *  and Bazar enrolment (separate session surface). */
+   *  and Notary enrolment (separate session surface). */
   async rawPublic(path: string, options: RequestInit = {}): Promise<Response> {
     const req: RequestInit = { cache: "no-store", ...options };
     return fetch(`${this.baseUrl}${path}`, req);

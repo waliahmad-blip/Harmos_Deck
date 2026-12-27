@@ -152,7 +152,7 @@
   <div class="pp-grid">
     <section class="bz-panel">
       <h2 class="bz-title">MY PASSPORT</h2>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Your Bazar standing, completed trades, and verification badges.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Your Notary standing, completed trades, and verification badges.</p>
 
       <p class="bz-sub">The unmasked passport - Verdict score, seal quota, tier,
         kept-word rate. It is yours; observers see the door, not the member.</p>

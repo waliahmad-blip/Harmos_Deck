@@ -4,7 +4,7 @@
   // ═════════════════════════════════════════════════════════════════════
   // EnterGate - THE ADMISSION DESK (family 1A · screen #/bazar/enter)
   // ─────────────────────────────────────────────────────────────────────
-  // The Bazar's front door, redesigned under the Ticker Exchange
+  // The Notary's front door, redesigned under the Ticker Exchange
   // doctrine:
   //
   //   · THE PRINT LINE - the six-digit WhatsApp code is a ticker rail
@@ -144,7 +144,7 @@
     </svg>
     <div>
       <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span> <ProvChip source={err ? "mock" : undefined} /></h2>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in to Bazar to buy, sell, message, and protect your trades.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in to Notary to buy, sell, message, and protect your trades.</p>
 
       <p class="bz-sub" style="margin-bottom:0">One phone number, one member card, one
         Verdict score that follows you across every realm. The code arrives over WhatsApp;

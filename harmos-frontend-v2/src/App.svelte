@@ -158,7 +158,7 @@
   });
 
   const page = $derived.by(() => {
-    // DROP 5: the Bazar is a floor, not a page - every /bazar/* sub-path
+    // DROP 5: the Notary is a floor, not a page - every /bazar/* sub-path
     // routes into BazarApp, which owns the twenty-six-screen sub-router.
     if (route.path === "/bazar" || route.path.startsWith("/bazar/")) {
       return "bazar";

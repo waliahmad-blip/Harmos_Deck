@@ -141,7 +141,7 @@
     { id: "stamp", name: "Stamp", path: "/stamp", icon: "✦", accent: "var(--harmos)", statKey: "stamp", group: "Operations & Economy", desc: "Asset certificates and provenance (PUF binding IN BUILD)." },
     { id: "fleet", name: "Fleet", path: "/fleet", icon: "❖", accent: "var(--steel-violet)", statKey: "fleet", group: "Operations & Economy", desc: "Node health, rollouts, scheduling, and kill switches." },
     { id: "herald", name: "Herald", path: "/herald", icon: "⌁", accent: "var(--harmos)", statKey: "herald", group: "Operations & Economy", desc: "Alerts, published notices, and verification broadcasts." },
-    { id: "marketplace", name: "Marketplace Admin", path: "/marketplace", icon: "⊞", accent: "var(--aegis)", group: "Operations & Economy", desc: "Operator administration for marketplace lanes and queues." },
+    { id: "marketplace", name: "Mandate Admin", path: "/marketplace", icon: "⊞", accent: "var(--aegis)", group: "Operations & Economy", desc: "Operator administration for marketplace lanes and queues." },
 
     { id: "studio", name: "Studio", path: "/studio", icon: "◇", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Agent builder, draft rule previews, and test runs." },
     { id: "explorer", name: "Explorer", path: "/explorer", icon: "⌘", accent: "var(--intel)", group: "Workbench & Proofs", desc: "Receipt and event ledger explorer." },
@@ -978,7 +978,7 @@
     { id: "session", label: "Operator Session", done: Boolean(me), action: "Sign in", target: "/auth" },
     { id: "mfa", label: "Two-Factor (TOTP)", done: Boolean(me?.mfa_enabled), action: "Enable MFA", section: "security" as SectionId },
     { id: "passkey", label: "Passkey Ready", done: passkeySupportedNow, action: "Add Passkey", passkey: true },
-    { id: "bazar", label: "Bazar Identity", done: bzSignedIn, action: "Link Bazar", target: "/bazar/enter" },
+    { id: "bazar", label: "Notary Identity", done: bzSignedIn, action: "Link Notary", target: "/bazar/enter" },
   ]);
   const postureDoneCount = $derived(postureChecks.filter((c) => c.done).length);
   const postureScore = $derived(Math.round((postureDoneCount / postureChecks.length) * 100));
@@ -1228,7 +1228,7 @@
     } catch (e) {
       bzProfile = null;
       bzProfileProv = "mock";
-      bzProfileErr = e instanceof Error ? e.message : "Bazar profile unavailable.";
+      bzProfileErr = e instanceof Error ? e.message : "Notary profile unavailable.";
     }
 
     dealsLoading = true;
@@ -1239,7 +1239,7 @@
     } catch (e) {
       deals = [];
       dealsProv = "mock";
-      dealsErr = e instanceof Error ? e.message : "Bazar deals unavailable.";
+      dealsErr = e instanceof Error ? e.message : "Notary deals unavailable.";
     } finally {
       dealsLoading = false;
     }
@@ -1254,7 +1254,7 @@
     } catch (e) {
       orders = [];
       ordersProv = "mock";
-      ordersErr = e instanceof Error ? e.message : "Agora orders unavailable.";
+      ordersErr = e instanceof Error ? e.message : "Mandate orders unavailable.";
     } finally {
       ordersLoading = false;
     }
@@ -1730,10 +1730,10 @@
         <strong class="rib-v tnum">{sessions.length}</strong>
         <span class="rib-sub">{keys.length} key{keys.length === 1 ? "" : "s"}</span>
       </button>
-      <button type="button" class="rib-item" style="--rc: var(--steel-violet);" onclick={() => selectSection("activity")} title="Loaded Bazar deals and Agora orders">
+      <button type="button" class="rib-item" style="--rc: var(--steel-violet);" onclick={() => selectSection("activity")} title="Loaded Notary deals and Mandate orders">
         <span class="rib-k">ACTIVITY</span>
         <strong class="rib-v tnum">{deals.length + orders.length + treeRows.length}</strong>
-        <span class="rib-sub">{deals.length} deals · {orders.length} Agora</span>
+        <span class="rib-sub">{deals.length} deals · {orders.length} Mandate</span>
       </button>
       <button type="button" class="rib-item" style="--rc: var(--ok);" onclick={() => selectSection("reputation")} title="Verified receipts returned by /v1/proof/summary">
         <span class="rib-k">RECEIPTS</span>
@@ -1822,7 +1822,7 @@
                 {/if}
                 {#if bzProfileErr}
                   <div class="err-card mono" role="alert">
-                    <span>Bazar identity: {bzProfileErr}</span>
+                    <span>Notary identity: {bzProfileErr}</span>
                     <button type="button" class="mini-btn" onclick={() => void loadBazarIdentityAndDeals()}>RETRY</button>
                   </div>
                 {/if}
@@ -2263,7 +2263,7 @@
                   </div>
                   {#if !bzSignedIn}
                     <div class="empty-inline">
-                      <p class="dim">Sign in to Bazar to see your active deals.</p>
+                      <p class="dim">Sign in to Notary to see your active deals.</p>
                       <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/bazar")}>OPEN BAZAR ↗</button>
                     </div>
                   {:else if dealsLoading}
@@ -2272,7 +2272,7 @@
                     <div class="err-card mono" role="alert"><span>{dealsErr}</span><button type="button" class="mini-btn" onclick={() => void loadBazarIdentityAndDeals()}>RETRY</button></div>
                   {:else if filteredDeals.length === 0}
                     <div class="empty-inline">
-                      <p class="dim">No Bazar deals found yet.</p>
+                      <p class="dim">No Notary deals found yet.</p>
                       <button data-nav type="button" class="mini-btn mono" onclick={() => go("/bazar")}>BROWSE BAZAR ↗</button>
                     </div>
                   {:else}
@@ -2405,7 +2405,7 @@
                     <div class="err-card mono" role="alert"><span>{ordersErr}</span><button type="button" class="mini-btn" onclick={() => void loadActivity()}>RETRY</button></div>
                   {:else if filteredOrders.length === 0}
                     <div class="empty-inline">
-                      <p class="dim">No Agora contracts found yet.</p>
+                      <p class="dim">No Mandate contracts found yet.</p>
                       <button data-nav type="button" class="mini-btn mono" onclick={() => go("/agora")}>OPEN AGORA ↗</button>
                     </div>
                   {:else}
@@ -2767,7 +2767,7 @@
               </div>
               <div class="filter-row">
                 <span class="engine-chip mono" class:is-live={bzEngineProv === "live"}>Engine: {bzEngineStatus}</span>
-                <ProvChip source={bzEngineProv} title="Bazar engine health via /v1/bazar/meta/engine" />
+                <ProvChip source={bzEngineProv} title="Notary engine health via /v1/bazar/meta/engine" />
               </div>
             </div>
 

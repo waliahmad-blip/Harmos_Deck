@@ -11,7 +11,7 @@
 //   · This file owns NO fetch - every call goes through askApi.
 //   · This file owns NO markup - screens render from the stores.
 //   · This file owns NO secrets - the herald token lives in the
-//     Bazar session (harmos.bazar.session) and is READ, never copied
+//     Notary session (harmos.bazar.session) and is READ, never copied
 //     into a second storage key. The machine key, when set, lives in
 //     memory only and dies with the tab.
 //
@@ -26,7 +26,7 @@
 // HONESTY CONTRACT
 //   No mock layer. A screen either renders live gateway data or the
 //   honest empty/offline state. An expired session is dropped on read
-//   - never silently reused (same rule as the Bazar store).
+//   - never silently reused (same rule as the Notary store).
 // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 // ═════════════════════════════════════════════════════════════════════
 
@@ -60,9 +60,9 @@ import { api } from "./api";
 
 // ─────────────────────────────────────────────────────────────────────
 // SECTION 1 · SESSION BRIDGE
-// Lane 2 does not mint identity - the Bazar does (WhatsApp OTP, 30-day
-// bearer). This bridge reads the SAME localStorage record the Bazar
-// store writes, so a user who entered the Bazar is already signed in
+// Lane 2 does not mint identity - the Notary does (WhatsApp OTP, 30-day
+// bearer). This bridge reads the SAME localStorage record the Notary
+// store writes, so a user who entered the Notary is already signed in
 // here, and a user who hasn't can still ask anonymously.
 // ─────────────────────────────────────────────────────────────────────
 
@@ -75,7 +75,7 @@ export interface BridgedSession {
 }
 
 function readBazarSession(): BridgedSession | null {
-  // The Bazar Join flow keeps its admitted herald in memory (bazarSession.ts);
+  // The Notary Join flow keeps its admitted herald in memory (bazarSession.ts);
   // the persisted copy is written by bazar.svelte.ts. Read the live session
   // first so a herald admitted in this tab is recognised without a reload,
   // and without persisting a token that Join deliberately kept in memory.
@@ -121,7 +121,7 @@ export const askSession = $state<{
   machineKey: null,
 });
 
-/** Re-read the Bazar record - screens call this on focus so an expiry
+/** Re-read the Notary record - screens call this on focus so an expiry
  *  or a fresh sign-in in another tab propagates without a reload. */
 export function refreshAskSession(): BridgedSession | null {
   askSession.bridged = readBazarSession();

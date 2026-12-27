@@ -1,9 +1,9 @@
 // ═════════════════════════════════════════════════════════════════════
 // bazar.svelte.ts - HARMOS BAZAR · SESSION + SHARED VOCABULARY
 // ─────────────────────────────────────────────────────────────────────
-// The Bazar owns its own identity: a 30-day herald bearer minted by
+// The Notary owns its own identity: a 30-day herald bearer minted by
 // WhatsApp OTP (POST /v1/bazar/auth/otp/verify). This module is the
-// single owner of that session - every Bazar screen reads `bz` here
+// single owner of that session - every Notary screen reads `bz` here
 // and every gateway call goes through the `bazar` group in api.ts
 // (the one-fetch-authority rule holds; this file owns NO fetch).
 //

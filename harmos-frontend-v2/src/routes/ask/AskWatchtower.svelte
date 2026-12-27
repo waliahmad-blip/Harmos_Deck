@@ -153,7 +153,7 @@
 
   async function refresh(): Promise<void> {
     notice = "";
-    // The Ask client carries its own credential, bridged from the Bazar
+    // The Ask client carries its own credential, bridged from the Notary
     // session. Bridge first: checking before it reports a signed-in herald
     // as a stranger.
     refreshAskSession();
@@ -221,7 +221,7 @@
     mounted = true;
     void refresh();
     const id = setInterval(() => { tick += 1; }, 30000);
-    // A herald admitted at the Bazar, in this tab or another, opens this
+    // A herald admitted at the Notary, in this tab or another, opens this
     // ledger without the operator having to press recheck.
     const admitted = () => { void refresh(); };
     const stored = (e: StorageEvent) => { if (e.key === "harmos.bazar.session") void refresh(); };
@@ -278,7 +278,7 @@
       <h2 class="wt-gate-title">This ledger needs an Ask credential</h2>
       <p class="wt-gate-body">
         Watches and appeals belong to the identity that filed them. The Ask door takes a
-        herald session from the Bazar, or a machine key. A deck login is a different
+        herald session from the Notary, or a machine key. A deck login is a different
         principal and does not open this ledger.
       </p>
       <div class="wt-gate-doors">

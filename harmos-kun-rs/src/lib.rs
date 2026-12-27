@@ -395,6 +395,7 @@ pub mod wide_digest2048;
 pub mod wide_digest2304;
 pub mod wide_digest6144;
 pub mod profile_kun2000;
+pub mod profile_scale;
 pub mod merkle6144;
 pub mod fri2000;
 pub mod fri2000_compact;

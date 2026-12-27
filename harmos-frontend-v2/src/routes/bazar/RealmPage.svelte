@@ -57,7 +57,7 @@
     </div>
     <div class="tg-under">
       <h2 class="bz-title" style="font-size:22px">{r.name ?? slug}</h2>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Dedicated community space inside Bazar for people trading around a shared interest.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Dedicated community space inside Notary for people trading around a shared interest.</p>
 
       {#if r.tagline}<p class="bz-sub">{r.tagline}</p>{/if}
       <dl class="bz-mt">

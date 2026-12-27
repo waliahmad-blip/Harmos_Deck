@@ -518,7 +518,7 @@
         {#if step === "phone"}
           <section class="jn-stage">
             <h2 class="jn-title">Take a seat on the Square</h2>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Verify your number once and create your Bazar member card.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verify your number once and create your Notary member card.</p>
 
             <p class="jn-lede">
               One number, one challenge, one Member. Your identity stays masked on the board until a

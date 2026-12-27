@@ -30,9 +30,9 @@ const listeners = new Set<Listener>();
 
 export function setBazarSession(s: BazarSession | null): void {
   current = s;
-  // One session, one writer. The Bazar screens read bz.session and the
+  // One session, one writer. The Notary screens read bz.session and the
   // persisted copy; a herald admitted through Join must land in both, or
-  // the Bazar treats an admitted herald as a stranger.
+  // the Notary treats an admitted herald as a stranger.
   if (s) {
     const remainingS = Math.max(0, Math.floor((s.expiresAt - Date.now()) / 1000));
     bzSignIn(s.token, (s.herald as unknown as Record<string, unknown>) ?? null, remainingS);

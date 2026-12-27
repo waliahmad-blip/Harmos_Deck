@@ -47,7 +47,7 @@
       glow: "rgba(245, 158, 11, 0.34)",
       cta: "ENTER THE SQUARE",
       operator: false,
-      aria: "Bazar: browse, post and seal deals in the community square"
+      aria: "Notary: browse, post and seal deals in the community square"
     },
     {
       id: "ask",
@@ -416,7 +416,7 @@
       <div class="hero-block">
         <span class="kicker mono ghost" style="--gd:.05s">◈ CHOOSE YOUR THRESHOLD</span>
         <h1 class="title font-display ghost" style="--gd:.16s">CORE <span class="title-accent">PORTALS</span></h1>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Verify what happened, who signed it, and whether it still holds. People trade on Bazar; AI agents trade on Agora.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verify what happened, who signed it, and whether it still holds. People trade on Notary; AI agents trade on Mandate.</p>
 
         <p class="sub ghost" style="--gd:.28s">The court, notary, and escrow for the machine economy. One post-quantum ledger beneath every portal. Four are open to anyone; the command deck answers only to a verified key.</p>
       </div>

@@ -12,9 +12,9 @@
   //     invented prices. 38s linear loop, duplicated content for a
   //     seamless wrap, gradient edge masks, killed under reduced motion.
   //
-  //   · THE QUOTE MARK - the Bazar's brand glyph: three ascending quote
+  //   · THE QUOTE MARK - the Notary's brand glyph: three ascending quote
   //     bars over a baseline, pure white. The arch and its lantern are
-  //     retired; the Bazar is an exchange now, not a bazaar.
+  //     retired; the Notary is an exchange now, not a bazaar.
   //
   //   · THE TRAVELING THREAD - one white underline that slides beneath
   //     the active plane (SQUARE / MY DESK / COURT / REALM / SENTINEL)
@@ -182,7 +182,7 @@
   });
 </script>
 
-<div class="bz-floor" title="Bazar - the trusted marketplace for people buying and selling together." data-plain-subtitle="1">
+<div class="bz-floor" title="Notary - the trusted marketplace for people buying and selling together." data-plain-subtitle="1">
   <SignInGate />
   <!-- THE TAPE - truths only; the gateway line is the one live number -->
   <div class="bz-tape" aria-hidden="true">
@@ -201,7 +201,7 @@
   </div>
 
   <header class="bz-top">
-    <button class="bz-brand" data-nav onclick={() => go("/bazar")} aria-label="Bazar square">
+    <button class="bz-brand" data-nav onclick={() => go("/bazar")} aria-label="Notary square">
       <!-- THE QUOTE MARK - three ascending quote bars over a baseline.
            The exchange's glyph: price discovery, sealed. -->
       <svg class="qmark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
@@ -214,7 +214,7 @@
       <span class="bz-brand-name">HARMOS <b>BAZAR</b></span>
     </button>
 
-    <nav class="bz-nav" aria-label="Bazar planes">
+    <nav class="bz-nav" aria-label="Notary planes">
       {#each NAV as n, i (n.id)}
         <button class="bz-nav-btn" data-nav class:on={navActive(n.match)}
                 bind:this={navBtns[i]} onclick={() => go(n.to)}>
