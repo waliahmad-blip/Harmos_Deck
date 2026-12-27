@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <!-- ═══════════════════════════════════════════════════════════════
-         HARMOS.AI · SUITE A — document shell v2
+         Harmos AI - Pre-Settlement Security Console - document shell v2
          ─────────────────────────────────────────────────────────────
          Production document head. Everything a zero-trust command
          product needs before a single line of app JS executes:
@@ -25,7 +25,7 @@
 
     <!-- ── Security headers (meta-level) ────────────────────────────
          The strict CSP belongs in server response headers (stronger,
-         pre-parse). This is the deployment template — uncomment after
+         pre-parse). This is the deployment template - uncomment after
          the gateway serves headers, or set via reverse proxy:
 
          Content-Security-Policy:
@@ -41,16 +41,16 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- ── Core SEO ──────────────────────────────────────────────── -->
-    <title>Harmos.ai — Zero-Trust AI Execution Verification Gateway</title>
+    <title>Harmos AI - Global Institutional Pre-Settlement Security Console</title>
     <meta
       name="description"
       content="Harmos verifies every AI agent execution: 5-agent conclave, post-quantum ML-DSA-87 signatures, append-only Merkle audit ledger. Zero-trust API governance, metering & cryptographic receipts."
     />
     <meta
       name="keywords"
-      content="Harmos, Harmos.ai, HARMOS.AI Suite A, zero-trust execution verification, AI verification platform, AI governance platform, API verification gateway, cryptographic audit trail, post-quantum API security, AI output verification, verifiable AI inference, AI agent security, ML-DSA-87, Merkle ledger, AI compliance audit, API metering and billing, multi-tenant AI gateway, cryptographic receipts, zero trust AI pipeline, quorum consensus, USPTO 63/915,788"
+      content="Harmos, Harmos.ai, Harmos AI, zero-trust execution verification, AI verification platform, AI governance platform, API verification gateway, cryptographic audit trail, post-quantum API security, AI output verification, verifiable AI inference, AI agent security, ML-DSA-87, Merkle ledger, AI compliance audit, API metering and billing, multi-tenant AI gateway, cryptographic receipts, zero trust AI pipeline, quorum consensus, USPTO 63/915,788"
     />
-    <meta name="author" content="Wali Ahmad — Harmos" />
+    <meta name="author" content="Harmos Inc." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <!-- Canonical set at deployment; placeholder points at primary host -->
     <link rel="canonical" href="https://harmos.ai/" />
@@ -59,10 +59,10 @@
     <meta name="geo.region" content="US" />
     <meta name="geo.placename" content="Global" />
 
-    <!-- ── Open Graph — social share card ─────────────────────────── -->
+    <!-- ── Open Graph - social share card ─────────────────────────── -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Harmos — Suite A" />
-    <meta property="og:title" content="Harmos — Zero-Trust AI Execution Verification" />
+    <meta property="og:site_name" content="Harmos AI - Harmos Inc." />
+    <meta property="og:title" content="Harmos - Zero-Trust AI Execution Verification" />
     <meta
       property="og:description"
       content="Every AI agent execution verified by a 5-agent conclave, sealed with post-quantum ML-DSA-87 signatures, anchored to a Merkle audit ledger. Three sovereigns. One quorum."
@@ -73,25 +73,25 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="HARMOS.AI Suite A — zero-trust execution verification for autonomous AI agents" />
+    <meta property="og:image:alt" content="Harmos AI - zero-trust execution verification for autonomous AI agents" />
     <meta property="og:locale" content="en_US" />
 
     <!-- ── Twitter card ───────────────────────────────────────────── -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Harmos — Zero-Trust AI Execution Verification" />
+    <meta name="twitter:title" content="Harmos - Zero-Trust AI Execution Verification" />
     <meta
       name="twitter:description"
       content="5-agent conclave · post-quantum ML-DSA-87 receipts · Merkle audit ledger. The verification gateway for autonomous AI agents."
     />
     <meta name="twitter:image" content="https://harmos.ai/og/card.png" />
-    <meta name="twitter:image:alt" content="HARMOS.AI Suite A — zero-trust execution verification for autonomous AI agents" />
+    <meta name="twitter:image:alt" content="Harmos AI - zero-trust execution verification for autonomous AI agents" />
 
     <!-- ── Icon battery ──────────────────────────────────────────────
-         1. SVG spectral favicon — the triad as one converging gradient
+         1. SVG spectral favicon - the triad as one converging gradient
             (all modern browsers, tab + bookmark).
-         2. mask-icon — Safari pinned-tab monochrome spectrum.
-         3. apple-touch-icon — SpringBoard home-screen tile.
-         4. fluid-icon — macOS Safari dock hint.                       -->
+         2. mask-icon - Safari pinned-tab monochrome spectrum.
+         3. apple-touch-icon - SpringBoard home-screen tile.
+         4. fluid-icon - macOS Safari dock hint.                       -->
     <link rel="icon" type="image/png" href="/harmos-logo.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -101,9 +101,9 @@
       color="#00e5ff"
     />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="fluid-icon" href="/apple-touch-icon.png" title="HARMOS.AI Suite A" />
+    <link rel="fluid-icon" href="/apple-touch-icon.png" title="Harmos AI" />
 
-    <!-- ── PWA layer — installable command deck ───────────────────────
+    <!-- ── PWA layer - installable command deck ───────────────────────
          Manifest served as a real file (/manifest.webmanifest) so
          crawlers, Lighthouse, and install prompts all read the same
          canonical payload: icons 192/512 + maskable, module shortcuts.
@@ -115,11 +115,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="HARMOS" />
-    <meta name="application-name" content="HARMOS.AI Suite A" />
+    <meta name="application-name" content="Harmos AI" />
 
     <!-- ── Resource-hint matrix ───────────────────────────────────────
-         preconnect  fonts.googleapis.com  CSS origin — saves DNS+TLS
-         preconnect  fonts.gstatic.com    font binary origin — same
+         preconnect  fonts.googleapis.com  CSS origin - saves DNS+TLS
+         preconnect  fonts.gstatic.com    font binary origin - same
          crossorigin attribute REQUIRED for font preconnect (CORS).    -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,7 +132,7 @@
     />
     <!-- ── Structured data · schema.org ─────────────────────────────────
          Machine-readable identity for search engines & AI crawlers.
-         The patent number is part of the product identity — it ships
+         The patent number is part of the product identity - it ships
          in every graph.                                                     -->
     <script type="application/ld+json">
     {
@@ -157,7 +157,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Product",
-      "name": "HARMOS.AI Suite A",
+      "name": "Harmos AI",
       "alternateName": "Suite A",
       "description": "The zero-trust execution verification and post-quantum receipt gateway for autonomous AI agents. Every tool call is verified by a 5-agent conclave, sealed with ML-DSA-87 signatures, and anchored to an append-only Merkle ledger before it touches the real world.",
       "brand": { "@type": "Brand", "name": "Harmos" },
@@ -176,8 +176,8 @@
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "HARMOS.AI Suite A",
-      "alternateName": "HARMOS.AI Suite A",
+      "name": "Harmos AI",
+      "alternateName": "Harmos AI",
       "url": "https://harmos.ai/",
       "applicationCategory": "SecurityApplication",
       "applicationSubCategory": "AI execution verification and API governance",
@@ -209,7 +209,7 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "What is HARMOS.AI Suite A?",
+          "name": "What is Harmos AI?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "A command deck for the Harmos gateway: every tool call your AI agents make is verified by a 5-agent conclave, sealed with post-quantum ML-DSA-87 signatures, and anchored to an append-only Merkle ledger before execution."
@@ -220,7 +220,7 @@
           "name": "What is the Tri-Agent Synod?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Three sovereign AI agents — Harmos the Engineer, Witness the Intelligence, and Aegis the Watcher — govern every decision in a 2-of-3 quorum. Aegis holds unconditional veto authority."
+            "text": "Three sovereign AI agents - Harmos the Engineer, Witness the Intelligence, and Aegis the Watcher - govern every decision in a 2-of-3 quorum. Aegis holds unconditional veto authority."
           }
         },
         {
@@ -268,16 +268,16 @@
     </script>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         CRITICAL BOOT SHELL — anti-FOUC branded first paint
+         CRITICAL BOOT SHELL - anti-FOUC branded first paint
          ─────────────────────────────────────────────────────────────
          This inline CSS renders the HARMOS boot splash BEFORE Vite's
          bundle downloads, so the very first frame an operator sees is
-         branded obsidian + triad spectrum — never a white/black flash.
+         branded obsidian + triad spectrum - never a white/black flash.
          The Svelte app mounts, then the splash reaper script dismisses
          it. Reduced-motion safe. No external dependencies.
          ═══════════════════════════════════════════════════════════ -->
     <style>
-      /* Splash root — full-bleed obsidian stage */
+      /* Splash root - full-bleed obsidian stage */
       .boot-splash {
         position: fixed;
         inset: 0;
@@ -300,7 +300,7 @@
       }
       .boot-splash.dismissed { opacity: 0; pointer-events: none; }
 
-      /* Triad sigil — the three sovereigns rise in sequence */
+      /* Triad sigil - the three sovereigns rise in sequence */
       .boot-splash .sigil { display: flex; gap: 8px; }
       .boot-splash .sigil span {
         width: 12px;
@@ -350,7 +350,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "HARMOS.AI Suite A",
+      "name": "Harmos AI",
       "url": "https://harmos.ai/",
       "potentialAction": {
         "@type": "SearchAction",
@@ -399,7 +399,7 @@
          <head>) hardening the splash: viewport corner brackets,
          print discipline, forced-colors, tiny-viewport stacking.   -->
     <style>
-      /* Luminous viewport corners — the boot frame the full deck echoes */
+      /* Luminous viewport corners - the boot frame the full deck echoes */
       .boot-splash .corner {
         position: fixed;
         width: 26px;
@@ -429,31 +429,31 @@
         animation: splash-fade 0.6s ease-out 0.8s both;
       }
 
-      /* Tiny viewports — stack tighter, hide corners under 360px */
+      /* Tiny viewports - stack tighter, hide corners under 360px */
       @media (max-width: 360px) {
         .boot-splash .corner { display: none; }
         .boot-splash .word { letter-spacing: 0.08em; }
       }
 
-      /* Landscape phones — compress vertical rhythm */
+      /* Landscape phones - compress vertical rhythm */
       @media (max-height: 420px) {
         .boot-splash { gap: 10px; }
         .boot-splash .sigil span { height: 26px; }
         .boot-splash .build { display: none; }
       }
 
-      /* Print — the splash never blocks a compliance print-out */
+      /* Print - the splash never blocks a compliance print-out */
       @media print {
         .boot-splash { display: none !important; }
       }
 
-      /* Forced-colors (Windows high contrast) — keep the frame semantic */
+      /* Forced-colors (Windows high contrast) - keep the frame semantic */
       @media (forced-colors: active) {
         .boot-splash .sigil span { border: 1px solid CanvasText; }
         .boot-splash .corner { border-color: CanvasText; }
       }
 
-      /* Reduced motion — static brand frame, no looping shimmer */
+      /* Reduced motion - static brand frame, no looping shimmer */
       @media (prefers-reduced-motion: reduce) {
         .boot-splash .corner,
         .boot-splash .build { animation: none; }
@@ -462,7 +462,7 @@
     </style>
 
     <style>
-      /* Spectral progress rail — shimmering load pulse */
+      /* Spectral progress rail - shimmering load pulse */
       .boot-splash .rail {
         width: min(320px, 60vw);
         height: 3px;
@@ -486,7 +486,7 @@
       to { left: 100%; }
       }
 
-      /* Stall state — if the bundle never arrives, tell the operator
+      /* Stall state - if the bundle never arrives, tell the operator
          honestly instead of pulsing forever. */
       .boot-splash .stall {
         display: none;
@@ -498,7 +498,7 @@
       .boot-splash.stalled .stall { display: block; }
       .boot-splash.stalled .rail { display: none; }
 
-      /* Reduced motion — splash becomes an instant static brand frame */
+      /* Reduced motion - splash becomes an instant static brand frame */
       @media (prefers-reduced-motion: reduce) {
         .boot-splash .sigil span,
         .boot-splash .word,
@@ -511,22 +511,22 @@
 
   <body>
     <!-- ═══════════════════════════════════════════════════════════════
-         BOOT SPLASH — branded first paint (see critical CSS above)
+         BOOT SPLASH - branded first paint (see critical CSS above)
          ═══════════════════════════════════════════════════════════ -->
-    <div id="boot-splash" class="boot-splash" role="status" aria-label="HARMOS.AI Suite A loading">
+    <div id="boot-splash" class="boot-splash" role="status" aria-label="Harmos AI loading">
       <div class="sigil" aria-hidden="true">
         <span></span><span></span><span></span>
       </div>
-      <h1 class="word">HARMOS.AI Suite A</h1>
-      <p class="edition">Suite A · USPTO #63/915,788</p>
+      <h1 class="word">Harmos AI</h1>
+      <p class="edition">Harmos Inc. (Delaware C-Corporation) · BSL 1.1 · ePrint 2026/114722 (CC BY-NC-ND 4.0)</p>
       <div class="rail" aria-hidden="true"></div>
-      <p class="stall">GATEWAY UNREACHABLE — CHECK NETWORK OR RELOAD</p>
+      <p class="stall">GATEWAY UNREACHABLE - CHECK NETWORK OR RELOAD</p>
     </div>
 
-    <!-- ── Application root — Svelte 5 mounts here ─────────────────── -->
+    <!-- ── Application root - Svelte 5 mounts here ─────────────────── -->
     <div id="app"></div>
 
-    <!-- ── No-JS experience — honest fallback, fully styled inline ──── -->
+    <!-- ── No-JS experience - honest fallback, fully styled inline ──── -->
     <noscript>
       <div style="
         position: fixed; inset: 0; z-index: 200;
@@ -541,9 +541,9 @@
           <span style="width: 10px; height: 34px; border-radius: 2px; background: #a855f7;"></span>
           <span style="width: 10px; height: 34px; border-radius: 2px; background: #f59e0b;"></span>
         </div>
-        <h1 style="margin: 0; font-size: 26px; letter-spacing: 0.12em;">HARMOS.AI Suite A</h1>
+        <h1 style="margin: 0; font-size: 26px; letter-spacing: 0.12em;">Harmos AI</h1>
         <p style="margin: 0; max-width: 420px; line-height: 1.6; color: #93a3b4; font-size: 15px;">
-          The HARMOS.AI Suite A console requires JavaScript. The gateway itself
+          The Harmos AI console requires JavaScript. The gateway itself
           remains fully operational via the REST and WebSocket APIs at
           <span style="color:#4aeff7; font-family: monospace;">:8002/v1</span>.
         </p>
@@ -553,7 +553,7 @@
       </div>
     </noscript>
 
-    <!-- ── Splash reaper — dismisses the boot splash once the app has
+    <!-- ── Splash reaper - dismisses the boot splash once the app has
          painted. Defense-grade: window load + explicit delay, and a
          12-second stall failsafe that surfaces an honest warning
          instead of an infinite spinner. Runs before module bundle.  -->
@@ -582,7 +582,7 @@
       })();
     </script>
 
-    <!-- ── Application bundle — Svelte 5 + Vite entry ───────────────── -->
+    <!-- ── Application bundle - Svelte 5 + Vite entry ───────────────── -->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

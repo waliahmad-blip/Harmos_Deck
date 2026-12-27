@@ -28,7 +28,7 @@ import { askRefusalText, askReasonCode } from "./askRefusal";
 //   POST /v1/ask/telemetry          - the whitelisted event stream
 //
 // AUTH - THE THREE DOORS (mirrors the backend's ask_auth dependency)
-//   1. Herald bearer  - the Bazar session token (harmos.bazar.session).
+//   1. Herald bearer  - the Operator session token (harmos.operator.session).
 //   2. Machine key    - hmk_ prefixed key, set explicitly per call.
 //   3. Anonymous      - no header; the backend rate-limits harder.
 // The client never invents a credential. If neither door 1 nor 2 is
@@ -371,7 +371,7 @@ export interface AskAppeal {
   resolved_at: number | null;
 }
 
-/** Watches - the watchtower's alert-me-if-this-changes subscription. */
+/** Watches - the intercept's alert-me-if-this-changes subscription. */
 export interface AskWatchBody {
   cadence_hours?: number;
 }
@@ -477,7 +477,7 @@ export function budgetSignal(ms: number, outer?: AbortSignal): AbortSignal {
 
 export interface AskClientOptions {
   baseUrl?: string;
-  /** Herald bearer from the Bazar session - door 1. */
+  /** Herald bearer from the Operator session - door 1. */
   heraldToken?: string | null;
   /** hmk_ machine key - door 2. Wins over the herald when both set,
    *  mirroring the backend's bearer-sniff (hmk_ prefix routes first). */
@@ -662,7 +662,7 @@ export class AskApiClient {
     });
   }
 
-  /** Watchtower: alert me if this answer changes materially. */
+  /** Intercept: alert me if this answer changes materially. */
   watch(queryId: string, body: AskWatchBody = {},
         signal?: AbortSignal): Promise<AskWatch> {
     return this.request<AskWatch>(
@@ -758,6 +758,14 @@ export class AskApiClient {
   /** Ask plane liveness probe. */
   health(signal?: AbortSignal): Promise<Record<string, unknown>> {
     return this.request<Record<string, unknown>>("/v1/ask/meta/health", {
+      anonymous: true,
+      signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
+    });
+  }
+
+  /** Ask plane schema report. */
+  schemaReport(signal?: AbortSignal): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>("/v1/ask/meta/schema-report", {
       anonymous: true,
       signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
     });
@@ -1041,13 +1049,13 @@ export function verifyLink(receiptId: string,
                            origin?: string): string {
   const base = origin ??
     (typeof location !== "undefined" ? location.origin : "");
-  return `${base}/#/verify/${encodeURIComponent(receiptId)}`;
+  return `${base}/#/notary/${encodeURIComponent(receiptId)}`;
 }
 
 export function cardLink(queryId: string, origin?: string): string {
   const base = origin ??
     (typeof location !== "undefined" ? location.origin : "");
-  return `${base}/#/ask/c/${encodeURIComponent(queryId)}`;
+  return `${base}/#/intercept?c=${encodeURIComponent(queryId)}`;
 }
 
 /** Copy helper with an honest boolean - the screens toast on false. */

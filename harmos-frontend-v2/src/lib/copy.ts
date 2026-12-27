@@ -216,7 +216,6 @@ export const copy = {
       "Proof of Physical Delivery": "Proof the Goods Arrived",
       "The Permanent Record": "The Record That Outlasts Us",
       "Agent Banking & Identity": "Accounts and Identity for AI Agents",
-      "The Marketplace": "Where Buyers and Sellers Meet",
     },
   },
 

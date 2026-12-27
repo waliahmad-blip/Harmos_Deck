@@ -31,6 +31,6 @@ test("401 is sign-in, not an outage", () => {
   assert.equal(eventsRefusal(401).code, "sign_in");
 });
 test("hashes render truncated, never fabricated", () => {
-  assert.equal(shortHash(""), "—");
+  assert.equal(shortHash(""), "-");
   assert.equal(shortHash("a".repeat(128)), "a".repeat(16) + "…");
 });

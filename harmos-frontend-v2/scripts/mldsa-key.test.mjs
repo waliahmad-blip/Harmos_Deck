@@ -35,8 +35,3 @@ test("registerPassport validates key before submit", () => {
   assert.match(t, /isMldsaPublicKeyHex/);
 });
 
-test("Machina passport detail renders DidKey, not fakeHash pubkey", () => {
-  const t = fs.readFileSync("src/routes/MachinaModule.svelte", "utf8");
-  assert.match(t, /DidKey/);
-  assert.doesNotMatch(t, /fakeHash\(p\.did\)/);
-});

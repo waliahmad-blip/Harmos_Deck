@@ -410,7 +410,7 @@
     .fh-chip:hover, .fh-row:hover, .fh-tcell:hover, .fh-tog:active, .fh-act:active, .fh-x:active, .fh-range::-webkit-slider-thumb:hover { transform: none; }
   }
 
-  /* Clear the bazar mobile mini bar (.sl-mini, fixed bottom 10px, <=900px). */
+  /* Clear the notary mobile mini bar (.sl-mini, fixed bottom 10px, <=900px). */
   @media (max-width: 900px) { .fh-chip { bottom: 62px; } }
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */

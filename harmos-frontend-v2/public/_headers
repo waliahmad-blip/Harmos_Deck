@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════
-# HARMOS.AI Suite A — Netlify edge headers
+# Harmos AI - Netlify edge headers
 # Core Web Vitals + security posture for crawlers
 # and operators alike.
 # ═══════════════════════════════════════════════
@@ -10,17 +10,17 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
-# Immutable hashed bundle — cache for a year
+# Immutable hashed bundle - cache for a year
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Brand assets & OG card — cache a week
+# Brand assets & OG card - cache a week
 /*.png
   Cache-Control: public, max-age=604800
 /og/*
   Cache-Control: public, max-age=604800
 
-# Entry shell & SEO files — always fresh
+# Entry shell & SEO files - always fresh
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 /

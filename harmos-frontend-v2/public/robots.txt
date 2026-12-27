@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════
-# HARMOS.AI Suite A — robots policy
+# Harmos AI - robots policy
 # Zero-trust gateway, open front door: every
 # legitimate crawler is welcome at the deck.
 # ═══════════════════════════════════════════════
@@ -7,7 +7,7 @@
 User-agent: *
 Allow: /
 
-# AI & answer-engine crawlers — explicitly welcome
+# AI & answer-engine crawlers - explicitly welcome
 User-agent: GPTBot
 Allow: /
 

@@ -8,174 +8,147 @@ export interface KunObligation {
 
 export type NormalizedObligation = KunObligation;
 
-export interface H1Budget {
-  l_max_for_floor: number;
-  meets_floor: boolean;
-  claimable: false;
+export interface ClaimLedger {
+  prox: number | null;
+  fs: number | null;
+  commit: number | null;
+  bindingTerm: string;
 }
 
-export interface Kun2000PipelineRecord {
-  profile_id: string;
-  ledger_version: string;
-  transcript_version: string;
-  wire_version: string;
-  source_modules: string[];
-  q_proof: number;
-  n0: number;
-  query_cap: number;
-  ledger: Record<string, number>;
-  h1_budget: H1Budget;
-  verifier_built: boolean;
-  claimable: false;
-  branch: "B";
-  open_gaps: string[];
-  scope: string;
+export interface ClaimCeilings {
+  v4QuantumCeilingBits: number | null;
+  v4DigestQuantumBits: number | null;
 }
 
 export interface NormalizedKun2000 {
-  quantum_bits: number;
-  quantumBits: number;
-  floorQuantumBits: number;
-  classicalBits: number;
-  degree: number;
-  spongeId: string;
-  lanes: number;
-  capacityBits: number;
-  squeezes: number;
-  outputBytes: number;
-  q: number;
-  n0: number;
-  label: string;
-  status: "IN DEVELOPMENT";
+  available: boolean;
+  profileId: string;
+  status: string;
   claimable: false;
-  verifier_built: boolean;
   verifierBuilt: boolean;
-  prototype_verifier: boolean;
-  benchmarks_exist: boolean;
-  branch: "B";
-  open_gaps: string[];
-  pipeline_record: Kun2000PipelineRecord | null;
+  prototypeVerifier: boolean;
+  benchmarksExist: boolean;
+  floorQuantumBits: number | null;
+  quantumBits: number | null;
+  classicalBits: number | null;
+  degree: number | null;
+  fieldPolynomial: string;
+  spongeId: string;
+  lanes: number | null;
+  capacityBits: number | null;
+  squeezes: number | null;
+  outputBytes: number | null;
+  q: number | null;
+  n0: number | null;
 }
 
-export type ClaimStatusMode = "ledger_arithmetic" | "live_ledger" | "profiles_only";
+export type ClaimStatusMode = "live" | "unavailable";
 
 export interface NormalizedClaimStatus {
-  published_classical_bits: number;
-  publishedClassicalBits: number;
-  corrected_from_bits: number;
-  claim_512_status: "WITHDRAWN";
-  claim512Status: "WITHDRAWN";
-  advisor_gate: string;
   mode: ClaimStatusMode;
-  profileId: string;
-  profileCount: number;
-  ledger: Record<string, number>;
+  publishedClassicalBits: number | null;
+  claim512Status: string;
+  ledger: ClaimLedger;
+  ceilings: ClaimCeilings;
   obligations: KunObligation[];
-  kun_2000: NormalizedKun2000;
   kun2000: NormalizedKun2000;
 }
 
-const DEFAULT_OBLIGATIONS: KunObligation[] = [
-  { id: "H1", status: "OPEN" },
-  { id: "H2a", status: "OPEN" },
-  { id: "H2b", status: "CLOSED_IN_CODE" },
-  { id: "H3", status: "OPEN" },
-];
+function numOrNull(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
 
-export function normalizeClaimStatus(raw: any): NormalizedClaimStatus {
-  const k = raw?.kun_2000 ?? raw?.kun2000 ?? {};
-  const pr = k?.pipeline_record ?? null;
+function strOrEmpty(v: unknown): string {
+  return typeof v === "string" ? v : "";
+}
 
-  const obligations: KunObligation[] =
-    Array.isArray(raw?.obligations) && raw.obligations.length > 0
-      ? raw.obligations.map((o: any) => ({
-          id: String(o?.id ?? ""),
-          status: (o?.status ?? "OPEN") as ObligationStatus,
-          summary: o?.summary ? String(o.summary) : undefined,
-        }))
-      : DEFAULT_OBLIGATIONS;
+export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
+  if (!raw || typeof raw !== "object") {
+    return {
+      mode: "unavailable",
+      publishedClassicalBits: null,
+      claim512Status: "UNAVAILABLE",
+      ledger: { prox: null, fs: null, commit: null, bindingTerm: "" },
+      ceilings: { v4QuantumCeilingBits: null, v4DigestQuantumBits: null },
+      obligations: [],
+      kun2000: {
+        available: false,
+        profileId: "",
+        status: "UNAVAILABLE",
+        claimable: false,
+        verifierBuilt: false,
+        prototypeVerifier: false,
+        benchmarksExist: false,
+        floorQuantumBits: null,
+        quantumBits: null,
+        classicalBits: null,
+        degree: null,
+        fieldPolynomial: "",
+        spongeId: "",
+        lanes: null,
+        capacityBits: null,
+        squeezes: null,
+        outputBytes: null,
+        q: null,
+        n0: null,
+      },
+    };
+  }
 
-  const publishedClassicalBits =
-    typeof raw?.published_classical_bits === "number"
-      ? raw.published_classical_bits
-      : typeof raw?.publishedClassicalBits === "number"
-        ? raw.publishedClassicalBits
-        : 1000.0;
+  const r = raw as Record<string, unknown>;
+  const rawLedger = (r.ledger && typeof r.ledger === "object" ? r.ledger : {}) as Record<string, unknown>;
+  const rawCeilings = (r.ceilings && typeof r.ceilings === "object" ? r.ceilings : {}) as Record<string, unknown>;
+  const rawK = (r.kun_2000 && typeof r.kun_2000 === "object" ? r.kun_2000 : null) as Record<string, unknown> | null;
 
-  const ledger: Record<string, number> =
-    pr?.ledger && typeof pr.ledger === "object"
-      ? pr.ledger
-      : raw?.ledger && typeof raw.ledger === "object"
-        ? raw.ledger
-        : {};
+  const obligations: KunObligation[] = Array.isArray(r.obligations)
+    ? r.obligations.map((item) => {
+        const o = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+        return {
+          id: strOrEmpty(o.id),
+          status: (strOrEmpty(o.status) || "OPEN") as ObligationStatus,
+          summary: typeof o.summary === "string" ? o.summary : undefined,
+        };
+      })
+    : [];
 
-  const verifierBuilt = Boolean(k?.verifier_built ?? k?.verifierBuilt ?? false);
-  const quantumBits = typeof k?.quantum_bits === "number" ? k.quantum_bits : 0;
-  const floorQuantumBits =
-    typeof k?.floorQuantumBits === "number"
-      ? k.floorQuantumBits
-      : typeof pr?.h1_budget?.l_max_for_floor === "number"
-        ? pr.h1_budget.l_max_for_floor
-        : quantumBits;
-
-  const kun2000: NormalizedKun2000 = {
-    quantum_bits: quantumBits,
-    quantumBits,
-    floorQuantumBits,
-    classicalBits: typeof k?.classicalBits === "number" ? k.classicalBits : publishedClassicalBits,
-    degree: typeof k?.degree === "number" ? k.degree : 0,
-    spongeId: String(k?.spongeId ?? pr?.profile_id ?? "KUN-2000-B"),
-    lanes: typeof k?.lanes === "number" ? k.lanes : 0,
-    capacityBits: typeof k?.capacityBits === "number" ? k.capacityBits : 0,
-    squeezes: typeof k?.squeezes === "number" ? k.squeezes : 0,
-    outputBytes: typeof k?.outputBytes === "number" ? k.outputBytes : 0,
-    q: typeof k?.q === "number" ? k.q : typeof pr?.q_proof === "number" ? pr.q_proof : 0,
-    n0: typeof k?.n0 === "number" ? k.n0 : typeof pr?.n0 === "number" ? pr.n0 : 0,
-    label: "Ledger arithmetic — IN DEVELOPMENT (not an established security claim)",
-    status: "IN DEVELOPMENT",
-    claimable: false,
-    verifier_built: verifierBuilt,
-    verifierBuilt,
-    prototype_verifier: Boolean(k?.prototype_verifier ?? false),
-    benchmarks_exist: Boolean(k?.benchmarks_exist ?? false),
-    branch: "B",
-    open_gaps: Array.isArray(pr?.open_gaps)
-      ? pr.open_gaps.map(String)
-      : Array.isArray(k?.open_gaps)
-        ? k.open_gaps.map(String)
-        : ["G11", "G12"],
-    pipeline_record: pr
-      ? {
-          ...pr,
-          claimable: false,
-          branch: "B",
-          h1_budget: pr.h1_budget
-            ? { ...pr.h1_budget, claimable: false }
-            : { l_max_for_floor: 0, meets_floor: false, claimable: false },
-        }
-      : null,
-  };
-
-  const profileId = String(pr?.profile_id ?? raw?.profileId ?? "KUN-2000-B");
-  const profileCount = typeof raw?.profileCount === "number" ? raw.profileCount : 0;
-  const mode: ClaimStatusMode =
-    raw?.mode === "live_ledger" || raw?.mode === "profiles_only"
-      ? raw.mode
-      : "ledger_arithmetic";
+  const kunStatus = rawK ? strOrEmpty(rawK.status) || "IN DEVELOPMENT" : "UNAVAILABLE";
+  const kunAvailable = Boolean(rawK && kunStatus.toUpperCase() !== "UNAVAILABLE");
 
   return {
-    published_classical_bits: publishedClassicalBits,
-    publishedClassicalBits,
-    corrected_from_bits: 1040.0,
-    claim_512_status: "WITHDRAWN",
-    claim512Status: "WITHDRAWN",
-    advisor_gate: "68/68",
-    mode,
-    profileId,
-    profileCount,
-    ledger,
+    mode: "live",
+    publishedClassicalBits: numOrNull(r.published_classical_bits),
+    claim512Status: strOrEmpty(r.claim_512_status) || "WITHDRAWN",
+    ledger: {
+      prox: numOrNull(rawLedger.prox),
+      fs: numOrNull(rawLedger.fs),
+      commit: numOrNull(rawLedger.commit),
+      bindingTerm: strOrEmpty(rawLedger.binding_term),
+    },
+    ceilings: {
+      v4QuantumCeilingBits: numOrNull(rawCeilings.v4_quantum_ceiling_bits),
+      v4DigestQuantumBits: numOrNull(rawCeilings.v4_digest_quantum_bits),
+    },
     obligations,
-    kun_2000: kun2000,
-    kun2000,
+    kun2000: {
+      available: kunAvailable,
+      profileId: rawK ? strOrEmpty(rawK.profile_id) : "",
+      status: kunStatus,
+      claimable: false,
+      verifierBuilt: Boolean(rawK?.verifier_built ?? false),
+      prototypeVerifier: Boolean(rawK?.prototype_verifier ?? false),
+      benchmarksExist: Boolean(rawK?.benchmarks_exist ?? false),
+      floorQuantumBits: rawK ? numOrNull(rawK.floor_quantum_bits) : null,
+      quantumBits: rawK ? numOrNull(rawK.quantum_bits) : null,
+      classicalBits: rawK ? numOrNull(rawK.classical_bits) : null,
+      degree: rawK ? numOrNull(rawK.degree) : null,
+      fieldPolynomial: rawK ? strOrEmpty(rawK.field_polynomial) : "",
+      spongeId: rawK ? strOrEmpty(rawK.sponge_id) : "",
+      lanes: rawK ? numOrNull(rawK.lanes) : null,
+      capacityBits: rawK ? numOrNull(rawK.capacity_bits) : null,
+      squeezes: rawK ? numOrNull(rawK.squeezes) : null,
+      outputBytes: rawK ? numOrNull(rawK.output_bytes) : null,
+      q: rawK ? numOrNull(rawK.q) : null,
+      n0: rawK ? numOrNull(rawK.n0) : null,
+    },
   };
 }

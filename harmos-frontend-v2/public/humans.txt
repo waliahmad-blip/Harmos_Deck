@@ -1,6 +1,6 @@
 /* TEAM */
 Founder & Engineer: Wali Ahmad
-Suite A: Citadel · Witness · Intercept · Mandate · Notary
+Project: Harmos AI | Company: Harmos Inc. (Delaware C-Corporation) | Code: BSL 1.1 | Paper: ePrint 2026/114722 (CC BY-NC-ND 4.0)
 Contact: harmos.ai
 
 /* SITE */

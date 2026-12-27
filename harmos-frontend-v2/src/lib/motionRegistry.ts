@@ -14,7 +14,7 @@
  *
  *   live-blink      opacity 0.30 in 3 files, 0.35 in 3 others
  *   dash-flow       stroke-dashoffset -120 in Synod, -140 in Oracle
- *   card-in         translateY+scale in SovereignChamber, translateY only in ModuleGrid
+ *   card-in         translateY+scale in Bastion, translateY only in ModuleGrid
  *   veil-in         3 independent definitions in ask/*
  *   toast-in        2 definitions
  *   radar-sweep     2 definitions
@@ -261,7 +261,7 @@ export const KNOWN_COLLISIONS: readonly {
     keyframes: "card-in",
     files: 2,
     divergence:
-      "translateY(12px) scale(0.97) in SovereignChamber; translateY(12px) only in ModuleGrid",
+      "translateY(12px) scale(0.97) in Bastion; translateY(12px) only in ModuleGrid",
   },
   {
     keyframes: "veil-in",
@@ -286,7 +286,7 @@ export const KNOWN_COLLISIONS: readonly {
   {
     keyframes: "orbit",
     files: 2,
-    divergence: "SovereignChamber vs ConsensusOrbital",
+    divergence: "Bastion vs ConsensusOrbital",
   },
   {
     keyframes: "card-rise",
@@ -296,17 +296,17 @@ export const KNOWN_COLLISIONS: readonly {
   {
     keyframes: "shake / shake-anim",
     files: 2,
-    divergence: "same intent under two names; SovereignChamber and GateLock",
+    divergence: "same intent under two names; Bastion and ClearanceGate",
   },
   {
     keyframes: "scan-sweep",
     files: 2,
-    divergence: "byte-identical in GateLock and BootSequence",
+    divergence: "byte-identical in ClearanceGate and ClearanceGate",
   },
   {
     keyframes: "pulse-beat",
     files: 2,
-    divergence: "byte-identical in GateLock and BootSequence",
+    divergence: "byte-identical in ClearanceGate and ClearanceGate",
   },
 ];
 
@@ -446,7 +446,7 @@ export const PROOF_MOTION: readonly MotionEntry[] = [
     purpose: "Each movement's text rises in when the reader advances.",
     rationale:
       "A short rise marks the boundary between movements, so a reader who advances can tell a new idea has started.",
-    usedOn: ["boot/BootSequence"],
+    usedOn: ["boot/ClearanceGate"],
     duration: "--d-5",
     easing: "--ease-out",
   },

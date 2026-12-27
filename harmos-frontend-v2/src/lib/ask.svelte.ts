@@ -5,13 +5,13 @@
 // THIS file owns everything the screens remember between renders:
 // the active card, the query lifecycle, history, watches, the served
 // legend, and the honest-state chips. Built on Svelte 5 runes - the
-// same rune discipline as bazar.svelte.ts and the deck stores.
+// same rune discipline as ask.svelte.ts and the deck stores.
 //
 // LAYERING LAW (same as the deck)
 //   · This file owns NO fetch - every call goes through askApi.
 //   · This file owns NO markup - screens render from the stores.
 //   · This file owns NO secrets - the herald token lives in the
-//     Notary session (harmos.bazar.session) and is READ, never copied
+//     Notary session (harmos.operator.session) and is READ, never copied
 //     into a second storage key. The machine key, when set, lives in
 //     memory only and dies with the tab.
 //
@@ -55,7 +55,6 @@ import type {
   PrivacyMode,
   VerifyLevel,
 } from "./ask.api";
-import { getBazarSession } from "./bazarSession";
 import { api } from "./api";
 
 // ─────────────────────────────────────────────────────────────────────
@@ -66,7 +65,7 @@ import { api } from "./api";
 // here, and a user who hasn't can still ask anonymously.
 // ─────────────────────────────────────────────────────────────────────
 
-const BAZAR_SESSION_KEY = "harmos.bazar.session";
+const OPERATOR_SESSION_KEY = "harmos.operator.session";
 
 export interface BridgedSession {
   token: string;
@@ -74,22 +73,14 @@ export interface BridgedSession {
   expiresAt: number | null;
 }
 
-function readBazarSession(): BridgedSession | null {
-  // The Notary Join flow keeps its admitted herald in memory (bazarSession.ts);
-  // the persisted copy is written by bazar.svelte.ts. Read the live session
+function readOperatorSession(): BridgedSession | null {
+  // The Notary Join flow keeps its admitted herald in memory (api.ts);
+  // the persisted copy is written by ask.svelte.ts. Read the live session
   // first so a herald admitted in this tab is recognised without a reload,
   // and without persisting a token that Join deliberately kept in memory.
-  const live = getBazarSession();
-  if (live && live.token && Date.now() < live.expiresAt) {
-    return {
-      token: live.token,
-      herald: (live.herald as unknown as Record<string, unknown>) ?? null,
-      expiresAt: Math.floor(live.expiresAt / 1000),
-    };
-  }
-  if (typeof localStorage === "undefined") return null;
+    if (typeof localStorage === "undefined") return null;
   try {
-    const raw = localStorage.getItem(BAZAR_SESSION_KEY);
+    const raw = localStorage.getItem(OPERATOR_SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as {
       v?: number; token?: string;
@@ -98,7 +89,7 @@ function readBazarSession(): BridgedSession | null {
     };
     if (!s || s.v !== 1 || !s.token) return null;
     if (s.expiresAt && Date.now() / 1000 > s.expiresAt) {
-      localStorage.removeItem(BAZAR_SESSION_KEY);
+      localStorage.removeItem(OPERATOR_SESSION_KEY);
       return null;
     }
     return {
@@ -117,14 +108,14 @@ export const askSession = $state<{
   bridged: BridgedSession | null;
   machineKey: string | null;
 }>({
-  bridged: readBazarSession(),
+  bridged: readOperatorSession(),
   machineKey: null,
 });
 
 /** Re-read the Notary record - screens call this on focus so an expiry
  *  or a fresh sign-in in another tab propagates without a reload. */
 export function refreshAskSession(): BridgedSession | null {
-  askSession.bridged = readBazarSession();
+  askSession.bridged = readOperatorSession();
   pushCredentials();
   return askSession.bridged;
 }

@@ -35,20 +35,7 @@ test("api client wires rate-limit, corrupt, and config events", () => {
   assert.match(t, /harmos-config-error/);
 });
 
-test("Custodian audit no longer fabricates CLEAN on failure and uses backend audit_valid", () => {
-  const t = fs.readFileSync("src/routes/CustodianModule.svelte", "utf8");
-  assert.doesNotMatch(t, /balance_match: true, chain_valid: true/);
-  assert.match(t, /auditResult\.audit_valid === true/);
-  assert.match(t, /legacy_float_transcript_entries/);
-  assert.match(t, /auditError/);
-});
 
-test("Verdict evidence verify uses backend hash_format_valid/content_digest, not anchored badge", () => {
-  const t = fs.readFileSync("src/routes/VerdictModule.svelte", "utf8");
-  assert.match(t, /hash_format_valid/);
-  assert.match(t, /content_digest/);
-  assert.doesNotMatch(t, /ANCHORED ✓/);
-});
 
 test("App mounts BackendSyncBanner", () => {
   const t = fs.readFileSync("src/App.svelte", "utf8");

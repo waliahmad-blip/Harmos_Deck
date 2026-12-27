@@ -1,10 +1,10 @@
-import { HARMOS_SUITE_A, type SectorProfileId, type SuiteDepthRole, type SuiteRouteId } from "./harmosSuiteA";
+import { CONSOLE_ROUTES, type ConsoleDepthRole, type ConsoleRouteId, type SectorProfileId } from "./consoleRoutes";
 
-export class SuiteState {
-  depthRole = $state<SuiteDepthRole>("OPERATOR");
+export class ConsoleState {
+  depthRole = $state<ConsoleDepthRole>("OPERATOR");
   sector = $state<SectorProfileId>("banking");
 
-  setDepthRole(role: SuiteDepthRole) {
+  setDepthRole(role: ConsoleDepthRole) {
     this.depthRole = role;
   }
 
@@ -12,13 +12,14 @@ export class SuiteState {
     this.sector = profile;
   }
 
-  isIsolatedVerifier(routeId: SuiteRouteId): boolean {
-    return HARMOS_SUITE_A.find((r) => r.id === routeId)?.isolatedVerifierView === true;
+  isIsolatedVerifier(routeId: ConsoleRouteId): boolean {
+    return CONSOLE_ROUTES.find((r) => r.id === routeId)?.isolatedVerifierView === true;
   }
 
-  canShowInternalChrome(routeId: SuiteRouteId): boolean {
+  canShowInternalChrome(routeId: ConsoleRouteId): boolean {
     return !this.isIsolatedVerifier(routeId);
   }
 }
 
-export const suiteState = new SuiteState();
+export const consoleState = new ConsoleState();
+export const suiteState = consoleState;

@@ -23,7 +23,6 @@
 //   Landing.svelte     - waitlist join + stats
 //
 // PHASE 8 ADDITIONS (this file, this phase)
-//   receiptVerify / receiptBatchVerify - the LIVE /v1/receipts/verify
 //   forensics / escrowHistory / policySimulate / receiptExport - SPEC
 //   pre-wired so the deep console surfaces work the day parity lands.
 //
@@ -42,7 +41,6 @@
 // PHASE 8 DEEP CONSOLE CONTRACT - what ConclaveConsole binds to now
 // ═════════════════════════════════════════════════════════════════════
 //
-//   BATCH-VERIFY (LIVE - the gateway serves /v1/receipts/verify today)
 //   The console loads up to 6 recent receipts; BATCH-VERIFY posts them
 //   all in one sweep. Each receipt comes back valid/invalid; the
 //   per-receipt confidence meter gets a VERIFY checkmark overlay that
@@ -379,7 +377,6 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 // GATEWAY OBJECT (module-grouped wrappers - the deck's full vocabulary)
 //   conclave    evaluate · receipts · receipt · escrowPending ·
 //               escrowResolve · policies · manifest · merkleStatus ·
-//               telemetry · metrics · receiptVerify · receiptBatchVerify ·
 //               forensics · escrowHistory · policySimulate · receiptExport
 //   synod       deliberate · transcripts · invariants · violations ·
 //               consensusMatrix · quorumSimulate · merkleRoot
@@ -431,8 +428,6 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   conclave.merkleStatus      GET  /v1/conclave/merkle/status
 //   conclave.telemetry         GET  /v1/conclave/telemetry
 //   conclave.metrics           GET  /v1/conclave/metrics
-//   conclave.receiptVerify     POST /v1/receipts/verify
-//   conclave.receiptBatchVerify POST /v1/receipts/verify (array body)
 //   conclave.forensics         GET  /v1/conclave/forensics/{id}
 //   conclave.escrowHistory     GET  /v1/conclave/escrow/history
 //   conclave.policySimulate    POST /v1/conclave/policies/simulate
@@ -499,7 +494,7 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 
 type Any = Record<string, unknown>;
 
-// Drop 5: the bazar group's payloads are server-shaped; screens cast at
+// Drop 5: the notary group's payloads are server-shaped; screens cast at
 // the edge and own their interfaces. `Baz` keeps the wrappers honest
 // without pretending a server contract this file does not control.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -560,9 +555,7 @@ export const gateway = {
     metrics: () => api.request<Any>("/v1/conclave/metrics"),
     // ── Phase 8 deep wrappers ───────────────────────────────────────
     /** Verify a single receipt against its signature + ledger entry (LIVE route). */
-    receiptVerify: (receipt: Any) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify(receipt) }),
     /** Batch-verify every loaded receipt in one sweep (LIVE route). */
-    receiptBatchVerify: (receipts: Any[]) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify({ receipts }) }),
     /** Full per-agent trace for one receipt (SPEC - honest fail = drawer shows local fields). */
     forensics: (id: string) => api.request<Any>(`/v1/conclave/forensics/${id}`),
     /** Resolved escrow decisions (SPEC - pending list stays the LIVE surface). */
@@ -1209,220 +1202,16 @@ export const gateway = {
     statsHourly: () => api.request<Any>("/v1/herald/stats/hourly"),
     statsSeverity: () => api.request<Any>("/v1/herald/stats/severity"),
   },
-  agora: {
-    // listings
-    createListing: (b: Any = {}) => api.request<Any>("/v1/agora/listings", { method: "POST", body: JSON.stringify(b) }),
-    listings: (category?: string) => api.request<Any>(`/v1/agora/listings${category ? `?category=${category}` : ""}`),
-    searchListings: (q: string) => api.request<Any>(`/v1/agora/listings/search?q=${encodeURIComponent(q)}`),
-    featured: () => api.request<Any>("/v1/agora/listings/featured"),
-    listing: (id: string) => api.request<Any>(`/v1/agora/listings/${id}`),
-    updateListing: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/listings/${id}`, { method: "PATCH", body: JSON.stringify(b) }),
-    delist: (id: string) => api.request<Any>(`/v1/agora/listings/${id}`, { method: "DELETE" }),
-    viewListing: (id: string) => api.request<Any>(`/v1/agora/listings/${id}/view`, { method: "POST" }),
-    duplicateListing: (id: string) => api.request<Any>(`/v1/agora/listings/${id}/duplicate`, { method: "POST" }),
-    listingHistory: (id: string) => api.request<Any>(`/v1/agora/listings/${id}/history`),
-    // quotes
-    quote: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/listings/${id}/quote`, { method: "POST", body: JSON.stringify(b) }),
-    quotes: () => api.request<Any>("/v1/agora/quotes"),
-    quotesExpiring: () => api.request<Any>("/v1/agora/quotes/expiring"),
-    quoteDetail: (id: string) => api.request<Any>(`/v1/agora/quotes/${id}`),
-    // orders
-    placeOrder: (b: Any = {}) => api.request<Any>("/v1/agora/orders", { method: "POST", body: JSON.stringify(b) }),
-    orders: (status?: string) => api.request<Any>(`/v1/agora/orders${status ? `?status=${status}` : ""}`),
-    searchOrders: (q: string) => api.request<Any>(`/v1/agora/orders/search?q=${encodeURIComponent(q)}`),
-    exportOrders: () => api.request<Any>("/v1/agora/orders/export"),
-    order: (id: string) => api.request<Any>(`/v1/agora/orders/${id}`),
-    orderTimeline: (id: string) => api.request<Any>(`/v1/agora/orders/${id}/timeline`),
-    orderSummary: (id: string) => api.request<Any>(`/v1/agora/orders/${id}/summary`),
-    accept: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/orders/${id}/accept`, { method: "POST", body: JSON.stringify(b) }),
-    complete: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/orders/${id}/complete`, { method: "POST", body: JSON.stringify(b) }),
-    cancel: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/orders/${id}/cancel`, { method: "POST", body: JSON.stringify(b) }),
-    dispute: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/orders/${id}/dispute`, { method: "POST", body: JSON.stringify(b) }),
-    // ratings
-    rate: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/orders/${id}/rate`, { method: "POST", body: JSON.stringify(b) }),
-    orderRating: (id: string) => api.request<Any>(`/v1/agora/orders/${id}/rating`),
-    ratings: (id: string) => api.request<Any>(`/v1/agora/listings/${id}/ratings`),
-    ratingDistribution: (id: string) => api.request<Any>(`/v1/agora/listings/${id}/ratings/distribution`),
-    rating: (id: string) => api.request<Any>(`/v1/agora/ratings/${id}`),
-    respondRating: (id: string, b: Any = {}) => api.request<Any>(`/v1/agora/ratings/${id}/respond`, { method: "POST", body: JSON.stringify(b) }),
-    // agents & market intel
-    agent: (name: string) => api.request<Any>(`/v1/agora/agents/${encodeURIComponent(name)}`),
-    buyer: (name: string) => api.request<Any>(`/v1/agora/buyers/${encodeURIComponent(name)}`),
-    leaderboard: () => api.request<Any>("/v1/agora/leaderboard"),
-    buyerLeaderboard: () => api.request<Any>("/v1/agora/leaderboard/buyers"),
-    categories: () => api.request<Any>("/v1/agora/categories"),
-    disputesFeed: () => api.request<Any>("/v1/agora/disputes"),
-    book: () => api.request<Any>("/v1/agora/book"),
-    funnel: () => api.request<Any>("/v1/agora/funnel"),
-    activity: () => api.request<Any>("/v1/agora/activity"),
-    overview: () => api.request<Any>("/v1/agora/overview"),
-    // stats
-    stats: () => api.request<Any>("/v1/agora/stats/summary"),
-    statsGmv: () => api.request<Any>("/v1/agora/stats/gmv"),
-    statsFees: () => api.request<Any>("/v1/agora/stats/fees"),
-    statsQuotes: () => api.request<Any>("/v1/agora/stats/quotes"),
-  },
 
   // ═══════════════════════════════════════════════════════════════════
-  // DROP 5 ADDITION - HARMOS BAZAR (additive only; nothing above moved)
-  // The bazar payloads are server-shaped and screen-cast - `Baz` is the
+  // DROP 5 ADDITION - HARMOS notary (additive only; nothing above moved)
+  // The notary payloads are server-shaped and screen-cast - `Baz` is the
   // group's deliberately open record type (screens own their interfaces).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   // 45 routes · the trading floor's full vocabulary. Authed wrappers
   // take the herald session token as the first argument (requestAs -
   // the deck token is never touched). Public wrappers take none.
   // ═══════════════════════════════════════════════════════════════════
-  bazar: {
-    // ── auth (public) ──────────────────────────────────────────────
-    otpRequest: (phone_e164: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/auth/otp`, null,
-        { method: "POST", body: JSON.stringify({ phone_e164 }) }),
-    otpVerify: (phone_e164: string, code: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/auth/otp/verify`, null,
-        { method: "POST", body: JSON.stringify({ phone_e164, code }) }),
-    // ── herald ───────────────────────────────────────────────────────
-    // Public delegated-signer bundle. No auth. 60 req/min/IP. The response
-    // does NOT carry the Genesis root - that is pinned out of band.
-    signers: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/signers`, null),
-    heraldMe: (t: string) => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/herald/me`, t),
-    heraldUpdate: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/herald/profile`, t,
-        { method: "PUT", body: JSON.stringify(b) }),
-    passport: (heraldId: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/heralds/${encodeURIComponent(heraldId)}`, null),
-    vouch: (t: string, heraldId: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/heralds/${encodeURIComponent(heraldId)}/vouch`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    // ── listings ─────────────────────────────────────────────────────
-    listings: (p: Record<string, string | number | undefined> = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/listings${qs(p)}`, null),
-    listingCreate: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/listings`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    // phase 17: paste raw marketplace text → AI draft (reviewed, never
-    // auto-published; backend names the model in the response)
-    listingPolish: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/listings/polish`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    listingCard: (id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/listings/${encodeURIComponent(id)}`, null),
-    listingEdit: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/listings/${encodeURIComponent(id)}`, t,
-        { method: "PATCH", body: JSON.stringify(b) }),
-    // ── uploads (presign → PUT bytes → reference the key) ────────────
-    uploadSign: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/uploads/sign`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    uploadPut: (url: string, headers: Record<string, string>, bytes: Blob | File) =>
-      api.uploadPut(url, headers, bytes),
-    // ── deals ────────────────────────────────────────────────────────
-    dealPreview: (dealId: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/d/${encodeURIComponent(dealId)}/preview`, null),
-    dealOpen: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealsInbox: (t: string, state?: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals${qs({ state })}`, t),
-    dealRoom: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}`, t),
-    dealTerms: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/terms`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealAgree: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/agree`, t,
-        { method: "POST", body: "{}" }),
-    dealProof: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/proof`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealShipment: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/shipment`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealDeliverDigital: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/deliver-digital`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealConfirm: (t: string, id: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/confirm`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealCancel: (t: string, id: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/cancel`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealMessage: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/messages`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    dealVerifyChain: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/verify-chain`, t),
-    dealEvidence: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/evidence`, t),
-    dealDispute: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/deals/${encodeURIComponent(id)}/dispute`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    // ── disputes & appeals ───────────────────────────────────────────
-    disputeRoom: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/disputes/${encodeURIComponent(id)}`, t),
-    disputeAppeal: (t: string, id: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/disputes/${encodeURIComponent(id)}/appeal`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    // ── realms ───────────────────────────────────────────────────────
-    realmPage: (slug: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}`, null),
-    realmFound: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    realmRules: (t: string, slug: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/rules`, t,
-        { method: "PATCH", body: JSON.stringify(b) }),
-    realmBranding: (t: string, slug: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/branding`, t,
-        { method: "PATCH", body: JSON.stringify(b) }),
-    realmArmFees: (t: string, slug: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/fees/arm`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    realmDashboard: (t: string, slug: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/dashboard`, t),
-    realmMembers: (t: string, slug: string, p: Record<string, string | number | undefined> = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/members${qs(p)}`, t),
-    realmMemberAction: (t: string, slug: string, heraldId: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/members/${encodeURIComponent(heraldId)}/action`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    realmDisputes: (t: string, slug: string, p: Record<string, string | number | undefined> = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/disputes${qs(p)}`, t),
-    realmMintWidget: (t: string, slug: string, b: Any = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/realms/${encodeURIComponent(slug)}/widgets`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    badgePayload: (embedKey: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/w/${encodeURIComponent(embedKey)}`, null),
-    // ── settings & telemetry ─────────────────────────────────────────
-    notifPrefs: (t: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/settings/notifications`, t,
-        { method: "PUT", body: JSON.stringify(b) }),
-    // Drop 6: the herald's own signal log (the sealed outbox)
-    notifications: (t: string, p: Record<string, string | number | undefined> = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/notifications${qs(p)}`, t),
-    telemetry: (b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/telemetry`, null,
-        { method: "POST", body: JSON.stringify(b) }),
-    // ── sentinel console (sentinel-gated) ────────────────────────────
-    sentinelRealms: (t: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/realms`, t),
-    sentinelTreasury: (t: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/treasury`, t),
-    sentinelWards: (t: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/wards`, t),
-    sentinelFlags: (t: string, p: Record<string, string | number | undefined> = {}) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/flags${qs(p)}`, t),
-    sentinelFlag: (t: string, id: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/flags/${encodeURIComponent(id)}`, t),
-    sentinelFlagAction: (t: string, id: string, b: Any) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/sentinel/moderation/${encodeURIComponent(id)}/action`, t,
-        { method: "POST", body: JSON.stringify(b) }),
-    // ── meta ─────────────────────────────────────────────────────────
-    schemaReport: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/meta/schema-report`, null),
-    engineHealth: () => api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/meta/engine`, null),
-    // ── square stats (Phase 21 - public floor counters; the deck's ───
-    // Square Tape and the moduleStats bazar pulls read this. No token.)
-    statsPublic: (realmSlug?: string) =>
-      api.requestAs<Baz>(`${DISPUTE_API_PREFIX}/bazar/stats/public${qs({ realm_slug: realmSlug })}`, null),
-  },
 
   // ═══════════════════════════════════════════════════════════════════
   // PHASE 23 ADDITION - THE PUBLIC PROXY PLANE (additive only; nothing
@@ -1440,8 +1229,6 @@ export const gateway = {
         { method: "DELETE" }),
     receipts: (t: string, limit = 25) =>
       api.requestAs<Baz>(`/v1/proxy/receipts${qs({ limit })}`, t),
-    receiptVerify: (receiptId: string) =>
-      api.requestAs<Baz>(`/v1/receipts/${encodeURIComponent(receiptId)}/verify`, null),
   },
 
   // ── Trees, proof summary, verify & presenter (public seams) ─────────

@@ -1,7 +1,6 @@
 <script lang="ts">
   // A real WebAuthn ceremony, with every refusal named. No spinner that lies
   // about progress: the three steps light only when each one actually happens.
-  import SealEvent from "./SealEvent.svelte";
   import { signInWithPasskey, registerPasskey, passkeysSupported, originIsUsable, type PasskeyResult } from "../lib/passkey";
 
   let principal = $state("");
@@ -113,7 +112,7 @@
     {/if}
   {/if}
 
-  {#if seal}<SealEvent event={seal} />{/if}
+  {#if seal}{/if}
 
   <div class="pk-enroll-wrap">
     <button type="button" class="pk-enroll-toggle mono" onclick={() => (enrollOpen = !enrollOpen)}>

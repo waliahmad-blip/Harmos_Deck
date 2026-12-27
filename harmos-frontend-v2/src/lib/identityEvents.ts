@@ -21,7 +21,7 @@ export function hasMore(page: EventsPage | null): boolean {
 }
 export function sourceBadge(source: unknown): { label: string; tone: "ok" | "warn"; detail: string; announce: string } {
   const s = String(source ?? "").toLowerCase();
-  if (s === "ledger") return { label: "LEDGER", tone: "ok", detail: "Read from seal_events — provable.", announce: "Source: ledger, provable." };
+  if (s === "ledger") return { label: "LEDGER", tone: "ok", detail: "Read from seal_events - provable.", announce: "Source: ledger, provable." };
   if (s === "ceremony") return { label: "CEREMONY", tone: "warn", detail: "Observed live at the ceremony; never re-read.", announce: "Source: ceremony, observed live." };
   return { label: "UNDECLARED", tone: "warn", detail: "The payload did not declare its source.", announce: "Source: undeclared." };
 }
@@ -35,5 +35,5 @@ export function eventsRefusal(status: unknown): { code: string; headline: string
 }
 export function shortHash(h: unknown): string {
   const s = typeof h === "string" ? h : "";
-  return s.length > 16 ? s.slice(0, 16) + "…" : s || "—";
+  return s.length > 16 ? s.slice(0, 16) + "…" : s || "-";
 }

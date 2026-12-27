@@ -1,16 +1,22 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { gateway } from "../lib/api";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import { normalizeClaimStatus, type NormalizedClaimStatus, type NormalizedObligation } from "../lib/claimStatusNormalizer";
+  import ProvChip from "./ProvChip.svelte";
 
   const leg = KUN_SPEC_PROVENANCE.legacyProfileReference;
-  const kun = KUN_SPEC_PROVENANCE.kun2000Reference;
+  const kunRef = KUN_SPEC_PROVENANCE.kun2000Reference;
 
   let claimState = $state<NormalizedClaimStatus>(normalizeClaimStatus(null));
+  let provSource = $state<"live" | "error" | "mock">("mock");
+  let errorDetail = $state("");
   let animatedQuantum = $state<number>(leg.quantumAccountingBits);
 
   const obligationsText = $derived(
-    claimState.obligations.map((o: NormalizedObligation) => `${o.id} ${o.status}`).join(" · ")
+    claimState.obligations.length > 0
+      ? claimState.obligations.map((o: NormalizedObligation) => `${o.id} ${o.status}`).join(" · ")
+      : "NOT REPORTED"
   );
 
   function animateTo(target: number): () => void {
@@ -40,19 +46,25 @@
     let alive = true;
 
     (async () => {
-      let next = normalizeClaimStatus(null);
       try {
-        const res = await fetch("/v1/kun/claim-status", { cache: "no-store" });
-        if (res.ok) {
-          const json = await res.json();
-          next = normalizeClaimStatus(json);
+        const res = await gateway.kun.claimStatus();
+        if (!alive) return;
+        if (res.ok && res.data) {
+          const next = normalizeClaimStatus(res.data);
+          claimState = next;
+          provSource = "live";
+          if (next.kun2000.available && next.kun2000.quantumBits !== null) {
+            cancel = animateTo(next.kun2000.quantumBits);
+          }
+        } else {
+          provSource = "error";
+          errorDetail = res.error ?? "claim-status unavailable";
         }
-      } catch {
-        // Keep provenance fallback when backend is unreachable.
+      } catch (e) {
+        if (!alive) return;
+        provSource = "error";
+        errorDetail = e instanceof Error ? e.message : "gateway unreachable";
       }
-      if (!alive) return;
-      claimState = next;
-      cancel = animateTo(next.kun2000.quantumBits);
     })();
 
     return () => {
@@ -65,43 +77,53 @@
 <section class="harmos-q-hero" aria-label="Quantum accounting progression">
   <div class="harmos-q-meta-row">
     <span class="harmos-q-pill">
-      API: {claimState.mode === "live_ledger" ? "GET /v1/kun/claim-status" : claimState.mode === "profiles_only" ? `profiles[] (${claimState.profileCount}) - fallback ledger` : "provenance fallback"}
+      <ProvChip source={provSource} title={errorDetail || "GET /v1/kun/claim-status"} />
+      <span>GET /v1/kun/claim-status</span>
     </span>
     <span class="harmos-q-pill harmos-q-pill-warn">
-      claimable: {String(claimState.kun2000.claimable)} · verifier_built: {String(claimState.kun2000.verifierBuilt)}
+      claimable: {String(claimState.kun2000.claimable)} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
     </span>
   </div>
 
   <div class="harmos-q-grid">
     <div class="harmos-q-card">
-      <div class="harmos-q-kicker">LEGACY PROFILE (installed, {claimState.profileId})</div>
-      <div class="harmos-q-sub">{leg.quantumAccountingLabel}</div>
-      <div class="harmos-q-num">{leg.quantumAccountingBits} <span>bits (conditional)</span></div>
+      <div class="harmos-q-kicker">LEGACY PROFILE ({leg.id})</div>
+      <div class="harmos-q-sub">{leg.quantumAccountingDisplay}</div>
+      <div class="harmos-q-num">{leg.quantumAccountingBits} <span>quantum bits (conditional)</span></div>
       <div class="harmos-q-line">
-        published {claimState.publishedClassicalBits.toFixed(1)} · ledger prox {claimState.ledger.prox} · fs {claimState.ledger.fs} · commit {claimState.ledger.commit} (binding: {claimState.ledger.bindingTerm})
+        {#if claimState.mode === "live"}
+          published classical figure {claimState.publishedClassicalBits !== null ? claimState.publishedClassicalBits.toFixed(1) : "NOT REPORTED"} bits · ledger prox {claimState.ledger.prox ?? "NOT REPORTED"} · fs {claimState.ledger.fs ?? "NOT REPORTED"} · commit {claimState.ledger.commit ?? "NOT REPORTED"} (binding: {claimState.ledger.bindingTerm || "NOT REPORTED"})
+        {:else}
+          Live claim-status unavailable ({errorDetail || "gateway offline"})
+        {/if}
       </div>
       <div class="harmos-q-line">
-        512 {claimState.claim512Status} · obligations {obligationsText}
+        512-bit quantum claim {claimState.claim512Status} · obligations {obligationsText}
       </div>
     </div>
 
     <div class="harmos-q-bridge" aria-hidden="true">
-      <span class="harmos-q-delta">520 -> {animatedQuantum}</span>
+      <span class="harmos-q-delta">
+        {claimState.kun2000.available && claimState.kun2000.quantumBits !== null ? `${leg.quantumAccountingBits} -> ${animatedQuantum}` : "UNAVAILABLE"}
+      </span>
       <span class="harmos-q-track"><i class="harmos-q-runner"></i></span>
     </div>
 
     <div class="harmos-q-card harmos-q-card-dev">
-      <div class="harmos-q-kicker">{kun.id} (in development)</div>
-      <div class="harmos-q-sub">
-        {kun.id} - floor {claimState.kun2000.floorQuantumBits} quantum bits - ledger {claimState.kun2000.quantumBits} (arithmetic, not a claim)
-      </div>
-      <div class="harmos-q-num harmos-q-num-dev">{animatedQuantum} <span>quantum bits (in development)</span></div>
-      <div class="harmos-q-line">
-        classical {claimState.kun2000.classicalBits} · floor {claimState.kun2000.floorQuantumBits} · deg {claimState.kun2000.degree} · {claimState.kun2000.spongeId} · {claimState.kun2000.lanes} lanes · {claimState.kun2000.capacityBits} cap · {claimState.kun2000.squeezes} squeezes · {claimState.kun2000.outputBytes} B · q {claimState.kun2000.q} · n0 {claimState.kun2000.n0}
-      </div>
-      <div class="harmos-q-line">
-        {kun.prototypeNote}. {kun.obligationsNote}
-      </div>
+      <div class="harmos-q-kicker">{claimState.kun2000.profileId || kunRef.profileId} ({claimState.kun2000.status})</div>
+      {#if claimState.kun2000.available}
+        <div class="harmos-q-sub">
+          floor {claimState.kun2000.floorQuantumBits} quantum bits - ledger {claimState.kun2000.quantumBits} (arithmetic, IN DEVELOPMENT, not a claim)
+        </div>
+        <div class="harmos-q-num harmos-q-num-dev">{animatedQuantum} <span>quantum bits (IN DEVELOPMENT)</span></div>
+        <div class="harmos-q-line">
+          classical {claimState.kun2000.classicalBits} · degree {claimState.kun2000.degree} · {claimState.kun2000.spongeId} · {claimState.kun2000.lanes} lanes · {claimState.kun2000.capacityBits} cap · {claimState.kun2000.squeezes} squeezes · {claimState.kun2000.outputBytes} B · q {claimState.kun2000.q} · n0 {claimState.kun2000.n0}
+        </div>
+      {:else}
+        <div class="harmos-q-sub">KUN-2000 block UNAVAILABLE from live API</div>
+        <div class="harmos-q-num harmos-q-num-dev">UNAVAILABLE</div>
+        <div class="harmos-q-line">No fabricated payload rendered. Connect gateway to inspect live /v1/kun/claim-status.</div>
+      {/if}
     </div>
   </div>
 </section>
@@ -113,9 +135,9 @@
     max-width: 1380px;
     padding: 0.9rem 1.1rem;
     border-radius: 10px;
-    border: 1px solid rgba(74, 239, 247, 0.35);
-    background: var(--bg-card, #0d1520);
-    box-shadow: 0 0 24px rgba(74, 239, 247, 0.12);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
+    background: var(--bg-card, rgb(var(--pal-0d1520)));
+    box-shadow: 0 0 24px rgb(var(--pal-4aeff7) / 0.12);
     overflow: hidden;
     font-variant-numeric: tabular-nums;
   }
@@ -127,17 +149,20 @@
     margin-bottom: 0.65rem;
   }
   .harmos-q-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.72rem;
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
-    border: 1px solid rgba(74, 239, 247, 0.35);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
     color: var(--acc-soft, var(--acc, currentColor));
-    background: rgba(74, 239, 247, 0.08);
+    background: rgb(var(--pal-4aeff7) / 0.08);
   }
   .harmos-q-pill-warn {
-    border-color: rgba(245, 158, 11, 0.55);
+    border-color: rgb(var(--pal-f59e0b) / 0.55);
     color: var(--warn, currentColor);
-    background: rgba(245, 158, 11, 0.12);
+    background: rgb(var(--pal-f59e0b) / 0.12);
   }
   .harmos-q-grid {
     display: grid;
@@ -148,12 +173,12 @@
   .harmos-q-card {
     padding: 0.75rem 0.9rem;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(6, 10, 18, 0.55);
+    border: 1px solid rgb(var(--pal-ffffff, 255 255 255) / 0.12);
+    background: rgb(var(--pal-060a10) / 0.65);
   }
   .harmos-q-card-dev {
     border-style: dashed;
-    border-color: rgba(245, 158, 11, 0.55);
+    border-color: rgb(var(--pal-f59e0b) / 0.55);
   }
   .harmos-q-kicker {
     font-size: 0.75rem;
@@ -199,7 +224,7 @@
     width: 100%;
     height: 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgb(var(--pal-ffffff, 255 255 255) / 0.12);
     overflow: hidden;
   }
   .harmos-q-runner {
