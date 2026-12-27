@@ -177,6 +177,7 @@
       </div>
       <div class="w-gap glass mono">
         <strong>DEV PROFILES (DIGEST UNDER REVISION):</strong>
+        {KUN_SPEC_PROVENANCE.kun2000Reference.profileId} ({KUN_SPEC_PROVENANCE.kun2000Reference.digestId}) · quantum {KUN_SPEC_PROVENANCE.kun2000Reference.quantumBits} ({KUN_SPEC_PROVENANCE.kun2000Reference.status}, claimable: {String(KUN_SPEC_PROVENANCE.kun2000Reference.claimable)}, {KUN_SPEC_PROVENANCE.kun2000Reference.digestStatus}) ·
         {KUN_4000_DEV_REFERENCE.profileId} ({KUN_4000_DEV_REFERENCE.digestId}) · generator {KUN_4000_DEV_REFERENCE.quantumLedgerBits} ({KUN_4000_DEV_REFERENCE.status}, claimable: {String(KUN_4000_DEV_REFERENCE.claimable)}, {KUN_4000_DEV_REFERENCE.digestStatus}) ·
         {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId} / {KUN_10000_DEV_REFERENCE.digestId}) · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} ({KUN_10000_DEV_REFERENCE.status}, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, {KUN_10000_DEV_REFERENCE.digestStatus}, NOT an established security claim).
       </div>

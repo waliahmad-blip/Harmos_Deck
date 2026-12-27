@@ -90,7 +90,7 @@
       <span>LIVE CONTRACT · GET /v1/kun/claim-status</span>
     </span>
     <span class="badge badge-amber mono">
-      claimable: {String(claimState.kun2000.claimable)} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
+      claimable: {String(claimState.kun2000.claimable)} · {kunRef.digestStatus} · verifier_built: {String(claimState.kun2000.verifierBuilt)} · prototype_verifier: {String(claimState.kun2000.prototypeVerifier)} · benchmarks_exist: {String(claimState.kun2000.benchmarksExist)}
     </span>
   </div>
 
@@ -123,12 +123,12 @@
     </div>
 
     <div class="harmos-q-card harmos-q-card-dev glass">
-      <div class="harmos-q-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {claimState.kun2000.status}</div>
+      <div class="harmos-q-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {claimState.kun2000.status} · {kunRef.digestStatus.toUpperCase()}</div>
       {#if claimState.kun2000.available}
         <div class="harmos-q-sub">
-          floor {claimState.kun2000.floorQuantumBits} quantum bits - ledger {claimState.kun2000.quantumBits} (arithmetic, IN DEVELOPMENT, not a claim)
+          floor {claimState.kun2000.floorQuantumBits} quantum bits - ledger {claimState.kun2000.quantumBits} (arithmetic, IN DEVELOPMENT, {kunRef.digestStatus}, not a claim)
         </div>
-        <div class="harmos-q-num harmos-q-num-dev font-display">{animatedQuantum} <span>quantum bits (IN DEVELOPMENT)</span></div>
+        <div class="harmos-q-num harmos-q-num-dev font-display">{animatedQuantum} <span>quantum bits (IN DEVELOPMENT · {kunRef.digestStatus})</span></div>
         <div class="harmos-q-line mono">
           classical {claimState.kun2000.classicalBits} · degree {claimState.kun2000.degree} · {claimState.kun2000.spongeId} · {claimState.kun2000.lanes} lanes · {claimState.kun2000.capacityBits} cap · {claimState.kun2000.squeezes} squeezes · {claimState.kun2000.outputBytes} B · q {claimState.kun2000.q} · n0 {claimState.kun2000.n0}
         </div>

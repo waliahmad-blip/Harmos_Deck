@@ -105,12 +105,14 @@ export const KUN_SPEC_PROVENANCE = {
   kun2000Reference: {
     commit: "93a2224e",
     profileId: "KUN-2000-v1",
+    digestId: "wide_digest6144",
     status: "IN DEVELOPMENT",
+    digestStatus: "digest under revision",
     claimable: false,
     verifierBuilt: false,
     prototypeVerifier: true,
     benchmarksExist: false,
-    displayLine: "floor 2000 quantum bits - ledger 2004 (arithmetic, IN DEVELOPMENT, not a claim)",
+    displayLine: "floor 2000 quantum bits - ledger 2004 (arithmetic, IN DEVELOPMENT, digest under revision, not a claim)",
     classicalDisplay: "classical 3048",
     floorQuantumBits: 2000,
     quantumBits: 2004.0,
@@ -137,4 +139,4 @@ export const KUN_LANE_SUMMARY =
   `${_kun.spongeId} · ${_kun.lanes} lanes · ${_kun.capacityBits} cap · ${_kun.squeezes} squeezes · ${_kun.outputBytes} B`;
 
 export const KUN_DERIVATION =
-  `legacy ${_leg.quantumAccountingBits}b (conditional, NOT a claim) -> ${_kun.profileId} ${_kun.quantumBits}b (IN DEVELOPMENT, claimable: false)`;
+  `legacy ${_leg.quantumAccountingBits}b (conditional, NOT a claim) -> ${_kun.profileId} ${_kun.quantumBits}b (IN DEVELOPMENT, claimable: false, ${_kun.digestStatus})`;

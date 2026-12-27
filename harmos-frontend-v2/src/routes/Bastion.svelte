@@ -116,7 +116,7 @@
       </div>
 
       <div class="bh-schematic glass" aria-label="Pre-settlement verification pipeline schematic">
-        <div class="bs-label mono">PRE-SETTLEMENT INTERCEPTION TOPOLOGY · DEV PROFILES: KUN-2000 (2004b, IN DEVELOPMENT, CLAIMABLE: FALSE) & {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.quantumLedgerBits}b ARITHMETIC, CLAIMABLE: FALSE, {KUN_10000_DEV_REFERENCE.digestStatus.toUpperCase()})</div>
+        <div class="bs-label mono">PRE-SETTLEMENT INTERCEPTION TOPOLOGY · DEV PROFILES: KUN-2000 (2004b, IN DEVELOPMENT, CLAIMABLE: FALSE, DIGEST UNDER REVISION) & {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.quantumLedgerBits}b ARITHMETIC, CLAIMABLE: FALSE, {KUN_10000_DEV_REFERENCE.digestStatus.toUpperCase()})</div>
         <svg viewBox="0 0 540 164" class="bs-svg" role="img" aria-label="Instruction flow: AI or API Input to Pre-Settlement Gate to Post-Quantum Seal to Offline Notary">
           <defs>
             <linearGradient id="pipe-grad" x1="0%" y1="0%" x2="100%" y2="0%">

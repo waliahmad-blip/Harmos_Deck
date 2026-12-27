@@ -39,6 +39,7 @@
       <ProvChip source={provSource} title={errorDetail || "GET /v1/kun/claim-status"} />
       <span class="badge badge-proof mono">{kun.status}</span>
       <span class="badge badge-amber mono">claimable: {String(kun.claimable)}</span>
+      <span class="badge badge-amber mono">{ref.digestStatus}</span>
     </div>
   </header>
 
@@ -48,13 +49,14 @@
     <div class="ksp-banner glass mono">
       <span class="pulse-dot amber q-sync"></span>
       <span>
-        floor {kun.floorQuantumBits} quantum bits - ledger {kun.quantumBits} (arithmetic, IN DEVELOPMENT, not a claim) · classical {kun.classicalBits}
+        floor {kun.floorQuantumBits} quantum bits - ledger {kun.quantumBits} (arithmetic, IN DEVELOPMENT, {ref.digestStatus}, not a claim) · classical {kun.classicalBits}
       </span>
     </div>
 
     <div class="ksp-grid mono">
       <div class="ksp-cell glass"><span>Profile ID</span><strong>{kun.profileId}</strong></div>
       <div class="ksp-cell glass"><span>Status</span><strong class="text-amber">{kun.status}</strong></div>
+      <div class="ksp-cell glass"><span>Digest Status</span><strong class="text-amber">{ref.digestStatus}</strong></div>
       <div class="ksp-cell glass"><span>Quantum Floor</span><strong class="text-proof">{kun.floorQuantumBits} bits</strong></div>
       <div class="ksp-cell glass"><span>Quantum Ledger</span><strong class="text-amber">{kun.quantumBits} bits (arithmetic)</strong></div>
       <div class="ksp-cell glass"><span>Classical Bits</span><strong>{kun.classicalBits}</strong></div>
