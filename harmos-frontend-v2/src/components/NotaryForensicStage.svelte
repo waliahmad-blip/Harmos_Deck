@@ -140,7 +140,8 @@
         {:else}
           <polygon points="110,96 122,103 122,117 110,124 98,117 98,103" class="nfs-seal-hex" />
         {/if}
-        <text x="110" y="156" text-anchor="middle" class="nfs-stage-count">{passedCount} / 5 VERIFIED</text>
+        <rect x="60" y="144" width="100" height="16" rx="4" fill="rgb(var(--pal-05070c) / 0.92)" stroke="rgb(var(--pal-223048))" stroke-width="0.9" />
+        <text x="110" y="155" text-anchor="middle" class="nfs-stage-count">{passedCount} / 5 VERIFIED</text>
       </svg>
 
       <div class="nfs-posture-copy">

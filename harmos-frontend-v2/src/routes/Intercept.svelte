@@ -284,7 +284,7 @@
   .ic-page {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 1.25rem;
+    padding: 1.25rem 1.25rem 6rem;
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
@@ -408,7 +408,7 @@
   }
   .ic-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     gap: 1rem;
   }
   .ic-list {

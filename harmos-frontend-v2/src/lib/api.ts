@@ -1386,19 +1386,45 @@ export interface LatestReceiptsResponse {
   detail?: string;
 }
 
+export interface VerifyReceiptRequest {
+  receipt: Record<string, unknown>;
+}
+
 export interface VerifyReceiptBundleResponse {
-  ok: boolean;
+  ok?: boolean;
   verified: boolean;
   receipt_id?: string;
+  merkle_root?: string;
   signer?: string;
   digest_algorithm?: string;
   merkle_domain_tag?: string;
+  pqc_valid?: boolean;
   signature_valid?: boolean;
   chain_link_valid?: boolean;
   evidence_root_valid?: boolean;
   domain_tag_valid?: boolean;
+  revocation_checked?: boolean;
+  revocation_clear?: boolean;
+  revocation_reason?: string | null;
+  details?: string | Record<string, unknown> | null;
   overturned?: boolean;
-  overturn_note?: string;
+  overturn_note?: string | null;
+}
+
+export function unwrapReceiptBundlePayload(
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  const keys = Object.keys(input);
+  if (
+    keys.length === 1 &&
+    keys[0] === "receipt" &&
+    input.receipt &&
+    typeof input.receipt === "object" &&
+    !Array.isArray(input.receipt)
+  ) {
+    return input.receipt as Record<string, unknown>;
+  }
+  return input;
 }
 
 export const contractV1 = {
@@ -1410,9 +1436,13 @@ export const contractV1 = {
   authorityState: () => api.request<AuthorityStateResponse>("/v1/authority/state"),
   latestReceipts: (limit = 20) =>
     api.request<LatestReceiptsResponse>(`/v1/receipts/latest?limit=${limit}`),
-  verifyReceiptBundle: (bundle: Record<string, unknown>) =>
-    api.request<VerifyReceiptBundleResponse>("/v1/receipts/verify", {
+  verifyReceiptBundle: (bundle: Record<string, unknown>) => {
+    const payload: VerifyReceiptRequest = {
+      receipt: unwrapReceiptBundlePayload(bundle),
+    };
+    return api.request<VerifyReceiptBundleResponse>("/v1/receipts/verify", {
       method: "POST",
-      body: JSON.stringify(bundle),
-    }),
+      body: JSON.stringify(payload),
+    });
+  },
 };

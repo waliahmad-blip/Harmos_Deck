@@ -73,7 +73,7 @@
 
     <div class="igv-scanner" data-tone={gateState.tone} data-busy={submitting ? "1" : "0"}>
       <div class="igv-scanner-rail mono"><span>DIRECTIONAL INSTRUCTION PATH</span><span>FAIL-CLOSED POLICY CHAMBER</span></div>
-      <svg viewBox="0 0 600 216" class="igv-svg" role="img" aria-labelledby="igv-title igv-desc">
+      <svg viewBox="0 0 600 236" class="igv-svg" role="img" aria-labelledby="igv-title igv-desc">
         <title id="igv-title">Live pre-settlement interception scanner</title>
         <desc id="igv-desc">Instruction payload flows from ingress through the policy gate to the verdict receipt.</desc>
         <defs>
@@ -82,18 +82,20 @@
           <filter id="igv-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
         </defs>
 
-        <line x1="122" y1="106" x2="214" y2="106" class="igv-rail" marker-end="url(#igv-arrow)" />
-        <line x1="386" y1="106" x2="478" y2="106" class="igv-rail" marker-end="url(#igv-arrow)" />
-        <line x1="122" y1="106" x2="214" y2="106" class="igv-flow" />
-        <line x1="386" y1="106" x2="478" y2="106" class="igv-flow" />
+        <line x1="126" y1="106" x2="210" y2="106" class="igv-rail" marker-end="url(#igv-arrow)" />
+        <line x1="390" y1="106" x2="474" y2="106" class="igv-rail" marker-end="url(#igv-arrow)" />
+        <line x1="126" y1="106" x2="210" y2="106" class="igv-flow" />
+        <line x1="390" y1="106" x2="474" y2="106" class="igv-flow" />
 
         <g class="igv-port">
-          <path d="M 24 72 L 36 60 L 112 60 L 122 72 L 122 140 L 112 152 L 36 152 L 24 140 Z" class="igv-port-shell" />
-          <text x="73" y="88" text-anchor="middle" class="igv-port-label">INGRESS PAYLOAD</text>
-          <text x="73" y="119" text-anchor="middle" class="igv-port-value">{charPct}% LOAD</text>
-          <text x="73" y="136" text-anchor="middle" class="igv-port-subtitle">INSTRUCTION INPUT</text>
+          <path d="M 22 72 L 34 60 L 114 60 L 126 72 L 126 142 L 114 154 L 34 154 L 22 142 Z" class="igv-port-shell" />
+          <text x="74" y="86" text-anchor="middle" class="igv-port-label">INGRESS PAYLOAD</text>
+          <text x="74" y="114" text-anchor="middle" class="igv-port-value">{charPct}% LOAD</text>
+          <text x="74" y="135" text-anchor="middle" class="igv-port-subtitle">INSTRUCTION INPUT</text>
+          <rect x="38" y="160" width="72" height="20" rx="3" class="igv-meter-tray" />
           {#each [0, 1, 2, 3, 4] as bar}
-            <rect x={43 + bar * 12} y={160 - Math.min(34, (charPct / 100) * 34)} width="7" height={Math.min(34, (charPct / 100) * 34)} class="igv-load-bar" style={"transition-delay: " + bar * 40 + "ms"} />
+            {@const bh = Math.max(2, Math.min(14, (charPct / 100) * 14))}
+            <rect x={46 + bar * 12} y={177 - bh} width="7" height={bh} rx="1" class="igv-load-bar" style={"transition-delay: " + bar * 40 + "ms"} />
           {/each}
         </g>
 
@@ -101,30 +103,32 @@
           <circle cx="300" cy="106" r="82" fill="url(#igv-core-fill)" class="igv-aperture-field" />
           <g class="igv-aperture-dial">
             {#each apertureTicks as tick}
-              <line x1="300" y1="17" x2="300" y2={tick % 4 === 0 ? 28 : 23} transform={"rotate(" + tick * 11.25 + " 300 106)"} class="igv-aperture-tick" />
+              <line x1="300" y1="17" x2="300" y2={tick % 4 === 0 ? 27 : 22} transform={"rotate(" + tick * 11.25 + " 300 106)"} class="igv-aperture-tick" />
             {/each}
           </g>
           <polygon points="252,42 348,42 382,106 348,170 252,170 218,106" class="igv-chamber-shell" />
           <polygon points="263,55 337,55 361,106 337,157 263,157 239,106" class="igv-chamber-inner" />
-          <path d="M 240 64 L 286 82 L 286 130 L 240 148 Z" class="igv-shutter left" />
-          <path d="M 360 64 L 314 82 L 314 130 L 360 148 Z" class="igv-shutter right" />
+          <path d="M 240 64 L 282 82 L 282 130 L 240 148 Z" class="igv-shutter left" />
+          <path d="M 360 64 L 318 82 L 318 130 L 360 148 Z" class="igv-shutter right" />
           <rect x="294" y="54" width="12" height="104" class="igv-beam" />
-          <circle cx="300" cy="106" r="26" class="igv-gate-core" filter="url(#igv-glow)" />
-          <text x="300" y="100" text-anchor="middle" class="igv-gate-label">POLICY GATE</text>
+          <circle cx="300" cy="106" r="35" class="igv-gate-core" filter="url(#igv-glow)" />
+          <text x="300" y="102" text-anchor="middle" class="igv-gate-label">POLICY GATE</text>
           <text x="300" y="116" text-anchor="middle" class="igv-gate-state">{submitting ? "EVALUATING" : "FAIL-CLOSED"}</text>
-          <text x="300" y="194" text-anchor="middle" class="igv-gate-caption">PRE-SETTLEMENT INTERCEPTION CHAMBER</text>
+
+          <rect x="196" y="206" width="208" height="18" rx="4" class="igv-caption-pill" />
+          <text x="300" y="218" text-anchor="middle" class="igv-gate-caption">PRE-SETTLEMENT INTERCEPTION CHAMBER</text>
         </g>
 
         <g class="igv-port receipt">
-          <path d="M 478 72 L 488 60 L 564 60 L 576 72 L 576 140 L 564 152 L 488 152 L 478 140 Z" class="igv-port-shell" />
-          <text x="527" y="88" text-anchor="middle" class="igv-port-label">VERDICT RECEIPT</text>
-          <text x="527" y="116" text-anchor="middle" class="igv-port-value">{activeCard ? activeCard.verdict.state.toUpperCase() : "READY"}</text>
-          <text x="527" y="136" text-anchor="middle" class="igv-port-subtitle">SETTLEMENT OUTPUT</text>
-          <circle cx="527" cy="163" r="4" class="igv-receipt-light" />
+          <path d="M 474 72 L 486 60 L 566 60 L 578 72 L 578 142 L 566 154 L 486 154 L 474 142 Z" class="igv-port-shell" />
+          <text x="526" y="86" text-anchor="middle" class="igv-port-label">VERDICT RECEIPT</text>
+          <text x="526" y="114" text-anchor="middle" class="igv-port-value">{activeCard ? activeCard.verdict.state.toUpperCase() : "READY"}</text>
+          <text x="526" y="135" text-anchor="middle" class="igv-port-subtitle">SETTLEMENT OUTPUT</text>
+          <circle cx="526" cy="168" r="4" class="igv-receipt-light" />
         </g>
 
         {#if submitting}
-          <circle cx="128" cy="106" r="4" class="igv-packet ingress" /><circle cx="392" cy="106" r="4" class="igv-packet egress" />
+          <circle cx="130" cy="106" r="4" class="igv-packet ingress" /><circle cx="394" cy="106" r="4" class="igv-packet egress" />
         {/if}
       </svg>
     </div>
@@ -181,32 +185,102 @@
 
 <style>
   .igv-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 0.82fr); gap: 1rem; isolation: isolate; }
-  .igv-card { position: relative; overflow: hidden; overflow: clip; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.95rem; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); transition: transform 180ms ease-out, border-color 180ms ease-out; }
-  .igv-card:hover { transform: translateY(-2px); border-color: rgb(var(--pal-4aeff7) / 0.36); }.igv-card > :not(.igv-material) { position: relative; z-index: 1; }
-  .igv-material { position: absolute; inset: -25% -10% auto; height: 52%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 68%); animation: igv-material-drift 7s ease-in-out infinite; }.igv-material.secondary { background: radial-gradient(ellipse, rgb(var(--pal-f59e0b) / 0.06), transparent 68%); animation-delay: -3.5s; }
-  .igv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.65rem; }.igv-heading { display: flex; flex-direction: column; gap: 0.28rem; }.igv-heading p { margin: 0; color: var(--ink-dim); font-size: 0.78rem; line-height: 1.5; max-width: 62ch; }.igv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
-  .igv-motion { min-height: 32px; padding: 0.38rem 0.58rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.62); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.6rem; letter-spacing: 0.07em; transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }.igv-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }.igv-motion:active { transform: scale(0.97); }.igv-motion:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
-  .igv-scanner { overflow: hidden; border: 1px solid rgb(var(--pal-4aeff7) / 0.28); border-radius: 8px; background: rgb(var(--pal-05070c) / 0.86); transition: border-color 220ms ease-out; }.igv-scanner[data-tone="alert"] { border-color: rgb(var(--pal-ef4444) / 0.65); }.igv-scanner[data-tone="intel"] { border-color: rgb(var(--pal-3df08a) / 0.65); }
-  .igv-scanner-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.48rem 0.65rem; border-bottom: 1px solid rgb(var(--pal-223048)); color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.08em; }.igv-svg { width: 100%; height: auto; display: block; }
-  .igv-rail { stroke: rgb(var(--pal-223048)); stroke-width: 5; }.igv-flow { stroke: rgb(var(--pal-00e5ff) / 0.74); stroke-width: 1.6; stroke-dasharray: 5 7; animation: igv-packet-march 1.4s linear infinite; }
-  .igv-port-shell { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-4aeff7) / 0.6); stroke-width: 1.2; }.igv-port.receipt .igv-port-shell { stroke: rgb(var(--pal-3df08a) / 0.6); }.igv-port-label { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 7.5px; letter-spacing: 0.05em; }.receipt .igv-port-label { fill: rgb(var(--pal-3df08a)); }.igv-port-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9px; font-weight: 800; }.igv-port-subtitle { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6px; }.igv-load-bar { fill: rgb(var(--pal-00e5ff) / 0.48); transition: height 240ms ease-out, y 240ms ease-out; }.igv-receipt-light { fill: rgb(var(--pal-3df08a)); filter: drop-shadow(0 0 5px rgb(var(--pal-3df08a))); animation: igv-light-pulse 2s ease-in-out infinite; }
-  .igv-aperture-field { stroke: rgb(var(--pal-00e5ff) / 0.2); stroke-width: 1; }.igv-aperture-dial { transform-origin: 300px 106px; animation: igv-aperture-spin 24s linear infinite; }.igv-aperture-tick { stroke: rgb(var(--pal-00e5ff) / 0.5); stroke-width: 1.2; }
-  .igv-chamber-shell { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-00e5ff)); stroke-width: 1.5; }.igv-chamber-inner { fill: rgb(var(--pal-00e5ff) / 0.04); stroke: rgb(var(--pal-4aeff7) / 0.35); stroke-dasharray: 3 4; }.igv-shutter { fill: rgb(var(--pal-00e5ff) / 0.1); stroke: rgb(var(--pal-4aeff7) / 0.35); }.igv-shutter.left { transform-origin: 286px 106px; animation: igv-shutter-left 4s ease-in-out infinite; }.igv-shutter.right { transform-origin: 314px 106px; animation: igv-shutter-right 4s ease-in-out infinite; }
-  .igv-beam { fill: rgb(var(--pal-00e5ff) / 0.26); transform-box: fill-box; transform-origin: center; animation: igv-gate-scan 2.4s ease-in-out infinite; filter: drop-shadow(0 0 7px rgb(var(--pal-00e5ff))); }.igv-scanner[data-busy="1"] .igv-beam { animation-duration: 0.7s; }.igv-scanner[data-busy="1"] .igv-aperture-dial { animation-duration: 5s; }
-  .igv-gate-core { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-4aeff7) / 0.6); }.igv-gate-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 8px; font-weight: 800; }.igv-gate-state { fill: rgb(var(--pal-3df08a)); font-family: monospace; font-size: 6.5px; }.igv-gate-caption { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6px; letter-spacing: 0.08em; }
-  .igv-packet { fill: rgb(var(--pal-ffffff)); filter: drop-shadow(0 0 6px rgb(var(--pal-00e5ff))); }.igv-packet.ingress { animation: igv-packet-ingress 1.5s ease-in-out infinite; }.igv-packet.egress { animation: igv-packet-egress 1.5s ease-in-out infinite; animation-delay: -0.75s; }
-  .igv-phase-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid rgb(var(--pal-223048)); }.igv-phase-list li { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 0.45rem; padding: 0.65rem; opacity: 0.42; border-right: 1px solid rgb(var(--pal-223048)); transition: opacity 220ms ease-out, background-color 220ms ease-out; }.igv-phase-list li:last-child { border-right: 0; }.igv-phase-list li.active { opacity: 1; background: rgb(var(--pal-00e5ff) / 0.025); }.igv-phase-list li > span { color: rgb(var(--pal-00e5ff)); font-size: 0.62rem; }.igv-phase-list strong { display: block; font-size: 0.63rem; letter-spacing: 0.07em; }.igv-phase-list small { display: block; margin-top: 0.2rem; color: var(--ink-faint); font-size: 0.56rem; line-height: 1.45; }
-  .igv-donut-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 0.8rem; }.igv-donut { width: 128px; height: 128px; overflow: visible; }.igv-verdict-dial { transform-origin: 60px 60px; animation: igv-aperture-spin 32s linear infinite reverse; }.igv-verdict-tick { stroke: rgb(var(--pal-94a3b8) / 0.38); }.igv-donut-track { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 8; }.igv-donut-segment { fill: none; stroke-width: 8; transition: stroke-dasharray 500ms ease-out, stroke-dashoffset 500ms ease-out; }.igv-donut-segment.clear { stroke: rgb(var(--pal-3df08a)); }.igv-donut-segment.caution { stroke: rgb(var(--pal-f59e0b)); }.igv-donut-segment.halt { stroke: rgb(var(--pal-ef4444)); }.igv-donut-core { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-223048)); }.igv-donut-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 19px; font-weight: 800; }.igv-donut-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 5.5px; }
-  .igv-total { display: flex; flex-direction: column; gap: 0.35rem; }.igv-total > span { color: var(--ink-faint); font-size: 0.55rem; letter-spacing: 0.08em; }.igv-total strong { color: var(--ink); font-size: 0.72rem; }.igv-total small { color: var(--ink-dim); font-size: 0.61rem; line-height: 1.55; }
-  .igv-stack { display: flex; height: 8px; overflow: hidden; background: rgb(var(--pal-05070c)); border: 1px solid rgb(var(--pal-223048)); }.igv-stack i { display: block; height: 100%; transition: width 500ms ease-out; }.igv-stack i.clear { background: rgb(var(--pal-3df08a)); }.igv-stack i.caution { background: rgb(var(--pal-f59e0b)); }.igv-stack i.halt { background: rgb(var(--pal-ef4444)); }.igv-stack i.empty { background: rgb(var(--pal-223048)); }
-  .igv-legend { display: flex; flex-direction: column; font-size: 0.66rem; color: var(--ink-dim); }.igv-legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 34px; align-items: center; gap: 0.5rem; min-height: 39px; border-bottom: 1px solid rgb(var(--pal-223048)); }.igv-legend strong { color: var(--ink); }.igv-legend small { text-align: right; color: var(--ink-faint); }.igv-dot { width: 7px; height: 7px; border-radius: 50%; }.igv-dot.clear { background: rgb(var(--pal-3df08a)); box-shadow: 0 0 7px rgb(var(--pal-3df08a) / 0.55); }.igv-dot.caution { background: rgb(var(--pal-f59e0b)); }.igv-dot.halt { background: rgb(var(--pal-ef4444)); }
+  .igv-card { position: relative; overflow: hidden; overflow: clip; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.95rem; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); transition: transform 180ms ease-out, border-color 180ms ease-out; min-width: 0; }
+  .igv-card:hover { transform: translateY(-2px); border-color: rgb(var(--pal-4aeff7) / 0.36); }
+  .igv-card > :not(.igv-material) { position: relative; z-index: 1; }
+  .igv-material { position: absolute; inset: -25% -10% auto; height: 52%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 68%); animation: igv-material-drift 7s ease-in-out infinite; }
+  .igv-material.secondary { background: radial-gradient(ellipse, rgb(var(--pal-f59e0b) / 0.06), transparent 68%); animation-delay: -3.5s; }
+  .igv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.65rem; }
+  .igv-heading { display: flex; flex-direction: column; gap: 0.28rem; min-width: 0; }
+  .igv-heading p { margin: 0; color: var(--ink-dim); font-size: 0.78rem; line-height: 1.5; max-width: 62ch; }
+  .igv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
+  .igv-motion { min-height: 32px; padding: 0.38rem 0.58rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.62); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.6rem; letter-spacing: 0.07em; transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }
+  .igv-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }
+  .igv-motion:active { transform: scale(0.97); }
+  .igv-motion:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
+  .igv-scanner { overflow: hidden; border: 1px solid rgb(var(--pal-4aeff7) / 0.28); border-radius: 8px; background: rgb(var(--pal-05070c) / 0.86); transition: border-color 220ms ease-out; }
+  .igv-scanner[data-tone="alert"] { border-color: rgb(var(--pal-ef4444) / 0.65); }
+  .igv-scanner[data-tone="intel"] { border-color: rgb(var(--pal-3df08a) / 0.65); }
+  .igv-scanner-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.48rem 0.65rem; border-bottom: 1px solid rgb(var(--pal-223048)); color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.08em; }
+  .igv-svg { width: 100%; height: auto; display: block; }
+  .igv-rail { stroke: rgb(var(--pal-223048)); stroke-width: 5; }
+  .igv-flow { stroke: rgb(var(--pal-00e5ff) / 0.74); stroke-width: 1.6; stroke-dasharray: 5 7; animation: igv-packet-march 1.4s linear infinite; }
+  .igv-port-shell { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-4aeff7) / 0.6); stroke-width: 1.2; }
+  .igv-port.receipt .igv-port-shell { stroke: rgb(var(--pal-3df08a) / 0.6); }
+  .igv-port-label { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 7.4px; letter-spacing: 0.05em; }
+  .receipt .igv-port-label { fill: rgb(var(--pal-3df08a)); }
+  .igv-port-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9px; font-weight: 800; }
+  .igv-port-subtitle { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6.2px; }
+  .igv-meter-tray { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-223048)); stroke-width: 0.9; }
+  .igv-load-bar { fill: rgb(var(--pal-00e5ff) / 0.62); transition: height 240ms ease-out, y 240ms ease-out; }
+  .igv-receipt-light { fill: rgb(var(--pal-3df08a)); filter: drop-shadow(0 0 5px rgb(var(--pal-3df08a))); animation: igv-light-pulse 2s ease-in-out infinite; }
+  .igv-aperture-field { stroke: rgb(var(--pal-00e5ff) / 0.2); stroke-width: 1; }
+  .igv-aperture-dial { transform-origin: 300px 106px; animation: igv-aperture-spin 24s linear infinite; }
+  .igv-aperture-tick { stroke: rgb(var(--pal-00e5ff) / 0.5); stroke-width: 1.2; }
+  .igv-chamber-shell { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-00e5ff)); stroke-width: 1.5; }
+  .igv-chamber-inner { fill: rgb(var(--pal-00e5ff) / 0.04); stroke: rgb(var(--pal-4aeff7) / 0.35); stroke-dasharray: 3 4; }
+  .igv-shutter { fill: rgb(var(--pal-00e5ff) / 0.1); stroke: rgb(var(--pal-4aeff7) / 0.35); }
+  .igv-shutter.left { transform-origin: 282px 106px; animation: igv-shutter-left 4s ease-in-out infinite; }
+  .igv-shutter.right { transform-origin: 318px 106px; animation: igv-shutter-right 4s ease-in-out infinite; }
+  .igv-beam { fill: rgb(var(--pal-00e5ff) / 0.26); transform-box: fill-box; transform-origin: center; animation: igv-gate-scan 2.4s ease-in-out infinite; filter: drop-shadow(0 0 7px rgb(var(--pal-00e5ff))); }
+  .igv-scanner[data-busy="1"] .igv-beam { animation-duration: 0.7s; }
+  .igv-scanner[data-busy="1"] .igv-aperture-dial { animation-duration: 5s; }
+  .igv-gate-core { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-4aeff7) / 0.65); stroke-width: 1.2; }
+  .igv-gate-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 7.4px; font-weight: 800; letter-spacing: 0.04em; }
+  .igv-gate-state { fill: rgb(var(--pal-3df08a)); font-family: monospace; font-size: 6.4px; }
+  .igv-caption-pill { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-223048)); stroke-width: 0.9; }
+  .igv-gate-caption { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6px; letter-spacing: 0.08em; }
+  .igv-packet { fill: rgb(var(--pal-ffffff)); filter: drop-shadow(0 0 6px rgb(var(--pal-00e5ff))); }
+  .igv-packet.ingress { animation: igv-packet-ingress 1.5s ease-in-out infinite; }
+  .igv-packet.egress { animation: igv-packet-egress 1.5s ease-in-out infinite; animation-delay: -0.75s; }
+  .igv-phase-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid rgb(var(--pal-223048)); }
+  .igv-phase-list li { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 0.45rem; padding: 0.65rem; opacity: 0.42; border-right: 1px solid rgb(var(--pal-223048)); transition: opacity 220ms ease-out, background-color 220ms ease-out; }
+  .igv-phase-list li:last-child { border-right: 0; }
+  .igv-phase-list li.active { opacity: 1; background: rgb(var(--pal-00e5ff) / 0.025); }
+  .igv-phase-list li > span { color: rgb(var(--pal-00e5ff)); font-size: 0.62rem; }
+  .igv-phase-list strong { display: block; font-size: 0.63rem; letter-spacing: 0.07em; }
+  .igv-phase-list small { display: block; margin-top: 0.2rem; color: var(--ink-faint); font-size: 0.56rem; line-height: 1.45; }
+  .igv-donut-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 0.8rem; }
+  .igv-donut { width: 128px; height: 128px; }
+  .igv-verdict-dial { transform-origin: 60px 60px; animation: igv-aperture-spin 32s linear infinite reverse; }
+  .igv-verdict-tick { stroke: rgb(var(--pal-94a3b8) / 0.38); }
+  .igv-donut-track { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 8; }
+  .igv-donut-segment { fill: none; stroke-width: 8; transition: stroke-dasharray 500ms ease-out, stroke-dashoffset 500ms ease-out; }
+  .igv-donut-segment.clear { stroke: rgb(var(--pal-3df08a)); }
+  .igv-donut-segment.caution { stroke: rgb(var(--pal-f59e0b)); }
+  .igv-donut-segment.halt { stroke: rgb(var(--pal-ef4444)); }
+  .igv-donut-core { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-223048)); }
+  .igv-donut-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 19px; font-weight: 800; }
+  .igv-donut-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 5.5px; }
+  .igv-total { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+  .igv-total > span { color: var(--ink-faint); font-size: 0.55rem; letter-spacing: 0.08em; }
+  .igv-total strong { color: var(--ink); font-size: 0.72rem; }
+  .igv-total small { color: var(--ink-dim); font-size: 0.61rem; line-height: 1.55; }
+  .igv-stack { display: flex; height: 8px; overflow: hidden; background: rgb(var(--pal-05070c)); border: 1px solid rgb(var(--pal-223048)); }
+  .igv-stack i { display: block; height: 100%; transition: width 500ms ease-out; }
+  .igv-stack i.clear { background: rgb(var(--pal-3df08a)); }
+  .igv-stack i.caution { background: rgb(var(--pal-f59e0b)); }
+  .igv-stack i.halt { background: rgb(var(--pal-ef4444)); }
+  .igv-stack i.empty { background: rgb(var(--pal-223048)); }
+  .igv-legend { display: flex; flex-direction: column; font-size: 0.66rem; color: var(--ink-dim); }
+  .igv-legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 34px; align-items: center; gap: 0.5rem; min-height: 39px; border-bottom: 1px solid rgb(var(--pal-223048)); }
+  .igv-legend strong { color: var(--ink); }
+  .igv-legend small { text-align: right; color: var(--ink-faint); }
+  .igv-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .igv-dot.clear { background: rgb(var(--pal-3df08a)); box-shadow: 0 0 7px rgb(var(--pal-3df08a) / 0.55); }
+  .igv-dot.caution { background: rgb(var(--pal-f59e0b)); }
+  .igv-dot.halt { background: rgb(var(--pal-ef4444)); }
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
-  @keyframes igv-packet-march { to { stroke-dashoffset: -24; } } @keyframes igv-aperture-spin { to { transform: rotate(360deg); } }
+  @keyframes igv-packet-march { to { stroke-dashoffset: -24; } }
+  @keyframes igv-aperture-spin { to { transform: rotate(360deg); } }
   @keyframes igv-gate-scan { 0%, 100% { transform: scaleY(0.15); opacity: 0.3; } 50% { transform: scaleY(1); opacity: 0.95; } }
-  @keyframes igv-shutter-left { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(-5px); opacity: 1; } } @keyframes igv-shutter-right { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(5px); opacity: 1; } }
-  @keyframes igv-packet-ingress { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(76px); opacity: 0; } } @keyframes igv-packet-egress { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(76px); opacity: 0; } }
-  @keyframes igv-light-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } } @keyframes igv-material-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.55; } 50% { transform: translateX(3%) scale(1.06); opacity: 1; } }
+  @keyframes igv-shutter-left { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(-5px); opacity: 1; } }
+  @keyframes igv-shutter-right { 0%, 100% { transform: translateX(0); opacity: 0.6; } 50% { transform: translateX(5px); opacity: 1; } }
+  @keyframes igv-packet-ingress { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(72px); opacity: 0; } }
+  @keyframes igv-packet-egress { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(72px); opacity: 0; } }
+  @keyframes igv-light-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+  @keyframes igv-material-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.55; } 50% { transform: translateX(3%) scale(1.06); opacity: 1; } }
   @media (max-width: 1080px) { .igv-grid { grid-template-columns: 1fr; } }
-  @media (max-width: 680px) { .igv-card { padding: 1rem; }.igv-phase-list { grid-template-columns: 1fr; }.igv-phase-list li { border-right: 0; border-bottom: 1px solid rgb(var(--pal-223048)); }.igv-donut-row { grid-template-columns: 120px minmax(0, 1fr); }.igv-scanner-rail { flex-direction: column; }.igv-motion { min-height: 44px; }.igv-heading p { font-size: 0.875rem; } }
-  @media (prefers-reduced-motion: reduce) { .igv-grid *, .igv-grid *::before, .igv-grid *::after { animation: none !important; transition-duration: 0.01ms !important; }.igv-card:hover { transform: none; } }
+  @media (max-width: 680px) { .igv-card { padding: 1rem; } .igv-phase-list { grid-template-columns: 1fr; } .igv-phase-list li { border-right: 0; border-bottom: 1px solid rgb(var(--pal-223048)); } .igv-donut-row { grid-template-columns: 120px minmax(0, 1fr); } .igv-scanner-rail { flex-direction: column; } .igv-motion { min-height: 44px; } .igv-heading p { font-size: 0.875rem; } }
+  @media (prefers-reduced-motion: reduce) { .igv-grid *, .igv-grid *::before, .igv-grid *::after { animation: none !important; transition-duration: 0.01ms !important; } .igv-card:hover { transform: none; } }
 </style>

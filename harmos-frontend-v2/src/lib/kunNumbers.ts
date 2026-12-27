@@ -3,30 +3,123 @@ export interface ProvenanceObligation {
   readonly status: "OPEN" | "CLOSED_IN_CODE";
 }
 
+export interface WideDigestV2Record {
+  readonly hashId: "HARMOS-W6144-v2" | "HARMOS-W12032-v2" | "HARMOS-W30208-v2";
+  readonly profileId: string;
+  readonly lanes: number;
+  readonly laneCoverage: string;
+  readonly capacityBits: number;
+  readonly outputBits: number;
+  readonly squeezes: number;
+  readonly outputDisplay: string;
+  readonly rounds: number;
+  readonly laneShift: number;
+  readonly ladderRotation: number;
+  readonly ladderStrides: readonly number[];
+  readonly cone: string;
+  readonly lead8Distinct: string;
+  readonly avalanchePct: string;
+}
+
 /**
  * Single authoritative constants module for Harmos AI cryptographic provenance.
- * Live runtime values are always read from GET /v1/kun/claim-status; these
+ * Live runtime values are read from GET /v1/kun/claim-status; these
  * commit-pinned reference records document the exact backend commits that
  * produced each verified figure and enforce forbidden-figure boundaries.
  */
+export const KUN_WIDE_DIGEST_V2_RECORDS: readonly WideDigestV2Record[] = [
+  {
+    hashId: "HARMOS-W6144-v2",
+    profileId: "KUN-2000",
+    lanes: 104,
+    laneCoverage: "104/104",
+    capacityBits: 6144,
+    outputBits: 6144,
+    squeezes: 12,
+    outputDisplay: "6144 bits (12 squeezes)",
+    rounds: 12,
+    laneShift: 11,
+    ladderRotation: 17,
+    ladderStrides: [1, 2, 4, 8, 16, 32, 64],
+    cone: "full state round 1",
+    lead8Distinct: "4 of 4",
+    avalanchePct: "50.1%",
+  },
+  {
+    hashId: "HARMOS-W12032-v2",
+    profileId: "KUN-4000",
+    lanes: 196,
+    laneCoverage: "196/196",
+    capacityBits: 12032,
+    outputBits: 12288,
+    squeezes: 24,
+    outputDisplay: "12288 bits (24 squeezes)",
+    rounds: 12,
+    laneShift: 11,
+    ladderRotation: 17,
+    ladderStrides: [1, 2, 4, 8, 16, 32, 64, 128],
+    cone: "full state round 1",
+    lead8Distinct: "4 of 4",
+    avalanchePct: "50.1%",
+  },
+  {
+    hashId: "HARMOS-W30208-v2",
+    profileId: "KUN-10000-DEV",
+    lanes: 480,
+    laneCoverage: "480/480",
+    capacityBits: 30208,
+    outputBits: 30208,
+    squeezes: 59,
+    outputDisplay: "30208 bits (59 squeezes)",
+    rounds: 12,
+    laneShift: 11,
+    ladderRotation: 17,
+    ladderStrides: [1, 2, 4, 8, 16, 32, 64, 128, 256],
+    cone: "full state round 1",
+    lead8Distinct: "4 of 4",
+    avalanchePct: "50.0%",
+  },
+] as const;
+
 export const KUN_4000_DEV_REFERENCE = {
   profileId: "KUN-4000",
-  digestId: "wide_digest12032",
+  spongeId: "HARMOS-W12032-v2",
+  digestId: "HARMOS-W12032-v2",
+  lanes: 196,
+  laneCoverage: "196/196",
+  capacityBits: 12032,
+  outputBits: 12288,
+  squeezes: 24,
+  rounds: 12,
+  laneShift: 11,
+  ladderRotation: 17,
+  ladderStrides: [1, 2, 4, 8, 16, 32, 64, 128],
+  cone: "full state round 1",
+  lead8Distinct: "4 of 4",
+  avalanchePct: 50.1,
   quantumLedgerBits: 4003.2902376484662,
   claimable: false,
   status: "IN DEVELOPMENT",
-  digestStatus: "digest under revision",
+  digestStatus: "IN DEVELOPMENT, claimable: false",
+  commit: "e064df39",
 } as const;
 
 export const KUN_10000_DEV_REFERENCE = {
   profileId: "KUN-10000-DEV",
-  spongeId: "W30208",
-  digestId: "wide_digest30208",
+  spongeId: "HARMOS-W30208-v2",
+  digestId: "HARMOS-W30208-v2",
   lanes: 480,
+  laneCoverage: "480/480",
   capacityBits: 30208,
-  outputBits: 12288,
+  outputBits: 30208,
   squeezes: 59,
-  avalanchePct: 46.3,
+  rounds: 12,
+  laneShift: 11,
+  ladderRotation: 17,
+  ladderStrides: [1, 2, 4, 8, 16, 32, 64, 128, 256],
+  cone: "full state round 1",
+  lead8Distinct: "4 of 4",
+  avalanchePct: 50.0,
   q: 2501,
   n0: 4096,
   prox: 20008.0,
@@ -35,8 +128,8 @@ export const KUN_10000_DEV_REFERENCE = {
   quantumLedgerBits: 10004,
   claimable: false,
   status: "IN DEVELOPMENT",
-  digestStatus: "digest under revision",
-  commit: "dc37752e",
+  digestStatus: "IN DEVELOPMENT, claimable: false",
+  commit: "e064df39",
 } as const;
 
 export const KUN_EXTENDED_LADDER_RUNGS = [
@@ -64,10 +157,10 @@ export const KUN_EXTENDED_LADDER_RUNGS = [
 ] as const;
 
 export const KUN_SPEC_PROVENANCE = {
-  repoCommit: "93a2224e",
+  repoCommit: "e064df39",
   registryCorrectionCommit: "641ea108",
-  claimStatusCommit: "93a2224e",
-  measurementDate: "2026-12-27",
+  claimStatusCommit: "e064df39",
+  measurementDate: "2026-12-28",
   projectName: "Harmos AI",
   companyName: "Harmos Inc.",
   companyJurisdiction: "Delaware C-Corporation",
@@ -77,6 +170,9 @@ export const KUN_SPEC_PROVENANCE = {
   whitepaperStatus: "FROZEN",
   legacyProfileReference: {
     id: "HARMOS-W2304",
+    digestId: "wide_digest2304",
+    lanes: 44,
+    cone: "44/44",
     commit: "93a2224e",
     quantumAccountingBits: 520,
     quantumAccountingDisplay: "520 quantum bits - conditional accounting, NOT a claim",
@@ -103,27 +199,36 @@ export const KUN_SPEC_PROVENANCE = {
     v4DigestQuantumBits: 682.6666666666666,
   },
   kun2000Reference: {
-    commit: "93a2224e",
-    profileId: "KUN-2000-v1",
-    digestId: "wide_digest6144",
+    commit: "e064df39",
+    profileId: "KUN-2000",
+    digestId: "HARMOS-W6144-v2",
     status: "IN DEVELOPMENT",
-    digestStatus: "digest under revision",
+    digestStatus: "IN DEVELOPMENT, claimable: false",
     claimable: false,
     verifierBuilt: false,
     prototypeVerifier: true,
     benchmarksExist: false,
-    displayLine: "floor 2000 quantum bits - ledger 2004 (arithmetic, IN DEVELOPMENT, digest under revision, not a claim)",
+    displayLine: "floor 2000 quantum bits - ledger 2004 (arithmetic, IN DEVELOPMENT, claimable: false, not a claim)",
     classicalDisplay: "classical 3048",
     floorQuantumBits: 2000,
     quantumBits: 2004.0,
     classicalBits: 3048.0,
     degree: 128,
     fieldPolynomial: "x^128 + 1630978588*x + 241093507",
-    spongeId: "HARMOS-W6144-v1",
+    spongeId: "HARMOS-W6144-v2",
     lanes: 104,
+    laneCoverage: "104/104",
     capacityBits: 6144,
+    outputBits: 6144,
     squeezes: 12,
     outputBytes: 768,
+    rounds: 12,
+    laneShift: 11,
+    ladderRotation: 17,
+    ladderStrides: [1, 2, 4, 8, 16, 32, 64],
+    cone: "full state round 1",
+    lead8Distinct: "4 of 4",
+    avalanchePct: "50.1%",
     q: 501,
     n0: 512,
   },
@@ -136,7 +241,7 @@ export const QUERY_CAP = _kun.n0;
 export const CLASSICAL_LINE_BITS = _leg.publishedClassicalBits;
 
 export const KUN_LANE_SUMMARY =
-  `${_kun.spongeId} · ${_kun.lanes} lanes · ${_kun.capacityBits} cap · ${_kun.squeezes} squeezes · ${_kun.outputBytes} B`;
+  `${_kun.spongeId} · ${_kun.laneCoverage} lanes · ${_kun.capacityBits} cap · ${_kun.squeezes} squeezes · ${_kun.outputBytes} B`;
 
 export const KUN_DERIVATION =
-  `legacy ${_leg.quantumAccountingBits}b (conditional, NOT a claim) -> ${_kun.profileId} ${_kun.quantumBits}b (IN DEVELOPMENT, claimable: false, ${_kun.digestStatus})`;
+  `legacy ${_leg.quantumAccountingBits}b (conditional, NOT a claim) -> ${_kun.profileId} ${_kun.quantumBits}b (${_kun.digestStatus})`;

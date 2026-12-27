@@ -64,14 +64,30 @@
   import { cardActions, giveFeedback, shortHash }
     from "../../lib/ask.svelte";
 
+  const EMPTY_REPAIR: AskRepairCard = {
+    offered: false,
+    path: "",
+    issue_line: "",
+    corrected_answer: "",
+    next_step: "",
+    escalation_note: "",
+    refusal_reason: "",
+    repair_hash: "",
+  };
+
   interface Props {
-    repair: AskRepairCard;
-    queryId: string;
-    expanded: boolean;
-    onToggle: () => void;
+    repair?: AskRepairCard;
+    queryId?: string;
+    expanded?: boolean;
+    onToggle?: () => void;
   }
 
-  let { repair, queryId, expanded, onToggle }: Props = $props();
+  let {
+    repair = EMPTY_REPAIR,
+    queryId = "",
+    expanded = false,
+    onToggle = () => {},
+  }: Props = $props();
 
   // ── derived ───────────────────────────────────────────────────────
   const offered = $derived(repair.offered);

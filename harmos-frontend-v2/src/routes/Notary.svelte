@@ -10,7 +10,11 @@
   } from "../lib/ask.api";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import ProvChip from "../components/ProvChip.svelte";
-  import { contractV1 } from "../lib/api";
+  import {
+    contractV1,
+    unwrapReceiptBundlePayload,
+    type VerifyReceiptBundleResponse,
+  } from "../lib/api";
   import NotaryForensicStage from "../components/NotaryForensicStage.svelte";
 
   let { receiptId = "" }: { receiptId?: string } = $props();
@@ -36,9 +40,31 @@
   let latestStoreNotice = $state("no public receipt store initialized");
   let bundleVerifyStatus = $state("");
   let verifyingBundle = $state(false);
-  let bundleVerified = $state(false);
+  let bundleAttempted = $state(false);
+  let serverBundleReport = $state<VerifyReceiptBundleResponse | null>(null);
 
   const activeReceipt = $derived(activeMode === "live" ? receipt : offlineParsed);
+
+  // Strict 5-boolean gate for POST /v1/receipts/verify
+  const bundleFiveFlagsPass = $derived.by(() => {
+    const r = serverBundleReport;
+    if (!r) return false;
+    return (
+      r.verified === true &&
+      r.pqc_valid === true &&
+      r.signature_valid === true &&
+      r.chain_link_valid === true &&
+      r.evidence_root_valid === true &&
+      r.domain_tag_valid === true &&
+      !r.overturned
+    );
+  });
+
+  const bundleDetailsText = $derived.by(() => {
+    const d = serverBundleReport?.details;
+    if (!d) return "";
+    return typeof d === "string" ? d : JSON.stringify(d);
+  });
 
   const sealPosture = $derived.by(() => {
     if (loading || verifyingBundle) {
@@ -46,48 +72,117 @@
         label: "VERIFYING",
         tone: "proof",
         sub: verifyingBundle
-          ? "Submitting offline receipt bundle to POST /v1/receipts/verify..."
+          ? "Submitting { receipt } bundle to POST /v1/receipts/verify..."
           : "Querying anonymous receipt endpoint...",
       };
     }
     if (errDetail && activeMode === "live") {
       return { label: "VERIFICATION REFUSED", tone: "alert", sub: errDetail };
     }
-    if (activeMode === "offline" && offlineParsed && !bundleVerified) {
+    if (activeMode === "offline") {
+      if (!offlineParsed && !bundleAttempted) {
+        return {
+          label: "AWAITING RECEIPT",
+          tone: "mute",
+          sub: "Enter a receipt_id or drop an exported receipt JSON bundle.",
+        };
+      }
+      if (offlineParsed && !bundleAttempted) {
+        return {
+          label: "STRUCTURAL INSPECTION ONLY",
+          tone: "amber",
+          sub: "Parsed offline JSON structure. Click VERIFY BUNDLE ON SERVER for authoritative 5-flag verification.",
+        };
+      }
+      if (serverBundleReport?.overturned) {
+        return {
+          label: "OVERTURNED ON APPEAL",
+          tone: "amber",
+          sub: serverBundleReport.overturn_note || "Verdict was reversed on appeal.",
+        };
+      }
+      if (bundleFiveFlagsPass) {
+        return {
+          label: "CRYPTOGRAPHICALLY VERIFIED",
+          tone: "intel",
+          sub: "verified=true and all 5 server flags (pqc, signature, chain_link, evidence_root, domain_tag) passed.",
+        };
+      }
       return {
-        label: "STRUCTURAL INSPECTION ONLY",
-        tone: "amber",
-        sub: "Parsed offline JSON bundle. Click VERIFY BUNDLE ON SERVER for authoritative cryptographic verification.",
+        label: "INTEGRITY CHECK FAILED",
+        tone: "alert",
+        sub: offlineErr || "Bundle failed the strict 5-boolean server verification gate.",
       };
     }
-    const target = activeMode === "live" ? receipt : (bundleVerified ? offlineParsed : null);
-    if (!target) {
+
+    if (!receipt) {
       return { label: "AWAITING RECEIPT", tone: "mute", sub: "Enter a receipt_id or drop an exported receipt JSON bundle." };
     }
-    if (target.overturned) {
-      return { label: "OVERTURNED ON APPEAL", tone: "amber", sub: target.overturn_note || "Verdict was reversed on appeal." };
+    if (receipt.overturned) {
+      return { label: "OVERTURNED ON APPEAL", tone: "amber", sub: receipt.overturn_note || "Verdict was reversed on appeal." };
     }
-    const allOk = target.checks.signature_valid && target.checks.chain_link_valid && target.checks.evidence_root_valid;
-    return allOk
+    const liveOk =
+      receipt.checks.signature_valid &&
+      receipt.checks.chain_link_valid &&
+      receipt.checks.evidence_root_valid;
+    return liveOk
       ? { label: "CRYPTOGRAPHICALLY VERIFIED", tone: "intel", sub: "Signature, chain linkage, and evidence root verified by gateway." }
       : { label: "INTEGRITY CHECK FAILED", tone: "alert", sub: "One or more server verification checks returned false." };
   });
 
   const pipelineStages = $derived.by(() => {
-    const r = activeMode === "live" ? receipt : (bundleVerified ? offlineParsed : null);
     const busyNow = loading || verifyingBundle;
+    if (activeMode === "offline") {
+      const rep = serverBundleReport;
+      return [
+        {
+          step: "01",
+          name: "PQC & ENVELOPE",
+          state: busyNow ? "active" : !rep ? (offlineErr ? "fail" : "idle") : rep.verified && rep.pqc_valid ? "pass" : "fail",
+          detail: rep ? `verified=${String(rep.verified)} · pqc=${String(Boolean(rep.pqc_valid))}` : "POST /v1/receipts/verify",
+        },
+        {
+          step: "02",
+          name: "SIGNATURE",
+          state: !rep ? "idle" : rep.signature_valid === true ? "pass" : "fail",
+          detail: rep ? `signature_valid=${String(Boolean(rep.signature_valid))}` : "Post-quantum signature",
+        },
+        {
+          step: "03",
+          name: "CHAIN LINK",
+          state: !rep ? "idle" : rep.chain_link_valid === true ? "pass" : "fail",
+          detail: rep ? `chain_link_valid=${String(Boolean(rep.chain_link_valid))}` : "Append-only chronicle",
+        },
+        {
+          step: "04",
+          name: "EVIDENCE & TAG",
+          state: !rep ? "idle" : rep.evidence_root_valid === true && rep.domain_tag_valid === true ? "pass" : "fail",
+          detail: rep ? (rep.merkle_domain_tag || "domain_tag checked") : "harmos/merkle/leaf/v2-sha512",
+        },
+        {
+          step: "05",
+          name: "REVOCATION & APPEAL",
+          state: !rep ? "idle" : rep.overturned ? "warn" : rep.revocation_checked && rep.revocation_clear === false ? "fail" : "pass",
+          detail: rep
+            ? rep.overturned
+              ? "Overturned on appeal"
+              : `rev_clear=${String(rep.revocation_clear ?? "n/a")}`
+            : "Revocation & appeal check",
+        },
+      ];
+    }
+
+    const r = receipt;
     return [
       {
         step: "01",
         name: "API LOOKUP",
-        state: busyNow ? "active" : r ? "pass" : (activeMode === "live" ? errDetail : offlineErr) ? "fail" : "idle",
+        state: busyNow ? "active" : r ? "pass" : errDetail ? "fail" : "idle",
         detail: r
-          ? "Found " + (r.receipt_id || "bundle").slice(0, 14)
+          ? "Found " + (r.receipt_id || "receipt").slice(0, 14)
           : errDetail
             ? "Lookup failed"
-            : activeMode === "offline"
-              ? "POST /v1/receipts/verify"
-              : "GET /v1/ask/verify/{id}",
+            : "GET /v1/ask/verify/{id}",
       },
       {
         step: "02",
@@ -119,7 +214,7 @@
   async function verify(id: string): Promise<void> {
     const clean = id.trim();
     if (!clean) {
-      errDetail = "Enter a receipt identifier to verify against GET /v1/ask/verify/&lcub;receipt_id&rcub;.";
+      errDetail = "Enter a receipt identifier to verify against GET /v1/ask/verify/{receipt_id}.";
       return;
     }
     activeMode = "live";
@@ -141,7 +236,9 @@
   function inspectOfflineJson(): void {
     offlineErr = "";
     offlineParsed = null;
-    bundleVerified = false;
+    bundleAttempted = false;
+    serverBundleReport = null;
+    bundleVerifyStatus = "";
     const trimmed = offlineRaw.trim();
     if (!trimmed) {
       offlineErr = "Paste or drop an exported receipt JSON payload to inspect its fields.";
@@ -149,7 +246,12 @@
     }
     try {
       const parsed = JSON.parse(trimmed) as unknown;
-      const norm = normalizePublicReceipt(parsed);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        offlineErr = "Receipt payload must be a JSON object.";
+        return;
+      }
+      const unwrapped = unwrapReceiptBundlePayload(parsed as Record<string, unknown>);
+      const norm = normalizePublicReceipt(unwrapped);
       if (!norm.receipt_id && !norm.merkle_root && !norm.question_hash) {
         offlineErr = "JSON parsed, but no Harmos receipt fields (receipt_id, merkle_root, question_hash) were found.";
         return;
@@ -178,17 +280,54 @@
       offlineErr = "Bundle payload must be a JSON object.";
       return;
     }
+    const innerReceipt = unwrapReceiptBundlePayload(parsed as Record<string, unknown>);
     verifyingBundle = true;
+    bundleAttempted = true;
+    serverBundleReport = null;
     bundleVerifyStatus = "verifying...";
     try {
-      const res = await contractV1.verifyReceiptBundle(parsed as Record<string, unknown>);
-      const tag = res.merkle_domain_tag || "harmos/merkle/leaf/v2-sha512";
-      const okCount = [res.signature_valid, res.chain_link_valid, res.evidence_root_valid, res.domain_tag_valid].filter(Boolean).length;
-      bundleVerifyStatus = `server verified (${okCount}/4 checks · tag ${tag}${res.overturned ? " · OVERTURNED" : ""})`;
-      offlineParsed = normalizePublicReceipt({ ...(parsed as Record<string, unknown>), ...res });
-      bundleVerified = true;
+      const resRaw = await contractV1.verifyReceiptBundle(innerReceipt);
+      const env = resRaw as unknown as Record<string, unknown>;
+      const res = (
+        env.data && typeof env.data === "object" && !Array.isArray(env.data)
+          ? env.data
+          : resRaw
+      ) as VerifyReceiptBundleResponse;
+
+      serverBundleReport = res;
+      provSource = "live";
+
+      const fiveBooleans = [
+        res.pqc_valid === true,
+        res.signature_valid === true,
+        res.chain_link_valid === true,
+        res.evidence_root_valid === true,
+        res.domain_tag_valid === true,
+      ];
+      const okCount = fiveBooleans.filter(Boolean).length;
+      const strictPass = res.verified === true && okCount === 5 && !res.overturned;
+      const tag = res.merkle_domain_tag || "not reported";
+
+      bundleVerifyStatus = strictPass
+        ? `VERIFIED (5/5 flags · tag ${tag})`
+        : `FAILED GATE (verified=${String(Boolean(res.verified))} · ${okCount}/5 flags${res.overturned ? " · OVERTURNED" : ""})`;
+
+      offlineParsed = normalizePublicReceipt({
+        ...innerReceipt,
+        receipt_id: res.receipt_id ?? innerReceipt.receipt_id,
+        merkle_root: res.merkle_root ?? innerReceipt.merkle_root,
+        signer: res.signer ?? innerReceipt.signer,
+        overturned: Boolean(res.overturned ?? innerReceipt.overturned),
+        overturn_note: res.overturn_note ?? innerReceipt.overturn_note ?? "",
+        checks: {
+          signature_valid: res.signature_valid === true,
+          chain_link_valid: res.chain_link_valid === true,
+          evidence_root_valid: res.evidence_root_valid === true,
+        },
+      });
     } catch (e) {
-      bundleVerified = false;
+      serverBundleReport = null;
+      provSource = "error";
       const msg = e instanceof Error ? e.message : "server bundle verification failed";
       bundleVerifyStatus = `error: ${msg}`;
       offlineErr = msg;
@@ -253,11 +392,16 @@
         legendProv = "error";
       });
 
-    contractV1.latestReceipts(20)
+    contractV1
+      .latestReceipts(20)
       .then((res) => {
         if (!alive) return;
         if (res) {
-          latestStoreNotice = res.detail || (res.receipts?.length ? `${res.receipts.length} public receipts` : "no public receipt store initialized");
+          latestStoreNotice =
+            res.detail ||
+            (res.receipts?.length
+              ? `${res.receipts.length} public receipts`
+              : "no public receipt store initialized");
         }
       })
       .catch(() => {});
@@ -278,7 +422,6 @@
 </script>
 
 <main class="notary-shell" data-holo-route="notary" aria-label="Isolated regulator receipt verifier">
-  <!-- Top Regulator Banner (Strictly Isolated: Zero Internal Nav) -->
   <header class="n-banner hud-panel holo-card proof spectral-border edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>
@@ -298,28 +441,27 @@
       <div class="n-status-pills">
         <span class="badge badge-intel mono">ZERO INTERNAL DB ACCESS</span>
         <span class="badge badge-proof mono">ANONYMOUS MODE</span>
-        <ProvChip source={provSource} title={errDetail || "GET /v1/ask/verify/&lcub;receipt_id&rcub;"} />
+        <ProvChip source={provSource} title={errDetail || "POST /v1/receipts/verify"} />
       </div>
     </div>
-
-    <NotaryForensicStage
-      {sealPosture}
-      {pipelineStages}
-      busy={loading || verifyingBundle}
-      {activeMode}
-      {latestStoreNotice}
-      {bundleVerifyStatus}
-    />
   </header>
 
-  <!-- Dual Verification Modes -->
+  <NotaryForensicStage
+    {sealPosture}
+    {pipelineStages}
+    busy={loading || verifyingBundle}
+    {activeMode}
+    {latestStoreNotice}
+    {bundleVerifyStatus}
+  />
+
   <section class="n-work hud-panel glass-2">
     <div class="n-mode-bar" role="tablist" aria-label="Notary verification mode">
       <button type="button" class="btn-ghost btn-sm mono" class:active-tab={activeMode === "live"} onclick={() => (activeMode = "live")}>
         01 · LIVE GATEWAY LOOKUP (GET /v1/ask/verify/&lcub;id&rcub;)
       </button>
       <button type="button" class="btn-ghost btn-sm mono" class:active-tab={activeMode === "offline"} onclick={() => (activeMode = "offline")}>
-        02 · OFFLINE RECEIPT JSON INSPECTOR
+        02 · OFFLINE RECEIPT BUNDLE VERIFIER (POST /v1/receipts/verify)
       </button>
     </div>
 
@@ -352,7 +494,7 @@
       {/if}
     {:else}
       <div
-        class="n-drop glass"
+        class="n-drop"
         class:drag-on={dragActive}
         role="region"
         aria-label="Drop exported receipt JSON file"
@@ -361,19 +503,24 @@
         ondrop={handleFileDrop}
       >
         <div class="n-drop-head mono">
-          <span>Drop an exported Harmos receipt <code>.json</code> file here, choose a file, or paste JSON below.</span>
+          <span>Drop an exported Harmos receipt <code>.json</code> file here, load a file, or paste JSON below. Sent as <code>&lcub; "receipt": &lcub; ... &rcub; &rcub;</code>.</span>
           <label class="btn-ghost btn-sm mono n-file-pick">
             LOAD JSON FILE
             <input type="file" accept=".json,application/json" onchange={handleFilePick} />
           </label>
         </div>
-        <textarea class="field mono" rows="5" bind:value={offlineRaw} placeholder="Paste exported receipt JSON payload"></textarea>
+        <textarea class="field mono" rows="5" bind:value={offlineRaw} placeholder="Paste exported receipt JSON payload (direct receipt object or receipt wrapper)"></textarea>
         <div class="n-row">
-          <button type="button" class="btn-primary btn-sm mono" onclick={inspectOfflineJson}>INSPECT RECEIPT STRUCTURE</button>
-          <button type="button" class="btn-ghost proof btn-sm mono" onclick={verifyOfflineBundle} disabled={verifyingBundle}>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={inspectOfflineJson}>INSPECT STRUCTURE</button>
+          <button type="button" class="btn-primary btn-sm mono" onclick={verifyOfflineBundle} disabled={verifyingBundle}>
             {verifyingBundle ? "VERIFYING ON SERVER..." : "VERIFY BUNDLE ON SERVER"}
           </button>
-          <span class="mono n-caveat">Offline mode inspects fields and submits bundles to POST /v1/receipts/verify ({bundleVerifyStatus || "ready"}). Latest store: {latestStoreNotice}.</span>
+          {#if activeReceipt}
+            <button type="button" class="btn-ghost btn-sm mono" onclick={printAuditSheet}>PRINT AUDIT SHEET</button>
+          {/if}
+        </div>
+        <div class="mono n-caveat">
+          Contract: <code>POST /v1/receipts/verify</code> ({bundleVerifyStatus || "ready"}) · Latest public store: {latestStoreNotice}.
         </div>
         {#if offlineErr}
           <div class="n-err mono" role="alert">{offlineErr}</div>
@@ -381,12 +528,91 @@
       </div>
     {/if}
 
+    {#if activeMode === "offline" && serverBundleReport}
+      <section class="n-server-gate mono" class:gate-pass={bundleFiveFlagsPass} aria-label="Server 5-boolean verification gate">
+        <div class="n-res-head">
+          <h2 class="hud-title font-display">SERVER 5-BOOLEAN VERIFICATION GATE</h2>
+          <span class="badge" class:badge-intel={bundleFiveFlagsPass} class:badge-amber={!bundleFiveFlagsPass}>
+            {bundleFiveFlagsPass ? "ALL 5 FLAGS VERIFIED" : "GATE NOT SATISFIED"}
+          </span>
+        </div>
+
+        <div class="n-flag-grid">
+          <div class="n-cell">
+            <span>verified (envelope)</span>
+            <strong class:text-intel={serverBundleReport.verified === true} class:text-alert={serverBundleReport.verified !== true}>{String(Boolean(serverBundleReport.verified))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>1 · pqc_valid</span>
+            <strong class:text-intel={serverBundleReport.pqc_valid === true} class:text-alert={serverBundleReport.pqc_valid !== true}>{String(Boolean(serverBundleReport.pqc_valid))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>2 · signature_valid</span>
+            <strong class:text-intel={serverBundleReport.signature_valid === true} class:text-alert={serverBundleReport.signature_valid !== true}>{String(Boolean(serverBundleReport.signature_valid))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>3 · chain_link_valid</span>
+            <strong class:text-intel={serverBundleReport.chain_link_valid === true} class:text-alert={serverBundleReport.chain_link_valid !== true}>{String(Boolean(serverBundleReport.chain_link_valid))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>4 · evidence_root_valid</span>
+            <strong class:text-intel={serverBundleReport.evidence_root_valid === true} class:text-alert={serverBundleReport.evidence_root_valid !== true}>{String(Boolean(serverBundleReport.evidence_root_valid))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>5 · domain_tag_valid</span>
+            <strong class:text-intel={serverBundleReport.domain_tag_valid === true} class:text-alert={serverBundleReport.domain_tag_valid !== true}>{String(Boolean(serverBundleReport.domain_tag_valid))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>revocation_checked</span>
+            <strong>{String(Boolean(serverBundleReport.revocation_checked))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>revocation_clear</span>
+            <strong class:text-intel={serverBundleReport.revocation_clear === true} class:text-amber={serverBundleReport.revocation_clear !== true}>{serverBundleReport.revocation_clear === undefined ? "NOT REPORTED" : String(serverBundleReport.revocation_clear)}</strong>
+          </div>
+          <div class="n-cell">
+            <span>revocation_reason</span>
+            <strong>{serverBundleReport.revocation_reason || "NONE"}</strong>
+          </div>
+          <div class="n-cell">
+            <span>merkle_domain_tag</span>
+            <strong class="text-proof">{serverBundleReport.merkle_domain_tag || "NOT REPORTED"}</strong>
+          </div>
+          <div class="n-cell">
+            <span>overturned</span>
+            <strong class:text-amber={Boolean(serverBundleReport.overturned)} class:text-intel={!serverBundleReport.overturned}>{String(Boolean(serverBundleReport.overturned))}</strong>
+          </div>
+          <div class="n-cell">
+            <span>overturn_note</span>
+            <strong>{serverBundleReport.overturn_note || "NONE"}</strong>
+          </div>
+        </div>
+
+        {#if bundleDetailsText}
+          <div class="n-details-line">
+            <span>SERVER DETAILS:</span>
+            <code>{bundleDetailsText}</code>
+          </div>
+        {/if}
+      </section>
+    {/if}
+
     {#if activeReceipt}
       <section class="n-result" aria-label="Verified receipt details">
         <div class="n-res-head">
           <h2 class="hud-title font-display">RECEIPT AUDIT RECORD</h2>
-          <span class="badge mono" class:badge-intel={activeMode === "live"} class:badge-amber={activeMode === "offline"}>
-            {activeMode === "live" ? "SERVER VERIFIED PAYLOAD" : "OFFLINE STRUCTURAL PARSE"}
+          <span
+            class="badge mono"
+            class:badge-intel={activeMode === "live" || bundleFiveFlagsPass}
+            class:badge-amber={activeMode === "offline" && !bundleFiveFlagsPass}
+          >
+            {activeMode === "live"
+              ? "SERVER VERIFIED PAYLOAD"
+              : bundleFiveFlagsPass
+                ? "SERVER 5-FLAG VERIFIED BUNDLE"
+                : bundleAttempted
+                  ? "UNVERIFIED / FAILED BUNDLE"
+                  : "OFFLINE STRUCTURAL PARSE"}
           </span>
         </div>
 
@@ -408,7 +634,7 @@
           <div class="n-cell"><span>Signature Valid</span><strong class:text-intel={activeReceipt.checks.signature_valid} class:text-alert={!activeReceipt.checks.signature_valid}>{String(activeReceipt.checks.signature_valid)}</strong></div>
           <div class="n-cell"><span>Chain Link Valid</span><strong class:text-intel={activeReceipt.checks.chain_link_valid} class:text-alert={!activeReceipt.checks.chain_link_valid}>{String(activeReceipt.checks.chain_link_valid)}</strong></div>
           <div class="n-cell"><span>Evidence Root Valid</span><strong class:text-intel={activeReceipt.checks.evidence_root_valid} class:text-alert={!activeReceipt.checks.evidence_root_valid}>{String(activeReceipt.checks.evidence_root_valid)}</strong></div>
-          <div class="n-cell"><span>Merkle Domain Spec</span><strong>NUL-terminated (non-RFC-6962)</strong></div>
+          <div class="n-cell"><span>Merkle Domain Spec</span><strong>{serverBundleReport?.merkle_domain_tag || "NUL-terminated (non-RFC-6962)"}</strong></div>
         </div>
 
         <div class="n-hashes mono">
@@ -438,7 +664,6 @@
     {/if}
   </section>
 
-  <!-- Always-Populated Regulator Protocol & Live Verdict Legend -->
   <section class="n-bottom-grid">
     <article class="hud-panel glass">
       <header class="hud-head">
@@ -458,8 +683,8 @@
           <span>All Merkle hashes use NUL-terminated domain separators (<code>harmos/merkle/leaf/v2-sha512</code>) - never RFC 6962 <code>0x00</code>/<code>0x01</code> prefixes.</span>
         </li>
         <li>
-          <strong>AUTHORITATIVE SERVER VERIFICATION</strong>
-          <span>This screen verifies what the backend API returns via <code>GET /v1/ask/verify/&lcub;receipt_id&rcub;</code> and never recomputes Merkle roots client-side.</span>
+          <strong>STRICT 5-BOOLEAN SERVER GATE</strong>
+          <span>Offline bundles post <code>&lcub; "receipt": &lcub; ... &rcub; &rcub;</code> to <code>POST /v1/receipts/verify</code> and require <code>verified</code> plus all 5 cryptographic flags and non-overturned status.</span>
         </li>
       </ul>
     </article>
@@ -499,18 +724,15 @@
 
 <style>
   .notary-shell {
-    max-width: 1240px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 1.5rem 1.25rem 2.5rem;
+    padding: 1.5rem 1.25rem 6rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1.15rem;
   }
   .n-banner {
-    padding: 1.35rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
+    padding: 1.2rem 1.45rem;
   }
   .n-banner-top {
     display: flex;
@@ -523,6 +745,7 @@
     display: flex;
     align-items: center;
     gap: 0.85rem;
+    min-width: 0;
   }
   .n-logo {
     color: var(--intel, rgb(var(--pal-3df08a)));
@@ -530,8 +753,8 @@
   }
   .n-title {
     margin-top: 0.2rem;
-    font-size: clamp(1.3rem, 2.4vw, 1.85rem);
-    letter-spacing: 0.14em;
+    font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+    letter-spacing: 0.13em;
   }
   .n-status-pills {
     display: flex;
@@ -563,6 +786,7 @@
   .n-drop {
     padding: 1rem;
     border-radius: 8px;
+    background: rgb(var(--pal-05070c) / 0.55);
     border: 1px dashed rgb(var(--pal-4aeff7) / 0.35);
     transition: border-color 180ms ease, background 180ms ease;
   }
@@ -576,8 +800,11 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.65rem;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     color: var(--ink-dim);
+  }
+  .n-drop-head code, .n-caveat code {
+    color: var(--proof);
   }
   .n-file-pick {
     cursor: pointer;
@@ -603,6 +830,8 @@
   .n-caveat {
     font-size: 0.7rem;
     color: var(--ink-faint);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
   .n-err {
     padding: 0.7rem 0.9rem;
@@ -611,15 +840,49 @@
     background: rgb(var(--pal-05070c));
     color: var(--amber);
     font-size: 0.76rem;
+    overflow-wrap: anywhere;
   }
-  .n-result {
-    padding: 1.05rem;
+  .n-server-gate {
+    padding: 1rem;
     border-radius: 8px;
-    background: rgb(var(--pal-05070c) / 0.9);
-    border: 1px solid rgb(var(--pal-3df08a) / 0.35);
+    background: rgb(var(--pal-05070c) / 0.78);
+    border: 1px solid rgb(var(--pal-f59e0b) / 0.45);
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.75rem;
+  }
+  .n-server-gate.gate-pass {
+    border-color: rgb(var(--pal-3df08a) / 0.55);
+  }
+  .n-flag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.5rem;
+  }
+  .n-details-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    background: rgb(var(--pal-080e16));
+    border: 1px solid rgb(var(--pal-223048));
+    font-size: 0.71rem;
+    color: var(--ink-faint);
+  }
+  .n-details-line code {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .n-result {
+    padding: 1rem;
+    border-radius: 8px;
+    background: rgb(var(--pal-05070c) / 0.78);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
     animation: hud-in 300ms ease-out both;
   }
   .n-res-head {
@@ -631,25 +894,27 @@
   }
   .n-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 0.55rem;
   }
   .n-cell {
-    padding: 0.6rem 0.75rem;
+    padding: 0.58rem 0.72rem;
     border-radius: 6px;
     background: rgb(var(--pal-080e16));
     border: 1px solid rgb(var(--pal-223048));
     display: flex;
     flex-direction: column;
     gap: 0.22rem;
+    min-width: 0;
   }
   .n-cell span {
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     color: var(--ink-faint);
     text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
   .n-cell strong {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--ink);
     overflow-wrap: anywhere;
   }
@@ -658,6 +923,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.45rem;
+    min-width: 0;
   }
   .n-hashes {
     display: flex;
@@ -686,6 +952,7 @@
     color: var(--proof);
     font-family: var(--font-mono);
     font-size: 0.64rem;
+    flex-shrink: 0;
   }
   .n-copy:active { transform: scale(0.96); }
   .n-copy:focus-visible { outline: 1px solid var(--proof); outline-offset: 2px; }
@@ -698,7 +965,7 @@
   }
   .n-bottom-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 1rem;
   }
   .n-bottom-grid article {
@@ -756,6 +1023,10 @@
   }
   @media (max-width: 960px) {
     .n-hash-row { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .notary-shell { padding: 0.5rem; max-width: 100%; }
+    .n-mode-bar, .n-drop, .n-form button { display: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .n-result { animation: none !important; }

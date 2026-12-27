@@ -15,6 +15,7 @@
   import ProvChip from "../components/ProvChip.svelte";
 
   const merkleAscentPromise = import("../components/MerkleAscent.svelte");
+  const kunRef = KUN_SPEC_PROVENANCE.kun2000Reference;
 
   let stats = $state<AskTrustStats | null>(null);
   let statsProv = $state<"live" | "error" | "mock">("mock");
@@ -105,7 +106,7 @@
         <p class="bh-sub">
           Global institutional pre-settlement security console. Stop unauthorised AI and API instructions before settlement, seal approved instructions against future quantum attack, and allow regulators to verify offline. No core-banking replacement.
         </p>
-        <div class="bh-sector mono glass">
+        <div class="bh-sector mono">
           <span class="pulse-dot proof q-sync"></span>
           <span>Active deployment profile: <strong>{activeSector.label}</strong> - {activeSector.scope}</span>
         </div>
@@ -116,51 +117,68 @@
         </div>
       </div>
 
-      <div class="bh-schematic glass" aria-label="Pre-settlement verification pipeline schematic">
-        <div class="bs-label mono">PRE-SETTLEMENT INTERCEPTION TOPOLOGY · DEV PROFILES: KUN-2000 (2004b, IN DEVELOPMENT, CLAIMABLE: FALSE, DIGEST UNDER REVISION) & {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.quantumLedgerBits}b ARITHMETIC, CLAIMABLE: FALSE, {KUN_10000_DEV_REFERENCE.digestStatus.toUpperCase()})</div>
-        <svg viewBox="0 0 540 164" class="bs-svg" role="img" aria-label="Instruction flow: AI or API Input to Pre-Settlement Gate to Post-Quantum Seal to Offline Notary">
+      <div class="bh-schematic" aria-label="Pre-settlement verification pipeline schematic">
+        <div class="bs-label mono">
+          <span>PRE-SETTLEMENT INTERCEPTION TOPOLOGY</span>
+          <span class="bs-label-sub">{kunRef.profileId} ({kunRef.spongeId}, 2004b, IN DEVELOPMENT, claimable: false) · {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId}, {KUN_10000_DEV_REFERENCE.quantumLedgerBits}b, IN DEVELOPMENT, claimable: false)</span>
+        </div>
+        <svg viewBox="0 0 560 172" class="bs-svg" role="img" aria-labelledby="bs-pipe-title bs-pipe-desc">
+          <title id="bs-pipe-title">Pre-settlement instruction verification topology</title>
+          <desc id="bs-pipe-desc">Four-stage flow from AI or API ingress through policy gate interception and post-quantum receipt sealing to isolated regulator notary verification.</desc>
           <defs>
             <linearGradient id="pipe-grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.9" />
               <stop offset="55%" stop-color="rgb(var(--pal-3df08a))" stop-opacity="0.9" />
               <stop offset="100%" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0.9" />
             </linearGradient>
+            <marker id="bs-halt-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-f59e0b))" />
+            </marker>
           </defs>
-          <line x1="112" y1="68" x2="152" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
-          <line x1="258" y1="68" x2="298" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
-          <line x1="404" y1="68" x2="438" y2="68" stroke="url(#pipe-grad)" stroke-width="2.4" stroke-dasharray="7 5" class="bs-flow" />
-          <circle cx="114" cy="68" r="3.2" fill="rgb(var(--pal-00e5ff))" class="bs-pulse bs-packet-a" />
-          <circle cx="260" cy="68" r="3.2" fill="rgb(var(--pal-3df08a))" class="bs-pulse bs-packet-b" />
-          <circle cx="406" cy="68" r="3.2" fill="rgb(var(--pal-f59e0b))" class="bs-pulse bs-packet-c" />
-          <circle cx="132" cy="68" r="7" fill="none" stroke="rgb(var(--pal-00e5ff) / 0.45)" class="bs-node-ring" />
-          <circle cx="278" cy="68" r="7" fill="none" stroke="rgb(var(--pal-3df08a) / 0.45)" class="bs-node-ring second" />
-          <circle cx="421" cy="68" r="7" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.45)" class="bs-node-ring third" />
-          <g transform="translate(12, 34)">
-            <rect width="100" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-4aeff7) / 0.55)" stroke-width="1.2" />
-            <text x="50" y="25" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="9" font-family="monospace">01 INGRESS</text>
-            <text x="50" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">AI / API</text>
-            <text x="50" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Instruction</text>
+
+          <line x1="116" y1="62" x2="156" y2="62" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="7 5" class="bs-flow" />
+          <line x1="266" y1="62" x2="306" y2="62" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="7 5" class="bs-flow" />
+          <line x1="416" y1="62" x2="452" y2="62" stroke="url(#pipe-grad)" stroke-width="2.2" stroke-dasharray="7 5" class="bs-flow" />
+
+          <circle cx="118" cy="62" r="3" fill="rgb(var(--pal-00e5ff))" class="bs-pulse bs-packet-a" />
+          <circle cx="268" cy="62" r="3" fill="rgb(var(--pal-3df08a))" class="bs-pulse bs-packet-b" />
+          <circle cx="418" cy="62" r="3" fill="rgb(var(--pal-f59e0b))" class="bs-pulse bs-packet-c" />
+
+          <circle cx="136" cy="62" r="6.5" fill="none" stroke="rgb(var(--pal-00e5ff) / 0.45)" class="bs-node-ring" />
+          <circle cx="286" cy="62" r="6.5" fill="none" stroke="rgb(var(--pal-3df08a) / 0.45)" class="bs-node-ring second" />
+          <circle cx="434" cy="62" r="6.5" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.45)" class="bs-node-ring third" />
+
+          <g transform="translate(14, 26)">
+            <rect width="102" height="72" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-4aeff7) / 0.55)" stroke-width="1.2" />
+            <text x="51" y="24" text-anchor="middle" fill="rgb(var(--pal-4aeff7))" font-size="8.5" font-family="monospace">01 INGRESS</text>
+            <text x="51" y="43" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="10" font-weight="700">AI / API</text>
+            <text x="51" y="58" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="8.2">Instruction</text>
           </g>
-          <g transform="translate(152, 34)">
-            <rect width="106" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-f59e0b) / 0.65)" stroke-width="1.4" />
-            <text x="53" y="25" text-anchor="middle" fill="rgb(var(--pal-f59e0b))" font-size="9" font-family="monospace">02 INTERCEPT</text>
-            <text x="53" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">POLICY GATE</text>
-            <text x="53" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Halt or Approve</text>
+
+          <g transform="translate(156, 26)">
+            <rect width="110" height="72" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-f59e0b) / 0.65)" stroke-width="1.4" />
+            <text x="55" y="24" text-anchor="middle" fill="rgb(var(--pal-f59e0b))" font-size="8.5" font-family="monospace">02 INTERCEPT</text>
+            <text x="55" y="43" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="10" font-weight="700">POLICY GATE</text>
+            <text x="55" y="58" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="8.2">Halt or Approve</text>
           </g>
-          <g transform="translate(298, 34)">
-            <rect width="106" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-00e5ff) / 0.65)" stroke-width="1.4" />
-            <text x="53" y="25" text-anchor="middle" fill="rgb(var(--pal-00e5ff))" font-size="9" font-family="monospace">03 SEAL</text>
-            <text x="53" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">PQ RECEIPT</text>
-            <text x="53" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Pre-Settlement</text>
+
+          <g transform="translate(306, 26)">
+            <rect width="110" height="72" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-00e5ff) / 0.65)" stroke-width="1.4" />
+            <text x="55" y="24" text-anchor="middle" fill="rgb(var(--pal-00e5ff))" font-size="8.5" font-family="monospace">03 SEAL</text>
+            <text x="55" y="43" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="10" font-weight="700">PQ RECEIPT</text>
+            <text x="55" y="58" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="8.2">Pre-Settlement</text>
           </g>
-          <g transform="translate(438, 34)">
-            <rect width="90" height="68" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-3df08a) / 0.65)" stroke-width="1.4" />
-            <text x="45" y="25" text-anchor="middle" fill="rgb(var(--pal-3df08a))" font-size="9" font-family="monospace">04 NOTARY</text>
-            <text x="45" y="42" text-anchor="middle" fill="rgb(var(--pal-e8ecf1, 232 236 241))" font-size="10" font-weight="700">REGULATOR</text>
-            <text x="45" y="56" text-anchor="middle" fill="rgb(var(--pal-94a3b8, 148 163 184))" font-size="8.5">Offline Verify</text>
+
+          <g transform="translate(452, 26)">
+            <rect width="94" height="72" rx="6" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-3df08a) / 0.65)" stroke-width="1.4" />
+            <text x="47" y="24" text-anchor="middle" fill="rgb(var(--pal-3df08a))" font-size="8.5" font-family="monospace">04 NOTARY</text>
+            <text x="47" y="43" text-anchor="middle" fill="rgb(var(--pal-e8ecf1))" font-size="10" font-weight="700">REGULATOR</text>
+            <text x="47" y="58" text-anchor="middle" fill="rgb(var(--pal-94a3b8))" font-size="8.2">Offline Verify</text>
           </g>
-          <path d="M 205 102 L 205 132 L 298 132" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.5)" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="306" y="136" fill="rgb(var(--pal-f59e0b))" font-size="9" font-family="monospace">UNAUTHORISED INSTRUCTION HALTED BEFORE SETTLEMENT</text>
+
+          <path d="M 211 98 L 211 140 L 236 140" fill="none" stroke="rgb(var(--pal-f59e0b) / 0.65)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#bs-halt-arrow)" />
+          <rect x="244" y="125" width="302" height="28" rx="5" fill="rgb(var(--pal-05070c))" stroke="rgb(var(--pal-f59e0b) / 0.45)" stroke-width="1" />
+          <text x="395" y="143" text-anchor="middle" fill="rgb(var(--pal-f59e0b))" font-size="8.2" font-family="monospace" letter-spacing="0.04em">UNAUTHORISED INSTRUCTION HALTED PRE-SETTLEMENT</text>
         </svg>
       </div>
     </div>
@@ -302,41 +320,145 @@
 </main>
 
 <style>
-  .bastion-page { max-width: 1400px; margin: 0 auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
-  .bs-flow { animation: hv-packet-march 1.4s linear infinite; }
-  .bs-pulse { transform-box: fill-box; transform-origin: center; animation: hv-beacon-ping 2s ease-out infinite; }
-  @keyframes hv-packet-march { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
-  @keyframes hv-beacon-ping { 0% { transform: scale(0.8); opacity: 0.95; } 100% { transform: scale(1.8); opacity: 0; } }
-  .bastion-hero { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-  .bh-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
-  .bh-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
-  .bh-copy { display: flex; flex-direction: column; gap: 0.85rem; }
-  .bh-title { font-size: clamp(1.45rem, 2.7vw, 2.15rem); letter-spacing: 0.14em; line-height: 1.15; }
-  .bh-sub { font-size: 0.88rem; line-height: 1.6; color: var(--ink-dim); }
-  .bh-sector { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.74rem; padding: 0.55rem 0.8rem; border-radius: 6px; color: var(--ink-dim); }
+  .bastion-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .bastion-hero {
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .bh-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .bh-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.04fr);
+    gap: 1.35rem;
+    align-items: center;
+  }
+  .bh-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+  .bh-title {
+    font-size: clamp(1.4rem, 2.5vw, 2.05rem);
+    letter-spacing: 0.13em;
+    line-height: 1.18;
+  }
+  .bh-sub {
+    font-size: 0.86rem;
+    line-height: 1.62;
+    color: var(--ink-dim);
+  }
+  .bh-sector {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background: rgb(var(--pal-05070c) / 0.62);
+    border-left: 2px solid rgb(var(--pal-00e5ff) / 0.7);
+    color: var(--ink-dim);
+  }
+  .bh-sector .pulse-dot {
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+  }
   .bh-sector strong { color: var(--ink); }
   .bh-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
-  .bh-schematic { padding: 0.9rem; border-radius: 8px; border: 1px solid rgb(var(--pal-4aeff7) / 0.25); }
-  .bs-label { font-size: 0.64rem; letter-spacing: 0.12em; color: var(--proof); margin-bottom: 0.45rem; }
+  .bh-schematic {
+    padding: 0.85rem 0.95rem;
+    border-radius: 8px;
+    background: rgb(var(--pal-05070c) / 0.72);
+    border: 1px solid rgb(var(--pal-223048));
+    min-width: 0;
+  }
+  .bs-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.45rem;
+    border-bottom: 1px solid rgb(var(--pal-223048));
+    font-size: 0.6rem;
+    letter-spacing: 0.09em;
+    color: var(--proof);
+  }
+  .bs-label-sub {
+    color: var(--ink-faint);
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
   .bs-svg { width: 100%; height: auto; display: block; }
-  .bs-flow { animation: pulse-glow 2.4s ease-in-out infinite; }
-  .bastion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+  .bastion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1rem;
+  }
   .bastion-grid .b-panel:nth-child(2) { animation-delay: 70ms; }
   .bastion-grid .b-panel:nth-child(3) { animation-delay: 140ms; }
-  .b-panel { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.75rem; animation: row-in 420ms ease-out both; }
+  .b-panel {
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    animation: row-in 420ms ease-out both;
+    min-width: 0;
+  }
   .b-panel .hud-head { justify-content: space-between; align-items: flex-start; margin-bottom: 0; }
   .b-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-  .b-metric-cell { padding: 0.7rem 0.75rem; border-radius: 6px; background: rgb(var(--pal-05070c) / 0.85); border: 1px solid rgb(var(--pal-223048)); display: flex; flex-direction: column; gap: 0.22rem; }
-  .b-metric-cell span { font-size: 0.66rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .b-metric-cell {
+    padding: 0.7rem 0.75rem;
+    border-radius: 6px;
+    background: rgb(var(--pal-05070c) / 0.85);
+    border: 1px solid rgb(var(--pal-223048));
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .b-metric-cell span { font-size: 0.64rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; }
   .b-metric-cell strong { font-size: 1.15rem; color: var(--proof); }
   .b-kv { display: flex; flex-direction: column; gap: 0.42rem; font-size: 0.74rem; }
-  .b-kv div { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.6rem; border-radius: 5px; background: rgb(var(--pal-05070c) / 0.85); border: 1px solid rgb(var(--pal-223048) / 0.75); }
-  .b-kv dt { color: var(--ink-faint); }
+  .b-kv div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.42rem 0.62rem;
+    border-radius: 5px;
+    background: rgb(var(--pal-05070c) / 0.85);
+    border: 1px solid rgb(var(--pal-223048) / 0.75);
+  }
+  .b-kv dt { color: var(--ink-faint); flex-shrink: 0; }
   .b-kv dd { color: var(--ink); overflow-wrap: anywhere; text-align: right; }
   .b-legend { list-style: none; display: flex; flex-direction: column; gap: 0.48rem; font-size: 0.74rem; }
-  .b-legend li { display: flex; flex-direction: column; gap: 0.16rem; padding: 0.5rem 0.65rem; border-radius: 6px; background: rgb(var(--pal-05070c) / 0.85); border: 1px solid rgb(var(--pal-223048)); }
+  .b-legend li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    background: rgb(var(--pal-05070c) / 0.85);
+    border: 1px solid rgb(var(--pal-223048));
+  }
   .b-legend strong { color: var(--proof); }
-  .b-legend span { color: var(--ink-dim); }
+  .b-legend span { color: var(--ink-dim); line-height: 1.45; }
   .b-empty { font-size: 0.75rem; color: var(--ink-dim); line-height: 1.55; }
   .br-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
   .br-heading { font-size: 0.9rem; letter-spacing: 0.14em; color: var(--proof); }
@@ -347,12 +469,17 @@
   .bastion-visual { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.8rem; }
   .bastion-visual .hud-head { justify-content: space-between; align-items: center; margin-bottom: 0; }
   .bv-frame { border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--pal-4aeff7) / 0.25); min-height: 220px; }
-  .bastion-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1.1rem; border-radius: 8px; font-size: 0.72rem; color: var(--ink-dim); }
+  .bastion-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+  }
   .bastion-foot strong { color: var(--ink); }
-  @media (max-width: 1020px) { .bh-layout { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .b-panel, .bs-flow { animation: none !important; } }
-
-  /* WORLDCLASS_BASTION_MOTION */
 
   .bs-flow { animation: bs-packet-march 1.35s linear infinite; }
   .bs-pulse { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px currentColor); }
@@ -360,12 +487,19 @@
   .bs-packet-b { animation: bs-packet-travel-b 1.8s ease-in-out infinite; animation-delay: -0.6s; }
   .bs-packet-c { animation: bs-packet-travel-c 1.8s ease-in-out infinite; animation-delay: -1.2s; }
   .bs-node-ring { transform-box: fill-box; transform-origin: center; animation: bs-node-breathe 2.4s ease-out infinite; }
-  .bs-node-ring.second { animation-delay: -0.8s; }.bs-node-ring.third { animation-delay: -1.6s; }
+  .bs-node-ring.second { animation-delay: -0.8s; }
+  .bs-node-ring.third { animation-delay: -1.6s; }
+
   @keyframes bs-packet-march { to { stroke-dashoffset: -24; } }
   @keyframes bs-packet-travel-a { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }
   @keyframes bs-packet-travel-b { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }
-  @keyframes bs-packet-travel-c { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(28px); opacity: 0; } }
+  @keyframes bs-packet-travel-c { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(30px); opacity: 0; } }
   @keyframes bs-node-breathe { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .bs-flow, .bs-pulse, .bs-node-ring { animation: none !important; } }
 
+  @media (max-width: 1060px) {
+    .bh-layout { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-panel, .bs-flow, .bs-pulse, .bs-node-ring { animation: none !important; }
+  }
 </style>

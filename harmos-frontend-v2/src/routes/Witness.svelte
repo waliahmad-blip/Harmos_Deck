@@ -43,12 +43,12 @@
       .claimStatus()
       .then((res) => {
         if (!alive) return;
-        if (res.ok && res.data) {
-          claim = normalizeClaimStatus(res.data);
+        if (res && res.ok !== false) {
+          claim = normalizeClaimStatus(res);
           claimProv = "live";
         } else {
           claimProv = "error";
-          claimErr = typeof res.error === "string" ? res.error : "claim-status unavailable";
+          claimErr = typeof res?.error === "string" ? res.error : "claim-status unavailable";
         }
       })
       .catch((e) => {
@@ -179,10 +179,10 @@
         {/if}
       </div>
       <div class="w-gap glass mono">
-        <strong>DEV PROFILES (DIGEST UNDER REVISION):</strong>
-        {KUN_SPEC_PROVENANCE.kun2000Reference.profileId} ({KUN_SPEC_PROVENANCE.kun2000Reference.digestId}) · quantum {KUN_SPEC_PROVENANCE.kun2000Reference.quantumBits} ({KUN_SPEC_PROVENANCE.kun2000Reference.status}, claimable: {String(KUN_SPEC_PROVENANCE.kun2000Reference.claimable)}, {KUN_SPEC_PROVENANCE.kun2000Reference.digestStatus}) ·
-        {KUN_4000_DEV_REFERENCE.profileId} ({KUN_4000_DEV_REFERENCE.digestId}) · generator {KUN_4000_DEV_REFERENCE.quantumLedgerBits} ({KUN_4000_DEV_REFERENCE.status}, claimable: {String(KUN_4000_DEV_REFERENCE.claimable)}, {KUN_4000_DEV_REFERENCE.digestStatus}) ·
-        {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId} / {KUN_10000_DEV_REFERENCE.digestId}) · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} ({KUN_10000_DEV_REFERENCE.status}, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, {KUN_10000_DEV_REFERENCE.digestStatus}, NOT an established security claim).
+        <strong>WIDE-DIGEST V2 DEV PROFILES (IN DEVELOPMENT · CLAIMABLE: FALSE):</strong>
+        {KUN_SPEC_PROVENANCE.kun2000Reference.profileId} ({KUN_SPEC_PROVENANCE.kun2000Reference.spongeId}, {KUN_SPEC_PROVENANCE.kun2000Reference.laneCoverage} lanes) · quantum {KUN_SPEC_PROVENANCE.kun2000Reference.quantumBits} (IN DEVELOPMENT, claimable: {String(KUN_SPEC_PROVENANCE.kun2000Reference.claimable)}) ·
+        {KUN_4000_DEV_REFERENCE.profileId} ({KUN_4000_DEV_REFERENCE.spongeId}, {KUN_4000_DEV_REFERENCE.laneCoverage} lanes) · quantum {KUN_4000_DEV_REFERENCE.quantumLedgerBits} (IN DEVELOPMENT, claimable: {String(KUN_4000_DEV_REFERENCE.claimable)}) ·
+        {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId}, {KUN_10000_DEV_REFERENCE.laneCoverage} lanes) · quantum {KUN_10000_DEV_REFERENCE.quantumLedgerBits} (IN DEVELOPMENT, claimable: {String(KUN_10000_DEV_REFERENCE.claimable)}, NOT an established security claim).
       </div>
       <div class="w-gap glass mono">
         <strong>EXTENDED LADDER (ARITHMETIC ONLY · NO PRIMITIVE BUILT):</strong>
@@ -232,7 +232,7 @@
   .witness-page {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 1.25rem;
+    padding: 1.25rem 1.25rem 6rem;
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
@@ -258,7 +258,7 @@
   }
   .w-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 1rem;
   }
   .w-panel {

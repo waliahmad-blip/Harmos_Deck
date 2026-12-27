@@ -48,13 +48,15 @@
   import VerdictStrip from "./VerdictStrip.svelte";
   import RepairBlock from "./RepairBlock.svelte";
 
+  import { normalizeCard } from "../../lib/ask.api";
+
   interface Props {
-    card: AskCard;
+    card?: AskCard;
     phase?: string;
     onOpenLegend?: () => void;
   }
 
-  let { card, phase = "done", onOpenLegend }: Props = $props();
+  let { card = normalizeCard(null), phase = "done", onOpenLegend }: Props = $props();
 
   // ── paint cascade: the card mounts, the ink settles, done ────────
   let settled = $state(false);
