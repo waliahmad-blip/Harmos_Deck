@@ -32,7 +32,10 @@ fn permute(s: &mut [u64; LANES]) {
         }
         ladder(s);
         let mut t = [0u64; LANES];
-        for j in 0..LANES { t[j] = s[(j + LANE_SHIFT) % LANES]; }
+        for j in 0..LANES {
+            let k = if j + LANE_SHIFT < LANES { j + LANE_SHIFT } else { j + LANE_SHIFT - LANES };
+            t[j] = s[k];
+        }
         s.copy_from_slice(&t);
         s[0] ^= rc[r];
     }
@@ -48,7 +51,8 @@ fn ladder(s: &mut [u64; LANES]) {
     let mut h: usize = 1;
     while h < LANES {
         for j in 0..LANES {
-            s[j] ^= rotl(s[(j + h) % LANES], LANE_ROT);
+            let k = if j + h < LANES { j + h } else { j + h - LANES };
+            s[j] ^= rotl(s[k], LANE_ROT);
         }
         h <<= 1;
     }
@@ -63,7 +67,8 @@ fn ladder_inv(s: &mut [u64; LANES]) {
     }
     for &h in strides.iter().rev() {
         for j in (0..LANES).rev() {
-            s[j] ^= rotl(s[(j + h) % LANES], LANE_ROT);
+            let k = if j + h < LANES { j + h } else { j + h - LANES };
+            s[j] ^= rotl(s[k], LANE_ROT);
         }
     }
 }
@@ -86,7 +91,11 @@ pub fn permute_inv(s: &mut [u64; LANES]) {
     for r in (0..ROUNDS).rev() {
         s[0] ^= rc[r];
         let mut t = [0u64; LANES];
-        for j in 0..LANES { t[j] = s[(j + LANES - LANE_SHIFT) % LANES]; }
+        for j in 0..LANES {
+            let d = j + LANES - LANE_SHIFT;
+            let k = if d < LANES { d } else { d - LANES };
+            t[j] = s[k];
+        }
         s.copy_from_slice(&t);
         ladder_inv(s);
         let mut i = 0;
