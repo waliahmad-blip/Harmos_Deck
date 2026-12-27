@@ -71,7 +71,10 @@ def _pad(msg, rate=RATE_BYTES) -> bytes:
     return bytes(out)
 
 
-def hash30208(data: bytes, domain: bytes = b"") -> bytes:
+def hash30208_prefix(data: bytes, domain: bytes = b"", nbytes: int = OUT_BYTES) -> bytes:
+    """Squeeze only ceil(nbytes / RATE_BYTES) blocks; byte-identical to hash30208[:nbytes]."""
+    if nbytes < 0 or nbytes > OUT_BYTES:
+        raise ValueError("nbytes out of range")
     msg = HASH_ID + b"\x00" + domain + b"\x00" + data
     padded = _pad(msg)
     s = [0] * LANES
@@ -81,11 +84,15 @@ def hash30208(data: bytes, domain: bytes = b"") -> bytes:
             s[i] ^= int.from_bytes(blk[8 * i:8 * i + 8], "little")
         s = permute(s)
     out = bytearray()
-    for _ in range(OUT_BYTES // RATE_BYTES):
+    for _ in range((nbytes + RATE_BYTES - 1) // RATE_BYTES):
         for i in range(RATE_LANES):
             out += s[i].to_bytes(8, "little")
         s = permute(s)
-    return bytes(out[:OUT_BYTES])
+    return bytes(out[:nbytes])
+
+
+def hash30208(data: bytes, domain: bytes = b"") -> bytes:
+    return hash30208_prefix(data, domain, OUT_BYTES)
 
 
 def security_record() -> dict:

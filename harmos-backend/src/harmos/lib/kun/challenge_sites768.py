@@ -20,7 +20,7 @@ def _chunks(seed_parts) -> object:
     """Yield 512-bit chunks from the sponge in counter mode."""
     ctr = 0
     while True:
-        h = W.hash30208(b"".join(seed_parts) + ctr.to_bytes(4, "big"), b"kun10000/draw")
+        h = W.hash30208_prefix(b"".join(seed_parts) + ctr.to_bytes(4, "big"), b"kun10000/draw", 64)
         for i in range(0, len(h), 64):
             yield int.from_bytes(h[i:i + 64], "big")
         ctr += 1
