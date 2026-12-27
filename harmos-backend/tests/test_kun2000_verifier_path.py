@@ -14,7 +14,7 @@ def _dummy_proof(q: int):
     pair = ((0,) * E128.DEG, (0,) * E128.DEG)
     queries = [
         (idx, [(idx >> level, pair, []) for level in range(VP.MAX_CHAIN)])
-        for idx in range(q)
+        for idx in fri2000._indices(roots, P.N0, q)
     ]
     return {"roots": roots, "final": final, "queries": queries, "q": q}
 

@@ -124,6 +124,14 @@ def assert_proof_shape(proof: Dict[str, Any], expected_q: int) -> None:
                     raise VerifierPathError("invalid_path_hash")
 
 
+def assert_canonical_query_indices(proof: Dict[str, Any]) -> None:
+    """Enforce H2a per-site order: indices derive from committed roots only."""
+    expected = fri2000._indices(proof["roots"], P.N0, proof["q"])
+    actual = [idx for idx, _ in proof["queries"]]
+    if actual != expected:
+        raise VerifierPathError("non_canonical_query_indices")
+
+
 def canonical_manifest_hash(manifest: Dict[str, Any]) -> str:
     """Hash the canonical JSON form of a manifest with no ambient state."""
     payload_dict = {k: v for k, v in manifest.items() if k != "manifest_hash"}
@@ -140,6 +148,7 @@ def verify_kun2000_manifest(
     verify_fn is injectable for unit tests; the shipped default is fri2000.verify.
     """
     assert_proof_shape(proof, P.Q_PROOF)
+    assert_canonical_query_indices(proof)
     ok = verify_fn(proof)
     if not isinstance(ok, bool):
         raise VerifierPathError("verifier_did_not_return_bool")

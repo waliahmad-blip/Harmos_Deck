@@ -523,6 +523,17 @@ try:
 except Exception as _exc:
     chk("K7 KUN-2000 H1 explicit L budget enforced", False, str(_exc))
 
+try:
+    from harmos.lib.kun import h2a_order_2000 as _h2a
+    _h2a_disk = _json.loads((BACKEND / "dev" / "kun" / "h2a_order_2000_record.json").read_text())
+    _h2a_live = _h2a.order_record()
+    chk("K8 KUN-2000 H2a per-site order lemma enforced",
+        _h2a_disk == _h2a_live and _h2a_live["enforced_at_verification"] is True and
+        _h2a_live["domain_tags_disjoint_from_legacy"] is True and _h2a_live["claimable"] is False,
+        "order enforced claimable=False record match")
+except Exception as _exc:
+    chk("K8 KUN-2000 H2a per-site order lemma enforced", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))

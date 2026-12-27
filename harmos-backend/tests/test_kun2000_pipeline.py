@@ -55,7 +55,7 @@ def test_verify_kun2000_reports_failed_verifier_without_claiming():
     roots = [bytes([i % 256]) * W6144.OUT_BYTES for i in range(VP.MAX_ROOTS)]
     pair = ((0,) * E128.DEG, (0,) * E128.DEG)
     queries = [(idx, [(idx >> level, pair, []) for level in range(VP.MAX_CHAIN)])
-               for idx in range(P.Q_PROOF)]
+               for idx in fri2000._indices(roots, P.N0, P.Q_PROOF)]
     proof = {"roots": roots, "final": (0,) * E128.DEG, "queries": queries, "q": P.Q_PROOF}
     m = KP.verify_kun2000(proof, verify_fn=lambda p: False)
     assert m["verified"] is False

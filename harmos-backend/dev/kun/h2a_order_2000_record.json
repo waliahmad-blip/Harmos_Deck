@@ -1,0 +1,54 @@
+{
+  "branch": "B",
+  "claimable": false,
+  "domain_tags_disjoint_from_legacy": true,
+  "draw_sites": {
+    "alpha": {
+      "inputs": [
+        "chain_root",
+        "k"
+      ],
+      "source": "harmos.lib.kun.challenge_sites128.alpha",
+      "tag": "kun2000/alpha"
+    },
+    "fri_alpha": {
+      "inputs": [
+        "roots[-1]",
+        "k"
+      ],
+      "source": "harmos.lib.kun.fri2000._alpha",
+      "tag": "kun/fri/deep/v5-2000"
+    },
+    "query_indices": {
+      "inputs": [
+        "roots",
+        "n0",
+        "q"
+      ],
+      "source": "harmos.lib.kun.fri2000._indices",
+      "tag": "kun/fri/deep/v5-2000"
+    },
+    "rho_base": {
+      "inputs": [
+        "root0"
+      ],
+      "source": "harmos.lib.kun.challenge_sites128.rho_base",
+      "tag": "kun2000/rho"
+    },
+    "rho_q": {
+      "inputs": [
+        "root0",
+        "idx0"
+      ],
+      "source": "harmos.lib.kun.challenge_sites128.rho_q",
+      "tag": "kun2000/rho"
+    }
+  },
+  "enforced_at_verification": true,
+  "enforcement_source": "harmos.lib.kun.kun2000_verifier_path.assert_canonical_query_indices",
+  "n0": 512,
+  "profile_id": "KUN-2000-v1",
+  "q_proof": 501,
+  "record_hash": "d475947fd91822da4829e3c0d3f189a91903a5975555611c642d3061de85838b",
+  "scope": "H2a per-site order lemma instantiated for KUN-2000; no delta, no FS security claim"
+}
