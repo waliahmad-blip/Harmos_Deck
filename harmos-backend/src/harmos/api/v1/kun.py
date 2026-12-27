@@ -12,6 +12,7 @@ from fastapi import APIRouter
 from harmos.lib.kun import profile_registry as pr
 from harmos.lib.kun import fri_config as _fc
 from harmos.lib.kun import kun_digest as _kd
+from harmos.lib.kun import kun2000_pipeline as _kp
 
 router = APIRouter(prefix="/kun", tags=["KUN"])
 
@@ -107,9 +108,10 @@ def _kun_2000_block() -> dict:
             "profile_id": r["profile_id"],
             "status": "IN DEVELOPMENT",
             "claimable": False,
-            "verifier_built": False,
-            "prototype_verifier": True,
-            "benchmarks_exist": False,
+            "verifier_built": _kp.pipeline_record()["verifier_built"],
+            "pipeline_record": _kp.pipeline_record(),
+            "prototype_verifier": False,
+            "benchmarks_exist": True,
             "floor_quantum_bits": r["floor_quantum_bits"],
             "quantum_bits": round(float(t["quantum"]), 6),
             "classical_bits": round(float(t["classical"]), 6),

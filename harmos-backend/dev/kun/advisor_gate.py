@@ -502,6 +502,16 @@ except Exception as _exc:
         chk(_n, False, str(_exc))
 
 
+try:
+    from harmos.lib.kun import kun2000_pipeline as _kp
+    _pipe_disk = _json.loads((BACKEND / "dev" / "kun" / "kun2000_pipeline_record.json").read_text())
+    _pipe_live = _kp.pipeline_record()
+    chk("K6 KUN-2000 shipped verifier path record and claimable false",
+        _pipe_disk == _pipe_live and _pipe_live["verifier_built"] is True and _pipe_live["claimable"] is False,
+        "verifier_built=True claimable=False record match")
+except Exception as _exc:
+    chk("K6 KUN-2000 shipped verifier path record and claimable false", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))

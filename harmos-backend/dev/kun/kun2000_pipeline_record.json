@@ -1,0 +1,46 @@
+{
+  "branch": "B",
+  "claimable": false,
+  "h1_budget": {
+    "claimable": false,
+    "floor_quantum_bits": 2000,
+    "fs": 4026.8752001496355,
+    "grinding_bits": 0,
+    "l_max_for_floor": 26.875200149635475,
+    "meets_floor": true,
+    "q_proof": 501,
+    "qrom_loss": 0.0,
+    "quantum": 2004
+  },
+  "ledger": {
+    "challenge_bits": 4042.8752001496355,
+    "classical": 3048.0,
+    "commit": 3048.0,
+    "fs": 4026.8752001496355,
+    "hash_bits": 3072,
+    "prox": 4008.0,
+    "quantum": 2004
+  },
+  "ledger_version": "kun-ledger-v2",
+  "n0": 512,
+  "open_gaps": [
+    "G11",
+    "G12"
+  ],
+  "profile_id": "KUN-2000-v1",
+  "q_proof": 501,
+  "query_cap": 4096,
+  "scope": "shipped KUN-2000 backend verifier path; arithmetic only, not a security claim",
+  "source_modules": [
+    "ext_field128",
+    "wide_digest6144",
+    "challenge_sites128",
+    "fold128",
+    "merkle6144",
+    "fri2000",
+    "kun2000_verifier_path"
+  ],
+  "transcript_version": "kun-transcript-v5-2000",
+  "verifier_built": true,
+  "wire_version": "v6-2000"
+}
