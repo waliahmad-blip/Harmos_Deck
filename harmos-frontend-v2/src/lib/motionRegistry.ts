@@ -949,6 +949,17 @@ export const CALIBRATED_SURFACE_MOTION: readonly MotionEntry[] = [
  */
 export const PRIME_VECTOR_MOTION: readonly MotionEntry[] = [
   {
+    id: "primeVector.ambient.edgeSpark",
+    kind: "ambient",
+    keyframes: "pvb-spark-pulse",
+    purpose: "Pulses a sparking edge glow along the tucked left-center Prime Vector handle.",
+    rationale: "Keeps the edge-hidden return-to-Bastion dock discoverable on every route without occupying viewport corner space.",
+    usedOn: ["components/PrimeVectorButton"],
+    duration: "1.9s",
+    easing: "--ease-in-out",
+  },
+
+  {
     id: "primeVector.ambient.edgeSweep",
     kind: "ambient",
     keyframes: "pvb-edge-sweep",
