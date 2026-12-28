@@ -74,22 +74,31 @@ class FriConfig:
         return self.hash_bits - 2 * math.log2(QUERY_CAP)
 
     def total_bits(self) -> float:
-        """The composite soundness in bits.
+        """The composite soundness in bits, computed in log space.
 
-        The sum is dominated by the smallest term. The composite is:
-            ε_total = ε_prox + ε_FS + ε_commit
-        so the bits are:
-            1/ε_total = 1/(ε_prox + ε_FS + ε_commit)
-        which is at most min(1/ε_prox, 1/ε_FS, 1/ε_commit).
+        eps_total = eps_prox + eps_FS + eps_commit, so the bits are
+        -log2(eps_prox + eps_FS + eps_commit). That is at most
+        min(prox, fs, commit) and up to log2(3) lower when the terms balance.
+
+        The naive form 2 ** (-t) underflows in float64 once t exceeds about
+        1074, because the smallest subnormal is about 2 ** -1074. At the
+        shipped configuration that silently dropped the commit term, and once
+        every term exceeded 1074 it raised ValueError. Shifting by the minimum
+        term keeps this exact for terms of any size and it never raises.
         """
         import math
-        eps_prox = 2 ** (-self.proximity_bits())
-        eps_fs = 2 ** (-self.fs_bits())
-        eps_commit = 2 ** (-self.commit_bits())
-        total = eps_prox + eps_fs + eps_commit
-        return -math.log2(total)
-
-
+        terms = (self.proximity_bits(), self.fs_bits(), self.commit_bits())
+        if any(t != t for t in terms):
+            return float("nan")
+        m = min(terms)
+        if not math.isfinite(m):
+            return float("nan")
+        acc = 0.0
+        for t in terms:
+            d = t - m
+            if d < 1074.0:
+                acc += math.exp2(-d)
+        return m - math.log2(acc)
 # R4 (2026-12): challenge_bits repinned to the MEASURED consumed alphabet
 # log2(FP) = 31.584962501169027. Measured on the live code path, not read
 # from a label: fri._fold(v1, v2, x, alpha_ext34) == base-field fold with

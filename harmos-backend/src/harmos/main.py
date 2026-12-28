@@ -28,6 +28,7 @@ from harmos.default_deny import default_deny
 from fastapi import Depends as _DefaultDenyDepends
 from harmos.api.v1.verify import router as verify_router
 from harmos.middleware import limiter
+from harmos.middleware_security import SecurityHeadersMiddleware
 from harmos.services.identity_service import identity_store
 
 log = structlog.get_logger()
@@ -228,6 +229,8 @@ async def telemetry_middleware(request: Request, call_next):
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
+# Security headers, added last so they are the outermost middleware.
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 # ── Prometheus Metrics ───────────────────────────────────
