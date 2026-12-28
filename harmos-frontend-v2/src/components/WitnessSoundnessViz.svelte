@@ -126,7 +126,7 @@
       </svg>
     </div>
 
-    <div class="wsv-diffusion">
+    <div class="wsv-envelope">
       <div class="wsv-section-title">
         <div><div class="micro">WIDE-DIGEST LANE COVERAGE & POSTURE</div><strong>COMMIT e064df39 PARAMETER POSTURE</strong></div>
         <span class="mono">LANE REGISTER</span>
@@ -236,7 +236,7 @@
   .wsv-bar-cap { stroke-width: 2.2; opacity: 1; }
   .wsv-cap-beacon { filter: drop-shadow(0 0 6px rgb(var(--pal-ffffff))); }
   .wsv-soundness-pulse { transform-box: fill-box; transform-origin: left center; animation: wsv-soundness-glow 2.8s ease-in-out infinite; }
-  .wsv-diffusion { display: flex; flex-direction: column; gap: 0.72rem; }
+  .wsv-envelope { display: flex; flex-direction: column; gap: 0.72rem; }
   .wsv-section-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.7rem; padding-top: 0.25rem; border-top: 1px solid rgb(var(--pal-223048)); }
   .wsv-section-title strong { display: block; margin-top: 0.25rem; font-size: 0.67rem; color: var(--ink-dim); }
   .wsv-section-title > span { color: var(--ink-faint); font-size: 0.54rem; }

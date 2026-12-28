@@ -105,3 +105,52 @@ test("ClearanceGate renders modal dialog with Harmos Inc. identity and Notary es
   assert.match(txt, /OPEN NOTARY VERIFIER/);
   destroy();
 });
+
+test("BootSequence renders monumental H emblem and ghost-hologram nodes", async () => {
+  const { target, destroy } = await mountComp("components/BootSequence.svelte", {
+    onComplete: () => {},
+    onOpenNotary: () => {},
+  });
+  const text = target.textContent ?? "";
+  assert.match(text, /HARMOS AI/);
+  assert.match(text, /01 · INTERCEPT/);
+  assert.match(text, /BANKS & PAYMENTS/);
+  destroy();
+});
+
+test("SectorGateway renders all four sovereign domain portals", async () => {
+  const { target, destroy } = await mountComp("components/SectorGateway.svelte", {
+    onSelectSector: () => {},
+    onEnterConsole: () => {},
+    onOpenNotary: () => {},
+    onReplayBoot: () => {},
+  });
+  const text = target.textContent ?? "";
+  assert.match(text, /SELECT YOUR SOVEREIGN DOMAIN/);
+  assert.match(text, /BANKS & PAYMENT NETWORKS/i);
+  assert.match(text, /FORTUNE 500/i);
+  destroy();
+});
+
+test("SectorLanding renders private institutional briefing and outcomes rail", async () => {
+  const { target, destroy } = await mountComp("components/SectorLanding.svelte", {
+    sectorId: "banking",
+    onSwitchSector: () => {},
+    onBackToGateway: () => {},
+    onOpenClearance: () => {},
+    onEnterReadOnly: () => {},
+    onOpenNotary: () => {},
+  });
+  const text = target.textContent ?? "";
+  assert.match(text, /WHAT HARMOS STOPS/);
+  assert.match(text, /INSTITUTIONAL OUTCOMES/);
+  destroy();
+});
+
+test("Notary renders 03 batch-verify server gate surface", async () => {
+  const { target, destroy } = await mountComp("routes/Notary.svelte", { receiptId: "" });
+  const text = target.textContent ?? "";
+  assert.match(text, /POST \/v1\/receipts\/batch-verify/);
+  assert.match(text, /MULTI-RECEIPT SERVER GATE/);
+  destroy();
+});

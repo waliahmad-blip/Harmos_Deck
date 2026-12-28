@@ -174,7 +174,7 @@
           <div class="ksp-cell"><span>Claimable</span><strong class="text-amber">{String(kun10000.claimable)}</strong></div>
           <div class="ksp-cell"><span>Verifier Built (impl. fact)</span><strong class:text-intel={kun10000.verifierBuilt} class:text-amber={!kun10000.verifierBuilt}>{kun10000.verifierBuilt ? "true (impl. fact, not grade)" : "false"}</strong></div>
           <div class="ksp-cell"><span>Prototype Verifier</span><strong class="text-amber">{String(kun10000.prototypeVerifier)}</strong></div>
-          <div class="ksp-cell"><span>Benchmarks Exist</span><strong class="text-amber">{String(kun10000.benchmarksExist)}</strong></div>
+          <div class="ksp-cell"><span>Benchmarks Exist</span><strong class:text-intel={kun10000.benchmarksExist} class:text-amber={!kun10000.benchmarksExist}>{kun10000.benchmarksExist ? "true (measured on one host, arithmetic, not a security claim)" : "false"}</strong></div>
           <div class="ksp-cell"><span>Quantum Floor</span><strong class="text-proof">{kun10000.floorQuantumBits} bits</strong></div>
           <div class="ksp-cell"><span>Quantum Ledger</span><strong class="text-amber">{kun10000.quantumBits} bits (unclaimable)</strong></div>
           <div class="ksp-cell"><span>Classical Bits</span><strong>{kun10000.classicalBits}</strong></div>
