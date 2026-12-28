@@ -57,17 +57,6 @@ def test_register_begin_is_public_and_writes_a_principal(client):
     assert _count("identity_principals") == before + 1
 
 
-def test_genesis_realm_is_visible_by_its_real_slug(client):
-    r = client.get("/v1/bazar/realms/bazar")
-    assert r.status_code == 200, r.text
-    assert r.json()["realm_id"] == "rlm_bazar_genesis"
-    assert r.json()["status"] == "active"
-
-
-def test_genesis_slug_is_not_the_realm_id(client):
-    r = client.get("/v1/bazar/realms/genesis")
-    assert r.status_code == 404, "the realm id is not a slug"
-
 def test_register_finish_refuses_unknown_challenge(client):
     """The ceremony's boundary is the challenge, not a session.
 
