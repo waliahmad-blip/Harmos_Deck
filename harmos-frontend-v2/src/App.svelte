@@ -5,12 +5,17 @@
   import BackendSyncBanner from "./components/BackendSyncBanner.svelte";
   import FeedHealth from "./components/FeedHealth.svelte";
   import PrimeVectorButton from "./components/PrimeVectorButton.svelte";
+  import BootSequence from "./components/BootSequence.svelte";
+  import SectorGateway from "./components/SectorGateway.svelte";
+  import SectorLanding from "./components/SectorLanding.svelte";
   import Bastion from "./routes/Bastion.svelte";
   import { api } from "./lib/api";
   import { probeGateway } from "./lib/live.svelte";
-  import { gate } from "./lib/gateState.svelte";
-  import { route } from "./lib/router.svelte";
+  import { gate, startIdleWatchdog } from "./lib/gateState.svelte";
+  import { consoleState } from "./lib/suiteState.svelte";
+  import { route, go } from "./lib/router.svelte";
   import { isNotaryRoute } from "./lib/deepLink";
+  import type { SectorProfileId } from "./lib/consoleRoutes";
 
   type Lazy = () => Promise<{ default: Component<any> }>;
   const SCREENS: Record<string, Lazy> = {
@@ -54,13 +59,19 @@
       gate.unlocked = api.hasToken();
     };
     syncAuth();
+    // If user deep-linked straight to a console sub-route, enter console immediately
+    if (route.path !== "/" && !isNotaryRoute(route.path)) {
+      gate.stage = "console";
+    }
     if (!isNotaryRoute(route.path)) {
       void probeGateway();
     }
+    const stopWatchdog = startIdleWatchdog();
     const onAuth = () => syncAuth();
     window.addEventListener("harmos-auth-ok", onAuth);
     window.addEventListener("harmos-auth-required", onAuth);
     return () => {
+      stopWatchdog();
       window.removeEventListener("harmos-auth-ok", onAuth);
       window.removeEventListener("harmos-auth-required", onAuth);
     };
@@ -86,14 +97,35 @@
   const pageTitle = $derived(
     page === "notary"
       ? "Harmos AI | Notary Verifier"
-      : page === "witness"
-        ? "Harmos AI | Witness"
-        : page === "intercept"
-          ? "Harmos AI | Intercept"
-          : page === "mandate"
-            ? "Harmos AI | Mandate"
-            : "Harmos AI | Bastion"
+      : gate.stage === "boot"
+        ? "Harmos AI | Sovereign Initialization"
+        : gate.stage === "gateway"
+          ? "Harmos AI | Sovereign Domains"
+          : gate.stage === "sector"
+            ? "Harmos AI | Institutional Briefing"
+            : page === "witness"
+              ? "Harmos AI | Witness"
+              : page === "intercept"
+                ? "Harmos AI | Intercept"
+                : page === "mandate"
+                  ? "Harmos AI | Mandate"
+                  : "Harmos AI | Bastion"
   );
+
+  function selectSector(id: SectorProfileId): void {
+    consoleState.setSector(id);
+    gate.stage = "sector";
+  }
+
+  function enterConsole(): void {
+    gate.stage = "console";
+    go("/");
+  }
+
+  function openNotary(): void {
+    gate.stage = "console";
+    go("/notary");
+  }
 </script>
 
 {#if page === "notary"}
@@ -120,22 +152,45 @@
     <div class="quantum-bg" aria-hidden="true"></div>
     <div class="quantum-grid" aria-hidden="true"></div>
     <div class="stage-layer">
-      <TopBar />
-      {#key page}
-        <div class="route-stage">
-          {#if page === "bastion"}
-            <Bastion />
-          {:else}
-            {#await screen(page)}
-              <div class="route-loading mono" aria-busy="true">Loading surface...</div>
-            {:then mod}
-              <mod.default />
-            {:catch err}
-              <p class="route-error mono" role="alert">Screen failed to load ({err?.message}). Reload to retry.</p>
-            {/await}
-          {/if}
-        </div>
-      {/key}
+      {#if gate.stage === "boot"}
+        <BootSequence
+          onComplete={() => (gate.stage = "gateway")}
+          onOpenNotary={openNotary}
+        />
+      {:else if gate.stage === "gateway"}
+        <SectorGateway
+          onSelectSector={selectSector}
+          onEnterConsole={enterConsole}
+          onOpenNotary={openNotary}
+          onReplayBoot={() => (gate.stage = "boot")}
+        />
+      {:else if gate.stage === "sector"}
+        <SectorLanding
+          sectorId={consoleState.sector}
+          onSwitchSector={(id) => consoleState.setSector(id)}
+          onBackToGateway={() => (gate.stage = "gateway")}
+          onOpenClearance={() => (gate.lockOpen = true)}
+          onEnterReadOnly={enterConsole}
+          onOpenNotary={openNotary}
+        />
+      {:else}
+        <TopBar />
+        {#key page}
+          <div class="route-stage">
+            {#if page === "bastion"}
+              <Bastion />
+            {:else}
+              {#await screen(page)}
+                <div class="route-loading mono" aria-busy="true">Loading surface...</div>
+              {:then mod}
+                <mod.default />
+              {:catch err}
+                <p class="route-error mono" role="alert">Screen failed to load ({err?.message}). Reload to retry.</p>
+              {/await}
+            {/if}
+          </div>
+        {/key}
+      {/if}
     </div>
   </div>
 
@@ -143,9 +198,11 @@
     <ClearanceGate />
   {/if}
 
-  <BackendSyncBanner />
-  <FeedHealth />
-  <PrimeVectorButton currentPage={page} />
+  {#if gate.stage === "console"}
+    <BackendSyncBanner />
+    <FeedHealth />
+    <PrimeVectorButton currentPage={page} />
+  {/if}
 {/if}
 
 <svelte:head>

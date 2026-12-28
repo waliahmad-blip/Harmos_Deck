@@ -1,43 +1,81 @@
 <script lang="ts">
-  import { api } from "../lib/api";
-  import { gate } from "../lib/gateState.svelte";
+  import { api, contractV1 } from "../lib/api";
+  import {
+    fingerprintToken,
+    gate,
+    touchOperatorActivity,
+    zeroizeOperatorSession,
+  } from "../lib/gateState.svelte";
   import { go } from "../lib/router.svelte";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import PasskeySignIn from "./PasskeySignIn.svelte";
 
   let tokenInput = $state("");
   let statusMsg = $state("");
+  let statusTone = $state<"idle" | "err" | "ok">("idle");
+  let verifying = $state(false);
   let motionPaused = $state(false);
 
   const hasDraft = $derived(tokenInput.trim().length > 0);
 
   function closeGate(): void {
+    tokenInput = "";
     gate.lockOpen = false;
     gate.phase = "bastion";
   }
 
-  function applyBearer(e: SubmitEvent): void {
+  async function applyBearer(e: SubmitEvent): Promise<void> {
     e.preventDefault();
     const cleaned = tokenInput.trim();
     if (!cleaned) {
-      statusMsg = "Enter a valid operator bearer token issued by the gateway.";
+      statusTone = "err";
+      statusMsg = "Enter a valid operator bearer credential issued by the Harmos gateway.";
       return;
     }
-    api.setToken(cleaned);
-    gate.unlocked = api.hasToken();
-    gate.lockOpen = false;
-    gate.phase = "bastion";
-    statusMsg = "";
+    verifying = true;
+    statusTone = "idle";
+    statusMsg = "Verifying credential live against GET /v1/authority/state...";
+    try {
+      api.setToken(cleaned);
+      const res = await contractV1.authorityState();
+      if (!res || res.ok === false) {
+        zeroizeOperatorSession();
+        statusTone = "err";
+        statusMsg = "Gateway rejected credential (fail-closed). Token zeroized from memory.";
+        return;
+      }
+      const fp = await fingerprintToken(cleaned);
+      tokenInput = "";
+      gate.unlocked = true;
+      gate.sessionFingerprint = fp;
+      gate.verifiedAtUtc = new Date().toISOString().slice(11, 19) + "Z";
+      touchOperatorActivity();
+      statusTone = "ok";
+      statusMsg = "";
+      gate.lockOpen = false;
+      gate.stage = "console";
+      gate.phase = "bastion";
+    } catch (err) {
+      zeroizeOperatorSession();
+      statusTone = "err";
+      const detail = err instanceof Error ? err.message : "401 Unauthorized";
+      statusMsg = `Authentication refused (${detail}). Credential zeroized from RAM.`;
+    } finally {
+      verifying = false;
+    }
   }
 
   function clearSession(): void {
-    api.clearToken();
-    gate.unlocked = false;
-    statusMsg = "Operator token cleared.";
+    tokenInput = "";
+    zeroizeOperatorSession();
+    statusTone = "ok";
+    statusMsg = "Operator token zeroized from RAM. Console returned to read-only observer mode.";
   }
 
   function openNotary(): void {
+    tokenInput = "";
     gate.lockOpen = false;
+    gate.stage = "console";
     go("/notary");
   }
 
@@ -66,7 +104,7 @@
           <circle cx="32" cy="32" r="3" class="cg-dot" class:unlocked={gate.unlocked} />
         </svg>
         <div>
-          <div class="micro">{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName}</div>
+          <div class="micro">{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} · ZERO-PERSISTENCE VAULT</div>
           <h2 class="cg-title font-display spectral-text">CLEARANCE GATE</h2>
         </div>
       </div>
@@ -81,9 +119,15 @@
 
     <div class="cg-handshake">
       <div class="cg-hs-rail mono">
-        <span>CREDENTIAL HANDSHAKE CHANNEL</span>
+        <span>RAM-ONLY CREDENTIAL HANDSHAKE · 15M AUTO-LOCK</span>
         <span class:text-intel={gate.unlocked} class:text-amber={!gate.unlocked}>
-          {gate.unlocked ? "OPERATOR BEARER ACTIVE" : hasDraft ? "CREDENTIAL STAGED" : "READ-ONLY OBSERVER"}
+          {gate.unlocked
+            ? `VERIFIED · FP ${gate.sessionFingerprint || "RAM"} (${gate.verifiedAtUtc || "LIVE"})`
+            : verifying
+              ? "CHALLENGING GATEWAY..."
+              : hasDraft
+                ? "CREDENTIAL STAGED"
+                : "READ-ONLY OBSERVER"}
         </span>
       </div>
       <svg viewBox="0 0 680 68" class="cg-hs-svg" role="img" aria-label="Operator credential handshake flow">
@@ -92,30 +136,26 @@
             <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-00e5ff))" />
           </marker>
         </defs>
-        <line x1="172" y1="34" x2="262" y2="34" class="cg-hs-link" class:active={hasDraft || gate.unlocked} marker-end="url(#cg-arrow)" />
+        <line x1="172" y1="34" x2="262" y2="34" class="cg-hs-link" class:active={hasDraft || gate.unlocked || verifying} marker-end="url(#cg-arrow)" />
         <line x1="418" y1="34" x2="508" y2="34" class="cg-hs-link" class:active={gate.unlocked} marker-end="url(#cg-arrow)" />
 
         <g transform="translate(18 12)">
           <rect width="154" height="44" rx="5" class="cg-hs-box" class:active={hasDraft || gate.unlocked} />
-          <text x="77" y="19" text-anchor="middle" class="cg-hs-k">01 CREDENTIAL</text>
-          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">BEARER / PASSKEY</text>
+          <text x="77" y="19" text-anchor="middle" class="cg-hs-k">01 RAM CUSTODY</text>
+          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">ZERO DISK STORAGE</text>
         </g>
         <g transform="translate(264 12)">
-          <rect width="154" height="44" rx="5" class="cg-hs-box" class:active={gate.unlocked} />
-          <text x="77" y="19" text-anchor="middle" class="cg-hs-k">02 GATEWAY AUTH</text>
-          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">FAIL-CLOSED CHECK</text>
+          <rect width="154" height="44" rx="5" class="cg-hs-box" class:active={verifying || gate.unlocked} />
+          <text x="77" y="19" text-anchor="middle" class="cg-hs-k">02 LIVE CHALLENGE</text>
+          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">/v1/authority/state</text>
         </g>
         <g transform="translate(510 12)">
           <rect width="154" height="44" rx="5" class="cg-hs-box" class:active={gate.unlocked} />
           <text x="77" y="19" text-anchor="middle" class="cg-hs-k">03 CLEARANCE</text>
-          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">{gate.unlocked ? "UNLOCKED" : "READ-ONLY"}</text>
+          <text x="77" y="34" text-anchor="middle" class="cg-hs-v">{gate.unlocked ? "UNLOCKED" : "FAIL-CLOSED"}</text>
         </g>
       </svg>
     </div>
-
-    <p class="cg-lead">
-      Global institutional pre-settlement security console. Stop unauthorised AI and API instructions before settlement, seal approved instructions against future quantum attack, and allow regulators to verify receipts offline without core-banking replacement.
-    </p>
 
     <div class="cg-facts mono">
       <span class="badge badge-proof">{KUN_SPEC_PROVENANCE.companyJurisdiction}</span>
@@ -123,10 +163,16 @@
       <span class="badge badge-amber">Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence})</span>
     </div>
 
+    <div class="cg-security-notes mono">
+      <span>NEVER WRITTEN TO LOCALSTORAGE, COOKIES, OR LOGS</span>
+      <span>LIVE 200 OK REQUIRED BEFORE UNLOCK</span>
+      <span>AUTO-ZEROIZE AFTER 15 MIN IDLE</span>
+    </div>
+
     <div class="hud-rule"></div>
 
-    <form class="cg-form" onsubmit={applyBearer}>
-      <label class="cg-label mono" for="cg-token">OPERATOR BEARER CREDENTIAL (OPTIONAL FOR READ-ONLY INSPECTION)</label>
+    <form class="cg-form" onsubmit={applyBearer} autocomplete="off">
+      <label class="cg-label mono" for="cg-token">OPERATOR BEARER CREDENTIAL (LIVE-VERIFIED · ZEROIZED FROM INPUT ON SUBMIT)</label>
       <div class="cg-row">
         <input
           id="cg-token"
@@ -134,15 +180,20 @@
           type="password"
           placeholder="Paste operator bearer token"
           bind:value={tokenInput}
-          autocomplete="off"
+          autocomplete="new-password"
+          spellcheck="false"
+          data-lpignore="true"
+          disabled={verifying}
         />
-        <button type="submit" class="btn-primary btn-sm mono">ACTIVATE SESSION</button>
+        <button type="submit" class="btn-primary btn-sm mono" disabled={verifying}>
+          {verifying ? "VERIFYING..." : "VERIFY & UNLOCK"}
+        </button>
         {#if gate.unlocked}
-          <button type="button" class="btn-ghost btn-sm mono" onclick={clearSession}>SIGN OUT</button>
+          <button type="button" class="btn-ghost btn-sm mono" onclick={clearSession}>LOCK & ZEROIZE</button>
         {/if}
       </div>
       {#if statusMsg}
-        <p class="cg-msg mono" role="status">{statusMsg}</p>
+        <p class="cg-msg mono" class:is-ok={statusTone === "ok"} role="status">{statusMsg}</p>
       {/if}
     </form>
 
@@ -218,22 +269,36 @@
   .cg-dot { fill: rgb(var(--pal-f59e0b)); }
   .cg-dot.unlocked { fill: rgb(var(--pal-3df08a)); }
   .cg-handshake { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.8); overflow: hidden; }
-  .cg-hs-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.42rem 0.68rem; border-bottom: 1px solid rgb(var(--pal-223048)); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--ink-faint); }
+  .cg-hs-rail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.42rem 0.68rem; border-bottom: 1px solid rgb(var(--pal-223048)); font-size: 0.56rem; letter-spacing: 0.08em; color: var(--ink-faint); }
   .cg-hs-svg { width: 100%; height: auto; display: block; }
   .cg-hs-link { stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.6; stroke-dasharray: 5 5; }
   .cg-hs-link.active { stroke: rgb(var(--pal-00e5ff)); animation: cg-handshake-flow 1.4s linear infinite; }
   .cg-hs-box { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-223048)); stroke-width: 1.2; }
   .cg-hs-box.active { stroke: rgb(var(--pal-3df08a) / 0.75); }
   .cg-hs-k { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.5px; letter-spacing: 0.08em; }
-  .cg-hs-v { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9px; font-weight: 700; }
+  .cg-hs-v { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 8.8px; font-weight: 700; }
+  .cg-facts { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .cg-security-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    color: var(--ink-dim);
+  }
+  .cg-security-notes span {
+    padding: 0.3rem 0.55rem;
+    border-radius: 5px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.55);
+  }
   .cg-title { margin-top: 0.2rem; font-size: 1.28rem; letter-spacing: 0.16em; }
-  .cg-lead { font-size: 0.82rem; line-height: 1.58; color: var(--ink-dim); }
-  .cg-facts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .cg-form { display: flex; flex-direction: column; gap: 0.5rem; }
   .cg-label { font-size: 0.66rem; letter-spacing: 0.1em; color: var(--ink-faint); }
   .cg-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
   .cg-row .field { flex: 1 1 260px; }
   .cg-msg { font-size: 0.74rem; color: var(--amber); }
+  .cg-msg.is-ok { color: var(--intel); }
   .cg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgb(var(--pal-223048)); font-size: 0.72rem; color: var(--ink-dim); }
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
   @keyframes cg-iris-rotate { to { transform: rotate(360deg); } }

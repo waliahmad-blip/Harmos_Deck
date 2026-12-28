@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { CONSOLE_ROUTES, SECTOR_PROFILES, type ConsoleDepthRole, type SectorProfileId } from "../lib/consoleRoutes";
+  import { CONSOLE_ROUTES, type ConsoleDepthRole } from "../lib/consoleRoutes";
   import { consoleState } from "../lib/suiteState.svelte";
   import { route, go } from "../lib/router.svelte";
-  import { gate } from "../lib/gateState.svelte";
+  import { gate, zeroizeOperatorSession } from "../lib/gateState.svelte";
   import { link } from "../lib/live.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
 
@@ -12,13 +12,16 @@
     gate.lockOpen = true;
   }
 
-  function onRole(r: ConsoleDepthRole): void {
-    consoleState.setDepthRole(r);
+  function openDomains(): void {
+    gate.stage = "gateway";
   }
 
-  function onSector(e: Event): void {
-    const val = (e.currentTarget as HTMLSelectElement).value as SectorProfileId;
-    consoleState.setSector(val);
+  function lockNow(): void {
+    zeroizeOperatorSession();
+  }
+
+  function onRole(r: ConsoleDepthRole): void {
+    consoleState.setDepthRole(r);
   }
 </script>
 
@@ -57,6 +60,10 @@
   </nav>
 
   <div class="tb-controls">
+    <button type="button" class="tb-domain btn-ghost mono" onclick={openDomains} title="Switch sovereign domain portal">
+      DOMAINS
+    </button>
+
     <div class="tb-role" role="group" aria-label="Console depth">
       <button
         type="button"
@@ -74,18 +81,18 @@
       >AUDITOR</button>
     </div>
 
-    <select class="tb-select field mono" aria-label="Institutional sector profile" value={consoleState.sector} onchange={onSector}>
-      {#each SECTOR_PROFILES as s}
-        <option value={s.id}>{s.label}</option>
-      {/each}
-    </select>
-
     <ThemeToggle />
 
     <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance}>
       <span class="pulse-dot" class:amber={!gate.unlocked}></span>
-      <span>{gate.unlocked ? "CLEARANCE ACTIVE" : "CLEARANCE GATE"}</span>
+      <span>{gate.unlocked ? `VAULT ${gate.sessionFingerprint || "LIVE"}` : "CLEARANCE GATE"}</span>
     </button>
+
+    {#if gate.unlocked}
+      <button type="button" class="tb-lock btn-ghost mono" onclick={lockNow} title="Zeroize operator token from RAM immediately">
+        LOCK
+      </button>
+    {/if}
   </div>
 </header>
 
@@ -101,7 +108,7 @@
     gap: 0.75rem;
     padding: 0.7rem 1.25rem;
     border-bottom: 1px solid rgb(var(--pal-4aeff7) / 0.24);
-    box-shadow: 0 10px 34px rgb(var(--pal-000000) / 0.45);
+    box-shadow: 0 10px 34px rgb(var(--pal-000000) / 0.25);
   }
   .tb-brand {
     display: flex;
@@ -175,7 +182,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.48rem;
+  }
+  .tb-domain, .tb-lock {
+    padding: 0.4rem 0.68rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    border-radius: 6px;
+  }
+  .tb-lock {
+    border-color: rgb(var(--pal-ef4444) / 0.5);
+    color: var(--alert, rgb(var(--pal-ef4444)));
   }
   .tb-role {
     display: inline-flex;
@@ -196,11 +213,6 @@
   .tb-pill.active {
     background: rgb(var(--pal-00e5ff) / 0.18);
     color: var(--proof, rgb(var(--pal-00e5ff)));
-  }
-  .tb-select {
-    width: auto;
-    padding: 0.36rem 0.6rem;
-    font-size: 0.7rem;
   }
   .tb-gate {
     display: inline-flex;

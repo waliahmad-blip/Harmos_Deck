@@ -973,6 +973,59 @@ export const WITNESS_GLOW_MOTION: readonly MotionEntry[] = [
   },
 ];
 
+export const INSTITUTIONAL_ENTRY_MOTION: readonly MotionEntry[] = [
+  {
+    id: "boot.ambient.orbit",
+    kind: "ambient",
+    keyframes: "boot-orbit-spin",
+    purpose: "Rotates the calibrated initialization orbit around the Harmos emblem.",
+    rationale: "Provides calm sovereign instrument cadence during the 3-movement boot sequence while freezing under reduced motion.",
+    usedOn: ["components/BootSequence"],
+    duration: "18s",
+    easing: "linear",
+  },
+  {
+    id: "boot.ambient.drift",
+    kind: "ambient",
+    keyframes: "boot-ambient-drift",
+    purpose: "Subtle luminance drifts across the upper edge of the boot stage.",
+    rationale: "Adds atmospheric depth behind the initialization movements without competing with typography or progress controls.",
+    usedOn: ["components/BootSequence"],
+    duration: "7.5s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "sectorGateway.ambient.scan",
+    kind: "ambient",
+    keyframes: "sg-portal-scan",
+    purpose: "Hairline accent scans along the lower edge of each sovereign domain portal.",
+    rationale: "Unifies the four institutional entry portals with the calibrated instrument language used across the Harmos console.",
+    usedOn: ["components/SectorGateway"],
+    duration: "5.6s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "sectorLanding.progress.flow",
+    kind: "progress",
+    keyframes: "sl-flow-dash",
+    purpose: "Directional dashes travel along each private domain schematic conduit.",
+    rationale: "Visualizes pre-settlement instruction interception and receipt sealing flow for each institutional sector briefing.",
+    usedOn: ["components/SectorLanding"],
+    duration: "1.8s",
+    easing: "linear",
+  },
+  {
+    id: "sectorLanding.ambient.pulse",
+    kind: "ambient",
+    keyframes: "sl-pulse-node",
+    purpose: "Status nodes pulse softly inside each private domain architecture diagram.",
+    rationale: "Signals active fail-closed enforcement inside the sector schematic while respecting manual pause and reduced-motion rules.",
+    usedOn: ["components/SectorLanding"],
+    duration: "2.2s",
+    easing: "--ease-in-out",
+  },
+];
+
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
@@ -985,6 +1038,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...CALIBRATED_SURFACE_MOTION,
   ...PRIME_VECTOR_MOTION,
   ...WITNESS_GLOW_MOTION,
+  ...INSTITUTIONAL_ENTRY_MOTION,
 ];
 
 /**
