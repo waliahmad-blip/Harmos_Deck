@@ -31,7 +31,7 @@ def test_random_vectors_byte_exact():
         assert len(got) == 1 and got[0].startswith("hash "), got
         assert got[0][5:] == W.hash2304(data, dom).hex(), "drift at vector %d" % i
 
-def test_output_width_is_256_bytes_on_both_sides():
+def test_output_width_is_320_bytes_on_both_sides():
     got = _run(["hash", b"leaf".hex(), b"hello".hex()])
-    assert len(got[0][5:]) == 512
-    assert len(W.hash2304(b"hello", b"leaf")) == 256
+    assert len(got[0][5:]) == 640
+    assert len(W.hash2304(b"hello", b"leaf")) == 320

@@ -5,7 +5,7 @@ from harmos.lib.kun import fri, fri_lifted_deep as D, kun_fl_install as K, fri_c
 def test_commitment_is_the_lifted_one_when_installed():
     ev = [3, 5, 9, 17]
     c = fri.deep_statement_commitment(ev)
-    assert len(c) == 256
+    assert len(c) == 320
     assert c == D.deep_statement_commitment_ext(ev)
 
 

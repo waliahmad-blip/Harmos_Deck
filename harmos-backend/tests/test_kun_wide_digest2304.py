@@ -9,7 +9,7 @@ def test_shape():
     assert W.CAPACITY_BITS == 2304
     assert W.CAPACITY_BITS // 2 == 1152
     assert W.CAPACITY_BITS // 3 == 768
-    assert W.OUT_BYTES == 256
+    assert W.OUT_BYTES == 320
     assert W.ROUNDS == 12
 
 
@@ -29,10 +29,10 @@ def test_the_11_lane_shift_is_forbidden_at_44():
     assert k == 4 and k < W.ROUNDS
 
 
-def test_output_is_256_bytes_and_distinct_from_w2048():
+def test_output_is_320_bytes_and_distinct_from_w2048():
     from harmos.lib.kun import wide_digest2048 as W2
     a = W.hash2304(b"abc", b"kat"); b = W.hash2304(b"", b"kat")
-    assert len(a) == 256 and a != b
+    assert len(a) == 320 and a != b
     assert a != W2.hash2048(b"abc", b"kat")
 
 

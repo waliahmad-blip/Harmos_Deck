@@ -26,7 +26,7 @@ def test_v4_field_and_digest_match_code():
     v4 = _v4()
     assert v4["field"]["fp"] == E.FP == 3221225473
     assert v4["field"]["degree"] == E.DEG == 34
-    assert v4["digest"]["root_bytes"] == OUT_BYTES == 256
+    assert v4["digest"]["root_bytes"] == OUT_BYTES == 320
     assert v4["digest"]["capacity_bits"] == 2304
 
 
