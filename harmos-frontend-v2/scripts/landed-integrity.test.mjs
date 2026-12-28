@@ -67,9 +67,10 @@ test("vite proxy forwards /v1 and /healthz and never keeps /v2 alive", () => {
   assert.ok(!cfg.includes('"/v2"'), "/v2 must remain deleted");
 });
 
-test("WebGL renderer in MerkleAscent is created inside a guarded try block", () => {
+test("MerkleAscent uses SVG Celestial Astrolabe with guarded live status fetch", () => {
   const t = read(join(SRC, "components", "MerkleAscent.svelte"));
-  assert.ok(/try\s*\{\s*renderer = new THREE\.WebGLRenderer/.test(t));
+  assert.ok(!/THREE\.WebGLRenderer/.test(t), "legacy WebGLRenderer should remain removed");
+  assert.ok(/try\s*\{[\s\S]*merkleStatus\(/.test(t), "live merkleStatus call must go through api.ts inside try/catch");
 });
 
 test("kunNumbers.ts preserves Harmos AI / Harmos Inc. naming and licences", () => {
