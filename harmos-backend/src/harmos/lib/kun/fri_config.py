@@ -145,7 +145,7 @@ class FriConfig:
 # (3429 at T=1024, 2128 at T=600, 1207 at T=300), so no adopted
 # profile is refused; 2*log2(4096) = 24 bits exactly.
 # 2*log2(4096) = 24 bits exactly.
-QUERY_CAP = 4096
+QUERY_CAP = 8192
 
 
 CURRENT = FriConfig(

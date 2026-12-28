@@ -14,8 +14,8 @@ from harmos.lib.kun import kun_fl_install as K
 
 def test_commit_term_uses_the_enforced_cap():
     c = fri_config.CURRENT
-    assert fri_config.QUERY_CAP == 4096
-    assert c.commit_bits() == pytest.approx(c.hash_bits - 24.0)
+    assert fri_config.QUERY_CAP == 8192
+    assert c.commit_bits() == pytest.approx(c.hash_bits - 26.0)
 
 
 def test_verifier_rejects_a_proof_above_the_cap(monkeypatch):
