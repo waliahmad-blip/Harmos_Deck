@@ -202,7 +202,7 @@
             <rect x="40" y="30" width="120" height="22" fill="url(#boot-scan-grad)" class="boot-scan-beam" />
           </g>
 
-          <path d="M 78 72 L 90 72 L 90 94 L 110 94 L 110 72 L 122 72 L 122 128 L 110 128 L 110 106 L 90 106 L 90 128 L 78 128 Z" class="boot-h-mark" />
+          <image href="/harmos-logo-clean.png" x="68" y="68" width="64" height="64" preserveAspectRatio="xMidYMid meet" />
         </svg>
         <div class="boot-brand font-display spectral-text">HARMOS AI</div>
         <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING · SOVEREIGN AUDIT</div>
@@ -368,7 +368,6 @@
   .boot-hex { fill: rgb(var(--pal-05070c) / 0.85); stroke: rgb(var(--pal-00e5ff) / 0.72); stroke-width: 1.5; }
   .boot-hex.inner { fill: rgb(var(--pal-00e5ff) / 0.06); stroke: rgb(var(--pal-3df08a) / 0.45); stroke-dasharray: 4 3; }
   .boot-scan-beam { animation: boot-scan-beam 3.2s ease-in-out infinite; }
-  .boot-h-mark { fill: rgb(var(--pal-e8ecf1)); }
   .boot-brand { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.24em; }
   .boot-tagline { font-size: 0.58rem; letter-spacing: 0.11em; color: var(--ink-faint); line-height: 1.5; }
 
