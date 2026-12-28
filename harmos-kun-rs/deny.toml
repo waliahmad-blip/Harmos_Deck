@@ -29,7 +29,6 @@ allow = [
     "MPL-2.0",
 ]
 confidence-threshold = 0.93
-exceptions = []
 
 [bans]
 multiple-versions = "warn"
