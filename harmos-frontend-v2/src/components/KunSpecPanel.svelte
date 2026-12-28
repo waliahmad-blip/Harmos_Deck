@@ -172,7 +172,7 @@
           <div class="ksp-cell"><span>Profile ID</span><strong class="text-proof">{kun10000.profileId}</strong></div>
           <div class="ksp-cell"><span>Status</span><strong class="text-amber">{kun10000.status}</strong></div>
           <div class="ksp-cell"><span>Claimable</span><strong class="text-amber">{String(kun10000.claimable)}</strong></div>
-          <div class="ksp-cell"><span>Verifier Built</span><strong class="text-amber">{String(kun10000.verifierBuilt)}</strong></div>
+          <div class="ksp-cell"><span>Verifier Built (impl. fact)</span><strong class:text-intel={kun10000.verifierBuilt} class:text-amber={!kun10000.verifierBuilt}>{kun10000.verifierBuilt ? "true (impl. fact, not grade)" : "false"}</strong></div>
           <div class="ksp-cell"><span>Prototype Verifier</span><strong class="text-amber">{String(kun10000.prototypeVerifier)}</strong></div>
           <div class="ksp-cell"><span>Benchmarks Exist</span><strong class="text-amber">{String(kun10000.benchmarksExist)}</strong></div>
           <div class="ksp-cell"><span>Quantum Floor</span><strong class="text-proof">{kun10000.floorQuantumBits} bits</strong></div>
@@ -186,6 +186,23 @@
           <div class="ksp-cell"><span>Queries (q / n0)</span><strong>{kun10000.q} / {kun10000.n0}</strong></div>
           <div class="ksp-cell"><span>Query Cap / Required</span><strong>{kun10000.queryCap} / {kun10000.requiredQueryCap}</strong></div>
         </div>
+                {#if kun10000.pipelineRecord}
+          <div class="ksp-10k-pipe mono" aria-label="KUN-10000 executed pipeline record">
+            <div class="ksp-10k-pipe-head">
+              <span>EXECUTED PIPELINE RECORD (kun_10000.pipeline_record)</span>
+              <span class="text-intel">IMPLEMENTATION FACT · CLAIMABLE: FALSE</span>
+            </div>
+            <div class="ksp-grid">
+              {#each Object.entries(kun10000.pipelineRecord) as [k, v]}
+                <div class="ksp-cell">
+                  <span>{k}</span>
+                  <strong>{typeof v === "object" && v !== null ? JSON.stringify(v) : String(v)}</strong>
+                </div>
+              {/each}
+            </div>
+          </div>
+        {/if}
+
         <div class="ksp-poly mono">
           <span class="ksp-poly-label">KUN-10000 FIELD POLYNOMIAL</span>
           <code>{kun10000.fieldPolynomial || "NOT REPORTED"}</code>
@@ -280,6 +297,8 @@
   .ksp-unavail { padding: 0.85rem; border-radius: 8px; background: rgb(var(--pal-05070c) / 0.68); border: 1px solid rgb(var(--pal-f59e0b) / 0.45); color: var(--amber); font-size: 0.78rem; }
   .ksp-10k-section { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.72); overflow: hidden; }
   .ksp-10k-body { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+  .ksp-10k-pipe { border: 1px solid rgb(var(--pal-3df08a) / 0.35); border-radius: 6px; padding: 0.65rem; background: rgb(var(--pal-080e16) / 0.8); display: flex; flex-direction: column; gap: 0.5rem; }
+  .ksp-10k-pipe-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.58rem; letter-spacing: 0.08em; color: var(--ink-faint); }
   .ksp-10k-unavail { padding: 0.75rem; color: var(--amber); font-size: 0.74rem; }
   .ksp-v2-wrap { border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.78); overflow: hidden; }
   .ksp-v2-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid rgb(var(--pal-223048)); font-size: 0.58rem; letter-spacing: 0.08em; color: var(--ink-faint); }

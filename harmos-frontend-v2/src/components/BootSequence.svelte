@@ -11,79 +11,66 @@
     onOpenNotary: () => void;
   } = $props();
 
-  interface BootMovement {
-    readonly step: string;
-    readonly code: string;
-    readonly title: string;
-    readonly body: string;
-    readonly metric: string;
-  }
-
-  const MOVEMENTS: readonly BootMovement[] = [
+  const PIPELINE_STAGES = [
     {
-      step: "01",
-      code: "PRE-SETTLEMENT INTERCEPTION",
-      title: "STOP UNAUTHORISED AI & API INSTRUCTIONS BEFORE EXECUTION",
-      body: "Harmos intercepts high-value banking, sovereign, defense, and enterprise instructions at machine speed before funds move or systems act.",
-      metric: "FAIL-CLOSED POLICY GATE · ZERO CORE REPLACEMENT",
+      idx: "01",
+      name: "PRE-SETTLEMENT INTERCEPT",
+      detail: "Every wire, treasury API call, sovereign directive, or autonomous AI action is intercepted in-flight before finality.",
     },
     {
-      step: "02",
-      code: "POST-QUANTUM SEALING",
-      title: "MULTI-DECADE CRYPTOGRAPHIC INTEGRITY FOR SOVEREIGN RECORDS",
-      body: "Every approved or refused instruction is bound into an append-only chronicle with post-quantum signatures and Harmos wide-digest engineering.",
-      metric: "POST-QUANTUM RECEIPTS · 20,000-BIT TARGET LADDER",
+      idx: "02",
+      name: "FAIL-CLOSED POLICY GATE",
+      detail: "Deterministic policy and revocation checks evaluate every instruction. If authority is unreachable, execution halts.",
     },
     {
-      step: "03",
-      code: "ISOLATED REGULATORY AUDIT",
-      title: "OFFLINE VERIFICATION WITH ZERO INTERNAL DATABASE ACCESS",
-      body: "Regulators, central banks, and oversight bodies verify exported receipt bundles independently through the isolated Notary workstation.",
-      metric: "5-BOOLEAN SERVER GATE · ZERO INTERNAL TELEMETRY",
+      idx: "03",
+      name: "POST-QUANTUM SEALING",
+      detail: "Approved and refused instructions are sealed into an append-only chronicle engineered for multi-decade quantum-era retention.",
     },
-  ];
+    {
+      idx: "04",
+      name: "OFFLINE NOTARY AUDIT",
+      detail: "Regulators, central banks, and boards verify exported receipt bundles independently with zero internal database access.",
+    },
+  ] as const;
 
-  const vernierTicks = Array.from({ length: 36 }, (_, i) => i);
+  const INSTITUTIONAL_PILLARS = [
+    {
+      code: "01 · BANKS & PAYMENT NETWORKS",
+      title: "STOP UNAUTHORISED FUNDS BEFORE SETTLEMENT",
+      body: "Sits in front of SWIFT, FedNow, SEPA, and treasury APIs with zero core-banking rewrite. Halts rogue AI or compromised API transfers in milliseconds and seals every verdict for central bank examination.",
+    },
+    {
+      code: "02 · GOVERNMENTS & MINISTRIES",
+      title: "SOVEREIGN CONTROL & ZERO VENDOR TELEMETRY",
+      body: "Enforces statutory and clearance rules before automated state systems act. Delivers air-gapped sovereign key custody and offline parliamentary or judicial auditability via the isolated Notary workstation.",
+    },
+    {
+      code: "03 · DEFENCE & CRITICAL INFRA",
+      title: "FAIL-CLOSED AUTONOMOUS COMMAND INTEGRITY",
+      body: "Protects classified supply chains, grid controllers, and autonomous platforms against compromised C2 APIs. Binds every command to HSM/KMS custody, instant revocation, and RAM-only operator clearance.",
+    },
+    {
+      code: "04 · FORTUNE 500 ENTERPRISE",
+      title: "DEPLOY AUTONOMOUS AI WITHOUT LOSING GOVERNANCE",
+      body: "Creates a single cryptographic security boundary in front of ERP, procurement, and cloud automation agents. Gives boards and external auditors mathematical proof of every approval, refusal, and appeal.",
+    },
+  ] as const;
 
-  let activeIdx = $state(0);
   let gatewayLive = $state(false);
-  let planeCount = $state(0);
+  let planeCount = $state(5);
   let motionPaused = $state(false);
-  let progressPct = $state(0);
-
-  const current = $derived(MOVEMENTS[activeIdx] ?? MOVEMENTS[0]);
 
   function onBootKey(e: KeyboardEvent): void {
-    if (e.key === "Escape") onComplete();
-    else if (e.key === "ArrowRight") nextStep();
-    else if (e.key === "ArrowLeft" && activeIdx > 0) {
-      activeIdx -= 1;
-      progressPct = Math.round(((activeIdx + 1) / MOVEMENTS.length) * 100);
-    } else if (e.key === "1" || e.key === "2" || e.key === "3") {
-      activeIdx = Number(e.key) - 1;
-      progressPct = Math.round(((activeIdx + 1) / MOVEMENTS.length) * 100);
-    }
+    if (e.key === "Escape" || e.key === "Enter") onComplete();
   }
 
   function toggleMotion(): void {
     motionPaused = !motionPaused;
   }
 
-  function nextStep(): void {
-    if (activeIdx < MOVEMENTS.length - 1) {
-      activeIdx += 1;
-      progressPct = Math.round(((activeIdx + 1) / MOVEMENTS.length) * 100);
-    } else {
-      onComplete();
-    }
-  }
-
   onMount(() => {
     let alive = true;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     contractV1
       .systemHealth()
       .then((res) => {
@@ -94,174 +81,129 @@
         }
       })
       .catch(() => {});
-
-    if (reduced) {
-      progressPct = 100;
-      return () => {
-        alive = false;
-      };
-    }
-
-    progressPct = 34;
-    const t1 = setTimeout(() => {
-      if (!alive || motionPaused) return;
-      activeIdx = 1;
-      progressPct = 68;
-    }, 2400);
-    const t2 = setTimeout(() => {
-      if (!alive || motionPaused) return;
-      activeIdx = 2;
-      progressPct = 100;
-    }, 4800);
-
     return () => {
       alive = false;
-      clearTimeout(t1);
-      clearTimeout(t2);
     };
   });
 </script>
 
 <svelte:window onkeydown={onBootKey} />
 
-<main class="boot-shell" class:motion-paused={motionPaused} aria-label="Harmos AI Institutional Initialization">
-  <div class="boot-stage hud-panel proof glass-3 spectral-border edge-hl">
+<main class="boot-shell" class:motion-paused={motionPaused} aria-label="Harmos AI Sovereign Command Briefing">
+  <div class="boot-stage hud-panel proof glass-3 edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>
-    <span class="boot-corner tl" aria-hidden="true"></span>
-    <span class="boot-corner tr" aria-hidden="true"></span>
-    <span class="boot-corner bl" aria-hidden="true"></span>
-    <span class="boot-corner br" aria-hidden="true"></span>
     <div class="boot-ambient" aria-hidden="true"></div>
 
+    <!-- Top Command Bar (Zero Dead Space) -->
     <header class="boot-top mono">
       <div class="boot-status">
         <span class="pulse-dot q-sync" class:proof={gatewayLive} class:amber={!gatewayLive}></span>
         <span>
-          {KUN_SPEC_PROVENANCE.projectName.toUpperCase()} ·
-          {gatewayLive ? `GATEWAY LIVE (${planeCount} PLANES)` : "STANDBY INITIALIZATION"}
+          {KUN_SPEC_PROVENANCE.projectName.toUpperCase()} · {KUN_SPEC_PROVENANCE.companyName.toUpperCase()} ·
+          {gatewayLive ? `GATEWAY LIVE (${planeCount} PLANES)` : "GATEWAY STANDBY · FAIL-CLOSED READY"}
         </span>
       </div>
       <div class="boot-top-actions">
         <button type="button" class="boot-ctrl mono" onclick={toggleMotion} aria-pressed={motionPaused}>
           {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
         </button>
-        <button type="button" class="boot-ctrl mono" onclick={onComplete}>SKIP INTRO</button>
-      </div>
-    </header>
-
-    <div class="boot-center">
-      <div class="boot-crest-wrap">
-        <svg viewBox="0 0 200 200" class="boot-crest-svg" role="img" aria-labelledby="boot-emblem-title boot-emblem-desc">
-          <title id="boot-emblem-title">Harmos AI Sovereign Initialization Emblem</title>
-          <desc id="boot-emblem-desc">Calibrated 36-tick vernier dial, counter-rotating gyro rings, and optical scan beam framing the hexagonal Harmos emblem.</desc>
-          <defs>
-            <clipPath id="boot-hex-clip">
-              <polygon points="100,32 158,66 158,134 100,168 42,134 42,66" />
-            </clipPath>
-            <linearGradient id="boot-scan-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
-              <stop offset="50%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-
-          <circle cx="100" cy="100" r="92" class="boot-ring outer" />
-          <circle cx="100" cy="100" r="76" class="boot-ring mid" />
-
-          <g class="boot-vernier">
-            {#each vernierTicks as tick}
-              <line
-                x1="100"
-                y1="6"
-                x2="100"
-                y2={tick % 9 === 0 ? 15 : tick % 3 === 0 ? 12 : 9}
-                transform={"rotate(" + tick * 10 + " 100 100)"}
-                class="boot-tick"
-                class:major={tick % 9 === 0}
-              />
-            {/each}
-          </g>
-
-          <g class="boot-orbit-group">
-            <path d="M 100 18 A 82 82 0 0 1 171 59" class="boot-arc" />
-            <path d="M 100 182 A 82 82 0 0 1 29 141" class="boot-arc" />
-            <circle cx="100" cy="18" r="3.2" class="boot-sat" />
-            <circle cx="100" cy="182" r="3.2" class="boot-sat" />
-          </g>
-
-          <g class="boot-gyro-inner">
-            <circle cx="100" cy="100" r="68" class="boot-gyro-ring" />
-          </g>
-
-          <circle cx="100" cy="100" r="44" class="boot-core-pulse" />
-          <polygon points="100,32 158,66 158,134 100,168 42,134 42,66" class="boot-hex" />
-          <polygon points="100,44 147,72 147,128 100,156 53,128 53,72" class="boot-hex inner" />
-
-          <g clip-path="url(#boot-hex-clip)">
-            <rect x="40" y="30" width="120" height="22" fill="url(#boot-scan-grad)" class="boot-scan-beam" />
-          </g>
-
-          <image href="/harmos-logo-clean.png" x="46" y="46" width="108" height="108" preserveAspectRatio="xMidYMid meet" />
-        </svg>
-        <div class="boot-brand font-display spectral-text">HARMOS AI</div>
-        <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING · SOVEREIGN AUDIT</div>
-      </div>
-
-      <div class="boot-movement">
-        {#key activeIdx}
-          <div class="boot-mov-card">
-            <div class="boot-mov-meta mono">
-              <span class="badge badge-proof">MOVEMENT {current.step} / 03</span>
-              <span class="boot-mov-code">{current.code}</span>
-            </div>
-            <h1 class="boot-mov-title font-display">{current.title}</h1>
-            <p class="boot-mov-body">{current.body}</p>
-            <div class="boot-mov-metric mono">{current.metric}</div>
-          </div>
-        {/key}
-
-        <div class="boot-handshake mono" aria-label="Initialization handshake channels">
-          <div class="boot-hs-node" class:live={gatewayLive}><span>01</span><strong>HEALTH</strong></div>
-          <i class="boot-hs-line" class:live={gatewayLive}></i>
-          <div class="boot-hs-node" class:live={activeIdx >= 1}><span>02</span><strong>POLICY</strong></div>
-          <i class="boot-hs-line" class:live={activeIdx >= 2}></i>
-          <div class="boot-hs-node" class:live={activeIdx >= 2}><span>03</span><strong>VAULT</strong></div>
-        </div>
-
-        <div class="boot-dots" role="tablist" aria-label="Initialization movements">
-          {#each MOVEMENTS as mov, idx}
-            <button
-              type="button"
-              class="boot-dot mono"
-              class:active={activeIdx === idx}
-              onclick={() => { activeIdx = idx; progressPct = Math.round(((idx + 1) / MOVEMENTS.length) * 100); }}
-            >
-              <span>{mov.step}</span>
-              <small>{mov.code}</small>
-            </button>
-          {/each}
-        </div>
-      </div>
-    </div>
-
-    <div class="boot-progress-track" aria-hidden="true">
-      <div class="boot-progress-fill" style={`width: ${progressPct}%`}></div>
-    </div>
-
-    <footer class="boot-foot">
-      <div class="boot-foot-meta mono">
-        <span>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
-        <span>Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} · Keys: [1-3] Jump · [Esc] Skip</span>
-      </div>
-      <div class="boot-foot-actions">
         <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>
           ISOLATED NOTARY VERIFIER
         </button>
-        <button type="button" class="btn-primary btn-sm mono" onclick={nextStep}>
-          {activeIdx < MOVEMENTS.length - 1 ? "NEXT BRIEFING ->" : "SELECT SOVEREIGN DOMAIN ->"}
+        <button type="button" class="btn-primary btn-sm mono" onclick={onComplete}>
+          SELECT SOVEREIGN DOMAIN &rarr;
         </button>
       </div>
+    </header>
+
+    <!-- Live System & Cryptographic Posture Strip -->
+    <section class="boot-telemetry mono" aria-label="Sovereign architecture posture">
+      <div class="bt-cell"><span>MISSION LAYER</span><strong class="text-proof">PRE-SETTLEMENT INTERCEPTION</strong></div>
+      <div class="bt-cell"><span>EXECUTION POSTURE</span><strong class="text-intel">FAIL-CLOSED · ZERO CORE REWRITE</strong></div>
+      <div class="bt-cell"><span>OPERATOR CUSTODY</span><strong class="text-amber">RAM-ONLY · 15M AUTO-ZEROIZE</strong></div>
+      <div class="bt-cell"><span>REGULATORY AUDIT</span><strong class="text-intel">5-FLAG OFFLINE NOTARY GATE</strong></div>
+    </section>
+
+    <!-- Hero Manifesto + Enlarged Original Harmos H Emblem & Live Signal Gate -->
+    <section class="boot-hero">
+      <div class="boot-hero-copy">
+        <div class="boot-kicker mono">
+          <span class="badge badge-proof">SOVEREIGN PRE-SETTLEMENT INFRASTRUCTURE</span>
+          <span>BUILT FOR BANKS · GOVERNMENTS · DEFENCE · FORTUNE 500</span>
+        </div>
+        <h1 class="boot-headline font-display spectral-text">
+          THE FAIL-CLOSED SECURITY BOUNDARY BEFORE IRREVERSIBLE EXECUTION.
+        </h1>
+        <p class="boot-manifesto">
+          Autonomous AI agents, treasury scripts, and machine-speed APIs can move billions, alter state records, or trigger critical infrastructure in milliseconds. Traditional logging only tells you what went wrong <strong>after</strong> the damage is irreversible. <strong>Harmos AI</strong> sits directly in front of execution: it intercepts every high-value instruction, enforces deterministic policy and revocation checks, seals every verdict with post-quantum cryptographic receipts, and enables regulators to verify integrity offline without ever touching your internal databases.
+        </p>
+        <div class="boot-cta-row">
+          <button type="button" class="btn-primary btn-sm mono" onclick={onComplete}>
+            ENTER SOVEREIGN DOMAIN GATEWAY &rarr;
+          </button>
+          <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>
+            OPEN ISOLATED REGULATOR NOTARY
+          </button>
+        </div>
+      </div>
+
+      <div class="boot-emblem-panel">
+        <div class="boot-emblem-frame">
+          <div class="boot-logo-wrap">
+            <img src="/harmos-logo-clean.png" alt="Harmos AI Emblem" class="boot-logo-img" />
+          </div>
+          <div class="boot-emblem-meta">
+            <div class="boot-brand font-display spectral-text">HARMOS AI</div>
+            <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING</div>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 460 96" class="boot-signal-svg" role="img" aria-label="Live pre-settlement interception conduit">
+          <line x1="20" y1="48" x2="178" y2="48" class="boot-rail-line" />
+          <line x1="282" y1="48" x2="440" y2="48" class="boot-rail-line ok" />
+          <rect x="16" y="24" width="112" height="48" rx="6" class="boot-node" />
+          <text x="72" y="45" text-anchor="middle" class="boot-n-k">AI / WIRE API</text>
+          <text x="72" y="60" text-anchor="middle" class="boot-n-v">UNTRUSTED INPUT</text>
+
+          <rect x="176" y="16" width="108" height="64" rx="7" class="boot-node gate" />
+          <text x="230" y="43" text-anchor="middle" class="boot-n-gate">HARMOS GATE</text>
+          <text x="230" y="60" text-anchor="middle" class="boot-n-v">HALT OR PQ SEAL</text>
+
+          <rect x="332" y="24" width="112" height="48" rx="6" class="boot-node ok" />
+          <text x="388" y="45" text-anchor="middle" class="boot-n-k">SETTLEMENT</text>
+          <text x="388" y="60" text-anchor="middle" class="boot-n-v">VERIFIED ONLY</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4-Stage Execution Pipeline -->
+    <section class="boot-pipeline" aria-label="Four-stage execution guarantee">
+      {#each PIPELINE_STAGES as st}
+        <article class="boot-stage-card">
+          <div class="boot-st-head mono">
+            <span class="boot-st-idx">{st.idx}</span>
+            <strong>{st.name}</strong>
+          </div>
+          <p>{st.detail}</p>
+        </article>
+      {/each}
+    </section>
+
+    <!-- 4 Institutional Domain Value Matrix -->
+    <section class="boot-domains" aria-label="What Harmos delivers for each institutional domain">
+      {#each INSTITUTIONAL_PILLARS as p}
+        <article class="boot-dom-card">
+          <div class="boot-dom-code mono">{p.code}</div>
+          <h2 class="font-display">{p.title}</h2>
+          <p>{p.body}</p>
+        </article>
+      {/each}
+    </section>
+
+    <footer class="boot-foot mono">
+      <span>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction}) · Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId}</span>
+      <span>Press [Enter] or [Esc] to enter Sovereign Domain Gateway</span>
     </footer>
   </div>
 </main>
@@ -281,181 +223,188 @@
     min-height: 100vh;
     max-width: none;
     border-radius: 0;
-    padding: 1.75rem 2.5rem 2rem;
+    border: 0;
+    padding: 1rem 2rem 1.75rem;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1.05rem;
     isolation: isolate;
   }
-  .boot-stage > :not(.boot-ambient):not(.boot-corner) { position: relative; z-index: 1; }
-  .boot-corner {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    pointer-events: none;
-    border-color: rgb(var(--pal-00e5ff) / 0.65);
-    z-index: 2;
-  }
-  .boot-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
-  .boot-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
-  .boot-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
-  .boot-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
-
+  .boot-stage > :not(.boot-ambient) { position: relative; z-index: 1; }
   .boot-ambient {
     position: absolute;
-    inset: -30% -15% auto;
-    height: 55%;
+    inset: -25% -15% auto;
+    height: 45%;
     pointer-events: none;
-    background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.1), transparent 68%);
+    background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 68%);
     animation: boot-ambient-drift 7.5s ease-in-out infinite;
   }
+
   .boot-top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding-bottom: 0.8rem;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid rgb(var(--pal-223048));
     font-size: 0.64rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.11em;
     color: var(--ink-dim);
   }
   .boot-status { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .boot-top-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .boot-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
   .boot-ctrl {
     cursor: pointer;
-    padding: 0.34rem 0.62rem;
+    padding: 0.36rem 0.64rem;
     border-radius: 5px;
     border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.7);
+    background: rgb(var(--pal-05070c) / 0.72);
     color: var(--ink-dim);
     font-size: 0.6rem;
     letter-spacing: 0.08em;
   }
   .boot-ctrl:hover { color: var(--ink); border-color: rgb(var(--pal-00e5ff) / 0.65); }
 
-  .boot-center {
+  .boot-telemetry {
     display: grid;
-    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
-    gap: 1.65rem;
-    align-items: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
   }
-  .boot-crest-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 0.55rem;
-    padding: 0.4rem;
-  }
-  .boot-crest-svg { width: 264px; height: 264px; display: block; }
-  .boot-ring { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 1; stroke-dasharray: 2 5; }
-  .boot-ring.outer { stroke: rgb(var(--pal-4aeff7) / 0.35); }
-  .boot-tick { stroke: rgb(var(--pal-4aeff7) / 0.35); stroke-width: 1; }
-  .boot-tick.major { stroke: rgb(var(--pal-00e5ff) / 0.85); stroke-width: 1.5; }
-  .boot-orbit-group { transform-origin: 100px 100px; animation: boot-orbit-spin 18s linear infinite; }
-  .boot-gyro-inner { transform-origin: 100px 100px; animation: boot-gyro-rev 14s linear infinite; }
-  .boot-gyro-ring { fill: none; stroke: rgb(var(--pal-3df08a) / 0.36); stroke-width: 1.1; stroke-dasharray: 10 8; }
-  .boot-arc { fill: none; stroke: rgb(var(--pal-00e5ff)); stroke-width: 2.2; stroke-linecap: round; }
-  .boot-sat { fill: rgb(var(--pal-3df08a)); }
-  .boot-core-pulse {
-    fill: none;
-    stroke: rgb(var(--pal-00e5ff) / 0.5);
-    stroke-width: 1.2;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: boot-core-ping 2.8s ease-out infinite;
-  }
-  .boot-hex { fill: rgb(var(--pal-05070c) / 0.85); stroke: rgb(var(--pal-00e5ff) / 0.72); stroke-width: 1.5; }
-  .boot-hex.inner { fill: rgb(var(--pal-00e5ff) / 0.06); stroke: rgb(var(--pal-3df08a) / 0.45); stroke-dasharray: 4 3; }
-  .boot-scan-beam { animation: boot-scan-beam 3.2s ease-in-out infinite; }
-  .boot-brand { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.24em; }
-  .boot-tagline { font-size: 0.58rem; letter-spacing: 0.11em; color: var(--ink-faint); line-height: 1.5; }
-
-  .boot-movement { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
-  .boot-mov-card { display: flex; flex-direction: column; gap: 0.75rem; animation: row-in 340ms ease-out both; }
-  .boot-mov-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.66rem; letter-spacing: 0.12em; }
-  .boot-mov-code { color: var(--proof); font-weight: 700; }
-  .boot-mov-title { font-size: clamp(1.2rem, 2.2vw, 1.65rem); letter-spacing: 0.08em; line-height: 1.25; color: var(--ink); }
-  .boot-mov-body { font-size: 0.88rem; line-height: 1.65; color: var(--ink-dim); }
-  .boot-mov-metric {
-    padding: 0.55rem 0.8rem;
-    border-radius: 6px;
-    background: rgb(var(--pal-05070c) / 0.65);
-    border-left: 2.5px solid rgb(var(--pal-00e5ff));
-    color: var(--proof);
-    font-size: 0.68rem;
-    letter-spacing: 0.09em;
-  }
-
-  .boot-handshake {
-    display: grid;
-    grid-template-columns: auto 1fr auto 1fr auto;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+  .bt-cell {
+    padding: 0.6rem 0.85rem;
     border-radius: 6px;
     border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.55);
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-  }
-  .boot-hs-node { display: inline-flex; align-items: center; gap: 0.38rem; color: var(--ink-faint); }
-  .boot-hs-node span { color: var(--ink-faint); }
-  .boot-hs-node.live { color: var(--intel); }
-  .boot-hs-node.live span { color: var(--proof); }
-  .boot-hs-line {
-    height: 1.5px;
-    background: repeating-linear-gradient(90deg, rgb(var(--pal-223048)) 0 6px, transparent 6px 12px);
-  }
-  .boot-hs-line.live {
-    background: repeating-linear-gradient(90deg, rgb(var(--pal-3df08a)) 0 6px, transparent 6px 12px);
-    background-size: 24px 2px;
-    animation: boot-rail-march 1.2s linear infinite;
-  }
-
-  .boot-dots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
-  .boot-dot {
-    cursor: pointer;
-    text-align: left;
-    padding: 0.55rem 0.68rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.6);
-    color: var(--ink-dim);
+    background: rgb(var(--pal-05070c) / 0.7);
     display: flex;
     flex-direction: column;
-    gap: 0.18rem;
-    transition: border-color 180ms ease, background 180ms ease;
+    gap: 0.16rem;
   }
-  .boot-dot span { font-size: 0.62rem; color: var(--proof); font-weight: 700; }
-  .boot-dot small { font-size: 0.56rem; letter-spacing: 0.05em; line-height: 1.35; }
-  .boot-dot.active {
-    border-color: rgb(var(--pal-00e5ff) / 0.8);
-    background: rgb(var(--pal-00e5ff) / 0.12);
-    color: var(--ink);
+  .bt-cell span { font-size: 0.56rem; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .bt-cell strong { font-size: 0.72rem; letter-spacing: 0.06em; }
+
+  .boot-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+    gap: 1.4rem;
+    align-items: stretch;
   }
+  .boot-hero-copy {
+    padding: 1.25rem 1.4rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .boot-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .boot-headline { font-size: clamp(1.35rem, 2.3vw, 2rem); letter-spacing: 0.09em; line-height: 1.2; }
+  .boot-manifesto { font-size: 0.88rem; line-height: 1.68; color: var(--ink-dim); }
+  .boot-manifesto strong { color: var(--ink); }
+  .boot-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; padding-top: 0.25rem; }
 
-  .boot-progress-track { height: 3px; border-radius: 999px; background: rgb(var(--pal-223048)); overflow: hidden; }
-  .boot-progress-fill { height: 100%; background: linear-gradient(90deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-3df08a))); transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .boot-emblem-panel {
+    padding: 1.15rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
+    background: rgb(var(--pal-05070c) / 0.78);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+  }
+  .boot-emblem-frame {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .boot-logo-wrap {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.45);
+    background: rgb(var(--pal-080e16));
+    display: grid;
+    place-items: center;
+    padding: 0.45rem;
+  }
+  .boot-logo-img { width: 82px; height: 82px; object-fit: contain; display: block; }
+  .boot-logo-svg { color: var(--proof); display: block; }
+  .boot-emblem-meta { display: flex; flex-direction: column; gap: 0.25rem; }
+  .boot-brand { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.22em; }
+  .boot-tagline { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); }
 
-  .boot-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem; }
-  .boot-foot-meta { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.64rem; color: var(--ink-faint); }
-  .boot-foot-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .boot-signal-svg { width: 100%; height: auto; display: block; }
+  .boot-rail-line { stroke: rgb(var(--pal-00e5ff)); stroke-width: 2; stroke-dasharray: 6 5; animation: boot-rail-march 1.2s linear infinite; }
+  .boot-rail-line.ok { stroke: rgb(var(--pal-3df08a)); }
+  .boot-node { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.2; }
+  .boot-node.gate { stroke: rgb(var(--pal-00e5ff)); fill: rgb(var(--pal-00e5ff) / 0.08); }
+  .boot-node.ok { stroke: rgb(var(--pal-3df08a)); fill: rgb(var(--pal-3df08a) / 0.08); }
+  .boot-n-k { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 8.5px; font-weight: 700; }
+  .boot-n-gate { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; }
+  .boot-n-v { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.4px; }
+
+  .boot-pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .boot-stage-card {
+    padding: 0.85rem 0.95rem;
+    border-radius: 7px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.68);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .boot-st-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.64rem; letter-spacing: 0.08em; color: var(--ink); }
+  .boot-st-idx { color: var(--proof); font-weight: 800; }
+  .boot-stage-card p { font-size: 0.76rem; line-height: 1.52; color: var(--ink-dim); }
+
+  .boot-domains {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .boot-dom-card {
+    padding: 0.95rem 1rem;
+    border-radius: 7px;
+    border: 1px solid rgb(var(--pal-223048));
+    border-top: 2px solid rgb(var(--pal-00e5ff) / 0.55);
+    background: rgb(var(--pal-05070c) / 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+  .boot-dom-code { font-size: 0.58rem; letter-spacing: 0.1em; color: var(--proof); font-weight: 700; }
+  .boot-dom-card h2 { font-size: 0.78rem; letter-spacing: 0.07em; color: var(--ink); line-height: 1.35; }
+  .boot-dom-card p { font-size: 0.75rem; line-height: 1.55; color: var(--ink-dim); }
+
+  .boot-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgb(var(--pal-223048));
+    font-size: 0.62rem;
+    color: var(--ink-faint);
+  }
 
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
-  @keyframes boot-orbit-spin { to { transform: rotate(360deg); } }
-  @keyframes boot-gyro-rev { to { transform: rotate(-360deg); } }
-  @keyframes boot-scan-beam { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(118px); } }
-  @keyframes boot-core-ping { from { transform: scale(0.75); opacity: 0.8; } to { transform: scale(1.45); opacity: 0; } }
-  @keyframes boot-rail-march { from { background-position: 0 0; } to { background-position: 24px 0; } }
-  @keyframes boot-ambient-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.55; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }
+  @keyframes boot-rail-march { to { stroke-dashoffset: -22; } }
+  @keyframes boot-ambient-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.9; } }
 
-  @media (max-width: 840px) {
-    .boot-center { grid-template-columns: 1fr; }
-    .boot-dots { grid-template-columns: 1fr; }
+  @media (max-width: 1120px) {
+    .boot-hero { grid-template-columns: 1fr; }
+    .boot-telemetry, .boot-pipeline, .boot-domains { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .boot-stage { padding: 0.85rem 1rem 1.5rem; }
+    .boot-telemetry, .boot-pipeline, .boot-domains { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .boot-shell *, .boot-shell *::before, .boot-shell *::after { animation: none !important; transition-duration: 0.01ms !important; }

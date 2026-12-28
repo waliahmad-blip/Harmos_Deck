@@ -45,6 +45,7 @@ export interface NormalizedKun2000 {
 export interface NormalizedKun10000 extends NormalizedKun2000 {
   queryCap: number | null;
   requiredQueryCap: number | null;
+  pipelineRecord: Record<string, unknown> | null;
 }
 
 export type ClaimStatusMode = "live" | "unavailable";
@@ -97,6 +98,7 @@ function emptyKun10000(): NormalizedKun10000 {
     ...emptyKun2000(),
     queryCap: null,
     requiredQueryCap: null,
+    pipelineRecord: null,
   };
 }
 
@@ -183,6 +185,10 @@ export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
       ...kun10000Base,
       queryCap: rawK10 ? numOrNull(rawK10.query_cap) : null,
       requiredQueryCap: rawK10 ? numOrNull(rawK10.required_query_cap) : null,
+      pipelineRecord:
+        rawK10 && rawK10.pipeline_record && typeof rawK10.pipeline_record === "object" && !Array.isArray(rawK10.pipeline_record)
+          ? (rawK10.pipeline_record as Record<string, unknown>)
+          : null,
     },
   };
 }
