@@ -202,7 +202,7 @@
             <rect x="40" y="30" width="120" height="22" fill="url(#boot-scan-grad)" class="boot-scan-beam" />
           </g>
 
-          <image href="/harmos-logo-clean.png" x="68" y="68" width="64" height="64" preserveAspectRatio="xMidYMid meet" />
+          <image href="/harmos-logo-clean.png" x="46" y="46" width="108" height="108" preserveAspectRatio="xMidYMid meet" />
         </svg>
         <div class="boot-brand font-display spectral-text">HARMOS AI</div>
         <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING · SOVEREIGN AUDIT</div>
@@ -268,21 +268,24 @@
 
 <style>
   .boot-shell {
+    width: 100vw;
     min-height: 100vh;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem 1.25rem;
+    padding: 0;
   }
   .boot-stage {
     position: relative;
     overflow: hidden;
     overflow: clip;
-    width: min(1060px, 100%);
-    padding: 1.65rem 1.8rem;
+    width: 100%;
+    min-height: 100vh;
+    max-width: none;
+    border-radius: 0;
+    padding: 1.75rem 2.5rem 2rem;
     display: flex;
     flex-direction: column;
-    gap: 1.3rem;
+    justify-content: space-between;
+    gap: 1.5rem;
     isolation: isolate;
   }
   .boot-stage > :not(.boot-ambient):not(.boot-corner) { position: relative; z-index: 1; }
@@ -335,7 +338,7 @@
 
   .boot-center {
     display: grid;
-    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
     gap: 1.65rem;
     align-items: center;
   }
@@ -347,7 +350,7 @@
     gap: 0.55rem;
     padding: 0.4rem;
   }
-  .boot-crest-svg { width: 192px; height: 192px; display: block; }
+  .boot-crest-svg { width: 264px; height: 264px; display: block; }
   .boot-ring { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 1; stroke-dasharray: 2 5; }
   .boot-ring.outer { stroke: rgb(var(--pal-4aeff7) / 0.35); }
   .boot-tick { stroke: rgb(var(--pal-4aeff7) / 0.35); stroke-width: 1; }

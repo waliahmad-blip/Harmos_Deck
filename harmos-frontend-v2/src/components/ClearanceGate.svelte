@@ -172,6 +172,14 @@
       </div>
     </header>
 
+    <!-- Live Vault Telemetry Strip -->
+    <div class="cg-telemetry-strip mono" aria-label="Vault security telemetry">
+      <div class="cg-tel-cell"><span>CUSTODY STORAGE</span><strong class="text-intel">RAM-ONLY CLOSURE</strong></div>
+      <div class="cg-tel-cell"><span>CHALLENGE ENDPOINT</span><strong class="text-proof">GET /v1/authority/state</strong></div>
+      <div class="cg-tel-cell"><span>IDLE AUTO-ZEROIZE</span><strong class="text-amber">15 MIN WATCHDOG</strong></div>
+      <div class="cg-tel-cell"><span>GATEWAY PLANES</span><strong class:text-intel={gatewayLive} class:text-amber={!gatewayLive}>{gatewayLive ? `${activePlanes.length} / 5 LIVE` : "STANDBY"}</strong></div>
+    </div>
+
     <!-- Full-Screen Two-Column Sovereign Vault Body -->
     <div class="cg-body">
       <!-- Left Column: Institutional Briefing, Plane Telemetry & Security Architecture -->
@@ -299,6 +307,13 @@
           <PasskeySignIn />
         </div>
 
+        <div class="cg-pillars mono" aria-label="Four sovereign security pillars">
+          <div class="cg-pillar"><span>01</span><strong>PRE-SETTLEMENT</strong><small>Halt rogue instructions before finality</small></div>
+          <div class="cg-pillar"><span>02</span><strong>POST-QUANTUM</strong><small>Tamper-evident sealed receipts</small></div>
+          <div class="cg-pillar"><span>03</span><strong>ZERO-PERSISTENCE</strong><small>Zero disk, cookie, or log secrets</small></div>
+          <div class="cg-pillar"><span>04</span><strong>ISOLATED NOTARY</strong><small>Offline regulator audit with zero DB</small></div>
+        </div>
+
         <div class="cg-foot">
           <span class="mono">External regulator? Open the isolated verifier with zero internal telemetry.</span>
           <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={openNotary}>OPEN NOTARY VERIFIER</button>
@@ -312,6 +327,8 @@
   .cg-backdrop {
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
     z-index: 320;
     display: flex;
     background: var(--bg-0, rgb(var(--pal-020406)));
@@ -319,15 +336,20 @@
   }
   .cg-fullscreen {
     position: relative;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    min-height: 100vh;
+    max-width: none;
     overflow-y: auto;
-    padding: 1.5rem 2rem 2rem;
+    padding: 1.75rem 2.5rem 2.5rem;
     border-radius: 0;
+    border: 0;
     display: flex;
     flex-direction: column;
     gap: 1.35rem;
-    background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px);
+    background-image:
+      linear-gradient(90deg, rgb(var(--pal-4aeff7) / 0.028) 1px, transparent 1px),
+      linear-gradient(0deg, rgb(var(--pal-4aeff7) / 0.028) 1px, transparent 1px);
+    background-size: 48px 48px;
     isolation: isolate;
   }
   .cg-fullscreen > :not(.cg-ambient):not(.cg-corner) { position: relative; z-index: 1; }
@@ -363,8 +385,8 @@
   .cg-id { display: flex; align-items: center; gap: 1rem; }
   .cg-emblem-shell {
     position: relative;
-    width: 72px;
-    height: 72px;
+    width: 112px;
+    height: 112px;
     flex-shrink: 0;
     display: grid;
     place-items: center;
@@ -373,14 +395,14 @@
   .cg-logo-center {
     position: relative;
     z-index: 1;
-    width: 44px;
-    height: 44px;
+    width: 72px;
+    height: 72px;
     display: grid;
     place-items: center;
   }
   .cg-logo-img {
-    width: 42px;
-    height: 42px;
+    width: 68px;
+    height: 68px;
     object-fit: contain;
     display: block;
   }
@@ -410,8 +432,8 @@
 
   .cg-body {
     flex: 1;
-    width: min(1360px, 100%);
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 1.5rem;
@@ -524,7 +546,42 @@
   @keyframes cg-handshake-flow { to { stroke-dashoffset: -20; } }
   @keyframes cg-ambient-breathe { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }
 
+  .cg-telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .cg-tel-cell {
+    padding: 0.7rem 0.9rem;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .cg-tel-cell span { font-size: 0.56rem; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .cg-tel-cell strong { font-size: 0.74rem; letter-spacing: 0.06em; color: var(--ink); }
+  .cg-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .cg-pillar {
+    padding: 0.68rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.68);
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+  }
+  .cg-pillar span { font-size: 0.58rem; color: var(--proof); font-weight: 700; }
+  .cg-pillar strong { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink); }
+  .cg-pillar small { font-size: 0.62rem; color: var(--ink-dim); line-height: 1.4; }
   @media (max-width: 1020px) {
+    .cg-telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cg-pillars { grid-template-columns: 1fr; }
     .cg-body { grid-template-columns: 1fr; }
     .cg-fullscreen { padding: 1rem 1rem 2rem; }
   }
