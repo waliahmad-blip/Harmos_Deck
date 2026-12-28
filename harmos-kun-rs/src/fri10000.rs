@@ -1,5 +1,5 @@
 //! KUN-10000 FRI in Rust: prove and verify over F(FP^768) with HARMOS-W30208.
-//! n0 = 512 evaluations, fold factor 2, 9 rounds, q = 501 distinct queries.
+//! n0 = 4096 evaluations, fold factor 2, 12 rounds, q = 2501 distinct queries.
 use crate::challenge_sites768 as CS;
 use crate::ext_field768 as E;
 use crate::fold768 as F;
@@ -101,7 +101,9 @@ pub fn prove(vals: Vec<E::Elem>) -> Proof {
     Proof { roots, final_val: levels.last().unwrap()[0], queries }
 }
 
-pub fn verify(proof: &Proof) -> bool {
+/// H2a canonical order guard for the plain verifier: the query indices must be exactly
+/// what the committed roots derive, distinct and complete. Executed, never asserted.
+pub fn canonical_indices_ok(proof: &Proof) -> bool {
     if proof.queries.len() != Q {
         return false;
     }
@@ -113,16 +115,18 @@ pub fn verify(proof: &Proof) -> bool {
     }
     let want = indices(&proof.roots, N0, Q);
     let got: Vec<usize> = proof.queries.iter().map(|(i, _)| *i).collect();
-    if got != want {
-        return false;
-    }
-    let want = indices(&proof.roots, N0, Q);
-    let got: Vec<usize> = proof.queries.iter().map(|(i, _)| *i).collect();
-    if got != want {
-        return false;
-    }
-    let nlev = proof.roots.len();
-    for (i, chain) in proof.queries.iter() {
+    got == want
+}
+
+/// Verify one slice of queries. alphas is precomputed per level: alpha is a pure function of
+/// (roots[..l+1], l+1), so it is 12 values, not one per query per level.
+fn verify_slice(
+    proof: &Proof,
+    part: &[(usize, Vec<ChainStep>)],
+    nlev: usize,
+    alphas: &[E::Elem],
+) -> bool {
+    for (i, chain) in part.iter() {
         if chain.len() != nlev - 1 {
             return false;
         }
@@ -147,8 +151,7 @@ pub fn verify(proof: &Proof) -> bool {
             if leaf(&st.v1) != st.path[0] {
                 return false;
             }
-            let a = alpha_of(&proof.roots[..l + 1], (l + 1) as u32);
-            let folded = F::fold(&[st.v0, st.v1], &a, 2);
+            let folded = F::fold(&[st.v0, st.v1], &alphas[l], 2);
             expected = Some(folded[0]);
             j /= 2;
         }
@@ -157,6 +160,41 @@ pub fn verify(proof: &Proof) -> bool {
         }
     }
     true
+}
+
+/// Threads used by the parallel verifiers: available_parallelism capped at 16, floor 1.
+pub fn verify_threads() -> usize {
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .max(1)
+        .min(16)
+}
+
+/// Same verdict as the sequential verifier. Every thread is joined and the results ANDed.
+pub fn verify(proof: &Proof) -> bool {
+    if !canonical_indices_ok(proof) {
+        return false;
+    }
+    let nlev = proof.roots.len();
+    let alphas: Vec<E::Elem> = (0..(nlev - 1))
+        .map(|l| alpha_of(&proof.roots[..l + 1], (l + 1) as u32))
+        .collect();
+    let threads = verify_threads();
+    let n = proof.queries.len();
+    let chunk = ((n + threads - 1) / threads).max(1);
+    let mut ok = true;
+    std::thread::scope(|s| {
+        let mut handles = Vec::new();
+        for part in proof.queries.chunks(chunk) {
+            let alphas_ref = &alphas;
+            handles.push(s.spawn(move || verify_slice(proof, part, nlev, alphas_ref)));
+        }
+        for h in handles {
+            ok &= h.join().unwrap_or(false);
+        }
+    });
+    ok
 }
 
 
