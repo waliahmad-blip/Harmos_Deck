@@ -55,11 +55,36 @@
       >
         <span class="eh-t" aria-hidden="true"></span>
         <span class="eh-b" aria-hidden="true"></span>
+        <span class="sg-holo-beam" aria-hidden="true"></span>
 
         <div class="sg-card-head mono">
+          <div class="sg-head-left">
+            <svg viewBox="0 0 36 36" width="28" height="28" class="sg-mini-svg" aria-hidden="true">
+              {#if sector.id === "banking"}
+                <polygon points="18,3 33,18 18,33 3,18" class="sg-ico-frame" />
+                <line x1="9" y1="18" x2="27" y2="18" class="sg-ico-accent" />
+                <circle cx="18" cy="18" r="3.2" class="sg-ico-dot" />
+              {:else if sector.id === "government"}
+                <polygon points="18,3 31,10 31,26 18,33 5,26 5,10" class="sg-ico-frame" />
+                <line x1="12" y1="13" x2="12" y2="23" class="sg-ico-accent" />
+                <line x1="18" y1="11" x2="18" y2="25" class="sg-ico-accent" />
+                <line x1="24" y1="13" x2="24" y2="23" class="sg-ico-accent" />
+              {:else if sector.id === "defense"}
+                <circle cx="18" cy="18" r="14" class="sg-ico-frame dash" />
+                <circle cx="18" cy="18" r="7" class="sg-ico-accent" />
+                <circle cx="18" cy="18" r="2.6" class="sg-ico-dot" />
+              {:else}
+                <rect x="4" y="6" width="28" height="24" rx="4" class="sg-ico-frame" />
+                <line x1="9" y1="14" x2="27" y2="14" class="sg-ico-accent" />
+                <line x1="9" y1="22" x2="27" y2="22" class="sg-ico-accent" />
+                <circle cx="14" cy="14" r="2.2" class="sg-ico-dot" />
+                <circle cx="22" cy="22" r="2.2" class="sg-ico-dot" />
+              {/if}
+            </svg>
           <span class="badge" class:badge-proof={sector.accent === "proof"} class:badge-intel={sector.accent === "intel"} class:badge-amber={sector.accent === "amber"}>
             PORTAL {sector.index}
           </span>
+          </div>
           <span class="sg-kicker">{sector.kicker}</span>
         </div>
 
@@ -216,6 +241,26 @@
   .sg-foot-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  .sg-head-left { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .sg-mini-svg { flex-shrink: 0; }
+  .sg-ico-frame { fill: rgb(var(--pal-05070c) / 0.8); stroke: rgb(var(--pal-00e5ff) / 0.7); stroke-width: 1.3; }
+  .sg-ico-frame.dash { stroke-dasharray: 4 3; }
+  .sg-ico-accent { fill: none; stroke: rgb(var(--pal-3df08a)); stroke-width: 1.5; }
+  .sg-ico-dot { fill: rgb(var(--pal-4aeff7)); }
+  .sg-card.amber .sg-ico-frame { stroke: rgb(var(--pal-f59e0b) / 0.75); }
+  .sg-card.amber .sg-ico-accent { stroke: rgb(var(--pal-f59e0b)); }
+  .sg-holo-beam {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 36%, rgb(var(--pal-00e5ff) / 0.14) 50%, transparent 64%);
+    transform: translateX(-130%) skewX(-18deg);
+    animation: sg-holo-sweep 7.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .sg-card.amber .sg-holo-beam {
+    background: linear-gradient(112deg, transparent 36%, rgb(var(--pal-f59e0b) / 0.14) 50%, transparent 64%);
+  }
+  @keyframes sg-holo-sweep { 0%, 72% { transform: translateX(-130%) skewX(-18deg); opacity: 0; } 80% { opacity: 0.9; } 100% { transform: translateX(145%) skewX(-18deg); opacity: 0; } }
   @keyframes sg-portal-scan { 0%, 100% { transform: scaleX(0.12); opacity: 0.25; } 50% { transform: scaleX(1); opacity: 0.85; } }
 
   @media (max-width: 920px) {

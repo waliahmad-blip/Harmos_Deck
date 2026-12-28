@@ -114,7 +114,7 @@
             <text x="64" y="172" text-anchor="middle" class="sl-t-k">AI AGENT RAIL</text>
 
             <rect x="192" y="56" width="94" height="108" rx="6" class="sl-box accent" />
-            <circle cx="239" cy="84" r="8" class="sl-pulse" />
+            <circle cx="239" cy="84" r="14" class="sl-reticle" /><circle cx="239" cy="84" r="7" class="sl-pulse" /><circle cx="118" cy="110" r="3" class="sl-packet" />
             <text x="239" y="110" text-anchor="middle" class="sl-t-v">HARMOS</text>
             <text x="239" y="126" text-anchor="middle" class="sl-t-dim">PRE-SETTLEMENT</text>
             <text x="239" y="140" text-anchor="middle" class="sl-t-dim">CUTOFF GATE</text>
@@ -226,11 +226,12 @@
   </section>
 
   <section class="sl-cap-grid" aria-label="Domain capabilities">
-    {#each briefing.capabilities as cap}
+    {#each briefing.capabilities as cap, cIdx}
       <article class="sl-cap hud-panel glass-2">
         <div class="sl-cap-code mono">{cap.code}</div>
         <h3 class="font-display">{cap.title}</h3>
         <p>{cap.detail}</p>
+        <i class="sl-cap-scanline" style={`animation-delay: ${cIdx * -1.4}s`} aria-hidden="true"></i>
       </article>
     {/each}
   </section>
@@ -340,7 +341,10 @@
   .sl-box-card p { font-size: 0.82rem; line-height: 1.6; color: var(--ink-dim); }
 
   .sl-cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .sl-cap { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .sl-cap { position: relative; overflow: hidden; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .sl-cap-scanline { position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 1.5px; background: rgb(var(--pal-00e5ff) / 0.55); transform-origin: left; animation: sl-cap-scan 4.8s ease-in-out infinite; }
+  .sl-reticle { fill: none; stroke: rgb(var(--pal-4aeff7) / 0.7); stroke-width: 1.1; stroke-dasharray: 4 3; transform-origin: 239px 84px; animation: sl-reticle-spin 12s linear infinite; }
+  .sl-packet { fill: rgb(var(--pal-ffffff)); animation: sl-packet-glide 2.1s ease-in-out infinite; }
   .sl-cap-code { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: var(--proof); }
   .sl-cap h3 { font-size: 0.86rem; letter-spacing: 0.06em; color: var(--ink); }
   .sl-cap p { font-size: 0.78rem; line-height: 1.56; color: var(--ink-dim); }
@@ -365,6 +369,9 @@
 
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
   @keyframes sl-flow-dash { to { stroke-dashoffset: -22; } }
+  @keyframes sl-reticle-spin { to { transform: rotate(360deg); } }
+  @keyframes sl-packet-glide { 0% { transform: translateX(0); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(68px); opacity: 0; } }
+  @keyframes sl-cap-scan { 0%, 100% { transform: scaleX(0.14); opacity: 0.25; } 50% { transform: scaleX(1); opacity: 0.85; } }
   @keyframes sl-pulse-node { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 
   @media (max-width: 1020px) {

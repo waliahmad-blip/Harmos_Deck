@@ -43,6 +43,8 @@
     },
   ];
 
+  const vernierTicks = Array.from({ length: 36 }, (_, i) => i);
+
   let activeIdx = $state(0);
   let gatewayLive = $state(false);
   let planeCount = $state(0);
@@ -126,6 +128,10 @@
   <div class="boot-stage hud-panel proof glass-3 spectral-border edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>
+    <span class="boot-corner tl" aria-hidden="true"></span>
+    <span class="boot-corner tr" aria-hidden="true"></span>
+    <span class="boot-corner bl" aria-hidden="true"></span>
+    <span class="boot-corner br" aria-hidden="true"></span>
     <div class="boot-ambient" aria-hidden="true"></div>
 
     <header class="boot-top mono">
@@ -146,33 +152,82 @@
 
     <div class="boot-center">
       <div class="boot-crest-wrap">
-        <svg viewBox="0 0 180 180" class="boot-crest-svg" role="img" aria-labelledby="boot-emblem-title boot-emblem-desc">
+        <svg viewBox="0 0 200 200" class="boot-crest-svg" role="img" aria-labelledby="boot-emblem-title boot-emblem-desc">
           <title id="boot-emblem-title">Harmos AI Sovereign Initialization Emblem</title>
-          <desc id="boot-emblem-desc">Concentric calibrated orbital rings framing the hexagonal Harmos emblem.</desc>
-          <circle cx="90" cy="90" r="82" class="boot-ring outer" />
-          <circle cx="90" cy="90" r="66" class="boot-ring mid" />
-          <g class="boot-orbit-group">
-            <path d="M 90 12 A 78 78 0 0 1 158 51" class="boot-arc" />
-            <path d="M 90 168 A 78 78 0 0 1 22 129" class="boot-arc" />
-            <circle cx="90" cy="12" r="3" class="boot-sat" />
-            <circle cx="90" cy="168" r="3" class="boot-sat" />
+          <desc id="boot-emblem-desc">Calibrated 36-tick vernier dial, counter-rotating gyro rings, and optical scan beam framing the hexagonal Harmos emblem.</desc>
+          <defs>
+            <clipPath id="boot-hex-clip">
+              <polygon points="100,32 158,66 158,134 100,168 42,134 42,66" />
+            </clipPath>
+            <linearGradient id="boot-scan-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
+              <stop offset="50%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="100" cy="100" r="92" class="boot-ring outer" />
+          <circle cx="100" cy="100" r="76" class="boot-ring mid" />
+
+          <g class="boot-vernier">
+            {#each vernierTicks as tick}
+              <line
+                x1="100"
+                y1="6"
+                x2="100"
+                y2={tick % 9 === 0 ? 15 : tick % 3 === 0 ? 12 : 9}
+                transform={"rotate(" + tick * 10 + " 100 100)"}
+                class="boot-tick"
+                class:major={tick % 9 === 0}
+              />
+            {/each}
           </g>
-          <polygon points="90,26 145,58 145,122 90,154 35,122 35,58" class="boot-hex" />
-          <polygon points="90,38 134,64 134,116 90,142 46,116 46,64" class="boot-hex inner" />
-          <path d="M 68 62 L 80 62 L 80 84 L 100 84 L 100 62 L 112 62 L 112 118 L 100 118 L 100 96 L 80 96 L 80 118 L 68 118 Z" class="boot-h-mark" />
+
+          <g class="boot-orbit-group">
+            <path d="M 100 18 A 82 82 0 0 1 171 59" class="boot-arc" />
+            <path d="M 100 182 A 82 82 0 0 1 29 141" class="boot-arc" />
+            <circle cx="100" cy="18" r="3.2" class="boot-sat" />
+            <circle cx="100" cy="182" r="3.2" class="boot-sat" />
+          </g>
+
+          <g class="boot-gyro-inner">
+            <circle cx="100" cy="100" r="68" class="boot-gyro-ring" />
+          </g>
+
+          <circle cx="100" cy="100" r="44" class="boot-core-pulse" />
+          <polygon points="100,32 158,66 158,134 100,168 42,134 42,66" class="boot-hex" />
+          <polygon points="100,44 147,72 147,128 100,156 53,128 53,72" class="boot-hex inner" />
+
+          <g clip-path="url(#boot-hex-clip)">
+            <rect x="40" y="30" width="120" height="22" fill="url(#boot-scan-grad)" class="boot-scan-beam" />
+          </g>
+
+          <path d="M 78 72 L 90 72 L 90 94 L 110 94 L 110 72 L 122 72 L 122 128 L 110 128 L 110 106 L 90 106 L 90 128 L 78 128 Z" class="boot-h-mark" />
         </svg>
         <div class="boot-brand font-display spectral-text">HARMOS AI</div>
         <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING · SOVEREIGN AUDIT</div>
       </div>
 
       <div class="boot-movement">
-        <div class="boot-mov-meta mono">
-          <span class="badge badge-proof">MOVEMENT {current.step} / 03</span>
-          <span class="boot-mov-code">{current.code}</span>
+        {#key activeIdx}
+          <div class="boot-mov-card">
+            <div class="boot-mov-meta mono">
+              <span class="badge badge-proof">MOVEMENT {current.step} / 03</span>
+              <span class="boot-mov-code">{current.code}</span>
+            </div>
+            <h1 class="boot-mov-title font-display">{current.title}</h1>
+            <p class="boot-mov-body">{current.body}</p>
+            <div class="boot-mov-metric mono">{current.metric}</div>
+          </div>
+        {/key}
+
+        <div class="boot-handshake mono" aria-label="Initialization handshake channels">
+          <div class="boot-hs-node" class:live={gatewayLive}><span>01</span><strong>HEALTH</strong></div>
+          <i class="boot-hs-line" class:live={gatewayLive}></i>
+          <div class="boot-hs-node" class:live={activeIdx >= 1}><span>02</span><strong>POLICY</strong></div>
+          <i class="boot-hs-line" class:live={activeIdx >= 2}></i>
+          <div class="boot-hs-node" class:live={activeIdx >= 2}><span>03</span><strong>VAULT</strong></div>
         </div>
-        <h1 class="boot-mov-title font-display">{current.title}</h1>
-        <p class="boot-mov-body">{current.body}</p>
-        <div class="boot-mov-metric mono">{current.metric}</div>
 
         <div class="boot-dots" role="tablist" aria-label="Initialization movements">
           {#each MOVEMENTS as mov, idx}
@@ -223,14 +278,27 @@
     position: relative;
     overflow: hidden;
     overflow: clip;
-    width: min(1040px, 100%);
-    padding: 1.6rem 1.75rem;
+    width: min(1060px, 100%);
+    padding: 1.65rem 1.8rem;
     display: flex;
     flex-direction: column;
-    gap: 1.35rem;
+    gap: 1.3rem;
     isolation: isolate;
   }
-  .boot-stage > :not(.boot-ambient) { position: relative; z-index: 1; }
+  .boot-stage > :not(.boot-ambient):not(.boot-corner) { position: relative; z-index: 1; }
+  .boot-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: rgb(var(--pal-00e5ff) / 0.65);
+    z-index: 2;
+  }
+  .boot-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
+  .boot-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
+  .boot-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+  .boot-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
   .boot-ambient {
     position: absolute;
     inset: -30% -15% auto;
@@ -267,7 +335,7 @@
 
   .boot-center {
     display: grid;
-    grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
     gap: 1.65rem;
     align-items: center;
   }
@@ -277,26 +345,35 @@
     align-items: center;
     text-align: center;
     gap: 0.55rem;
-    padding: 0.5rem;
+    padding: 0.4rem;
   }
-  .boot-crest-svg { width: 174px; height: 174px; display: block; }
+  .boot-crest-svg { width: 192px; height: 192px; display: block; }
   .boot-ring { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 1; stroke-dasharray: 2 5; }
   .boot-ring.outer { stroke: rgb(var(--pal-4aeff7) / 0.35); }
-  .boot-orbit-group { transform-origin: 90px 90px; animation: boot-orbit-spin 18s linear infinite; }
+  .boot-tick { stroke: rgb(var(--pal-4aeff7) / 0.35); stroke-width: 1; }
+  .boot-tick.major { stroke: rgb(var(--pal-00e5ff) / 0.85); stroke-width: 1.5; }
+  .boot-orbit-group { transform-origin: 100px 100px; animation: boot-orbit-spin 18s linear infinite; }
+  .boot-gyro-inner { transform-origin: 100px 100px; animation: boot-gyro-rev 14s linear infinite; }
+  .boot-gyro-ring { fill: none; stroke: rgb(var(--pal-3df08a) / 0.36); stroke-width: 1.1; stroke-dasharray: 10 8; }
   .boot-arc { fill: none; stroke: rgb(var(--pal-00e5ff)); stroke-width: 2.2; stroke-linecap: round; }
   .boot-sat { fill: rgb(var(--pal-3df08a)); }
-  .boot-hex { fill: rgb(var(--pal-05070c) / 0.85); stroke: rgb(var(--pal-00e5ff) / 0.68); stroke-width: 1.5; }
+  .boot-core-pulse {
+    fill: none;
+    stroke: rgb(var(--pal-00e5ff) / 0.5);
+    stroke-width: 1.2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: boot-core-ping 2.8s ease-out infinite;
+  }
+  .boot-hex { fill: rgb(var(--pal-05070c) / 0.85); stroke: rgb(var(--pal-00e5ff) / 0.72); stroke-width: 1.5; }
   .boot-hex.inner { fill: rgb(var(--pal-00e5ff) / 0.06); stroke: rgb(var(--pal-3df08a) / 0.45); stroke-dasharray: 4 3; }
+  .boot-scan-beam { animation: boot-scan-beam 3.2s ease-in-out infinite; }
   .boot-h-mark { fill: rgb(var(--pal-e8ecf1)); }
   .boot-brand { font-size: 1.55rem; font-weight: 800; letter-spacing: 0.24em; }
   .boot-tagline { font-size: 0.58rem; letter-spacing: 0.11em; color: var(--ink-faint); line-height: 1.5; }
 
-  .boot-movement {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    min-width: 0;
-  }
+  .boot-movement { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+  .boot-mov-card { display: flex; flex-direction: column; gap: 0.75rem; animation: row-in 340ms ease-out both; }
   .boot-mov-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.66rem; letter-spacing: 0.12em; }
   .boot-mov-code { color: var(--proof); font-weight: 700; }
   .boot-mov-title { font-size: clamp(1.2rem, 2.2vw, 1.65rem); letter-spacing: 0.08em; line-height: 1.25; color: var(--ink); }
@@ -310,12 +387,34 @@
     font-size: 0.68rem;
     letter-spacing: 0.09em;
   }
-  .boot-dots {
+
+  .boot-handshake {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin-top: 0.25rem;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.55);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
   }
+  .boot-hs-node { display: inline-flex; align-items: center; gap: 0.38rem; color: var(--ink-faint); }
+  .boot-hs-node span { color: var(--ink-faint); }
+  .boot-hs-node.live { color: var(--intel); }
+  .boot-hs-node.live span { color: var(--proof); }
+  .boot-hs-line {
+    height: 1.5px;
+    background: repeating-linear-gradient(90deg, rgb(var(--pal-223048)) 0 6px, transparent 6px 12px);
+  }
+  .boot-hs-line.live {
+    background: repeating-linear-gradient(90deg, rgb(var(--pal-3df08a)) 0 6px, transparent 6px 12px);
+    background-size: 24px 2px;
+    animation: boot-rail-march 1.2s linear infinite;
+  }
+
+  .boot-dots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
   .boot-dot {
     cursor: pointer;
     text-align: left;
@@ -337,36 +436,19 @@
     color: var(--ink);
   }
 
-  .boot-progress-track {
-    height: 3px;
-    border-radius: 999px;
-    background: rgb(var(--pal-223048));
-    overflow: hidden;
-  }
-  .boot-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-3df08a)));
-    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .boot-progress-track { height: 3px; border-radius: 999px; background: rgb(var(--pal-223048)); overflow: hidden; }
+  .boot-progress-fill { height: 100%; background: linear-gradient(90deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-3df08a))); transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 
-  .boot-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.85rem;
-  }
-  .boot-foot-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.64rem;
-    color: var(--ink-faint);
-  }
+  .boot-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem; }
+  .boot-foot-meta { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.64rem; color: var(--ink-faint); }
   .boot-foot-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
   @keyframes boot-orbit-spin { to { transform: rotate(360deg); } }
+  @keyframes boot-gyro-rev { to { transform: rotate(-360deg); } }
+  @keyframes boot-scan-beam { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(118px); } }
+  @keyframes boot-core-ping { from { transform: scale(0.75); opacity: 0.8; } to { transform: scale(1.45); opacity: 0; } }
+  @keyframes boot-rail-march { from { background-position: 0 0; } to { background-position: 24px 0; } }
   @keyframes boot-ambient-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.55; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }
 
   @media (max-width: 840px) {
