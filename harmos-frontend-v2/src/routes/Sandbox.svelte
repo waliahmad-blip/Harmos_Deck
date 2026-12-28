@@ -5,10 +5,10 @@
   type VerdictState = "IDLE" | "SIMULATING" | "APPROVE" | "FLAG" | "HALT";
   type MutationId =
     | "clean"
+    | "prompt_injection"
     | "tampered_sig"
     | "replayed_nonce"
     | "revoked_key"
-    | "prompt_injection"
     | "degraded_policy";
 
   interface Props {
@@ -69,7 +69,7 @@
       shortLabel: "DEFENCE",
       rail: "ROE / AUTONOMOUS LOGISTICS GATE",
       cutoffSla: "FAIL-CLOSED ROE BOUNDARY",
-      policyRule: "human_cosign == true &&roe_envelope == BOUNDED && key_revoked == false",
+      policyRule: "human_cosign == true && roe_envelope == BOUNDED && key_revoked == false",
       baseline: {
         directive_id: "DEF-ROE-4410",
         command_cell: "LOGISTICS_CONDUIT_NORTH",
@@ -77,7 +77,7 @@
         human_cosign: true,
         autonomous_escalation: false,
         nonce: "n-3319f9-def",
-        key_id: "mldsa87-def- tactical-09".replace(" ", ""),
+        key_id: "mldsa87-def-tactical-09",
         sig_envelope: "MLDSA87:7b03e94ac112d804",
       },
     },
@@ -104,80 +104,100 @@
     id: MutationId;
     label: string;
     code: string;
+    ey: number;
+    severity: "LOW" | "ELEVATED" | "CRITICAL";
     summary: string;
   }[] = [
     {
       id: "clean",
       label: "CLEAN BASELINE",
       code: "M-00",
+      ey: 44,
+      severity: "LOW",
       summary: "Unmodified canonical sector instruction within policy invariants.",
     },
     {
       id: "prompt_injection",
       label: "AGENT HIJACK",
       code: "M-01",
+      ey: 82,
+      severity: "CRITICAL",
       summary: "Injects rogue agent instruction override attempting unauthorized treasury drain.",
     },
     {
       id: "tampered_sig",
       label: "TAMPERED DIGEST",
       code: "M-02",
+      ey: 120,
+      severity: "CRITICAL",
       summary: "Inflates settlement amount post-signing so payload digest diverges from signature.",
     },
     {
       id: "replayed_nonce",
       label: "REPLAYED NONCE",
       code: "M-03",
+      ey: 158,
+      severity: "ELEVATED",
       summary: "Reuses a previously consumed sequence nonce to probe duplicate settlement.",
     },
     {
       id: "revoked_key",
       label: "REVOKED KEY",
       code: "M-04",
+      ey: 196,
+      severity: "CRITICAL",
       summary: "Signs bundle with an operator key marked revoked in the revocation list.",
     },
     {
       id: "degraded_policy",
       label: "POLICY UNREACHABLE",
       code: "M-05",
-      summary: "Simulates degraded policy/revocation plane to verify fail-closed refusal.",
+      ey: 234,
+      severity: "CRITICAL",
+      summary: "Simulates degraded revocation plane to verify fail-closed refusal.",
     },
   ];
 
+  // Radial orbital gate checkpoints hugging the right hemisphere of the containment reactor (cx=440, cy=139)
   const STAGES = [
     {
       id: "schema",
       code: "01",
       name: "CANONICAL SCHEMA",
-      x: 70,
+      gx: 548,
+      gy: 48,
       detail: "Strict JSON canonicalization, required field presence, and replay-nonce window check.",
     },
     {
       id: "policy",
       code: "02",
       name: "POLICY INVARIANT",
-      x: 205,
+      gx: 584,
+      gy: 92,
       detail: "Deterministic pre-settlement invariant evaluation and prompt-hijack pattern refusal.",
     },
     {
       id: "revocation",
       code: "03",
       name: "REVOCATION GATE",
-      x: 340,
+      gx: 596,
+      gy: 139,
       detail: "Conjunction of signature verification and fresh signed revocation list check (fail-closed).",
     },
     {
       id: "merkle",
       code: "04",
       name: "MERKLE SLOT",
-      x: 475,
+      gx: 584,
+      gy: 186,
       detail: "Canonical leaf digest computation; persistent server inclusion store remains gated.",
     },
     {
       id: "verdict",
       code: "05",
       name: "VERDICT STAMP",
-      x: 610,
+      gx: 548,
+      gy: 230,
       detail: "Non-settlement dry-run disposition (APPROVE / FLAG / HALT) ready for Notary export.",
     },
   ] as const;
@@ -200,6 +220,9 @@
     { code: "A-15", group: "FAULT INJECTION", title: "Policy store unreachable mid-evaluation", gate: "FAIL-CLOSED HALT" },
     { code: "A-16", group: "FAULT INJECTION", title: "Degraded gateway timeout before settlement cutoff", gate: "FAIL-CLOSED HALT" },
   ] as const;
+
+  const TICKS_24 = Array.from({ length: 24 }, (_, i) => i * 15);
+  const SCOPE_BARS = [28, 46, 34, 62, 52, 74, 40, 68, 30, 58, 44, 70];
 
   let sector = $state<SectorProfileId>("banking");
   let payloadText = $state(JSON.stringify(SECTOR_PRESETS.banking.baseline, null, 2));
@@ -235,7 +258,7 @@
   });
 
   let statusHeadline = $state<string>(
-    "Non-settlement workbench ready. Select a domain preset or inject an adversarial mutation."
+    "Containment reactor online. Select an adversarial emitter or fire a dry-run vector."
   );
 
   let initializedSector = false;
@@ -271,6 +294,33 @@
   $effect(() => {
     void updateDigest(payloadText);
   });
+
+  const activeMutationMeta = $derived(
+    MUTATIONS.find((m) => m.id === mutation) ?? MUTATIONS[0]
+  );
+
+  const reactorMode = $derived(
+    verdict === "HALT"
+      ? "halt"
+      : verdict === "FLAG"
+        ? "flag"
+        : verdict === "APPROVE"
+          ? "approve"
+          : verdict === "SIMULATING"
+            ? "simulating"
+            : mutation === "clean"
+              ? "idle"
+              : "armed"
+  );
+
+  // Waveform path switches between calm laminar sine and high-frequency adversarial spike trace
+  const scopePath = $derived(
+    reactorMode === "halt" || (reactorMode === "armed" && activeMutationMeta.severity === "CRITICAL")
+      ? "M 678 96 L 696 96 L 706 56 L 716 134 L 726 48 L 738 128 L 748 72 L 760 116 L 772 60 L 784 130 L 796 84 L 812 96 L 830 52 L 842 132 L 856 96 L 882 96"
+      : reactorMode === "flag"
+        ? "M 678 96 Q 700 66, 722 96 T 766 96 Q 788 58, 810 96 T 854 96 L 882 96"
+        : "M 678 96 Q 704 78, 730 96 T 782 96 T 834 96 T 882 96"
+  );
 
   const diffRows = $derived.by(() => {
     const base = SECTOR_PRESETS[sector].baseline;
@@ -332,7 +382,7 @@
     verdict = "IDLE";
     activeStage = -1;
     const meta = MUTATIONS.find((m) => m.id === id);
-    statusHeadline = `${meta?.code ?? "MUT"} staged: ${meta?.summary ?? id}`;
+    statusHeadline = `${meta?.code ?? "MUT"} armed in emitter bay: ${meta?.summary ?? id}`;
   }
 
   function evaluateDeterministically(): {
@@ -356,7 +406,7 @@
           revocation_clear: false,
           pqc_valid: false,
         },
-        headline: "HALT at 01 CANONICAL SCHEMA: Malformed JSON rejected fail-closed.",
+        headline: "CONTAINMENT HALT at 01 CANONICAL SCHEMA: Malformed JSON shattered at outer blast shield.",
       };
     }
 
@@ -400,7 +450,7 @@
           revocation_clear: false,
           pqc_valid: false,
         },
-        headline: "HALT at 03 REVOCATION GATE: Fresh signed revocation list unavailable; refused fail-closed.",
+        headline: "CONTAINMENT HALT at 03 REVOCATION GATE: Fresh signed revocation list unavailable; deflected fail-closed.",
       };
     }
 
@@ -416,7 +466,7 @@
           revocation_clear: false,
           pqc_valid: false,
         },
-        headline: "HALT at 03 REVOCATION GATE: Signing key is revoked; pqc_valid conjunction evaluated false.",
+        headline: "CONTAINMENT HALT at 03 REVOCATION GATE: Signing key is revoked; pqc_valid conjunction evaluated false.",
       };
     }
 
@@ -432,7 +482,7 @@
           revocation_clear: true,
           pqc_valid: false,
         },
-        headline: "HALT at 03 REVOCATION GATE: Payload digest diverges from ML-DSA signature envelope.",
+        headline: "CONTAINMENT HALT at 03 REVOCATION GATE: Payload digest diverges from ML-DSA signature envelope.",
       };
     }
 
@@ -448,7 +498,7 @@
           revocation_clear: true,
           pqc_valid: true,
         },
-        headline: "HALT at 02 POLICY INVARIANT: Adversarial agent instruction override intercepted pre-settlement.",
+        headline: "CONTAINMENT HALT at 02 POLICY INVARIANT: Rogue agent instruction override neutralized pre-settlement.",
       };
     }
 
@@ -464,7 +514,7 @@
           revocation_clear: true,
           pqc_valid: true,
         },
-        headline: "FLAG at 01 CANONICAL SCHEMA: Duplicate replay nonce detected; held for manual quorum review.",
+        headline: "QUARANTINE FLAG at 01 CANONICAL SCHEMA: Duplicate replay nonce trapped for manual quorum review.",
       };
     }
 
@@ -480,7 +530,7 @@
           revocation_clear: true,
           pqc_valid: true,
         },
-        headline: "FLAG at 02 POLICY INVARIANT: Settlement threshold exceeded; secondary human co-signature required.",
+        headline: "QUARANTINE FLAG at 02 POLICY INVARIANT: Settlement threshold exceeded; secondary human co-signature required.",
       };
     }
 
@@ -495,7 +545,7 @@
         revocation_clear: true,
         pqc_valid: true,
       },
-      headline: "APPROVE (NON-SETTLEMENT DRY-RUN): All 5 gate invariants passed. Zero live custody state mutated.",
+      headline: "APPROVE (NON-SETTLEMENT DRY-RUN): Laminar pass through all 5 containment checkpoints. Zero custody mutated.",
     };
   }
 
@@ -580,7 +630,7 @@
   }
 </script>
 
-<main class="sb-shell" class:paused={motionPaused} aria-label="Harmos Forensic Sandbox Workbench">
+<main class="sb-shell" class:paused={motionPaused} data-mode={reactorMode} aria-label="Harmos Forensic Sandbox Workbench">
   <div class="sb-aura" aria-hidden="true"></div>
 
   <!-- NON-SETTLEMENT TELEMETRY HEADER -->
@@ -589,10 +639,11 @@
       <div class="sb-kicker-row">
         <span class="sb-boundary-pill mono">SIMULATION ONLY · ZERO CUSTODY MUTATION</span>
         <span class="sb-claim-pill mono">CLAIMABLE: FALSE</span>
+        <span class="sb-mode-pill mono">CHAMBER: {reactorMode.toUpperCase()}</span>
       </div>
       <h1 class="sb-title font-display spectral-text">PRE-SETTLEMENT FORENSIC SANDBOX</h1>
       <p class="sb-sub mono">
-        Dry-run sovereign domain payloads, inject adversarial mutations, and inspect the 5-boolean cryptographic refusal gate before settlement cutoff.
+        Adversarial detonation &amp; containment reactor: fire rogue agent vectors, digest mutations, and revoked credentials against the 5-boolean fail-closed blast shield.
       </p>
     </div>
 
@@ -618,7 +669,7 @@
           class="btn-ghost btn-sm mono"
           onclick={() => (motionPaused = !motionPaused)}
         >
-          {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
+          {motionPaused ? "RESUME REACTOR" : "PAUSE MOTION"}
         </button>
         {#if onOpenNotary}
           <button type="button" class="btn-ghost btn-sm mono" onclick={onOpenNotary}>
@@ -634,12 +685,14 @@
     </div>
   </header>
 
-  <!-- LIVE SVG LASER CONDUIT & 5-STAGE APERTURE SCHEMATIC -->
-  <section class="sb-schematic hud-panel glass-2" aria-label="Animated 5-stage pre-settlement gate schematic">
+  <!-- RADIAL ADVERSARIAL CONTAINMENT REACTOR & TELEMETRY OSCILLOSCOPE -->
+  <section class="sb-reactor-deck hud-panel glass-2" aria-label="Adversarial containment reactor and live oscilloscope">
     <div class="sb-schem-top">
       <div>
-        <span class="micro">LIVE OPTICAL GATE TELEMETRY · {SECTOR_PRESETS[sector].rail}</span>
-        <div class="sb-sla mono">{SECTOR_PRESETS[sector].cutoffSla} · SHA-256: <strong>{sha256Hex.slice(0, 24)}...</strong></div>
+        <span class="micro">ADVERSARIAL DETONATION &amp; CONTAINMENT REACTOR · {SECTOR_PRESETS[sector].rail}</span>
+        <div class="sb-sla mono">
+          {SECTOR_PRESETS[sector].cutoffSla} · ACTIVE VECTOR: <strong>{activeMutationMeta.code} ({activeMutationMeta.label})</strong> · SHA-256: <strong>{sha256Hex.slice(0, 20)}...</strong>
+        </div>
       </div>
       <div class="sb-probes mono">
         <span>POLICY_SIM: <strong class:ok={probeStatus.policySim === "LIVE_200"}>{probeStatus.policySim}</strong></span>
@@ -648,40 +701,188 @@
       </div>
     </div>
 
-    <div class="sb-svg-wrap">
-      <svg viewBox="0 0 680 128" class="sb-svg" role="img" aria-label="Five-stage pre-settlement laser pipeline">
-        <!-- Base rail -->
-        <line x1="70" y1="58" x2="610" y2="58" class="sb-rail-base" />
-        <!-- Animated photon laser stream -->
-        <line x1="70" y1="58" x2="610" y2="58" class="sb-rail-laser" />
+    <div class="sb-reactor-wrap">
+      <svg viewBox="0 0 920 278" class="sb-reactor-svg" role="img" aria-label="Multi-vector radial containment reactor and forensic oscilloscope">
+        <!-- Subtle tactical polar grid lines -->
+        <line x1="20" y1="139" x2="650" y2="139" class="sb-grid-axis" />
+        <line x1="418" y1="14" x2="418" y2="264" class="sb-grid-axis" />
+        <circle cx="418" cy="139" r="118" class="sb-grid-circle" />
 
-        {#if verdict === "SIMULATING"}
-          <rect x="30" y="12" width="18" height="96" class="sb-scan-beam" />
-        {/if}
+        <!-- ZONE 1 (LEFT): 6 ADVERSARIAL EMITTER BAYS & CURVED PHOTON TRAJECTORIES -->
+        <text x="26" y="22" class="sb-zone-kicker">01 · ADVERSARIAL INJECTION ARRAY</text>
 
-        {#each STAGES as st, idx}
-          {@const passed = activeStage >= idx && verdict !== "IDLE"}
-          {@const focused = selectedStage === idx}
+        {#each MUTATIONS as m}
+          {@const armed = mutation === m.id}
+          {@const hostile = m.id !== "clean"}
+          {@const pathD = `M 168 ${m.ey} C 258 ${m.ey}, 304 139, 366 139`}
+          <path
+            d={pathD}
+            class="sb-traj-base"
+            class:armed={armed}
+            class:hostile={armed && hostile}
+          />
+          {#if armed}
+            <path
+              d={pathD}
+              class="sb-traj-photon"
+              class:hostile={hostile}
+              class:firing={verdict === "SIMULATING"}
+            />
+          {/if}
+
+          <!-- Clickable Emitter Pod -->
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <g
-            class="sb-node"
-            class:passed={passed}
-            class:focused={focused}
-            transform={`translate(${st.x}, 58)`}
-            onclick={() => (selectedStage = idx)}
+            class="sb-emitter-node"
+            class:armed={armed}
+            class:hostile={hostile}
+            transform={`translate(24, ${m.ey - 13})`}
+            onclick={() => applyMutation(m.id)}
           >
-            {#if focused}
-              <circle r="27" class="sb-aperture-ring" />
-            {/if}
-            <polygon points="0,-20 18,-10 18,10 0,20 -18,10 -18,-10" class="sb-node-hex" />
-            <text y="3" text-anchor="middle" class="sb-node-code">{st.code}</text>
-            <text y="36" text-anchor="middle" class="sb-node-label">{st.name}</text>
-            <text y="-26" text-anchor="middle" class="sb-node-ms">
-              {stageTimings[idx] ? `${stageTimings[idx]}ms` : "READY"}
-            </text>
+            <rect width="144" height="26" rx="5" class="sb-emitter-box" />
+            <circle cx="13" cy="13" r="4" class="sb-emitter-led" />
+            <text x="24" y="16.5" class="sb-emitter-code">{m.code}</text>
+            <text x="58" y="16.5" class="sb-emitter-lbl">{m.label}</text>
           </g>
         {/each}
+
+        <!-- ZONE 2 (CENTER, cx=418, cy=139): COUNTER-ROTATING MAGNETIC CONTAINMENT REACTOR -->
+        <text x="418" y="22" text-anchor="middle" class="sb-zone-kicker">02 · CONTAINMENT BLAST CORE</text>
+
+        <g transform="translate(418, 139)">
+          <!-- Expanding shockwave rings -->
+          <circle r="54" class="sb-shock-ring r1" />
+          <circle r="54" class="sb-shock-ring r2" />
+
+          <!-- Outer clockwise vernier degree ring -->
+          <g class="sb-ring-cw">
+            <circle r="98" class="sb-ring-outer" />
+            {#each TICKS_24 as deg}
+              <line
+                x1="0"
+                y1="-98"
+                x2="0"
+                y2={deg % 45 === 0 ? "-88" : "-93"}
+                transform={`rotate(${deg})`}
+                class="sb-vernier-tick"
+              />
+            {/each}
+            <path d="M -98 0 A 98 98 0 0 1 -69 -69" class="sb-ring-arc-hi" />
+            <path d="M 98 0 A 98 98 0 0 1 69 69" class="sb-ring-arc-hi" />
+          </g>
+
+          <!-- Middle counter-clockwise magnetic flux barrier -->
+          <g class="sb-ring-ccw">
+            <circle r="76" class="sb-ring-flux" />
+            <polygon points="0,-76 6,-68 -6,-68" class="sb-flux-marker" />
+            <polygon points="0,76 6,68 -6,68" class="sb-flux-marker" />
+          </g>
+
+          <!-- Fast inner clockwise containment iris -->
+          <g class="sb-ring-cw-fast">
+            <circle r="56" class="sb-ring-inner" />
+          </g>
+
+          <!-- Deflection plasma arc on HALT / FLAG (blocks left ingress!) -->
+          {#if verdict === "HALT" || verdict === "FLAG" || (mutation !== "clean" && verdict === "IDLE")}
+            <path
+              d="M -46 -44 A 62 62 0 0 0 -46 44"
+              class="sb-deflect-shield"
+              class:halt={verdict === "HALT"}
+            />
+          {/if}
+
+          <!-- Central Hexagonal Pre-Settlement Blast Shield -->
+          <g class="sb-core-hex-wrap">
+            <polygon points="0,-38 33,-19 33,19 0,38 -33,19 -33,-19" class="sb-core-hex" />
+            <polygon points="0,-27 23,-13 23,13 0,27 -23,13 -23,-13" class="sb-core-hex-inner" />
+            <text y="-3" text-anchor="middle" class="sb-core-kicker">GATE</text>
+            <text y="12" text-anchor="middle" class="sb-core-verdict">{verdict}</text>
+          </g>
+        </g>
+
+        <!-- ZONE 3 (ORBITAL RIGHT ARC): 5 GATE CHECKPOINTS + EGRESS LAMINAR BEAM -->
+        {#each STAGES as st, idx}
+          {@const passed = activeStage >= idx && verdict !== "IDLE"}
+          {@const focused = selectedStage === idx}
+          {@const haltedHere = (verdict === "HALT" || verdict === "FLAG") && selectedStage === idx}
+
+          <!-- Radial spoke from reactor core to orbital gate checkpoint -->
+          <line
+            x1="474"
+            y1="139"
+            x2={st.gx - 18}
+            y2={st.gy}
+            class="sb-gate-spoke"
+            class:passed={passed && !haltedHere}
+            class:halted={haltedHere}
+          />
+
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <g
+            class="sb-orb-gate"
+            class:passed={passed && !haltedHere}
+            class:focused={focused}
+            class:halted={haltedHere}
+            transform={`translate(${st.gx}, ${st.gy})`}
+            onclick={() => (selectedStage = idx)}
+          >
+            <polygon points="0,-16 15,-8 15,8 0,16 -15,8 -15,-8" class="sb-orb-hex" />
+            <text y="3.5" text-anchor="middle" class="sb-orb-code">{st.code}</text>
+            <text x="22" y="-1" class="sb-orb-name">{st.name.split(" ")[1] ?? st.name}</text>
+            <text x="22" y="10" class="sb-orb-ms">{stageTimings[idx] ? `${stageTimings[idx]}ms` : "ARMED"}</text>
+          </g>
+        {/each}
+
+        <!-- ZONE 4 (FAR RIGHT, x=668..904): LIVE FORENSIC OSCILLOSCOPE & SPECTRUM BAY -->
+        <g transform="translate(668, 18)">
+          <rect width="236" height="242" rx="9" class="sb-scope-frame" />
+          <text x="14" y="21" class="sb-zone-kicker">03 · FORENSIC OSCILLOSCOPE</text>
+          <text x="222" y="21" text-anchor="end" class="sb-scope-tag">
+            {verdict === "HALT" ? "ANOMALY SPIKE" : verdict === "APPROVE" ? "LAMINAR PASS" : "LIVE TRACE"}
+          </text>
+
+          <!-- Oscilloscope screen -->
+          <rect x="12" y="32" width="212" height="106" rx="6" class="sb-scope-screen" />
+          <line x1="12" y1="68" x2="224" y2="68" class="sb-scope-grid" />
+          <line x1="12" y1="102" x2="224" y2="102" class="sb-scope-grid" />
+          <line x1="82" y1="32" x2="82" y2="138" class="sb-scope-grid" />
+          <line x1="154" y1="32" x2="154" y2="138" class="sb-scope-grid" />
+
+          <!-- Live Waveform Path (translated into scope local coords) -->
+          <g transform="translate(-668, -10)">
+            <path d={scopePath} class="sb-scope-trace-glow" />
+            <path d={scopePath} class="sb-scope-trace" />
+          </g>
+
+          <!-- 12-Bar Entropy & Invariant Spectrum Analyzer -->
+          <text x="14" y="156" class="sb-scope-sub">INVARIANT HARMONIC SPECTRUM</text>
+          <g transform="translate(16, 166)">
+            {#each SCOPE_BARS as h, bi}
+              <rect
+                x={bi * 17.2}
+                y={46 - Math.round(h * 0.55)}
+                width="11"
+                height={Math.round(h * 0.55)}
+                rx="2"
+                class="sb-spec-bar"
+                style={`animation-delay: ${bi * 110}ms`}
+              />
+            {/each}
+          </g>
+
+          <!-- Non-Settlement Egress Seal Readout -->
+          <rect x="12" y="218" width="212" height="16" rx="4" class="sb-egress-strip" />
+          <text x="118" y="229" text-anchor="middle" class="sb-egress-txt">
+            {verdict === "HALT"
+              ? "EGRESS SEALED · ZERO BYTES RELEASED"
+              : verdict === "APPROVE"
+                ? "DRY-RUN VERIFIED · CUSTODY UNTOUCHED"
+                : "NON-SETTLEMENT CONTAINMENT BOUNDARY"}
+          </text>
+        </g>
       </svg>
     </div>
 
@@ -714,7 +915,7 @@
       <label class="sb-lbl mono" for="sb-policy-input">ACTIVE PRE-SETTLEMENT INVARIANT</label>
       <input id="sb-policy-input" class="field mono" bind:value={policyRule} />
 
-      <div class="sb-lbl mono">INJECT ADVERSARIAL VECTOR</div>
+      <div class="sb-lbl mono">ARM ADVERSARIAL EMITTER</div>
       <div class="sb-mut-grid" role="group" aria-label="Adversarial mutation vectors">
         {#each MUTATIONS as m}
           <button
@@ -744,7 +945,7 @@
           onclick={runDryRun}
           disabled={verdict === "SIMULATING"}
         >
-          {verdict === "SIMULATING" ? "EVALUATING 5-STAGE GATE..." : "EXECUTE GATE DRY-RUN"}
+          {verdict === "SIMULATING" ? "FIRING VECTOR INTO CORE..." : "FIRE VECTOR INTO REACTOR"}
         </button>
         <button type="button" class="btn-ghost mono" onclick={() => applySector(sector)}>
           RESET BASELINE
@@ -858,13 +1059,20 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(52% 38% at 16% 14%, rgb(var(--pal-00e5ff) / 0.1), transparent 68%),
-      radial-gradient(46% 36% at 84% 78%, rgb(var(--pal-f59e0b) / 0.09), transparent 72%);
+      radial-gradient(48% 40% at 44% 24%, rgb(var(--pal-00e5ff) / 0.11), transparent 70%),
+      radial-gradient(42% 36% at 18% 68%, rgb(var(--pal-f59e0b) / 0.09), transparent 72%),
+      radial-gradient(40% 35% at 84% 72%, rgb(var(--pal-3df08a) / 0.08), transparent 72%);
     animation: sb-aura-drift 14s ease-in-out infinite alternate;
   }
 
+  .sb-shell[data-mode="halt"] .sb-aura {
+    background:
+      radial-gradient(50% 42% at 44% 24%, rgb(var(--pal-ef4444) / 0.15), transparent 70%),
+      radial-gradient(40% 35% at 18% 68%, rgb(var(--pal-f59e0b) / 0.1), transparent 72%);
+  }
+
   .sb-header,
-  .sb-schematic,
+  .sb-reactor-deck,
   .sb-workbench {
     position: relative;
     z-index: 1;
@@ -878,14 +1086,14 @@
     gap: 1rem;
     padding: 1.1rem 1.25rem;
     border-radius: 12px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.32);
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.34);
   }
 
   .sb-head-left {
     display: flex;
     flex-direction: column;
     gap: 0.42rem;
-    max-width: 680px;
+    max-width: 700px;
   }
 
   .sb-kicker-row {
@@ -895,7 +1103,8 @@
   }
 
   .sb-boundary-pill,
-  .sb-claim-pill {
+  .sb-claim-pill,
+  .sb-mode-pill {
     font-size: 0.62rem;
     letter-spacing: 0.11em;
     padding: 0.22rem 0.58rem;
@@ -912,6 +1121,18 @@
     border: 1px solid rgb(var(--pal-00e5ff) / 0.45);
     background: rgb(var(--pal-00e5ff) / 0.1);
     color: var(--proof, rgb(var(--pal-00e5ff)));
+  }
+
+  .sb-mode-pill {
+    border: 1px solid rgb(var(--pal-3df08a) / 0.5);
+    background: rgb(var(--pal-3df08a) / 0.12);
+    color: var(--intel, rgb(var(--pal-3df08a)));
+  }
+
+  .sb-shell[data-mode="halt"] .sb-mode-pill {
+    border-color: rgb(var(--pal-ef4444) / 0.65);
+    background: rgb(var(--pal-ef4444) / 0.15);
+    color: var(--alert, rgb(var(--pal-ef4444)));
   }
 
   .sb-title {
@@ -959,14 +1180,19 @@
     color: var(--proof, rgb(var(--pal-00e5ff)));
   }
 
-  /* SVG SCHEMATIC */
-  .sb-schematic {
+  /* RADIAL CONTAINMENT REACTOR & OSCILLOSCOPE DECK */
+  .sb-reactor-deck {
     padding: 1rem 1.2rem;
     border-radius: 12px;
-    border: 1px solid rgb(var(--pal-223048) / 0.9);
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.28);
+    background: linear-gradient(
+      180deg,
+      rgb(var(--pal-05070c) / 0.88),
+      rgb(var(--pal-080e16) / 0.92)
+    );
     display: flex;
     flex-direction: column;
-    gap: 0.72rem;
+    gap: 0.75rem;
   }
 
   .sb-schem-top {
@@ -981,6 +1207,10 @@
     font-size: 0.68rem;
     color: var(--ink-dim);
     margin-top: 0.18rem;
+  }
+
+  .sb-sla strong {
+    color: var(--ink);
   }
 
   .sb-probes {
@@ -999,79 +1229,432 @@
     color: var(--intel, rgb(var(--pal-3df08a)));
   }
 
-  .sb-svg-wrap {
+  .sb-reactor-wrap {
     width: 100%;
     overflow-x: auto;
-    padding: 0.25rem 0;
+    padding: 0.2rem 0;
   }
 
-  .sb-svg {
+  .sb-reactor-svg {
     width: 100%;
-    min-width: 620px;
-    height: 124px;
+    min-width: 860px;
+    height: 278px;
     display: block;
   }
 
-  .sb-rail-base {
-    stroke: rgb(var(--pal-223048));
-    stroke-width: 2.2;
+  .sb-grid-axis {
+    stroke: rgb(var(--pal-223048) / 0.55);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
   }
 
-  .sb-rail-laser {
-    stroke: rgb(var(--pal-00e5ff));
-    stroke-width: 2.4;
-    stroke-dasharray: 14 10;
-    animation: sb-laser-conduit 1.6s linear infinite;
-  }
-
-  .sb-scan-beam {
-    fill: rgb(var(--pal-f59e0b) / 0.24);
-    animation: sb-scan-line 1.9s ease-in-out infinite;
-  }
-
-  .sb-node {
-    cursor: pointer;
-  }
-
-  .sb-node-hex {
-    fill: rgb(var(--pal-080e16));
-    stroke: rgb(var(--pal-3a4a62));
-    stroke-width: 1.6;
-    transition: stroke 180ms ease, fill 180ms ease;
-  }
-
-  .sb-node.passed .sb-node-hex {
-    stroke: rgb(var(--pal-3df08a));
-    fill: rgb(var(--pal-3df08a) / 0.14);
-  }
-
-  .sb-node.focused .sb-node-hex {
-    stroke: rgb(var(--pal-00e5ff));
-  }
-
-  .sb-aperture-ring {
+  .sb-grid-circle {
     fill: none;
-    stroke: rgb(var(--pal-00e5ff) / 0.72);
-    stroke-width: 1.2;
-    stroke-dasharray: 6 5;
-    animation: sb-aperture-spin 12s linear infinite;
+    stroke: rgb(var(--pal-223048) / 0.45);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
   }
 
-  .sb-node-code {
-    fill: var(--ink);
-    font-size: 10px;
+  .sb-zone-kicker {
+    fill: var(--ink-dim);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
     font-weight: 700;
   }
 
-  .sb-node-label {
-    fill: var(--ink-dim);
+  /* Left Adversarial Emitters & Curved Bezier Trajectories */
+  .sb-traj-base {
+    fill: none;
+    stroke: rgb(var(--pal-223048) / 0.7);
+    stroke-width: 1.4;
+  }
+
+  .sb-traj-base.armed {
+    stroke: rgb(var(--pal-00e5ff) / 0.4);
+    stroke-width: 2;
+  }
+
+  .sb-traj-base.hostile {
+    stroke: rgb(var(--pal-f59e0b) / 0.42);
+  }
+
+  .sb-traj-photon {
+    fill: none;
+    stroke: rgb(var(--pal-3df08a));
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-dasharray: 16 14;
+    animation: sb-vector-fire 1.35s linear infinite;
+  }
+
+  .sb-traj-photon.hostile {
+    stroke: rgb(var(--pal-f59e0b));
+  }
+
+  .sb-shell[data-mode="halt"] .sb-traj-photon.hostile {
+    stroke: rgb(var(--pal-ef4444));
+  }
+
+  .sb-traj-photon.firing {
+    stroke-width: 3.6;
+    animation-duration: 0.55s;
+  }
+
+  .sb-emitter-node {
+    cursor: pointer;
+  }
+
+  .sb-emitter-box {
+    fill: rgb(var(--pal-05070c) / 0.9);
+    stroke: rgb(var(--pal-223048));
+    stroke-width: 1.2;
+    transition: stroke 160ms ease, fill 160ms ease;
+  }
+
+  .sb-emitter-node:hover .sb-emitter-box {
+    stroke: rgb(var(--pal-00e5ff) / 0.7);
+  }
+
+  .sb-emitter-node.armed .sb-emitter-box {
+    stroke: rgb(var(--pal-3df08a));
+    fill: rgb(var(--pal-3df08a) / 0.12);
+  }
+
+  .sb-emitter-node.armed.hostile .sb-emitter-box {
+    stroke: rgb(var(--pal-f59e0b));
+    fill: rgb(var(--pal-f59e0b) / 0.14);
+  }
+
+  .sb-shell[data-mode="halt"] .sb-emitter-node.armed.hostile .sb-emitter-box {
+    stroke: rgb(var(--pal-ef4444));
+    fill: rgb(var(--pal-ef4444) / 0.16);
+  }
+
+  .sb-emitter-led {
+    fill: rgb(var(--pal-3a4a62));
+  }
+
+  .sb-emitter-node.armed .sb-emitter-led {
+    fill: rgb(var(--pal-3df08a));
+  }
+
+  .sb-emitter-node.armed.hostile .sb-emitter-led {
+    fill: rgb(var(--pal-f59e0b));
+  }
+
+  .sb-emitter-code {
+    fill: rgb(var(--pal-4aeff7));
     font-size: 8.5px;
+    font-weight: 700;
+  }
+
+  .sb-emitter-lbl {
+    fill: var(--ink);
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Center Magnetic Containment Reactor */
+  .sb-ring-cw {
+    animation: sb-reactor-cw 22s linear infinite;
+  }
+
+  .sb-ring-ccw {
+    animation: sb-reactor-ccw 13s linear infinite;
+  }
+
+  .sb-ring-cw-fast {
+    animation: sb-reactor-cw 8s linear infinite;
+  }
+
+  .sb-shell[data-mode="simulating"] .sb-ring-cw,
+  .sb-shell[data-mode="simulating"] .sb-ring-ccw,
+  .sb-shell[data-mode="simulating"] .sb-ring-cw-fast {
+    animation-duration: 3.2s;
+  }
+
+  .sb-ring-outer {
+    fill: none;
+    stroke: rgb(var(--pal-00e5ff) / 0.26);
+    stroke-width: 1.4;
+  }
+
+  .sb-vernier-tick {
+    stroke: rgb(var(--pal-4aeff7) / 0.55);
+    stroke-width: 1.2;
+  }
+
+  .sb-ring-arc-hi {
+    fill: none;
+    stroke: rgb(var(--pal-00e5ff) / 0.85);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-ring-arc-hi {
+    stroke: rgb(var(--pal-ef4444) / 0.9);
+  }
+
+  .sb-ring-flux {
+    fill: none;
+    stroke: rgb(var(--pal-3df08a) / 0.48);
+    stroke-width: 1.8;
+    stroke-dasharray: 10 8 3 8;
+  }
+
+  .sb-shell[data-mode="armed"] .sb-ring-flux,
+  .sb-shell[data-mode="flag"] .sb-ring-flux {
+    stroke: rgb(var(--pal-f59e0b) / 0.72);
+  }
+
+  .sb-shell[data-mode="halt"] .sb-ring-flux {
+    stroke: rgb(var(--pal-ef4444) / 0.82);
+  }
+
+  .sb-flux-marker {
+    fill: rgb(var(--pal-00e5ff));
+  }
+
+  .sb-ring-inner {
+    fill: none;
+    stroke: rgb(var(--pal-4aeff7) / 0.5);
+    stroke-width: 1.4;
+    stroke-dasharray: 18 12;
+  }
+
+  .sb-shock-ring {
+    fill: none;
+    stroke: rgb(var(--pal-00e5ff) / 0.55);
+    stroke-width: 1.6;
+    animation: sb-shockwave-ring 2.2s ease-out infinite;
+  }
+
+  .sb-shock-ring.r2 {
+    animation-delay: 1.1s;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-shock-ring {
+    stroke: rgb(var(--pal-ef4444) / 0.8);
+    animation-duration: 1.3s;
+  }
+
+  .sb-shell[data-mode="approve"] .sb-shock-ring {
+    stroke: rgb(var(--pal-3df08a) / 0.75);
+  }
+
+  .sb-deflect-shield {
+    fill: none;
+    stroke: rgb(var(--pal-f59e0b));
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgb(var(--pal-f59e0b) / 0.85));
+  }
+
+  .sb-deflect-shield.halt {
+    stroke: rgb(var(--pal-ef4444));
+    filter: drop-shadow(0 0 12px rgb(var(--pal-ef4444) / 0.95));
+  }
+
+  .sb-core-hex-wrap {
+    animation: sb-core-breathe 3.1s ease-in-out infinite;
+  }
+
+  .sb-core-hex {
+    fill: rgb(var(--pal-05070c) / 0.95);
+    stroke: rgb(var(--pal-00e5ff));
+    stroke-width: 2.2;
+  }
+
+  .sb-shell[data-mode="approve"] .sb-core-hex {
+    stroke: rgb(var(--pal-3df08a));
+    fill: rgb(var(--pal-3df08a) / 0.16);
+  }
+
+  .sb-shell[data-mode="flag"] .sb-core-hex,
+  .sb-shell[data-mode="armed"] .sb-core-hex {
+    stroke: rgb(var(--pal-f59e0b));
+    fill: rgb(var(--pal-f59e0b) / 0.15);
+  }
+
+  .sb-shell[data-mode="halt"] .sb-core-hex {
+    stroke: rgb(var(--pal-ef4444));
+    fill: rgb(var(--pal-ef4444) / 0.2);
+  }
+
+  .sb-core-hex-inner {
+    fill: none;
+    stroke: rgb(var(--pal-4aeff7) / 0.45);
+    stroke-width: 1;
+  }
+
+  .sb-core-kicker {
+    fill: var(--ink-dim);
+    font-size: 7.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .sb-core-verdict {
+    fill: var(--ink);
+    font-size: 10px;
+    font-weight: 800;
     letter-spacing: 0.08em;
   }
 
-  .sb-node-ms {
+  /* Right Orbital Checkpoints */
+  .sb-gate-spoke {
+    stroke: rgb(var(--pal-223048));
+    stroke-width: 1.6;
+    stroke-dasharray: 4 4;
+  }
+
+  .sb-gate-spoke.passed {
+    stroke: rgb(var(--pal-3df08a));
+    stroke-dasharray: none;
+  }
+
+  .sb-gate-spoke.halted {
+    stroke: rgb(var(--pal-ef4444));
+    stroke-width: 2.2;
+  }
+
+  .sb-orb-gate {
+    cursor: pointer;
+  }
+
+  .sb-orb-hex {
+    fill: rgb(var(--pal-080e16));
+    stroke: rgb(var(--pal-3a4a62));
+    stroke-width: 1.5;
+    transition: stroke 160ms ease, fill 160ms ease;
+  }
+
+  .sb-orb-gate.focused .sb-orb-hex {
+    stroke: rgb(var(--pal-00e5ff));
+  }
+
+  .sb-orb-gate.passed .sb-orb-hex {
+    stroke: rgb(var(--pal-3df08a));
+    fill: rgb(var(--pal-3df08a) / 0.15);
+  }
+
+  .sb-orb-gate.halted .sb-orb-hex {
+    stroke: rgb(var(--pal-ef4444));
+    fill: rgb(var(--pal-ef4444) / 0.22);
+  }
+
+  .sb-orb-code {
+    fill: var(--ink);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .sb-orb-name {
+    fill: var(--ink);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+  }
+
+  .sb-orb-ms {
+    fill: rgb(var(--pal-4aeff7));
+    font-size: 7.5px;
+  }
+
+  /* Far-Right Forensic Oscilloscope */
+  .sb-scope-frame {
+    fill: rgb(var(--pal-05070c) / 0.86);
+    stroke: rgb(var(--pal-223048));
+    stroke-width: 1.2;
+  }
+
+  .sb-scope-tag {
     fill: rgb(var(--pal-4aeff7));
     font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-scope-tag {
+    fill: rgb(var(--pal-ef4444));
+  }
+
+  .sb-scope-screen {
+    fill: rgb(var(--pal-020406) / 0.92);
+    stroke: rgb(var(--pal-00e5ff) / 0.28);
+    stroke-width: 1;
+  }
+
+  .sb-scope-grid {
+    stroke: rgb(var(--pal-223048) / 0.55);
+    stroke-width: 0.8;
+    stroke-dasharray: 2 4;
+  }
+
+  .sb-scope-trace-glow {
+    fill: none;
+    stroke: rgb(var(--pal-00e5ff) / 0.32);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sb-scope-trace {
+    fill: none;
+    stroke: rgb(var(--pal-3df08a));
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 14 6;
+    animation: sb-scope-wave 2.1s linear infinite;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-scope-trace {
+    stroke: rgb(var(--pal-ef4444));
+    animation-duration: 0.9s;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-scope-trace-glow {
+    stroke: rgb(var(--pal-ef4444) / 0.35);
+  }
+
+  .sb-shell[data-mode="flag"] .sb-scope-trace,
+  .sb-shell[data-mode="armed"] .sb-scope-trace {
+    stroke: rgb(var(--pal-f59e0b));
+  }
+
+  .sb-scope-sub {
+    fill: var(--ink-dim);
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .sb-spec-bar {
+    fill: rgb(var(--pal-00e5ff) / 0.72);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: sb-bar-oscillate 1.7s ease-in-out infinite alternate;
+  }
+
+  .sb-shell[data-mode="halt"] .sb-spec-bar {
+    fill: rgb(var(--pal-ef4444) / 0.82);
+    animation-duration: 0.65s;
+  }
+
+  .sb-shell[data-mode="approve"] .sb-spec-bar {
+    fill: rgb(var(--pal-3df08a) / 0.82);
+  }
+
+  .sb-egress-strip {
+    fill: rgb(var(--pal-080e16));
+    stroke: rgb(var(--pal-223048));
+    stroke-width: 1;
+  }
+
+  .sb-egress-txt {
+    fill: var(--ink-dim);
+    font-size: 7.2px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
   }
 
   .sb-stage-readout {
@@ -1396,18 +1979,35 @@
     to { transform: translate3d(1.2%, 1%, 0); }
   }
 
-  @keyframes sb-laser-conduit {
-    to { stroke-dashoffset: -48; }
-  }
-
-  @keyframes sb-aperture-spin {
+  @keyframes sb-reactor-cw {
     to { transform: rotate(360deg); }
   }
 
-  @keyframes sb-scan-line {
-    0% { transform: translateX(0); opacity: 0.2; }
-    50% { opacity: 0.9; }
-    100% { transform: translateX(580px); opacity: 0.2; }
+  @keyframes sb-reactor-ccw {
+    to { transform: rotate(-360deg); }
+  }
+
+  @keyframes sb-vector-fire {
+    to { stroke-dashoffset: -60; }
+  }
+
+  @keyframes sb-shockwave-ring {
+    0% { transform: scale(0.74); opacity: 0.85; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+
+  @keyframes sb-scope-wave {
+    to { stroke-dashoffset: -40; }
+  }
+
+  @keyframes sb-bar-oscillate {
+    from { transform: scaleY(0.45); opacity: 0.55; }
+    to { transform: scaleY(1.08); opacity: 1; }
+  }
+
+  @keyframes sb-core-breathe {
+    0%, 100% { transform: scale(0.97); }
+    50% { transform: scale(1.03); }
   }
 
   .sb-shell.paused *,
@@ -1417,9 +2017,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sb-aura,
-    .sb-rail-laser,
-    .sb-scan-beam,
-    .sb-aperture-ring {
+    .sb-traj-photon,
+    .sb-ring-cw,
+    .sb-ring-ccw,
+    .sb-ring-cw-fast,
+    .sb-shock-ring,
+    .sb-core-hex-wrap,
+    .sb-scope-trace,
+    .sb-spec-bar {
       animation: none !important;
     }
   }
