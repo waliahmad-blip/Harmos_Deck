@@ -29,6 +29,50 @@
 
   // Offline JSON inspector (structural parsing only; never performs client-side RFC 6962 recomputation)
   let offlineRaw = $state("");
+  let batchRaw = $state("");
+  let batchBusy = $state(false);
+  let batchErr = $state("");
+  let batchRes = $state<{
+    total: number;
+    verified_count: number;
+    all_valid: boolean;
+    results: Array<Record<string, unknown>>;
+  } | null>(null);
+
+  async function verifyBatchOnServer(): Promise<void> {
+    batchErr = "";
+    batchRes = null;
+    const raw = batchRaw.trim();
+    if (!raw) {
+      batchErr = "Paste a JSON array of receipts or an object with a receipts array.";
+      return;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      batchErr = "Invalid JSON payload. Provide a valid JSON array of receipt objects.";
+      return;
+    }
+    const receipts = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === "object" && Array.isArray((parsed as Record<string, unknown>).receipts)
+        ? ((parsed as Record<string, unknown>).receipts as unknown[])
+        : null;
+    if (!receipts || receipts.length === 0) {
+      batchErr = "Batch verifier requires at least 1 receipt (min_length: 1).";
+      return;
+    }
+    batchBusy = true;
+    try {
+      const res = await contractV1.batchVerifyReceipts(receipts);
+      batchRes = res;
+    } catch (err) {
+      batchErr = err instanceof Error ? err.message : "Batch verification failed";
+    } finally {
+      batchBusy = false;
+    }
+  }
   let offlineParsed = $state<PublicReceipt | null>(null);
   let offlineErr = $state("");
   let dragActive = $state(false);
@@ -720,6 +764,60 @@
     <span>{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
     <span>Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperLicence})</span>
   </footer>
+
+  <section class="n-card hud-panel glass-2" aria-label="Batch receipt bundle verifier">
+    <div class="n-card-head">
+      <div>
+        <div class="micro">03 · BATCH RECEIPT VERIFIER · POST /v1/receipts/batch-verify</div>
+        <h2 class="hud-title font-display">MULTI-RECEIPT SERVER GATE</h2>
+      </div>
+      {#if batchRes}
+        <span class="badge mono" class:badge-intel={batchRes.all_valid} class:badge-amber={!batchRes.all_valid}>
+          {batchRes.all_valid ? "ALL VALID" : `${batchRes.verified_count} / ${batchRes.total} VERIFIED`}
+        </span>
+      {/if}
+    </div>
+    <p class="n-copy">
+      Paste a JSON array of receipt objects (or a wrapper object containing a receipts array) to verify multiple receipts in one call against the live server gate.
+    </p>
+    <textarea
+      class="field mono"
+      rows="4"
+      bind:value={batchRaw}
+      placeholder="Paste JSON array of receipt objects for batch verification"
+    ></textarea>
+    <div class="n-row">
+      <button type="button" class="btn-primary btn-sm mono" onclick={verifyBatchOnServer} disabled={batchBusy}>
+        {batchBusy ? "VERIFYING BATCH..." : "VERIFY BATCH ON SERVER"}
+      </button>
+      {#if batchRaw || batchRes}
+        <button type="button" class="btn-ghost btn-sm mono" onclick={() => { batchRaw = ""; batchRes = null; batchErr = ""; }}>
+          CLEAR
+        </button>
+      {/if}
+    </div>
+    {#if batchErr}
+      <p class="n-err mono" role="alert">{batchErr}</p>
+    {/if}
+    {#if batchRes}
+      <div class="n-batch-summary mono">
+        <span>TOTAL: <strong>{batchRes.total}</strong></span>
+        <span>VERIFIED: <strong class="text-intel">{batchRes.verified_count}</strong></span>
+        <span>ALL_VALID: <strong class:text-intel={batchRes.all_valid} class:text-amber={!batchRes.all_valid}>{String(batchRes.all_valid)}</strong></span>
+      </div>
+      {#if batchRes.results?.length}
+        <div class="n-batch-list mono">
+          {#each batchRes.results as item, idx}
+            {@const ok = Boolean(item.verified ?? item.valid ?? item.pqc_valid)}
+            <div class="n-batch-row">
+              <span>#{idx + 1} · {String(item.receipt_id ?? item.id ?? "receipt")}</span>
+              <strong class:text-intel={ok} class:text-amber={!ok}>{ok ? "VERIFIED" : String(item.revocation_reason ?? item.reason ?? "REJECTED")}</strong>
+            </div>
+          {/each}
+        </div>
+      {/if}
+    {/if}
+  </section>
 </main>
 
 <style>
@@ -1031,4 +1129,7 @@
   @media (prefers-reduced-motion: reduce) {
     .n-result { animation: none !important; }
   }
+  .n-batch-summary { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0.6rem 0.75rem; border-radius: 6px; border: 1px solid rgb(var(--pal-223048)); background: rgb(var(--pal-05070c) / 0.72); font-size: 0.72rem; color: var(--ink-dim); }
+  .n-batch-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .n-batch-row { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.48rem 0.7rem; border-radius: 5px; border: 1px solid rgb(var(--pal-223048)); background: rgb(var(--pal-080e16) / 0.8); font-size: 0.68rem; color: var(--ink); }
 </style>

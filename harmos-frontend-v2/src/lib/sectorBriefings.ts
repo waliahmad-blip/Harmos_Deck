@@ -69,11 +69,11 @@ export const SECTOR_BRIEFINGS: readonly SectorBriefing[] = [
     kicker: "SOVEREIGN AI & INTER-AGENCY COMMAND GATING",
     headline: "SOVEREIGN CONTROL OVER AUTONOMOUS DECISIONS AND NATIONAL ARCHIVES.",
     manifesto:
-      "Public-sector agencies cannot outsource trust to opaque AI vendors or unverified logs. Harmos enforces constitutional and statutory guardrails before any automated directive executes, seals every decision into an append-only cryptographic chronicle, and lets oversight bodies audit records offline with zero vendor telemetry.",
+      "Public-sector agencies cannot outsource trust to opaque AI vendors or unverified logs. Harmos enforces constitutional and statutory guardrails before any automated directive executes, seals every decision into an append-only cryptographic chronicle, and lets oversight bodies verify exported receipt bundles via the isolated Notary surface.",
     threatStopped:
       "Unauthorised inter-agency automation, silent policy drift, falsified audit trails, and foreign quantum decryption of sovereign state records.",
     deploymentModel:
-      "Air-gapped or sovereign-cloud deployment with strict surface isolation between operator command consoles and independent oversight verifiers.",
+      "Sovereign-cloud deployment with strict surface isolation between operator command consoles and independent oversight verifiers.",
     capabilities: [
       {
         code: "SOV-01",
@@ -92,7 +92,7 @@ export const SECTOR_BRIEFINGS: readonly SectorBriefing[] = [
       },
     ],
     outcomes: [
-      "Zero vendor telemetry or external data exfiltration",
+      "Isolated regulator Notary surface with zero internal DB access",
       "Full sovereign custody of signing keys and policy state",
       "Offline regulatory and judicial receipt verification",
       "Verifiable chain of custody across every automated directive",

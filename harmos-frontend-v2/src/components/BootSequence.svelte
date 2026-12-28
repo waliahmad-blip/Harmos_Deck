@@ -78,8 +78,8 @@
       group: "DOMAIN",
       code: "02 · GOVERNMENTS & MINISTRIES",
       label: "GOVERNMENTS",
-      title: "SOVEREIGN CONTROL & ZERO VENDOR TELEMETRY",
-      body: "Enforces statutory and clearance rules before automated state systems act. Delivers air-gapped sovereign key custody and offline parliamentary or judicial auditability via the isolated Notary workstation.",
+      title: "SOVEREIGN CONTROL & ISOLATED OVERSIGHT AUDIT",
+      body: "Enforces statutory and clearance rules before automated state systems act. Delivers sovereign key custody and independent parliamentary or judicial receipt verification via the isolated Notary workstation.",
     },
     {
       id: "d3",

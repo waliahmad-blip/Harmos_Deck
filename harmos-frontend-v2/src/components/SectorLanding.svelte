@@ -150,7 +150,7 @@
             <line x1="293" y1="83" x2="314" y2="83" class="sl-flow ok" />
 
             <rect x="20" y="160" width="420" height="36" rx="5" class="sl-box" />
-            <text x="230" y="182" text-anchor="middle" class="sl-t-k">ZERO VENDOR TELEMETRY · FULL SOVEREIGN KEY CUSTODY</text>
+            <text x="230" y="182" text-anchor="middle" class="sl-t-k">ISOLATED NOTARY BOUNDARY · SOVEREIGN KEY CUSTODY</text>
           </svg>
         {:else if briefing.id === "defense"}
           <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-def-t sl-def-d">

@@ -176,7 +176,7 @@
     <div class="cg-telemetry-strip mono" aria-label="Vault security telemetry">
       <div class="cg-tel-cell"><span>CUSTODY STORAGE</span><strong class="text-intel">RAM-ONLY CLOSURE</strong></div>
       <div class="cg-tel-cell"><span>CHALLENGE ENDPOINT</span><strong class="text-proof">GET /v1/authority/state</strong></div>
-      <div class="cg-tel-cell"><span>IDLE AUTO-ZEROIZE</span><strong class="text-amber">15 MIN WATCHDOG</strong></div>
+      <div class="cg-tel-cell"><span>CLIENT IDLE ZEROIZE</span><strong class="text-amber">15M FRONTEND WATCHDOG</strong></div>
       <div class="cg-tel-cell"><span>GATEWAY PLANES</span><strong class:text-intel={gatewayLive} class:text-amber={!gatewayLive}>{gatewayLive ? `${activePlanes.length} / 5 LIVE` : "STANDBY"}</strong></div>
     </div>
 
@@ -211,7 +211,7 @@
               <span>Every credential is verified against <code>GET /v1/authority/state</code> before unlocking. Invalid credentials are refused and zeroized immediately.</span>
             </li>
             <li>
-              <strong>15-MINUTE IDLE AUTO-ZEROIZE</strong>
+              <strong>15-MINUTE FRONTEND IDLE AUTO-ZEROIZE</strong>
               <span>Inactive operator sessions lock automatically and wipe in-memory credentials. One-click <code>LOCK</code> in TopBar zeroizes on demand.</span>
             </li>
           </ul>

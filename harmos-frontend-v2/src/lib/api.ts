@@ -1428,6 +1428,16 @@ export function unwrapReceiptBundlePayload(
 }
 
 export const contractV1 = {
+  batchVerifyReceipts: (receipts: unknown[]) =>
+    api.request<{
+      total: number;
+      verified_count: number;
+      all_valid: boolean;
+      results: Array<Record<string, unknown>>;
+    }>("/v1/receipts/batch-verify", {
+      method: "POST",
+      body: JSON.stringify({ receipts }),
+    }),
   systemHealth: () => api.request<SystemHealthResponse>("/v1/system/health"),
   pipelineMetrics: () => api.request<PipelineMetricsResponse>("/v1/pipeline/metrics"),
   vigilRefusals: (limit = 50, offset = 0) =>
