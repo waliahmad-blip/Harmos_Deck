@@ -7,6 +7,7 @@
   import ThemeToggle from "./ThemeToggle.svelte";
 
   const activePath = $derived(route.path);
+  const onSandbox = $derived(activePath === "/sandbox" || activePath.startsWith("/sandbox/"));
 
   function openClearance(): void {
     gate.lockOpen = true;
@@ -26,6 +27,9 @@
 </script>
 
 <header class="topbar glass-2" aria-label="Harmos AI console navigation">
+  <span class="tb-laser-sheen" aria-hidden="true"></span>
+  <span class="tb-laser-top" aria-hidden="true"></span>
+
   <div class="tb-brand">
     <a class="tb-emblem brand-logo" href="#/" data-nav aria-label="Harmos AI Bastion Home">
       <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
@@ -55,8 +59,28 @@
       >
         <span class="tb-idx">0{idx + 1}</span>
         <span>{item.name}</span>
+        {#if current}
+          <i class="tb-active-laser" aria-hidden="true"></i>
+        {/if}
       </button>
     {/each}
+
+    <button
+      type="button"
+      class="tb-link tb-sandbox-link btn-ghost mono"
+      class:active={onSandbox}
+      data-nav
+      onclick={() => go("/sandbox")}
+      title="Non-settlement Forensic Sandbox & 16-row attack docket"
+    >
+      <span class="tb-sb-dot" aria-hidden="true"></span>
+      <span class="tb-idx">06</span>
+      <span>Sandbox</span>
+      <span class="tb-sb-tag">SIM</span>
+      {#if onSandbox}
+        <i class="tb-active-laser" aria-hidden="true"></i>
+      {/if}
+    </button>
   </nav>
 
   <div class="tb-controls">
@@ -83,7 +107,7 @@
 
     <ThemeToggle />
 
-    <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance} title={gate.unlocked ? `RAM-only operator vault verified at ${gate.verifiedAtUtc || "live"} (15m idle auto-lock)` : "Open ClearanceGate to authenticate"}>
+    <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance} title={gate.unlocked ? `RAM-only operator vault verified at ${gate.verifiedAtUtc || "live"} (15m frontend idle watchdog)` : "Open ClearanceGate to authenticate"}>
       <span class="pulse-dot" class:amber={!gate.unlocked}></span>
       <span>{gate.unlocked ? `VAULT ${gate.sessionFingerprint || "LIVE"}` : "CLEARANCE GATE"}</span>
     </button>
@@ -93,6 +117,11 @@
         LOCK
       </button>
     {/if}
+  </div>
+
+  <div class="tb-laser-rail" aria-hidden="true">
+    <span class="tb-laser-core"></span>
+    <span class="tb-laser-counter"></span>
   </div>
 </header>
 
@@ -106,10 +135,107 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.7rem 1.25rem;
-    border-bottom: 1px solid rgb(var(--pal-4aeff7) / 0.24);
-    box-shadow: 0 10px 34px rgb(var(--pal-000000) / 0.25);
+    padding: 0.74rem 1.25rem 0.82rem;
+    border-bottom: 1px solid rgb(var(--pal-00e5ff) / 0.36);
+    background: linear-gradient(
+      180deg,
+      rgb(var(--pal-05070c) / 0.94),
+      rgb(var(--pal-080e16) / 0.88)
+    );
+    box-shadow:
+      0 12px 38px rgb(var(--pal-000000) / 0.42),
+      0 1px 22px rgb(var(--pal-00e5ff) / 0.14),
+      inset 0 1px 0 rgb(var(--pal-4aeff7) / 0.22);
+    overflow: hidden;
+    isolation: isolate;
   }
+
+  .tb-laser-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 38%,
+      rgb(var(--pal-00e5ff) / 0.09) 48%,
+      rgb(var(--pal-3df08a) / 0.13) 50%,
+      rgb(var(--pal-f59e0b) / 0.08) 52%,
+      transparent 62%
+    );
+    transform: translateX(-135%) skewX(-20deg);
+    animation: tb-laser-sheen 7.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .tb-laser-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 4%,
+      rgb(var(--pal-00e5ff) / 0.55) 28%,
+      rgb(var(--pal-3df08a) / 0.72) 50%,
+      rgb(var(--pal-00e5ff) / 0.55) 72%,
+      transparent 96%
+    );
+  }
+
+  .tb-laser-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    pointer-events: none;
+    background: rgb(var(--pal-00e5ff) / 0.14);
+    overflow: hidden;
+  }
+
+  .tb-laser-core,
+  .tb-laser-counter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(var(--pal-00e5ff) / 0.45) 25%,
+      rgb(var(--pal-4aeff7)) 50%,
+      rgb(var(--pal-3df08a)) 62%,
+      transparent 100%
+    );
+    box-shadow:
+      0 0 14px rgb(var(--pal-00e5ff) / 0.9),
+      0 0 26px rgb(var(--pal-3df08a) / 0.65);
+    animation: tb-laser-beam 4.4s linear infinite;
+  }
+
+  .tb-laser-counter {
+    width: 22%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(var(--pal-f59e0b) / 0.75) 48%,
+      rgb(var(--pal-00e5ff)) 60%,
+      transparent 100%
+    );
+    animation-duration: 6.2s;
+    animation-direction: reverse;
+    opacity: 0.78;
+  }
+
+  .tb-brand,
+  .tb-nav,
+  .tb-controls {
+    position: relative;
+    z-index: 1;
+  }
+
   .tb-brand {
     display: flex;
     align-items: center;
@@ -121,6 +247,7 @@
     justify-content: center;
     color: var(--proof, rgb(var(--pal-00e5ff)));
     text-decoration: none;
+    filter: drop-shadow(0 0 8px rgb(var(--pal-00e5ff) / 0.35));
   }
   .tb-wordmark {
     display: flex;
@@ -144,9 +271,15 @@
   .tb-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.42rem;
+    padding: 0.22rem 0.3rem;
+    border-radius: 9px;
+    border: 1px solid rgb(var(--pal-223048) / 0.75);
+    background: rgb(var(--pal-05070c) / 0.52);
   }
   .tb-link {
+    position: relative;
+    overflow: hidden;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -156,6 +289,17 @@
     font-size: 0.72rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    transition:
+      border-color 180ms ease,
+      background 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+  .tb-link:hover {
+    transform: translateY(-1px);
+    border-color: rgb(var(--pal-00e5ff) / 0.55);
+    box-shadow: 0 0 14px rgb(var(--pal-00e5ff) / 0.18);
   }
   .tb-idx {
     font-size: 0.62rem;
@@ -167,17 +311,76 @@
   }
   .tb-link.active {
     border-color: var(--proof, rgb(var(--pal-00e5ff)));
-    background: rgb(var(--pal-00e5ff) / 0.14);
+    background: rgb(var(--pal-00e5ff) / 0.16);
     color: var(--proof, rgb(var(--pal-00e5ff)));
-    box-shadow: 0 0 18px rgb(var(--pal-00e5ff) / 0.2);
+    box-shadow:
+      0 0 20px rgb(var(--pal-00e5ff) / 0.26),
+      inset 0 1px 0 rgb(var(--pal-4aeff7) / 0.35);
   }
   .tb-link.active .tb-idx {
     color: var(--proof, rgb(var(--pal-00e5ff)));
+  }
+  .tb-active-laser {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      rgb(var(--pal-00e5ff)),
+      rgb(var(--pal-3df08a)),
+      rgb(var(--pal-00e5ff))
+    );
+    box-shadow: 0 0 10px rgb(var(--pal-00e5ff) / 0.9);
   }
   .tb-link.notary-link {
     border-color: rgb(var(--pal-10b981) / 0.45);
     color: var(--intel, rgb(var(--pal-3df08a)));
   }
+  .tb-sandbox-link {
+    border-color: rgb(var(--pal-f59e0b) / 0.55);
+    background: linear-gradient(
+      135deg,
+      rgb(var(--pal-f59e0b) / 0.12),
+      rgb(var(--pal-00e5ff) / 0.1)
+    );
+    color: var(--amber, rgb(var(--pal-f59e0b)));
+  }
+  .tb-sandbox-link:hover,
+  .tb-sandbox-link.active {
+    border-color: rgb(var(--pal-f59e0b) / 0.92);
+    background: linear-gradient(
+      135deg,
+      rgb(var(--pal-f59e0b) / 0.22),
+      rgb(var(--pal-00e5ff) / 0.16)
+    );
+    color: var(--amber, rgb(var(--pal-f59e0b)));
+    box-shadow:
+      0 0 20px rgb(var(--pal-f59e0b) / 0.28),
+      inset 0 1px 0 rgb(var(--pal-f59e0b) / 0.35);
+  }
+  .tb-sandbox-link.active .tb-idx {
+    color: var(--amber, rgb(var(--pal-f59e0b)));
+  }
+  .tb-sb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(var(--pal-f59e0b));
+    box-shadow: 0 0 9px rgb(var(--pal-f59e0b) / 0.95);
+    animation: tb-sandbox-beacon 2.4s ease-in-out infinite;
+  }
+  .tb-sb-tag {
+    font-size: 0.54rem;
+    padding: 0.08rem 0.34rem;
+    border-radius: 4px;
+    border: 1px solid rgb(var(--pal-f59e0b) / 0.5);
+    background: rgb(var(--pal-05070c) / 0.65);
+    letter-spacing: 0.08em;
+  }
+
   .tb-controls {
     display: flex;
     flex-wrap: wrap;
@@ -229,5 +432,33 @@
     border-color: rgb(var(--pal-3df08a) / 0.55);
     background: rgb(var(--pal-3df08a) / 0.12);
     color: var(--intel, rgb(var(--pal-3df08a)));
+  }
+
+  @keyframes tb-laser-beam {
+    0% { transform: translateX(-115%); }
+    100% { transform: translateX(395%); }
+  }
+
+  @keyframes tb-laser-sheen {
+    0%, 62% { transform: translateX(-135%) skewX(-20deg); opacity: 0; }
+    72% { opacity: 1; }
+    100% { transform: translateX(155%) skewX(-20deg); opacity: 0; }
+  }
+
+  @keyframes tb-sandbox-beacon {
+    0%, 100% { transform: scale(0.88); opacity: 0.6; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tb-laser-sheen,
+    .tb-laser-core,
+    .tb-laser-counter,
+    .tb-sb-dot {
+      animation: none !important;
+    }
+    .tb-link {
+      transition: none !important;
+    }
   }
 </style>

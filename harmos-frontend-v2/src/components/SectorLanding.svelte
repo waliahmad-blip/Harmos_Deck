@@ -11,6 +11,7 @@
     onOpenClearance,
     onEnterReadOnly,
     onOpenNotary,
+    onOpenSandbox,
   }: {
     sectorId: SectorProfileId;
     onSwitchSector: (id: SectorProfileId) => void;
@@ -18,6 +19,7 @@
     onOpenClearance: () => void;
     onEnterReadOnly: () => void;
     onOpenNotary: () => void;
+    onOpenSandbox?: () => void;
   } = $props();
 
   let motionPaused = $state(false);
@@ -82,6 +84,9 @@
           <button type="button" class="btn-ghost btn-sm mono" onclick={onOpenNotary}>
             ISOLATED NOTARY VERIFIER
           </button>
+        {#if onOpenSandbox}
+          <button type="button" class="btn-ghost mono" onclick={onOpenSandbox}>FORENSIC SANDBOX (DRY-RUN)</button>
+        {/if}
         </div>
       </div>
 

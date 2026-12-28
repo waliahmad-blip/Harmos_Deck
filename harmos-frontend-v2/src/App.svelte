@@ -9,6 +9,7 @@
   import SectorGateway from "./components/SectorGateway.svelte";
   import SectorLanding from "./components/SectorLanding.svelte";
   import Bastion from "./routes/Bastion.svelte";
+  import Sandbox from "./routes/Sandbox.svelte";
   import { api } from "./lib/api";
   import { probeGateway } from "./lib/live.svelte";
   import { gate, startIdleWatchdog } from "./lib/gateState.svelte";
@@ -83,6 +84,7 @@
       case "/witness":   return "witness";
       case "/intercept": return "intercept";
       case "/mandate":   return "mandate";
+      case "/sandbox":   return "sandbox";
       case "/notary":    return "notary";
       default:           return "bastion";
     }
@@ -109,7 +111,9 @@
                 ? "Harmos AI | Intercept"
                 : page === "mandate"
                   ? "Harmos AI | Mandate"
-                  : "Harmos AI | Bastion"
+                  : page === "sandbox"
+                    ? "Harmos AI | Forensic Sandbox"
+                    : "Harmos AI | Bastion"
   );
 
   function selectSector(id: SectorProfileId): void {
@@ -125,6 +129,11 @@
   function openNotary(): void {
     gate.stage = "console";
     go("/notary");
+  }
+
+  function openSandbox(): void {
+    gate.stage = "console";
+    go("/sandbox");
   }
 </script>
 
@@ -172,6 +181,7 @@
           onOpenClearance={() => (gate.lockOpen = true)}
           onEnterReadOnly={enterConsole}
           onOpenNotary={openNotary}
+          onOpenSandbox={openSandbox}
         />
       {:else}
         <TopBar />
@@ -179,6 +189,12 @@
           <div class="route-stage">
             {#if page === "bastion"}
               <Bastion />
+            {:else if page === "sandbox"}
+              <Sandbox
+                initialSector={consoleState.sector}
+                onOpenNotary={openNotary}
+                onBack={enterConsole}
+              />
             {:else}
               {#await screen(page)}
                 <div class="route-loading mono" aria-busy="true">Loading surface...</div>

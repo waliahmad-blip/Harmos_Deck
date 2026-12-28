@@ -154,3 +154,13 @@ test("Notary renders 03 batch-verify server gate surface", async () => {
   assert.match(text, /MULTI-RECEIPT SERVER GATE/);
   destroy();
 });
+
+test("Sandbox renders 5-boolean gate matrix, SVG schematic, and 16-row attack docket", async () => {
+  const { target, destroy } = await mountComp("routes/Sandbox.svelte", {});
+  const text = target.textContent ?? "";
+  assert.match(text, /PRE-SETTLEMENT FORENSIC SANDBOX/);
+  assert.match(text, /SIMULATION ONLY · ZERO CUSTODY MUTATION/);
+  assert.match(text, /pqc_valid/);
+  assert.match(text, /16-ROW ATTACK PROGRAMME/);
+  destroy();
+});

@@ -1146,6 +1146,80 @@ export const INSTITUTIONAL_ENTRY_MOTION: readonly MotionEntry[] = [
   },
 ];
 
+
+export const SANDBOX_AND_LASER_MOTION: readonly MotionEntry[] = [
+  {
+    id: "topbar.ambient.laserBeam",
+    kind: "ambient",
+    keyframes: "tb-laser-beam",
+    purpose: "Sweeps a dual-layer optical laser beam across the sticky menu bar rail.",
+    rationale: "Makes primary navigation and the active route boundary immediately legible against dense telemetry panels while freezing under reduced motion.",
+    usedOn: ["components/TopBar"],
+    duration: "4.4s",
+    easing: "linear",
+  },
+  {
+    id: "topbar.ambient.laserSheen",
+    kind: "ambient",
+    keyframes: "tb-laser-sheen",
+    purpose: "Passes a restrained specular sheen across the menu bar glass chassis.",
+    rationale: "Separates the persistent command header optically from scrolling content using GPU-composited transform and opacity only.",
+    usedOn: ["components/TopBar"],
+    duration: "7.8s",
+    easing: "--ease-out",
+  },
+  {
+    id: "topbar.ambient.sandboxBeacon",
+    kind: "ambient",
+    keyframes: "tb-sandbox-beacon",
+    purpose: "Pulses the optical laser reticle indicator on the Sandbox menu trigger.",
+    rationale: "Highlights the non-settlement Forensic Sandbox entry control inside the primary navigation bar without violating the emphasis ceiling.",
+    usedOn: ["components/TopBar"],
+    duration: "2.4s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "sandbox.ambient.auraDrift",
+    kind: "ambient",
+    keyframes: "sb-aura-drift",
+    purpose: "Drifts calibrated ambient fields behind the three-pane Forensic Sandbox workbench.",
+    rationale: "Provides spatial depth behind the non-settlement simulation consoles while pausing on operator request or reduced-motion preference.",
+    usedOn: ["routes/Sandbox"],
+    duration: "14s",
+    easing: "--ease-in-out",
+  },
+  {
+    id: "sandbox.progress.laserConduit",
+    kind: "progress",
+    keyframes: "sb-laser-conduit",
+    purpose: "Streams directional photon dashes through the five-stage pre-settlement SVG schematic.",
+    rationale: "Shows directional packet traversal from canonical schema validation through policy, revocation, Merkle slot, and verdict output.",
+    usedOn: ["routes/Sandbox"],
+    duration: "1.6s",
+    easing: "linear",
+  },
+  {
+    id: "sandbox.ambient.apertureSpin",
+    kind: "ambient",
+    keyframes: "sb-aperture-spin",
+    purpose: "Rotates the calibrated optical reticle around the inspected pre-settlement gate node.",
+    rationale: "Marks which of the five gate stages is currently selected or actively evaluating inside the SVG schematic.",
+    usedOn: ["routes/Sandbox"],
+    duration: "12s",
+    easing: "linear",
+  },
+  {
+    id: "sandbox.progress.scanLine",
+    kind: "progress",
+    keyframes: "sb-scan-line",
+    purpose: "Sweeps a vertical forensic laser across the SVG gate chamber during dry-run execution.",
+    rationale: "Gives immediate visual confirmation that a non-settlement dry-run evaluation is stepping across the five gate stages.",
+    usedOn: ["routes/Sandbox"],
+    duration: "1.9s",
+    easing: "--ease-in-out",
+  },
+];
+
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
@@ -1159,6 +1233,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...PRIME_VECTOR_MOTION,
   ...WITNESS_GLOW_MOTION,
   ...INSTITUTIONAL_ENTRY_MOTION,
+  ...SANDBOX_AND_LASER_MOTION,
 ];
 
 /**
