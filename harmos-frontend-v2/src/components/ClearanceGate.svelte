@@ -79,12 +79,22 @@
     go("/notary");
   }
 
+  function onKeydown(e: KeyboardEvent): void {
+    if (e.key === "Escape" && !verifying) closeGate();
+  }
+
+  function onBackdropClick(e: MouseEvent): void {
+    if (e.target === e.currentTarget && !verifying) closeGate();
+  }
+
   function toggleMotion(): void {
     motionPaused = !motionPaused;
   }
 </script>
 
-<div class="cg-backdrop" class:motion-paused={motionPaused} role="dialog" aria-modal="true" aria-label="Harmos AI ClearanceGate">
+<svelte:window onkeydown={onKeydown} />
+
+<div class="cg-backdrop" class:motion-paused={motionPaused} role="dialog" aria-modal="true" aria-label="Harmos AI ClearanceGate" tabindex="-1" onclick={onBackdropClick}>
   <div class="cg-panel hud-panel proof glass-3 spectral-border edge-hl">
     <span class="eh-t" aria-hidden="true"></span>
     <span class="eh-b" aria-hidden="true"></span>

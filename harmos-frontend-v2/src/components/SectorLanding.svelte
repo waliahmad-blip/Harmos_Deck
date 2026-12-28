@@ -235,6 +235,18 @@
     {/each}
   </section>
 
+  <section class="sl-outcomes-strip hud-panel proof glass-2" aria-label="Verified institutional outcomes">
+    <div class="sl-out-head mono">
+      <span>INSTITUTIONAL OUTCOMES · {briefing.shortLabel}</span>
+      <span class="text-intel">FAIL-CLOSED · QUANTUM-READY</span>
+    </div>
+    <ul class="sl-out-list mono">
+      {#each briefing.outcomes as outcome}
+        <li><span class="sl-check" aria-hidden="true">+</span><span>{outcome}</span></li>
+      {/each}
+    </ul>
+  </section>
+
   <footer class="sl-foot hud-panel glass-2 mono">
     <span>{KUN_SPEC_PROVENANCE.projectName} · {KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
     <span>Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} ({KUN_SPEC_PROVENANCE.whitepaperStatus})</span>
@@ -332,6 +344,14 @@
   .sl-cap-code { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: var(--proof); }
   .sl-cap h3 { font-size: 0.86rem; letter-spacing: 0.06em; color: var(--ink); }
   .sl-cap p { font-size: 0.78rem; line-height: 1.56; color: var(--ink-dim); }
+
+  .sl-outcomes-strip { padding: 1.05rem 1.25rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .sl-out-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); padding-bottom: 0.5rem; border-bottom: 1px solid rgb(var(--pal-223048)); }
+  .sl-out-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.55rem; font-size: 0.72rem; color: var(--ink); }
+  .sl-out-list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.52rem 0.7rem; border-radius: 6px; background: rgb(var(--pal-05070c) / 0.6); border: 1px solid rgb(var(--pal-223048)); }
+  .sl-check { color: var(--intel); font-weight: 800; flex-shrink: 0; }
+  .sl-sw-btn:hover, .sl-ctrl:hover { color: var(--ink); border-color: rgb(var(--pal-00e5ff) / 0.65); }
+  .sl-sw-btn:focus-visible, .sl-ctrl:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 2px; }
 
   .sl-foot {
     padding: 0.85rem 1.15rem;

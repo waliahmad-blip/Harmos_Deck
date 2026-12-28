@@ -1656,3 +1656,33 @@ button:active:not(:disabled),
 :root[data-theme="light"] .quantum-grid {
   opacity: 0.22;
 }
+
+/* HARMOS_OS_LIGHT_SCHEME_SYNC */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-0: rgb(var(--pal-020406));
+    --bg-1: rgb(var(--pal-05070c));
+    --bg-2: rgb(var(--pal-080e16));
+    --bg-3: rgb(var(--pal-0d1520));
+    --bg-abyss: rgb(var(--pal-020406));
+    --ink: rgb(var(--pal-e8ecf1));
+    --ink-white: rgb(var(--pal-ffffff));
+    --ink-hi: rgb(var(--pal-e8ecf1));
+    --ink-dim: rgb(var(--pal-94a3b8));
+    --ink-faint: rgb(var(--pal-64748b));
+    --proof: rgb(var(--pal-00e5ff));
+    --proof-dim: rgb(var(--pal-00e5ff) / 0.12);
+    --proof-glow: rgb(var(--pal-00e5ff) / 0.25);
+    --intel: rgb(var(--pal-10b981));
+    --intel-dim: rgb(var(--pal-10b981) / 0.12);
+    --intel-glow: rgb(var(--pal-10b981) / 0.25);
+    --amber: rgb(var(--pal-f59e0b));
+    --amber-dim: rgb(var(--pal-f59e0b) / 0.12);
+    --amber-glow: rgb(var(--pal-f59e0b) / 0.25);
+    --alert: rgb(var(--pal-ef4444));
+    --line: rgb(var(--pal-223048));
+    --line-plain: rgb(var(--pal-223048));
+    --line-strong: rgb(var(--pal-3a4a62));
+    color-scheme: light;
+  }
+}

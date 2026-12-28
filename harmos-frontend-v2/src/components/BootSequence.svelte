@@ -51,6 +51,18 @@
 
   const current = $derived(MOVEMENTS[activeIdx] ?? MOVEMENTS[0]);
 
+  function onBootKey(e: KeyboardEvent): void {
+    if (e.key === "Escape") onComplete();
+    else if (e.key === "ArrowRight") nextStep();
+    else if (e.key === "ArrowLeft" && activeIdx > 0) {
+      activeIdx -= 1;
+      progressPct = Math.round(((activeIdx + 1) / MOVEMENTS.length) * 100);
+    } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+      activeIdx = Number(e.key) - 1;
+      progressPct = Math.round(((activeIdx + 1) / MOVEMENTS.length) * 100);
+    }
+  }
+
   function toggleMotion(): void {
     motionPaused = !motionPaused;
   }
@@ -107,6 +119,8 @@
     };
   });
 </script>
+
+<svelte:window onkeydown={onBootKey} />
 
 <main class="boot-shell" class:motion-paused={motionPaused} aria-label="Harmos AI Institutional Initialization">
   <div class="boot-stage hud-panel proof glass-3 spectral-border edge-hl">
@@ -183,7 +197,7 @@
     <footer class="boot-foot">
       <div class="boot-foot-meta mono">
         <span>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction})</span>
-        <span>Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId}</span>
+        <span>Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId} · Keys: [1-3] Jump · [Esc] Skip</span>
       </div>
       <div class="boot-foot-actions">
         <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>

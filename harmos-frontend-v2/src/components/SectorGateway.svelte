@@ -2,6 +2,7 @@
   import type { SectorProfileId } from "../lib/consoleRoutes";
   import { SECTOR_BRIEFINGS } from "../lib/sectorBriefings";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
+  import { link } from "../lib/live.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
 
   let {
@@ -31,6 +32,9 @@
       </p>
     </div>
     <div class="sg-top-right">
+      <span class="badge mono" class:badge-intel={link.gatewayUp} class:badge-amber={!link.gatewayUp}>
+        {link.gatewayUp ? "GATEWAY LIVE" : "GATEWAY STANDBY"}
+      </span>
       <ThemeToggle />
       <button type="button" class="sg-ctrl mono" onclick={() => (motionPaused = !motionPaused)} aria-pressed={motionPaused}>
         {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
@@ -184,6 +188,9 @@
     color: var(--proof);
   }
   .sg-card.amber .sg-card-cta { color: var(--amber); }
+  .sg-arrow { display: inline-block; transition: transform 180ms ease-out; }
+  .sg-card:hover .sg-arrow { transform: translateX(4px); }
+  .sg-card:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
   .sg-scanline {
     position: absolute;
     left: 1.2rem;

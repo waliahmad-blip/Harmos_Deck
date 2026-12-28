@@ -83,7 +83,7 @@
 
     <ThemeToggle />
 
-    <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance}>
+    <button type="button" class="tb-gate btn-ghost mono" class:unlocked={gate.unlocked} data-nav onclick={openClearance} title={gate.unlocked ? `RAM-only operator vault verified at ${gate.verifiedAtUtc || "live"} (15m idle auto-lock)` : "Open ClearanceGate to authenticate"}>
       <span class="pulse-dot" class:amber={!gate.unlocked}></span>
       <span>{gate.unlocked ? `VAULT ${gate.sessionFingerprint || "LIVE"}` : "CLEARANCE GATE"}</span>
     </button>
