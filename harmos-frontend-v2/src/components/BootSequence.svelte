@@ -11,58 +11,118 @@
     onOpenNotary: () => void;
   } = $props();
 
-  const PIPELINE_STAGES = [
-    {
-      idx: "01",
-      name: "PRE-SETTLEMENT INTERCEPT",
-      detail: "Every wire, treasury API call, sovereign directive, or autonomous AI action is intercepted in-flight before finality.",
-    },
-    {
-      idx: "02",
-      name: "FAIL-CLOSED POLICY GATE",
-      detail: "Deterministic policy and revocation checks evaluate every instruction. If authority is unreachable, execution halts.",
-    },
-    {
-      idx: "03",
-      name: "POST-QUANTUM SEALING",
-      detail: "Approved and refused instructions are sealed into an append-only chronicle engineered for multi-decade quantum-era retention.",
-    },
-    {
-      idx: "04",
-      name: "OFFLINE NOTARY AUDIT",
-      detail: "Regulators, central banks, and boards verify exported receipt bundles independently with zero internal database access.",
-    },
-  ] as const;
+  interface GhostIntel {
+    readonly id: string;
+    readonly group: "PIPELINE" | "DOMAIN" | "MISSION";
+    readonly code: string;
+    readonly label: string;
+    readonly title: string;
+    readonly body: string;
+  }
 
-  const INSTITUTIONAL_PILLARS = [
+  const MISSION_INTEL: GhostIntel = {
+    id: "mission",
+    group: "MISSION",
+    code: "SOVEREIGN PRE-SETTLEMENT INFRASTRUCTURE",
+    label: "HARMOS AI CORE",
+    title: "THE FAIL-CLOSED SECURITY BOUNDARY BEFORE IRREVERSIBLE EXECUTION",
+    body: "Autonomous AI agents, treasury scripts, and machine-speed APIs can move billions, alter state records, or trigger critical infrastructure in milliseconds. Traditional logging only tells you what went wrong after the damage is irreversible. Harmos AI sits directly in front of execution: it intercepts every high-value instruction, enforces deterministic policy and revocation checks, seals every verdict with post-quantum cryptographic receipts, and enables regulators to verify integrity offline without ever touching your internal databases.",
+  };
+
+  const PIPELINE_NODES: readonly GhostIntel[] = [
     {
+      id: "p1",
+      group: "PIPELINE",
+      code: "STAGE 01",
+      label: "01 · INTERCEPT",
+      title: "PRE-SETTLEMENT INTERCEPTION",
+      body: "Every wire, treasury API call, sovereign directive, or autonomous AI action is intercepted in-flight before finality.",
+    },
+    {
+      id: "p2",
+      group: "PIPELINE",
+      code: "STAGE 02",
+      label: "02 · POLICY GATE",
+      title: "FAIL-CLOSED POLICY GATE",
+      body: "Deterministic policy and revocation checks evaluate every instruction. If authority is unreachable, execution halts automatically.",
+    },
+    {
+      id: "p3",
+      group: "PIPELINE",
+      code: "STAGE 03",
+      label: "03 · PQ SEAL",
+      title: "POST-QUANTUM SEALING",
+      body: "Approved and refused instructions are sealed into an append-only chronicle engineered for multi-decade quantum-era retention.",
+    },
+    {
+      id: "p4",
+      group: "PIPELINE",
+      code: "STAGE 04",
+      label: "04 · NOTARY",
+      title: "OFFLINE NOTARY AUDIT",
+      body: "Regulators, central banks, and boards verify exported receipt bundles independently with zero internal database access.",
+    },
+  ];
+
+  const DOMAIN_NODES: readonly GhostIntel[] = [
+    {
+      id: "d1",
+      group: "DOMAIN",
       code: "01 · BANKS & PAYMENT NETWORKS",
+      label: "BANKS & PAYMENTS",
       title: "STOP UNAUTHORISED FUNDS BEFORE SETTLEMENT",
       body: "Sits in front of SWIFT, FedNow, SEPA, and treasury APIs with zero core-banking rewrite. Halts rogue AI or compromised API transfers in milliseconds and seals every verdict for central bank examination.",
     },
     {
+      id: "d2",
+      group: "DOMAIN",
       code: "02 · GOVERNMENTS & MINISTRIES",
+      label: "GOVERNMENTS",
       title: "SOVEREIGN CONTROL & ZERO VENDOR TELEMETRY",
       body: "Enforces statutory and clearance rules before automated state systems act. Delivers air-gapped sovereign key custody and offline parliamentary or judicial auditability via the isolated Notary workstation.",
     },
     {
+      id: "d3",
+      group: "DOMAIN",
       code: "03 · DEFENCE & CRITICAL INFRA",
+      label: "DEFENCE & INFRA",
       title: "FAIL-CLOSED AUTONOMOUS COMMAND INTEGRITY",
       body: "Protects classified supply chains, grid controllers, and autonomous platforms against compromised C2 APIs. Binds every command to HSM/KMS custody, instant revocation, and RAM-only operator clearance.",
     },
     {
+      id: "d4",
+      group: "DOMAIN",
       code: "04 · FORTUNE 500 ENTERPRISE",
+      label: "FORTUNE 500",
       title: "DEPLOY AUTONOMOUS AI WITHOUT LOSING GOVERNANCE",
       body: "Creates a single cryptographic security boundary in front of ERP, procurement, and cloud automation agents. Gives boards and external auditors mathematical proof of every approval, refusal, and appeal.",
     },
-  ] as const;
+  ];
 
   let gatewayLive = $state(false);
   let planeCount = $state(5);
   let motionPaused = $state(false);
+  let activeGhost = $state<GhostIntel | null>(null);
+  let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function revealGhost(item: GhostIntel): void {
+    if (fadeTimer) {
+      clearTimeout(fadeTimer);
+      fadeTimer = null;
+    }
+    activeGhost = item;
+  }
+
+  function scheduleGhostFade(): void {
+    if (fadeTimer) clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => {
+      activeGhost = null;
+      fadeTimer = null;
+    }, 4500);
+  }
 
   function onBootKey(e: KeyboardEvent): void {
-    if (e.key === "Escape" || e.key === "Enter") onComplete();
+    if (e.key === "Escape") onComplete();
   }
 
   function toggleMotion(): void {
@@ -83,330 +143,399 @@
       .catch(() => {});
     return () => {
       alive = false;
+      if (fadeTimer) clearTimeout(fadeTimer);
     };
   });
 </script>
 
 <svelte:window onkeydown={onBootKey} />
 
-<main class="boot-shell" class:motion-paused={motionPaused} aria-label="Harmos AI Sovereign Command Briefing">
-  <div class="boot-stage hud-panel proof glass-3 edge-hl">
-    <span class="eh-t" aria-hidden="true"></span>
-    <span class="eh-b" aria-hidden="true"></span>
-    <div class="boot-ambient" aria-hidden="true"></div>
+<main class="bh-shell" class:motion-paused={motionPaused} aria-label="Harmos AI Sovereign Command Entry">
+  <div class="bh-stage">
+    <div class="bh-aurora" aria-hidden="true"></div>
+    <div class="bh-grid-plane" aria-hidden="true"></div>
 
-    <!-- Top Command Bar (Zero Dead Space) -->
-    <header class="boot-top mono">
-      <div class="boot-status">
+    <!-- Minimal Top Command Strip -->
+    <header class="bh-top mono">
+      <div class="bh-status">
         <span class="pulse-dot q-sync" class:proof={gatewayLive} class:amber={!gatewayLive}></span>
         <span>
-          {KUN_SPEC_PROVENANCE.projectName.toUpperCase()} · {KUN_SPEC_PROVENANCE.companyName.toUpperCase()} ·
-          {gatewayLive ? `GATEWAY LIVE (${planeCount} PLANES)` : "GATEWAY STANDBY · FAIL-CLOSED READY"}
+          {KUN_SPEC_PROVENANCE.projectName.toUpperCase()} ·
+          {gatewayLive ? `GATEWAY LIVE (${planeCount} PLANES)` : "STANDBY · FAIL-CLOSED"}
         </span>
       </div>
-      <div class="boot-top-actions">
-        <button type="button" class="boot-ctrl mono" onclick={toggleMotion} aria-pressed={motionPaused}>
+      <div class="bh-top-actions">
+        <button type="button" class="bh-ctrl mono" onclick={toggleMotion} aria-pressed={motionPaused}>
           {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
         </button>
         <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>
-          ISOLATED NOTARY VERIFIER
+          ISOLATED NOTARY
         </button>
         <button type="button" class="btn-primary btn-sm mono" onclick={onComplete}>
-          SELECT SOVEREIGN DOMAIN &rarr;
+          ENTER SOVEREIGN DOMAINS &rarr;
         </button>
       </div>
     </header>
 
-    <!-- Live System & Cryptographic Posture Strip -->
-    <section class="boot-telemetry mono" aria-label="Sovereign architecture posture">
-      <div class="bt-cell"><span>MISSION LAYER</span><strong class="text-proof">PRE-SETTLEMENT INTERCEPTION</strong></div>
-      <div class="bt-cell"><span>EXECUTION POSTURE</span><strong class="text-intel">FAIL-CLOSED · ZERO CORE REWRITE</strong></div>
-      <div class="bt-cell"><span>OPERATOR CUSTODY</span><strong class="text-amber">RAM-ONLY · 15M AUTO-ZEROIZE</strong></div>
-      <div class="bt-cell"><span>REGULATORY AUDIT</span><strong class="text-intel">5-FLAG OFFLINE NOTARY GATE</strong></div>
-    </section>
+    <!-- Centerpiece Chamber: Monumental Harmos H Logo + Ghost Projection -->
+    <section class="bh-center">
+      <button
+        type="button"
+        class="bh-monolith"
+        onmouseenter={() => revealGhost(MISSION_INTEL)}
+        onmouseleave={scheduleGhostFade}
+        onfocus={() => revealGhost(MISSION_INTEL)}
+        onblur={scheduleGhostFade}
+        onclick={() => revealGhost(MISSION_INTEL)}
+        aria-label="Inspect Harmos AI Sovereign Mission"
+      >
+        <span class="bh-halo outer" aria-hidden="true"></span>
+        <span class="bh-halo inner" aria-hidden="true"></span>
+        <span class="bh-lens-sweep" aria-hidden="true"></span>
+        <div class="bh-logo-core">
+          <img src="/harmos-logo-clean.png" alt="Harmos AI Emblem" class="bh-logo-img" />
+        </div>
+      </button>
 
-    <!-- Hero Manifesto + Enlarged Original Harmos H Emblem & Live Signal Gate -->
-    <section class="boot-hero">
-      <div class="boot-hero-copy">
-        <div class="boot-kicker mono">
-          <span class="badge badge-proof">SOVEREIGN PRE-SETTLEMENT INFRASTRUCTURE</span>
-          <span>BUILT FOR BANKS · GOVERNMENTS · DEFENCE · FORTUNE 500</span>
-        </div>
-        <h1 class="boot-headline font-display spectral-text">
-          THE FAIL-CLOSED SECURITY BOUNDARY BEFORE IRREVERSIBLE EXECUTION.
-        </h1>
-        <p class="boot-manifesto">
-          Autonomous AI agents, treasury scripts, and machine-speed APIs can move billions, alter state records, or trigger critical infrastructure in milliseconds. Traditional logging only tells you what went wrong <strong>after</strong> the damage is irreversible. <strong>Harmos AI</strong> sits directly in front of execution: it intercepts every high-value instruction, enforces deterministic policy and revocation checks, seals every verdict with post-quantum cryptographic receipts, and enables regulators to verify integrity offline without ever touching your internal databases.
-        </p>
-        <div class="boot-cta-row">
-          <button type="button" class="btn-primary btn-sm mono" onclick={onComplete}>
-            ENTER SOVEREIGN DOMAIN GATEWAY &rarr;
-          </button>
-          <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>
-            OPEN ISOLATED REGULATOR NOTARY
-          </button>
-        </div>
+      <div class="bh-title-block">
+        <h1 class="bh-brand font-display spectral-text">HARMOS AI</h1>
+        <p class="bh-sub mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING · OFFLINE REGULATORY AUDIT</p>
       </div>
 
-      <div class="boot-emblem-panel">
-        <div class="boot-emblem-frame">
-          <div class="boot-logo-wrap">
-            <img src="/harmos-logo-clean.png" alt="Harmos AI Emblem" class="boot-logo-img" />
-          </div>
-          <div class="boot-emblem-meta">
-            <div class="boot-brand font-display spectral-text">HARMOS AI</div>
-            <div class="boot-tagline mono">PRE-SETTLEMENT SECURITY · POST-QUANTUM SEALING</div>
-          </div>
-        </div>
+      <!-- Ghost-Hologram Projection Zone (Reveals on Hover, Auto-Dissolves) -->
+      <div class="bh-ghost-zone" aria-live="polite">
+        {#if activeGhost}
+          {#key activeGhost.id}
+            <article class="bh-ghost-card">
+              <div class="bh-ghost-meta mono">
+                <span class="badge badge-proof">{activeGhost.group}</span>
+                <span>{activeGhost.code}</span>
+              </div>
+              <h2 class="bh-ghost-title font-display">{activeGhost.title}</h2>
+              <p class="bh-ghost-body">{activeGhost.body}</p>
+            </article>
+          {/key}
+        {:else}
+          <p class="bh-ghost-hint mono">
+            HOVER THE HARMOS EMBLEM OR ANY NODE BELOW TO MATERIALIZE BRIEFING INTEL
+          </p>
+        {/if}
+      </div>
 
-        <svg viewBox="0 0 460 96" class="boot-signal-svg" role="img" aria-label="Live pre-settlement interception conduit">
-          <line x1="20" y1="48" x2="178" y2="48" class="boot-rail-line" />
-          <line x1="282" y1="48" x2="440" y2="48" class="boot-rail-line ok" />
-          <rect x="16" y="24" width="112" height="48" rx="6" class="boot-node" />
-          <text x="72" y="45" text-anchor="middle" class="boot-n-k">AI / WIRE API</text>
-          <text x="72" y="60" text-anchor="middle" class="boot-n-v">UNTRUSTED INPUT</text>
-
-          <rect x="176" y="16" width="108" height="64" rx="7" class="boot-node gate" />
-          <text x="230" y="43" text-anchor="middle" class="boot-n-gate">HARMOS GATE</text>
-          <text x="230" y="60" text-anchor="middle" class="boot-n-v">HALT OR PQ SEAL</text>
-
-          <rect x="332" y="24" width="112" height="48" rx="6" class="boot-node ok" />
-          <text x="388" y="45" text-anchor="middle" class="boot-n-k">SETTLEMENT</text>
-          <text x="388" y="60" text-anchor="middle" class="boot-n-v">VERIFIED ONLY</text>
-        </svg>
+      <!-- Primary Entry Action -->
+      <div class="bh-cta-bar">
+        <button type="button" class="btn-primary btn-sm mono" onclick={onComplete}>
+          SELECT SOVEREIGN DOMAIN &rarr;
+        </button>
+        <button type="button" class="btn-ghost proof btn-sm mono" onclick={onOpenNotary}>
+          OPEN ISOLATED REGULATOR NOTARY
+        </button>
       </div>
     </section>
 
-    <!-- 4-Stage Execution Pipeline -->
-    <section class="boot-pipeline" aria-label="Four-stage execution guarantee">
-      {#each PIPELINE_STAGES as st}
-        <article class="boot-stage-card">
-          <div class="boot-st-head mono">
-            <span class="boot-st-idx">{st.idx}</span>
-            <strong>{st.name}</strong>
-          </div>
-          <p>{st.detail}</p>
-        </article>
-      {/each}
+    <!-- Sleek Uncongested Interactive Telemetry Dock (Hover to Materialize Ghost Intel) -->
+    <section class="bh-dock" aria-label="Interactive briefing nodes">
+      <div class="bh-dock-row">
+        <span class="bh-dock-tag mono">PIPELINE</span>
+        <div class="bh-pill-strip">
+          {#each PIPELINE_NODES as node}
+            <button
+              type="button"
+              class="bh-pill mono"
+              class:active={activeGhost?.id === node.id}
+              onmouseenter={() => revealGhost(node)}
+              onmouseleave={scheduleGhostFade}
+              onfocus={() => revealGhost(node)}
+              onblur={scheduleGhostFade}
+              onclick={() => revealGhost(node)}
+            >
+              {node.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="bh-dock-row">
+        <span class="bh-dock-tag mono">DOMAINS</span>
+        <div class="bh-pill-strip">
+          {#each DOMAIN_NODES as node}
+            <button
+              type="button"
+              class="bh-pill domain mono"
+              class:active={activeGhost?.id === node.id}
+              onmouseenter={() => revealGhost(node)}
+              onmouseleave={scheduleGhostFade}
+              onfocus={() => revealGhost(node)}
+              onblur={scheduleGhostFade}
+              onclick={() => revealGhost(node)}
+            >
+              {node.label}
+            </button>
+          {/each}
+        </div>
+      </div>
     </section>
 
-    <!-- 4 Institutional Domain Value Matrix -->
-    <section class="boot-domains" aria-label="What Harmos delivers for each institutional domain">
-      {#each INSTITUTIONAL_PILLARS as p}
-        <article class="boot-dom-card">
-          <div class="boot-dom-code mono">{p.code}</div>
-          <h2 class="font-display">{p.title}</h2>
-          <p>{p.body}</p>
-        </article>
-      {/each}
-    </section>
-
-    <footer class="boot-foot mono">
-      <span>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction}) · Code: {KUN_SPEC_PROVENANCE.codeLicence} · Whitepaper: {KUN_SPEC_PROVENANCE.whitepaperId}</span>
-      <span>Press [Enter] or [Esc] to enter Sovereign Domain Gateway</span>
+    <footer class="bh-foot mono">
+      <span>{KUN_SPEC_PROVENANCE.companyName} ({KUN_SPEC_PROVENANCE.companyJurisdiction}) · {KUN_SPEC_PROVENANCE.codeLicence}</span>
+      <span>RAM-ONLY OPERATOR VAULT · ZERO CORE REWRITE · [ESC] ENTER</span>
     </footer>
   </div>
 </main>
 
 <style>
-  .boot-shell {
+  .bh-shell {
     width: 100vw;
     min-height: 100vh;
     display: flex;
-    padding: 0;
+    background: var(--bg-0, rgb(var(--pal-020406)));
   }
-  .boot-stage {
+  .bh-stage {
     position: relative;
     overflow: hidden;
     overflow: clip;
     width: 100%;
     min-height: 100vh;
-    max-width: none;
-    border-radius: 0;
-    border: 0;
-    padding: 1rem 2rem 1.75rem;
+    padding: 1.15rem 2.25rem 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 1.05rem;
+    justify-content: space-between;
+    gap: 1rem;
     isolation: isolate;
   }
-  .boot-stage > :not(.boot-ambient) { position: relative; z-index: 1; }
-  .boot-ambient {
+  .bh-stage > :not(.bh-aurora):not(.bh-grid-plane) { position: relative; z-index: 1; }
+
+  .bh-aurora {
     position: absolute;
-    inset: -25% -15% auto;
-    height: 45%;
+    inset: -20% -10%;
     pointer-events: none;
-    background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 68%);
-    animation: boot-ambient-drift 7.5s ease-in-out infinite;
+    background:
+      radial-gradient(circle at 50% 38%, rgb(var(--pal-00e5ff) / 0.14), transparent 46%),
+      radial-gradient(circle at 22% 68%, rgb(var(--pal-3df08a) / 0.07), transparent 42%),
+      radial-gradient(circle at 78% 68%, rgb(var(--pal-8b5cf6) / 0.08), transparent 42%);
+    animation: bh-aurora-breathe 9s ease-in-out infinite;
+  }
+  .bh-grid-plane {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(90deg, rgb(var(--pal-4aeff7) / 0.03) 1px, transparent 1px),
+      linear-gradient(0deg, rgb(var(--pal-4aeff7) / 0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 50% 42%, rgb(var(--pal-000000)) 25%, transparent 78%);
   }
 
-  .boot-top {
+  .bh-top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid rgb(var(--pal-223048));
-    font-size: 0.64rem;
-    letter-spacing: 0.11em;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid rgb(var(--pal-223048) / 0.7);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
     color: var(--ink-dim);
   }
-  .boot-status { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .boot-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .boot-ctrl {
+  .bh-status { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .bh-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .bh-ctrl {
     cursor: pointer;
     padding: 0.36rem 0.64rem;
     border-radius: 5px;
     border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.72);
+    background: rgb(var(--pal-05070c) / 0.68);
     color: var(--ink-dim);
     font-size: 0.6rem;
     letter-spacing: 0.08em;
   }
-  .boot-ctrl:hover { color: var(--ink); border-color: rgb(var(--pal-00e5ff) / 0.65); }
+  .bh-ctrl:hover { color: var(--ink); border-color: rgb(var(--pal-00e5ff) / 0.65); }
 
-  .boot-telemetry {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.7rem;
-  }
-  .bt-cell {
-    padding: 0.6rem 0.85rem;
-    border-radius: 6px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.7);
+  .bh-center {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.16rem;
-  }
-  .bt-cell span { font-size: 0.56rem; letter-spacing: 0.1em; color: var(--ink-faint); }
-  .bt-cell strong { font-size: 0.72rem; letter-spacing: 0.06em; }
-
-  .boot-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
-    gap: 1.4rem;
-    align-items: stretch;
-  }
-  .boot-hero-copy {
-    padding: 1.25rem 1.4rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.72);
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-  .boot-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); }
-  .boot-headline { font-size: clamp(1.35rem, 2.3vw, 2rem); letter-spacing: 0.09em; line-height: 1.2; }
-  .boot-manifesto { font-size: 0.88rem; line-height: 1.68; color: var(--ink-dim); }
-  .boot-manifesto strong { color: var(--ink); }
-  .boot-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; padding-top: 0.25rem; }
-
-  .boot-emblem-panel {
-    padding: 1.15rem 1.25rem;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
-    background: rgb(var(--pal-05070c) / 0.78);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.9rem;
-  }
-  .boot-emblem-frame {
-    display: flex;
     align-items: center;
-    gap: 1rem;
+    justify-content: center;
+    gap: 1.1rem;
+    text-align: center;
+    padding: 0.5rem 0;
   }
-  .boot-logo-wrap {
-    width: 96px;
-    height: 96px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.45);
-    background: rgb(var(--pal-080e16));
+
+  .bh-monolith {
+    position: relative;
+    width: 244px;
+    height: 244px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
     display: grid;
     place-items: center;
-    padding: 0.45rem;
+    border-radius: 50%;
   }
-  .boot-logo-img { width: 82px; height: 82px; object-fit: contain; display: block; }
-  .boot-logo-svg { color: var(--proof); display: block; }
-  .boot-emblem-meta { display: flex; flex-direction: column; gap: 0.25rem; }
-  .boot-brand { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.22em; }
-  .boot-tagline { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); }
-
-  .boot-signal-svg { width: 100%; height: auto; display: block; }
-  .boot-rail-line { stroke: rgb(var(--pal-00e5ff)); stroke-width: 2; stroke-dasharray: 6 5; animation: boot-rail-march 1.2s linear infinite; }
-  .boot-rail-line.ok { stroke: rgb(var(--pal-3df08a)); }
-  .boot-node { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.2; }
-  .boot-node.gate { stroke: rgb(var(--pal-00e5ff)); fill: rgb(var(--pal-00e5ff) / 0.08); }
-  .boot-node.ok { stroke: rgb(var(--pal-3df08a)); fill: rgb(var(--pal-3df08a) / 0.08); }
-  .boot-n-k { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 8.5px; font-weight: 700; }
-  .boot-n-gate { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; }
-  .boot-n-v { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.4px; }
-
-  .boot-pipeline {
+  .bh-monolith:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 6px; }
+  .bh-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .bh-halo.outer {
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.34);
+    box-shadow: 0 0 42px rgb(var(--pal-00e5ff) / 0.14), inset 0 0 28px rgb(var(--pal-00e5ff) / 0.08);
+    animation: bh-halo-pulse 4.8s ease-in-out infinite;
+  }
+  .bh-halo.inner {
+    inset: 16px;
+    border: 1px dashed rgb(var(--pal-3df08a) / 0.38);
+    animation: bh-lens-drift 18s linear infinite;
+  }
+  .bh-lens-sweep {
+    position: absolute;
+    inset: 24px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg, transparent 0deg, rgb(var(--pal-00e5ff) / 0.22) 50deg, transparent 110deg);
+    animation: bh-lens-drift 8s linear infinite;
+  }
+  .bh-logo-core {
+    position: relative;
+    z-index: 2;
+    width: 186px;
+    height: 186px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--pal-080e16) / 0.96) 55%, rgb(var(--pal-05070c) / 0.92));
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.45);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
+    place-items: center;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease;
   }
-  .boot-stage-card {
-    padding: 0.85rem 0.95rem;
-    border-radius: 7px;
-    border: 1px solid rgb(var(--pal-223048));
-    background: rgb(var(--pal-05070c) / 0.68);
+  .bh-monolith:hover .bh-logo-core {
+    transform: scale(1.04);
+    border-color: rgb(var(--pal-00e5ff));
+  }
+  .bh-logo-img {
+    width: 158px;
+    height: 158px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .bh-title-block { display: flex; flex-direction: column; gap: 0.3rem; }
+  .bh-brand { font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: 0.28em; }
+  .bh-sub { font-size: 0.66rem; letter-spacing: 0.16em; color: var(--ink-dim); }
+
+  /* Ghost-Hologram Projection Zone */
+  .bh-ghost-zone {
+    width: min(820px, 100%);
+    min-height: 144px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bh-ghost-hint {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    padding: 0.65rem 1.15rem;
+    border-radius: 999px;
+    border: 1px dashed rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.4);
+  }
+  .bh-ghost-card {
+    width: 100%;
+    text-align: left;
+    padding: 1.05rem 1.3rem;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.42);
+    background: rgb(var(--pal-05070c) / 0.78);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 40px rgb(var(--pal-000000) / 0.35), 0 0 28px rgb(var(--pal-00e5ff) / 0.12);
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.45rem;
+    animation: bh-ghost-materialize 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .boot-st-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.64rem; letter-spacing: 0.08em; color: var(--ink); }
-  .boot-st-idx { color: var(--proof); font-weight: 800; }
-  .boot-stage-card p { font-size: 0.76rem; line-height: 1.52; color: var(--ink-dim); }
+  .bh-ghost-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--proof); }
+  .bh-ghost-title { font-size: 0.96rem; letter-spacing: 0.08em; color: var(--ink); }
+  .bh-ghost-body { font-size: 0.82rem; line-height: 1.62; color: var(--ink-dim); }
 
-  .boot-domains {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-  .boot-dom-card {
-    padding: 0.95rem 1rem;
-    border-radius: 7px;
-    border: 1px solid rgb(var(--pal-223048));
-    border-top: 2px solid rgb(var(--pal-00e5ff) / 0.55);
-    background: rgb(var(--pal-05070c) / 0.72);
+  .bh-cta-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
+
+  /* Uncongested Interactive Telemetry Dock */
+  .bh-dock {
+    width: min(1040px, 100%);
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 0.42rem;
+    gap: 0.55rem;
   }
-  .boot-dom-code { font-size: 0.58rem; letter-spacing: 0.1em; color: var(--proof); font-weight: 700; }
-  .boot-dom-card h2 { font-size: 0.78rem; letter-spacing: 0.07em; color: var(--ink); line-height: 1.35; }
-  .boot-dom-card p { font-size: 0.75rem; line-height: 1.55; color: var(--ink-dim); }
+  .bh-dock-row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .bh-dock-tag { font-size: 0.58rem; letter-spacing: 0.12em; color: var(--ink-faint); text-align: right; }
+  .bh-pill-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .bh-pill {
+    cursor: pointer;
+    padding: 0.52rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-223048));
+    background: rgb(var(--pal-05070c) / 0.62);
+    color: var(--ink-dim);
+    font-size: 0.64rem;
+    letter-spacing: 0.09em;
+    transition: border-color 200ms ease, color 200ms ease, background 200ms ease, transform 200ms ease;
+  }
+  .bh-pill:hover, .bh-pill.active {
+    border-color: rgb(var(--pal-00e5ff) / 0.85);
+    background: rgb(var(--pal-00e5ff) / 0.12);
+    color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .bh-pill.domain:hover, .bh-pill.domain.active {
+    border-color: rgb(var(--pal-3df08a) / 0.85);
+    background: rgb(var(--pal-3df08a) / 0.1);
+  }
 
-  .boot-foot {
+  .bh-foot {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.6rem;
     padding-top: 0.65rem;
-    border-top: 1px solid rgb(var(--pal-223048));
-    font-size: 0.62rem;
+    border-top: 1px solid rgb(var(--pal-223048) / 0.7);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
     color: var(--ink-faint);
   }
 
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
-  @keyframes boot-rail-march { to { stroke-dashoffset: -22; } }
-  @keyframes boot-ambient-drift { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.9; } }
-
-  @media (max-width: 1120px) {
-    .boot-hero { grid-template-columns: 1fr; }
-    .boot-telemetry, .boot-pipeline, .boot-domains { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @keyframes bh-aurora-breathe { 0%, 100% { transform: scale(0.96); opacity: 0.65; } 50% { transform: scale(1.06); opacity: 1; } }
+  @keyframes bh-halo-pulse { 0%, 100% { transform: scale(0.97); opacity: 0.65; } 50% { transform: scale(1.03); opacity: 1; } }
+  @keyframes bh-lens-drift { to { transform: rotate(360deg); } }
+  @keyframes bh-ghost-materialize {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   }
-  @media (max-width: 680px) {
-    .boot-stage { padding: 0.85rem 1rem 1.5rem; }
-    .boot-telemetry, .boot-pipeline, .boot-domains { grid-template-columns: 1fr; }
+
+  @media (max-width: 820px) {
+    .bh-stage { padding: 0.9rem 1rem 1.25rem; }
+    .bh-dock-row { grid-template-columns: 1fr; gap: 0.35rem; }
+    .bh-dock-tag { text-align: left; }
+    .bh-pill-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bh-monolith { width: 196px; height: 196px; }
+    .bh-logo-core { width: 148px; height: 148px; }
+    .bh-logo-img { width: 124px; height: 124px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .boot-shell *, .boot-shell *::before, .boot-shell *::after { animation: none !important; transition-duration: 0.01ms !important; }
+    .bh-shell *, .bh-shell *::before, .bh-shell *::after { animation: none !important; transition-duration: 0.01ms !important; }
   }
 </style>

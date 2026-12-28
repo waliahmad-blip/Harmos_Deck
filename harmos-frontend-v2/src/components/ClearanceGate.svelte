@@ -406,7 +406,6 @@
     object-fit: contain;
     display: block;
   }
-  .cg-logo-svg { color: var(--proof); display: block; }
   .cg-outer-rim { fill: rgb(var(--pal-05070c) / 0.88); stroke: rgb(var(--pal-4aeff7) / 0.45); stroke-width: 1.2; stroke-dasharray: 4 3; }
   .cg-iris-blades { transform-origin: 50px 50px; animation: cg-iris-rotate 22s linear infinite; }
   .cg-tick { stroke: rgb(var(--pal-4aeff7) / 0.4); stroke-width: 1; }
