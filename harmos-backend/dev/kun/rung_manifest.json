@@ -1,0 +1,162 @@
+{
+  "generated_by": "harmos-kun-rs/src/bin/gen_rung.rs",
+  "rungs": [
+    {
+      "buildable_under_global_cap": true,
+      "capacity": 6144,
+      "degree": 128,
+      "global_query_cap": 8192,
+      "lanes": 104,
+      "modules": {
+        "digest": "wide_digest6144",
+        "merkle": "merkle6144"
+      },
+      "n0": 512,
+      "out_bits": 6144,
+      "q": 501,
+      "q_target": 2000,
+      "quantum": 2004.0,
+      "required_query_cap": 512,
+      "squeezes": 12,
+      "status": "IN DEVELOPMENT",
+      "strides": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    },
+    {
+      "buildable_under_global_cap": true,
+      "capacity": 30208,
+      "degree": 634,
+      "global_query_cap": 8192,
+      "lanes": 480,
+      "modules": {
+        "digest": "wide_digest30208",
+        "merkle": "merkle30208"
+      },
+      "n0": 4096,
+      "out_bits": 30208,
+      "q": 2501,
+      "q_target": 10000,
+      "quantum": 10004.0,
+      "required_query_cap": 4096,
+      "squeezes": 59,
+      "status": "IN DEVELOPMENT",
+      "strides": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ]
+    },
+    {
+      "buildable_under_global_cap": true,
+      "capacity": 60160,
+      "degree": 1267,
+      "global_query_cap": 8192,
+      "lanes": 948,
+      "modules": {
+        "digest": "wide_digest60160",
+        "merkle": "merkle60160"
+      },
+      "n0": 8192,
+      "out_bits": 60416,
+      "q": 5001,
+      "q_target": 20000,
+      "quantum": 20001.07374449058,
+      "required_query_cap": 8192,
+      "squeezes": 118,
+      "status": "IN DEVELOPMENT",
+      "strides": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512
+      ]
+    },
+    {
+      "buildable_under_global_cap": false,
+      "capacity": 150016,
+      "degree": 3167,
+      "global_query_cap": 8192,
+      "lanes": 2352,
+      "modules": {
+        "digest": "wide_digest150016",
+        "merkle": "merkle150016"
+      },
+      "n0": 16384,
+      "out_bits": 150016,
+      "q": 12501,
+      "q_target": 50000,
+      "quantum": 50004.0,
+      "required_query_cap": 16384,
+      "squeezes": 293,
+      "status": "IN DEVELOPMENT",
+      "strides": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ]
+    },
+    {
+      "buildable_under_global_cap": false,
+      "capacity": 300032,
+      "degree": 6333,
+      "global_query_cap": 8192,
+      "lanes": 4696,
+      "modules": {
+        "digest": "wide_digest300032",
+        "merkle": "merkle300032"
+      },
+      "n0": 32768,
+      "out_bits": 300032,
+      "q": 25001,
+      "q_target": 100000,
+      "quantum": 100004.0,
+      "required_query_cap": 32768,
+      "squeezes": 586,
+      "status": "IN DEVELOPMENT",
+      "strides": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048,
+        4096
+      ]
+    }
+  ],
+  "schema": "harmos.rung_manifest.v1"
+}
