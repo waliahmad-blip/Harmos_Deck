@@ -14,22 +14,28 @@
   let animatedQuantum = $state<number>(leg.quantumAccountingBits);
   let motionPaused = $state(false);
 
-  // Subtle deterministic particle coordinates for each side's dark optical stage
-  const leftDots = Array.from({ length: 18 }, (_, i) => ({
-    x: 24 + ((i * 53) % 340),
-    y: 16 + ((i * 37) % 132),
-    r: (i % 3 === 0 ? 1.8 : 1.1),
-    delay: (i % 6) * -0.7,
-  }));
+  // Subtle vertical quantum-number matrix columns (duplicated vertically for seamless scroll)
+  const leftMatrixCols = [
+    { stream: "01 10 00 11 01 11 10 00 01 10 11 00", dur: 22, delay: -2 },
+    { stream: "F4 A9 2C 7E 0B 61 D3 8F 4A 9C 1E 50", dur: 28, delay: -9 },
+    { stream: "00 01 11 10 01 00 10 11 01 10 00 11", dur: 19, delay: -5 },
+    { stream: "λ0 q1 n0 Δ2 φ1 λ3 q2 n1 Δ0 φ2 λ1 q0", dur: 31, delay: -14 },
+    { stream: "11 00 10 01 11 01 00 10 11 00 01 10", dur: 24, delay: -11 },
+    { stream: "8C 3D 1A E7 42 B5 90 6F 2E 71 C8 04", dur: 26, delay: -3 },
+    { stream: "01 11 00 10 01 10 11 00 10 01 11 00", dur: 21, delay: -16 },
+    { stream: "10 01 11 00 10 11 01 00 11 10 00 01", dur: 29, delay: -7 },
+  ];
 
-  const rightDots = Array.from({ length: 18 }, (_, i) => ({
-    x: 24 + ((i * 61) % 340),
-    y: 16 + ((i * 41) % 132),
-    r: (i % 3 === 0 ? 1.8 : 1.1),
-    delay: (i % 6) * -0.65,
-  }));
-
-  const rayAngles = [-42, -28, -14, 0, 14, 28, 42];
+  const rightMatrixCols = [
+    { stream: "10 11 01 00 11 00 10 01 10 11 00 01", dur: 23, delay: -4 },
+    { stream: "7A 0F C3 91 5E 2B D8 44 6C 19 A0 83", dur: 27, delay: -12 },
+    { stream: "φ0 q2 n0 λ1 Δ0 φ2 q1 n2 λ0 Δ1 φ3 q0", dur: 30, delay: -6 },
+    { stream: "01 00 11 10 00 11 01 10 01 00 10 11", dur: 20, delay: -15 },
+    { stream: "E1 4B 82 5F 0C A7 39 6D 94 28 F0 16", dur: 25, delay: -8 },
+    { stream: "11 10 00 01 10 01 11 00 01 10 11 00", dur: 22, delay: -1 },
+    { stream: "00 10 01 11 01 00 11 10 00 01 10 11", dur: 28, delay: -13 },
+    { stream: "9F 24 6A B1 0E 73 C5 38 D2 51 87 40", dur: 24, delay: -10 },
+  ];
 
   const obligationsText = $derived(
     claimState.obligations.length > 0
@@ -135,36 +141,17 @@
   <div class="qtw-wall">
     <!-- LEFT STAGE: LEGACY W2304 -->
     <article class="qtw-stage left">
-      <svg viewBox="0 0 380 164" class="qtw-backdrop" aria-hidden="true" preserveAspectRatio="none">
-        <defs>
-          <radialGradient id="qtw-glow-left" cx="50%" cy="62%" r="60%">
-            <stop offset="0" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.2" />
-            <stop offset="1" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="380" height="164" fill="url(#qtw-glow-left)" />
-        <g class="qtw-rays">
-          {#each rayAngles as deg}
-            <line
-              x1="190"
-              y1="158"
-              x2={190 + Math.tan((deg * Math.PI) / 180) * 165}
-              y2="0"
-              class="qtw-ray-line proof"
-            />
-          {/each}
-        </g>
-        {#each leftDots as d}
-          <circle
-            cx={d.x}
-            cy={d.y}
-            r={d.r}
-            class="qtw-dot proof"
-            style={"animation-delay: " + d.delay + "s"}
-          />
+      <div class="qtw-matrix proof" aria-hidden="true">
+        {#each leftMatrixCols as col}
+          <div
+            class="qtw-matrix-col mono"
+            style={`animation-duration: ${col.dur}s; animation-delay: ${col.delay}s;`}
+          >
+            <span>{col.stream}</span>
+            <span>{col.stream}</span>
+          </div>
         {/each}
-      </svg>
-      <div class="qtw-scan proof" aria-hidden="true"></div>
+      </div>
 
       <div class="qtw-stage-inner">
         <div class="qtw-kicker mono">LEGACY PROFILE · {leg.id} ({leg.digestId} · {leg.cone})</div>
@@ -184,36 +171,17 @@
 
     <!-- RIGHT STAGE: KUN-2000 IN DEVELOPMENT -->
     <article class="qtw-stage right">
-      <svg viewBox="0 0 380 164" class="qtw-backdrop" aria-hidden="true" preserveAspectRatio="none">
-        <defs>
-          <radialGradient id="qtw-glow-right" cx="50%" cy="62%" r="60%">
-            <stop offset="0" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0.2" />
-            <stop offset="1" stop-color="rgb(var(--pal-f59e0b))" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="380" height="164" fill="url(#qtw-glow-right)" />
-        <g class="qtw-rays delayed">
-          {#each rayAngles as deg}
-            <line
-              x1="190"
-              y1="158"
-              x2={190 + Math.tan((deg * Math.PI) / 180) * 165}
-              y2="0"
-              class="qtw-ray-line amber"
-            />
-          {/each}
-        </g>
-        {#each rightDots as d}
-          <circle
-            cx={d.x}
-            cy={d.y}
-            r={d.r}
-            class="qtw-dot amber"
-            style={"animation-delay: " + d.delay + "s"}
-          />
+      <div class="qtw-matrix amber" aria-hidden="true">
+        {#each rightMatrixCols as col}
+          <div
+            class="qtw-matrix-col mono"
+            style={`animation-duration: ${col.dur}s; animation-delay: ${col.delay}s;`}
+          >
+            <span>{col.stream}</span>
+            <span>{col.stream}</span>
+          </div>
         {/each}
-      </svg>
-      <div class="qtw-scan amber" aria-hidden="true"></div>
+      </div>
 
       <div class="qtw-stage-inner">
         <div class="qtw-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {kunRef.digestStatus.toUpperCase()}</div>
@@ -321,7 +289,7 @@
     background: linear-gradient(
       180deg,
       transparent 0%,
-      rgb(var(--pal-4aeff7) / 0.55) 50%,
+      rgb(var(--pal-4aeff7) / 0.45) 50%,
       transparent 100%
     );
   }
@@ -335,64 +303,58 @@
     padding: 1.35rem 1.4rem;
   }
 
-  .qtw-backdrop {
+  /* Light, subtle drifting quantum-number matrix backdrop */
+  .qtw-matrix {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0 0.75rem;
     pointer-events: none;
+    overflow: hidden;
+    opacity: 0.16;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--pal-000000)) 22%,
+      rgb(var(--pal-000000)) 78%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--pal-000000)) 22%,
+      rgb(var(--pal-000000)) 78%,
+      transparent 100%
+    );
   }
 
-  .qtw-rays {
-    animation: qah-ray-fan 5.2s ease-in-out infinite;
-    transform-origin: 190px 158px;
+  .qtw-matrix.proof {
+    color: var(--proof, rgb(var(--pal-00e5ff)));
   }
 
-  .qtw-rays.delayed {
-    animation-delay: -2.6s;
+  .qtw-matrix.amber {
+    color: var(--amber, rgb(var(--pal-f59e0b)));
   }
 
-  .qtw-ray-line {
-    stroke-width: 1;
+  .qtw-matrix-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.62rem;
+    line-height: 1.55;
+    letter-spacing: 0.08em;
+    text-align: center;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    white-space: nowrap;
+    will-change: transform;
+    animation: qah-qmatrix-drift 22s linear infinite;
   }
 
-  .qtw-ray-line.proof {
-    stroke: rgb(var(--pal-00e5ff) / 0.24);
-  }
-
-  .qtw-ray-line.amber {
-    stroke: rgb(var(--pal-f59e0b) / 0.24);
-  }
-
-  .qtw-dot {
-    animation: qah-node-drift 4.2s ease-in-out infinite;
-  }
-
-  .qtw-dot.proof {
-    fill: rgb(var(--pal-4aeff7) / 0.72);
-  }
-
-  .qtw-dot.amber {
-    fill: rgb(var(--pal-f59e0b) / 0.72);
-  }
-
-  .qtw-scan {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    top: 0;
-    pointer-events: none;
-    animation: qah-stage-scan 4.6s linear infinite;
-  }
-
-  .qtw-scan.proof {
-    background: linear-gradient(90deg, transparent, rgb(var(--pal-00e5ff) / 0.75), transparent);
-  }
-
-  .qtw-scan.amber {
-    background: linear-gradient(90deg, transparent, rgb(var(--pal-f59e0b) / 0.75), transparent);
-    animation-delay: -2.3s;
+  .qtw-matrix-col span {
+    padding-bottom: 1.2rem;
   }
 
   .qtw-stage-inner {
@@ -426,12 +388,12 @@
 
   .qtw-hero-num.proof span {
     color: var(--proof);
-    text-shadow: 0 0 26px rgb(var(--pal-00e5ff) / 0.35);
+    text-shadow: 0 0 24px rgb(var(--pal-00e5ff) / 0.28);
   }
 
   .qtw-hero-num.amber span {
     color: var(--amber);
-    text-shadow: 0 0 26px rgb(var(--pal-f59e0b) / 0.35);
+    text-shadow: 0 0 24px rgb(var(--pal-f59e0b) / 0.28);
   }
 
   .qtw-hero-num small {
@@ -473,21 +435,9 @@
     animation-play-state: paused !important;
   }
 
-  @keyframes qah-ray-fan {
-    0%, 100% { opacity: 0.5; transform: scaleY(0.95); }
-    50% { opacity: 1; transform: scaleY(1.04); }
-  }
-
-  @keyframes qah-stage-scan {
-    0% { transform: translateY(0); opacity: 0; }
-    10% { opacity: 0.8; }
-    90% { opacity: 0.8; }
-    100% { transform: translateY(172px); opacity: 0; }
-  }
-
-  @keyframes qah-node-drift {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 0.95; }
+  @keyframes qah-qmatrix-drift {
+    from { transform: translateY(-50%); }
+    to { transform: translateY(0%); }
   }
 
   @media (max-width: 900px) {
