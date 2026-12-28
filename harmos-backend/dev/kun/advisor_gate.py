@@ -561,6 +561,40 @@ try:
 except Exception as _exc:
     chk("K9 KUN-10000 ledger and required query cap equal profile_for(10000)", False, str(_exc))
 
+# ---- KUN-10000 H2a order record (executed in both Rust verifiers) ----
+try:
+    from harmos.lib.kun import profile_kun10000 as _p10k_b
+    _h2a10 = _json.loads((BACKEND / "dev" / "kun" / "h2a_order_10000_record.json").read_text())
+    chk("K10 KUN-10000 H2a canonical index guard executed in both Rust verifiers",
+        (_h2a10.get("profile_id") == _p10k_b.PROFILE_ID
+         and _h2a10.get("enforced_at_verification") is True
+         and _h2a10.get("plain_canonical_indices_ok") is True
+         and _h2a10.get("plain_swapped_indices_rejected") is True
+         and _h2a10.get("compact_canonical_indices_ok") is True
+         and _h2a10.get("compact_swapped_indices_rejected") is True
+         and _h2a10.get("claimable") is False
+         and int(_h2a10.get("q_proof", 0)) == int(_p10k_b.Q_PROOF)
+         and int(_h2a10.get("n0", 0)) == int(_p10k_b.N0)),
+        "order_enforced=%s q=%s n0=%s"
+        % (_h2a10.get("enforced_at_verification"), _h2a10.get("q_proof"), _h2a10.get("n0")))
+except Exception as _exc:
+    chk("K10 KUN-10000 H2a canonical index guard executed in both Rust verifiers", False, str(_exc))
+
+# ---- KUN-10000 pipeline record ----
+try:
+    from harmos.lib.kun import kun10000_pipeline as _kp10
+    _p10_disk = _json.loads((BACKEND / "dev" / "kun" / "kun10000_pipeline_record.json").read_text())
+    _p10_live = _kp10.pipeline_record()
+    chk("K11 KUN-10000 pipeline record on disk equals the module, verifier_built true, claimable false",
+        (_p10_disk == _p10_live
+         and _p10_live["verifier_built"] is True
+         and _p10_live["claimable"] is False
+         and _p10_live["required_query_cap"] == 4096),
+        "verifier_built=%s claimable=%s cap=%s"
+        % (_p10_live["verifier_built"], _p10_live["claimable"], _p10_live["required_query_cap"]))
+except Exception as _exc:
+    chk("K11 KUN-10000 pipeline record on disk equals the module, verifier_built true, claimable false", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))

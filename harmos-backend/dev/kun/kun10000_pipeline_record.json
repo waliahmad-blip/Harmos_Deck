@@ -1,0 +1,55 @@
+{
+  "benchmarks_exist": false,
+  "branch": "B",
+  "claimable": false,
+  "h1_budget": {
+    "claimable": false,
+    "floor_quantum_bits": 10000.0,
+    "fs": 24241.251200897812,
+    "grinding_bits": 0,
+    "l_max_for_floor": 4241.251200897812,
+    "l_max_for_printed_quantum": 4233.251200897812,
+    "meets_floor": true,
+    "qrom_loss": 0.0,
+    "quantum": 10004.0
+  },
+  "h2a_order_enforced": true,
+  "ledger": {
+    "challenge_bits": 24257.251200897812,
+    "classical": 15080.0,
+    "commit": 15080.0,
+    "fs": 24241.251200897812,
+    "hash_bits": 15104,
+    "prox": 20008.0,
+    "quantum": 10004
+  },
+  "ledger_version": "kun-ledger-v10",
+  "n0": 4096,
+  "open_gaps": [
+    "G11",
+    "G12",
+    "G13"
+  ],
+  "profile_id": "KUN-10000-v1",
+  "prototype_verifier": false,
+  "q_proof": 2501,
+  "query_cap": 4096,
+  "required_query_cap": 4096,
+  "scope": "KUN-10000 backend verifier artefacts; arithmetic only, not a security claim",
+  "source_modules": [
+    "ext_field768",
+    "wide_digest30208",
+    "challenge_sites768",
+    "fold768",
+    "merkle30208",
+    "fri10000",
+    "kun10000_compact (rust)"
+  ],
+  "transcript_version": "kun-transcript-v8-10000",
+  "verifier_built": true,
+  "verifier_languages": [
+    "rust",
+    "python-reference"
+  ],
+  "wire_version": "v9-10000"
+}

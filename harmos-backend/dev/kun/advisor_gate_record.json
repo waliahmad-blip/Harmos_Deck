@@ -425,13 +425,25 @@
       "id": "71",
       "name": "K9 KUN-10000 ledger and required query cap equal profile_for(10000)",
       "status": "PASS"
+    },
+    {
+      "detail": "order_enforced=True q=2501 n0=4096",
+      "id": "72",
+      "name": "K10 KUN-10000 H2a canonical index guard executed in both Rust verifiers",
+      "status": "PASS"
+    },
+    {
+      "detail": "verifier_built=True claimable=False cap=4096",
+      "id": "73",
+      "name": "K11 KUN-10000 pipeline record on disk equals the module, verifier_built true, claimable false",
+      "status": "PASS"
     }
   ],
-  "commit": "3343e872",
+  "commit": "6d97bf95",
   "failed_checks": 0,
   "ok": true,
-  "passed_checks": 71,
-  "recorded_at_utc": "2026-12-27T23:38:27Z",
+  "passed_checks": 73,
+  "recorded_at_utc": "2026-12-28T00:39:36Z",
   "status": "AVAILABLE",
-  "total_checks": 71
+  "total_checks": 73
 }

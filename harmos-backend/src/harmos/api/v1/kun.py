@@ -153,11 +153,13 @@ def _poly_str(modulus: list) -> str:
 def _kun_10000_block() -> dict:
     """KUN-10000: computed from its own module, never typed.
 
-    verifier_built and benchmarks_exist are false: there is no kun10000_pipeline module
-    and no benchmark record yet. A missing artefact reads false, never guessed.
+    verifier_built is read from kun10000_pipeline, which derives it from the executed
+    H2a order record. benchmarks_exist stays false until a benchmark record exists.
+    claimable stays false. A missing artefact reads false, never guessed.
     """
     try:
         from harmos.lib.kun import profile_kun10000 as p10k
+        from harmos.lib.kun import kun10000_pipeline as p10kp
         r = p10k.record()
         t = p10k.ledger_terms()
         cfg = r["config"]
@@ -169,9 +171,10 @@ def _kun_10000_block() -> dict:
             "profile_id": r["profile_id"],
             "status": "IN DEVELOPMENT",
             "claimable": False,
-            "verifier_built": False,
+            "verifier_built": bool(p10kp.pipeline_record()["verifier_built"]),
+            "pipeline_record": p10kp.pipeline_record(),
             "prototype_verifier": False,
-            "benchmarks_exist": False,
+            "benchmarks_exist": bool(p10kp.pipeline_record()["benchmarks_exist"]),
             "floor_quantum_bits": r["floor_quantum_bits"],
             "quantum_bits": round(float(t["quantum"]), 6),
             "classical_bits": round(float(t["classical"]), 6),
