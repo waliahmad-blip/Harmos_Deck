@@ -2,7 +2,7 @@
 //! harmos-backend/src/harmos/lib/kun/wide_digest2304.py.
 //!
 //! state 2816 bits (44 x u64) | rate 512 bits | capacity 2304 bits
-//! output 2048 bits (256 B) | 12 rounds | pad10*1 | HASH_ID domain separation
+//! output 2560 bits (320 B) | 12 rounds | pad10*1 | HASH_ID domain separation
 //! classical collision 2^1152, quantum collision (BHT) 2^768.
 //!
 //! The lane count must be a multiple of four: the quarter rounds act on groups

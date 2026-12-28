@@ -1,0 +1,49 @@
+[package]
+name = "harmos_kun_rs-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+harmos_kun_rs = { path = "..", default-features = false, features = ["test-harness"] }
+
+[[bin]]
+name = "merkle6144_verify_path"
+path = "fuzz_targets/merkle6144_verify_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "merkle6144_verify_path_malformed"
+path = "fuzz_targets/merkle6144_verify_path_malformed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wide_digest2304_hash"
+path = "fuzz_targets/wide_digest2304_hash.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wide_digest6144_hash"
+path = "fuzz_targets/wide_digest6144_hash.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "h1_h2a_ledger_budget"
+path = "fuzz_targets/h1_h2a_ledger_budget.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

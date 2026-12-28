@@ -61,6 +61,14 @@ pub fn verify_path(root: &[u8], leaf: &[u8], index: usize, path: &[Vec<u8>], cou
     if count == 0 || !count.is_power_of_two() || index >= count {
         return false;
     }
+    // Total by construction: node() asserts on child length, so a malformed
+    // leaf, root or path element is refused here instead of panicking.
+    if root.len() != OUT || leaf.len() != OUT {
+        return false;
+    }
+    if path.iter().any(|sib| sib.len() != OUT) {
+        return false;
+    }
     let mut h = leaf.to_vec();
     let mut i = index;
     for sib in path {
