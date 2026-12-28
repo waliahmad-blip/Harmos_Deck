@@ -1,0 +1,16 @@
+{
+  "compact_opened_bytes": 43718528,
+  "compact_values_bytes": 23107584,
+  "measured": true,
+  "n0": 4096,
+  "profile_id": "KUN-10000-v1",
+  "prove_s": 51.593733632,
+  "q_proof": 2501,
+  "raw_paths_bytes": 736614528,
+  "scope": "measured on this host in one process; arithmetic, not a security claim",
+  "threads": 16,
+  "verify_compact_ok": true,
+  "verify_compact_s": 69.900166111,
+  "verify_ok": true,
+  "verify_s": 71.748325596
+}

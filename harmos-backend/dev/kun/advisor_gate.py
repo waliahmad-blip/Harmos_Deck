@@ -595,6 +595,25 @@ try:
 except Exception as _exc:
     chk("K11 KUN-10000 pipeline record on disk equals the module, verifier_built true, claimable false", False, str(_exc))
 
+# ---- KUN-10000 benchmark record ----
+try:
+    from harmos.lib.kun import kun10000_pipeline as _kp10b
+    _b10 = _json.loads((BACKEND / "dev" / "kun" / "kun10000_benchmark_record.json").read_text())
+    _p10b = _kp10b.pipeline_record()
+    chk("K12 KUN-10000 benchmark record measured and benchmarks_exist true",
+        (_b10.get("measured") is True
+         and float(_b10.get("verify_s", 0.0)) > 0.0
+         and float(_b10.get("prove_s", 0.0)) > 0.0
+         and _b10.get("verify_ok") is True
+         and _b10.get("verify_compact_ok") is True
+         and _p10b["benchmarks_exist"] is True
+         and _p10b["claimable"] is False),
+        "prove_s=%.1f verify_s=%.1f verify_compact_s=%.1f threads=%s"
+        % (float(_b10.get("prove_s", 0.0)), float(_b10.get("verify_s", 0.0)),
+           float(_b10.get("verify_compact_s", 0.0)), _b10.get("threads")))
+except Exception as _exc:
+    chk("K12 KUN-10000 benchmark record measured and benchmarks_exist true", False, str(_exc))
+
 npass = sum(1 for _, ok in res if ok)
 print()
 print("ADVISOR GATE: %d/%d checks passed" % (npass, len(res)))

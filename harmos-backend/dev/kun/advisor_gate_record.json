@@ -437,13 +437,19 @@
       "id": "73",
       "name": "K11 KUN-10000 pipeline record on disk equals the module, verifier_built true, claimable false",
       "status": "PASS"
+    },
+    {
+      "detail": "prove_s=51.6 verify_s=71.7 verify_compact_s=69.9 threads=16",
+      "id": "74",
+      "name": "K12 KUN-10000 benchmark record measured and benchmarks_exist true",
+      "status": "PASS"
     }
   ],
-  "commit": "6d97bf95",
+  "commit": "b3fb6630",
   "failed_checks": 0,
   "ok": true,
-  "passed_checks": 73,
-  "recorded_at_utc": "2026-12-28T00:39:36Z",
+  "passed_checks": 74,
+  "recorded_at_utc": "2026-12-28T01:19:44Z",
   "status": "AVAILABLE",
-  "total_checks": 73
+  "total_checks": 74
 }
