@@ -144,7 +144,7 @@ CURRENT = FriConfig(
     blowup=16,
     grinding_bits=0,   # no nonce is implemented: fri.py:436 raises "raw grinding not implemented" - credit removed 2026-12-27
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
-    hash_bits=1024,    # min(capacity 2304, output 2048)/2: the 2048-bit output caps classical collision at n/2 = 1024 (was 1152 = capacity/2)
+    hash_bits=1152,    # min(capacity 2304, output 2560)/2: output widened to 5 squeezes (2560 bits), capacity 2304 now binds
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
@@ -154,7 +154,7 @@ TARGET = FriConfig(
     blowup=16,
     grinding_bits=0,   # no nonce is implemented: fri.py:436 raises "raw grinding not implemented" - credit removed 2026-12-27
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
-    hash_bits=1024,    # min(capacity 2304, output 2048)/2: the 2048-bit output caps classical collision at n/2 = 1024 (was 1152 = capacity/2)
+    hash_bits=1152,    # min(capacity 2304, output 2560)/2: output widened to 5 squeezes (2560 bits), capacity 2304 now binds
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 

@@ -40,7 +40,7 @@ def test_deep_roundtrip():
     # root-0 over E + log2(m/s) fold rounds + 1 terminal D_s root
     # = log2(m) - log2(s) + 2 roots
     assert len(proof.roots) == M.bit_length() - S.bit_length() + 2
-    assert all(len(r) == 256 for r in proof.roots)  # R4 wide digest intact
+    assert all(len(r) == 320 for r in proof.roots)  # wide digest widened to 5 squeezes
     assert F.verify_deep(proof, min_queries=51)
 
 
@@ -91,8 +91,8 @@ def test_config_r5_terms():
     # 2026-12: the deep challenge is CONSUMED at base-field width (measured),
     # so eps_FS = 31.584963 + 24 - 16 = 39.584963 binds; eps_commit is 736
     # after the W1536 digest flip, not 224.
-    # 2026-12-27: total is 1000.0 (commit = min(2304,2048)/2 - 24; grinding = 0)
-    assert abs(total - 1000.0) < 1e-6, f"total_bits={total}"
+    # 2026-12-28: total is 1039.999994055274 (output widened to 5 squeezes = 2560 bits; hash_bits 1152, commit 1128, prox 1040 binds; grinding = 0)
+    assert abs(total - 1039.999994055274) < 1e-6, f"total_bits={total}"
 
 
 def test_deep_rejects_plain_proof():

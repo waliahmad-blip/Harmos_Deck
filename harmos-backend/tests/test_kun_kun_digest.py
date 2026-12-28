@@ -1,13 +1,13 @@
 """Pin the digest indirection (KUN-FL S2c-flip-1).
 
-The live digest is HARMOS-W2304: 256-byte output, capacity 2304, quantum 768.
+The live digest is HARMOS-W2304: 320-byte output (5 squeezes), capacity 2304, quantum 768.
 """
 from harmos.lib.kun import kun_digest as KD
 from harmos.lib.kun import wide_digest2304 as W
 
 
 def test_digest_is_w2304():
-    assert KD.DIGEST_BYTES == 256
+    assert KD.DIGEST_BYTES == 320
     assert KD.DIGEST_ID == "HARMOS-W2304-v1"
     assert KD.DIGEST_CAPACITY_BITS == 2304
     for d, dom in ((b"", b"kat"), (b"abc", b"kat"), (b"hello", b"leaf")):

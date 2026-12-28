@@ -56,6 +56,6 @@ def test_claim_status_schema_intact():
     r = TestClient(app).get("/v1/kun/claim-status")
     assert r.status_code == 200
     d = r.json()
-    assert d["published_classical_bits"] == 1000.0
+    assert abs(d["published_classical_bits"] - 1039.999994) < 1e-6
     assert d["claim_512_status"] == "WITHDRAWN"
     assert d["kun_2000"]["claimable"] is False
