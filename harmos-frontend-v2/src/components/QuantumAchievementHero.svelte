@@ -28,6 +28,14 @@
     return raw;
   });
 
+  const classicalBits = $derived(claimState.publishedClassicalBits ?? leg.publishedClassicalBits);
+  const classicalLive = $derived(claimState.publishedClassicalBits !== null);
+  const classicalLabel = $derived(
+    classicalLive
+      ? classicalBits.toFixed(1) + "b CLASSICAL"
+      : classicalBits.toFixed(1) + "b REF"
+  );
+
   const rulerX = $derived.by(() => {
     const mapX = (bits: number) => 36 + Math.min(1, Math.max(0, bits / 2200)) * 688;
     const legacyQ = mapX(leg.quantumAccountingBits);
@@ -135,7 +143,7 @@
     </div>
     <svg viewBox="0 0 760 108" class="qah-ruler-svg" role="img" aria-labelledby="qah-ruler-title qah-ruler-desc">
       <title id="qah-ruler-title">Calibrated bit-security accounting scale</title>
-      <desc id="qah-ruler-desc">Linear scale comparing 520-bit legacy conditional accounting and 1000.0-bit published classical security with the non-claimable KUN-2000 2004-bit development ledger.</desc>
+      <desc id="qah-ruler-desc">Linear scale comparing {leg.quantumAccountingBits}-bit legacy conditional accounting and {classicalLabel} security with the non-claimable KUN-2000 development ledger.</desc>
 
       <line x1="36" y1="56" x2="724" y2="56" class="qah-axis" />
       {#each scaleTicks as tick}
@@ -143,16 +151,43 @@
         <line x1={x} y1={tick % 4 === 0 ? 44 : 50} x2={x} y2="56" class="qah-tick" class:major={tick % 4 === 0} />
       {/each}
 
+      <defs>
+        <linearGradient id="qah-ray-intel" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="rgb(var(--pal-3df08a))" stop-opacity="0.45" />
+          <stop offset="1" stop-color="rgb(var(--pal-3df08a))" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="qah-ray-proof" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.42" />
+          <stop offset="1" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" />
+        </linearGradient>
+        <filter id="qah-arc-glow" x="-15%" y="-80%" width="130%" height="260%">
+          <feGaussianBlur stdDeviation="2.4" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Vertical holographic quantum rays -->
+      <polygon points="{rulerX.legacyQ - 12},56 {rulerX.legacyQ + 12},56 {rulerX.legacyQ + 3},12 {rulerX.legacyQ - 3},12" fill="url(#qah-ray-proof)" class="qah-quantum-ray" />
+      <polygon points="{rulerX.classical - 16},56 {rulerX.classical + 16},56 {rulerX.classical + 4},10 {rulerX.classical - 4},10" fill="url(#qah-ray-intel)" class="qah-quantum-ray delayed" />
+
       <rect x={rulerX.legacyQ} y="53" width={Math.max(0, rulerX.kun2000 - rulerX.legacyQ)} height="6" rx="3" class="qah-span" />
+      <!-- Holographic lightning plasma conduit across the security span -->
+      <path
+        d={`M ${rulerX.legacyQ} 56 L ${rulerX.legacyQ + 42} 51 L ${rulerX.legacyQ + 82} 60 L ${rulerX.classical - 26} 52 L ${rulerX.classical} 56 L ${rulerX.classical + 52} 50 L ${rulerX.classical + 104} 61 L ${rulerX.kun2000 - 38} 52 L ${rulerX.kun2000} 56`}
+        class="qah-lightning-arc"
+        filter="url(#qah-arc-glow)"
+      />
       <rect x={rulerX.legacyQ} y="53" width="64" height="6" rx="3" class="qah-caliper-glint" />
 
-      <!-- 520b Conditional marker (upper-left lane) -->
+      <!-- Conditional marker (upper-left lane) -->
       <line x1={rulerX.legacyQ} y1="24" x2={rulerX.legacyQ} y2="76" class="qah-mark proof" />
-      <text x={rulerX.legacyQ} y="17" text-anchor="middle" class="qah-label proof">520b CONDITIONAL</text>
+      <circle cx={rulerX.legacyQ} cy="56" r="4" class="qah-bit-node proof" />
+      <text x={rulerX.legacyQ} y="17" text-anchor="middle" class="qah-label proof">{leg.quantumAccountingBits}b CONDITIONAL</text>
 
-      <!-- 1000.0b Classical marker (lower-middle lane) -->
-      <line x1={rulerX.classical} y1="36" x2={rulerX.classical} y2="82" class="qah-mark intel" />
-      <text x={rulerX.classical} y="96" text-anchor="middle" class="qah-label intel">1000.0b CLASSICAL</text>
+      <!-- Payload-driven Classical marker (lower-middle lane) -->
+      <line x1={rulerX.classical} y1="30" x2={rulerX.classical} y2="82" class="qah-mark intel" />
+      <circle cx={rulerX.classical} cy="56" r="5" class="qah-bit-node intel" />
+      <text x={rulerX.classical} y="96" text-anchor="middle" class="qah-label intel glow-intel">{classicalLabel}</text>
 
       <!-- Floor 2000 marker (lower-right lane only so it never crosses upper 2004b cursor) -->
       <line x1={rulerX.floor2000} y1="56" x2={rulerX.floor2000} y2="84" class="qah-mark mute" />
@@ -248,6 +283,14 @@
   .qah-scanline { position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 1.5px; background: rgb(var(--pal-00e5ff) / 0.55); transform-origin: left; animation: qah-tick-scan 5.2s ease-in-out infinite; }
   .qah-scanline.amber { background: rgb(var(--pal-f59e0b) / 0.65); animation-delay: -2.6s; }
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  .qah-quantum-ray { transform-box: fill-box; transform-origin: bottom center; animation: qah-quantum-ray 2.8s ease-in-out infinite; pointer-events: none; }
+  .qah-quantum-ray.delayed { animation-delay: -1.4s; }
+  .qah-lightning-arc { fill: none; stroke: rgb(var(--pal-4aeff7)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 10; animation: qah-lightning-arc 1.8s linear infinite; pointer-events: none; }
+  .qah-bit-node.proof { fill: rgb(var(--pal-00e5ff)); filter: drop-shadow(0 0 6px rgb(var(--pal-00e5ff))); }
+  .qah-bit-node.intel { fill: rgb(var(--pal-3df08a)); filter: drop-shadow(0 0 8px rgb(var(--pal-3df08a))); }
+  .qah-label.glow-intel { font-size: 8px; filter: drop-shadow(0 0 6px rgb(var(--pal-3df08a) / 0.8)); }
+  @keyframes qah-lightning-arc { to { stroke-dashoffset: -64; } }
+  @keyframes qah-quantum-ray { 0%, 100% { opacity: 0.32; transform: scaleY(0.86); } 50% { opacity: 0.9; transform: scaleY(1.06); } }
   @keyframes qah-caliper-drift { 0%, 100% { transform: translateX(0px); opacity: 0.35; } 50% { transform: translateX(380px); opacity: 0.85; } }
   @keyframes qah-tick-scan { 0%, 100% { transform: scaleX(0.12); opacity: 0.25; } 50% { transform: scaleX(1); opacity: 0.85; } }
   @keyframes qah-ambient-breathe { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }

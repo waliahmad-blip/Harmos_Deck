@@ -14,12 +14,28 @@
   } = $props();
 
   let motionPaused = $state(false);
-  const profilePostureRows = [
-    { name: "LEGACY W2304", digest: "wide_digest2304 · 44 lanes", fillPct: 100, badge: "44/44", status: "UNAFFECTED · 1000.0 CLASSICAL · 512-BIT WITHDRAWN", ok: true },
+  const classicalRefBits = $derived(claim.publishedClassicalBits ?? 1000);
+  const classicalRefLabel = $derived(
+    claim.publishedClassicalBits !== null
+      ? claim.publishedClassicalBits.toFixed(1) + "-BIT CLASSICAL"
+      : "CLASSICAL REF"
+  );
+  const profilePostureRows = $derived([
+    {
+      name: "LEGACY W2304",
+      digest: "wide_digest2304 · 44 lanes",
+      fillPct: 100,
+      badge: "44/44",
+      status:
+        (claim.publishedClassicalBits !== null
+          ? claim.publishedClassicalBits.toFixed(1) + " CLASSICAL"
+          : "CLASSICAL FROM PAYLOAD") + " · 512-BIT WITHDRAWN",
+      ok: true,
+    },
     { name: "KUN-2000 (2004)", digest: "HARMOS-W6144-v2 · 104 lanes", fillPct: 100, badge: "104/104", status: "IN DEVELOPMENT, claimable: false", ok: false },
     { name: "KUN-4000 (4003.2902376484662)", digest: "HARMOS-W12032-v2 · 196 lanes", fillPct: 100, badge: "196/196", status: "IN DEVELOPMENT, claimable: false", ok: false },
     { name: "KUN-10000-DEV (10004)", digest: "HARMOS-W30208-v2 · 480 lanes", fillPct: 100, badge: "480/480", status: "IN DEVELOPMENT, claimable: false", ok: false },
-  ] as const;
+  ]);
 
   const TRACK_X = 176;
   const TRACK_W = 286;
@@ -91,7 +107,7 @@
       <div class="wsv-rail mono"><span>COMPARATIVE SECURITY MAGNITUDE</span><span>SCALE · 0 TO 1200 BITS</span></div>
       <svg viewBox="0 0 580 238" class="wsv-svg" role="img" aria-labelledby="wsv-chart-title wsv-chart-desc">
         <title id="wsv-chart-title">Live bit-security comparison</title>
-        <desc id="wsv-chart-desc">Five measured security values against the withdrawn 512-bit line and the 1000-bit reference.</desc>
+        <desc id="wsv-chart-desc">Five measured security values against the withdrawn 512-bit line and the live classical reference.</desc>
         <defs>
           <filter id="wsv-bar-glow" x="-20%" y="-120%" width="140%" height="340%"><feGaussianBlur stdDeviation="3.5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <linearGradient id="wsv-bar-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /><stop offset="0.5" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0.44" /><stop offset="1" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /></linearGradient>
@@ -103,7 +119,8 @@
           <text x={tickPosition(tick)} y="222" text-anchor="middle" class="wsv-scale-label">{tick}</text>
         {/each}
         <text x={tickPosition(512)} y="29" text-anchor="middle" class="wsv-threshold-label danger">512-BIT WITHDRAWN</text>
-        <text x={tickPosition(1000)} y="29" text-anchor="middle" class="wsv-threshold-label safe">1000-BIT REF</text>
+        <line x1={tickPosition(classicalRefBits)} y1="36" x2={tickPosition(classicalRefBits)} y2="202" class="wsv-quantum-beam" />
+        <text x={tickPosition(classicalRefBits)} y="29" text-anchor="middle" class="wsv-threshold-label safe glow">{classicalRefLabel}</text>
 
         {#each horizonBars as bar, index}
           {@const y = 47 + index * 30}
@@ -282,6 +299,9 @@
   .wsv-empty p { position: relative; max-width: 45ch; line-height: 1.6; }
   .wsv-empty-scanner { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(var(--pal-f59e0b) / 0.06), transparent); animation: wsv-empty-scan 3s ease-in-out infinite; }
   .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  .wsv-quantum-beam { stroke: rgb(var(--pal-3df08a) / 0.88); stroke-width: 2; stroke-dasharray: 12 6; animation: wsv-ray-sweep 2.6s linear infinite; filter: drop-shadow(0 0 6px rgb(var(--pal-3df08a) / 0.75)); }
+  .wsv-threshold-label.safe.glow { font-weight: 800; filter: drop-shadow(0 0 6px rgb(var(--pal-3df08a) / 0.75)); }
+  @keyframes wsv-ray-sweep { to { stroke-dashoffset: -36; } }
   @keyframes wsv-ring-rotate { to { transform: rotate(360deg); } }
   @keyframes wsv-tile-breathe { 0%, 100% { opacity: 0.58; } 50% { opacity: 1; } }
   @keyframes wsv-material-drift { 0%, 100% { transform: translate(-4%, 0) scale(0.95); opacity: 0.55; } 50% { transform: translate(4%, 8%) scale(1.08); opacity: 1; } }
