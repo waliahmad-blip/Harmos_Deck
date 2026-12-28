@@ -121,7 +121,13 @@ def check_5_kat_parity(row, ctx):
 
 def check_6_ledger(row, ctx):
     from harmos.lib.kun import profile_scale as ps
-    p = ps.profile_for(row["q_target"])
+    cap = row["required_query_cap"]
+    try:
+        prof = importlib.import_module("harmos.lib.kun.profile_kun%d" % row["q_target"])
+        cap = int(prof.QUERY_CAP)
+    except Exception:
+        pass
+    p = ps.profile_for(row["q_target"], query_cap=cap)
     keys = ("q", "n0", "degree", "lanes", "capacity", "squeezes", "out_bits")
     bad = [k for k in keys if p[k] != row[k]]
     if bad:
@@ -240,8 +246,16 @@ def context(row, shared, cargo):
 def commit_convention(row):
     from harmos.lib.kun import profile_scale as ps
     p = ps.profile_for(row["q_target"])
-    at_own_cap = p["hash_bits"] - 2 * math.log2(row["required_query_cap"])
-    return p["commit_minus_24"], at_own_cap, p["commit_minus_24"] - at_own_cap
+    cap = row["required_query_cap"]
+    src = "required"
+    try:
+        prof = importlib.import_module("harmos.lib.kun.profile_kun%d" % row["q_target"])
+        cap = int(prof.QUERY_CAP)
+        src = "profile"
+    except Exception:
+        pass
+    at_cap = p["hash_bits"] - 2 * math.log2(cap)
+    return p["commit_minus_24"], at_cap, p["commit_minus_24"] - at_cap, cap, src
 
 
 def main() -> int:
@@ -275,8 +289,13 @@ def main() -> int:
             results.append({"q_target": row["q_target"], "check": name,
                             "verdict": verdict, "detail": detail})
 
+    counts = {PASS: 0, FAIL: 0, NOT_BUILT: 0}
+    for r in results:
+        counts[r["verdict"]] += 1
+
     if args.json:
-        print(json.dumps({"results": results}, indent=2, sort_keys=True))
+        print(json.dumps({"results": results, "summary": counts, "rungs": len(rows)},
+                         indent=2, sort_keys=True))
     else:
         for row in rows:
             mine = [r for r in results if r["q_target"] == row["q_target"]]
@@ -285,16 +304,12 @@ def main() -> int:
                      row["required_query_cap"], row["buildable_under_global_cap"]))
             for r in mine:
                 print("  %-38s %-9s %s" % (r["check"], r["verdict"], r["detail"]))
-            got, want, delta = commit_convention(row)
-            print("  %-38s %-9s printed=%r at_own_cap=%r delta=%r"
-                  % ("COMMIT_CONVENTION (not a check)", "NOTE", got, want, delta))
+            got, want, delta, cap, src = commit_convention(row)
+            print("  %-38s %-9s printed=%r at_%s_cap(%d)=%r delta=%r"
+                  % ("COMMIT_CONVENTION (not a check)", "NOTE", got, src, cap, want, delta))
             print("")
-
-    counts = {PASS: 0, FAIL: 0, NOT_BUILT: 0}
-    for r in results:
-        counts[r["verdict"]] += 1
-    print("SUMMARY pass=%d fail=%d not_built=%d rungs=%d"
-          % (counts[PASS], counts[FAIL], counts[NOT_BUILT], len(rows)))
+        print("SUMMARY pass=%d fail=%d not_built=%d rungs=%d"
+              % (counts[PASS], counts[FAIL], counts[NOT_BUILT], len(rows)))
     return 1 if counts[FAIL] else 0
 
 

@@ -87,6 +87,7 @@ def kun_claim_status() -> dict:
         ],
         "kun_2000": _kun_2000_block(),
         "kun_10000": _kun_10000_block(),
+        "kun_20000": _kun_20000_block(),
         "labels": ["verified", "NOT_CERTIFIABLE", "draft"],
         "disclaimer": (
             "Status is computed by harmos.lib.kun.profile_registry. 'verified' means "
@@ -189,6 +190,43 @@ def _kun_10000_block() -> dict:
             "n0": cfg["n0"],
             "query_cap": cfg["query_cap"],
             "required_query_cap": cap,
+        }
+    except Exception as exc:
+        return {"status": "UNAVAILABLE", "reason": str(exc)}
+
+
+def _kun_20000_block() -> dict:
+    """KUN-20000: computed from its own module, never typed.
+
+    verifier_built and benchmarks_exist stay false until the FRI layer and a
+    benchmark record exist. claimable stays false. A missing artefact reads
+    false, never guessed.
+    """
+    try:
+        from harmos.lib.kun import profile_kun20000 as p20k
+        r = p20k.record()
+        t = p20k.ledger_terms()
+        cfg = r["config"]
+        dig = r["digest"]
+        return {
+            "profile_id": r["profile_id"],
+            "status": "IN DEVELOPMENT",
+            "claimable": False,
+            "verifier_built": False,
+            "prototype_verifier": False,
+            "benchmarks_exist": False,
+            "floor_quantum_bits": r["floor_quantum_bits"],
+            "quantum_bits": round(float(t["quantum"]), 6),
+            "classical_bits": round(float(t["classical"]), 6),
+            "degree": r["field"]["degree_required"],
+            "degree_admissible": r["field"]["degree_admissible"],
+            "sponge_id": dig["hash_id"],
+            "lanes": dig["lanes"],
+            "capacity_bits": dig["capacity_bits"],
+            "squeezes": dig["squeezes"],
+            "output_bytes": dig["out_bytes"],
+            "q": cfg["q"],
+            "n0": cfg["n0"],
         }
     except Exception as exc:
         return {"status": "UNAVAILABLE", "reason": str(exc)}

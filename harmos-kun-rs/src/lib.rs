@@ -409,6 +409,8 @@ pub mod ext_field254;
 pub mod wide_digest12032;
 pub mod ext_field768;
 pub mod wide_digest30208;
+pub mod wide_digest60160;
+pub mod merkle60160;
 pub mod profile_kun10000;
 pub mod challenge_sites768;
 pub mod fold768;

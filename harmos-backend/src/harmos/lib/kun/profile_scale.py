@@ -24,7 +24,7 @@ def next_pow2(n: int) -> int:
     return p
 
 
-def profile_for(Q: int, grinding: int = 0, L: float = 0.0) -> dict:
+def profile_for(Q: int, grinding: int = 0, L: float = 0.0, query_cap: int = 4096) -> dict:
     q = Q // 4 + 1          # +1 query: the floor lands with 4 bits of margin, never exactly on it
     d = math.ceil((2 * Q + 16 + 2 * L) / LOG2_FP)
     lanes = math.ceil((3 * Q + 512) / 64)
@@ -42,6 +42,6 @@ def profile_for(Q: int, grinding: int = 0, L: float = 0.0) -> dict:
         "Q": Q, "q": q, "n0": n0, "degree": d, "lanes": lanes,
         "capacity": capacity, "squeezes": squeezes, "out_bits": out_bits,
         "prox": prox, "challenge": challenge, "fs": fs,
-        "hash_bits": hash_bits, "commit_minus_24": hash_bits - 24,
+        "hash_bits": hash_bits, "commit_minus_24": hash_bits - 2 * math.log2(query_cap),
         "quantum": min(4 * q, (fs - L) / 2, capacity / 3),
     }

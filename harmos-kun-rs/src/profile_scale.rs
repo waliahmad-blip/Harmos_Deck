@@ -44,7 +44,7 @@ pub fn profile_for(q_target: u64, grinding: u64, l: f64, query_cap: u64) -> Resu
     let challenge = degree as f64 * log2_fp;
     let fs = challenge - T_ADVERSARY_BITS;
     let hash_bits = capacity.min(out_bits) / 2;
-    let commit_minus_24 = hash_bits as f64 - 24.0;
+    let commit_minus_24 = hash_bits as f64 - 2.0 * (query_cap as f64).log2();
     let quantum = (4.0 * q as f64).min((fs - l) / 2.0).min(capacity as f64 / 3.0);
     Ok(Profile { q_target, q, n0, degree, lanes, capacity, squeezes, out_bits,
                  prox, challenge, fs, hash_bits, commit_minus_24, quantum,
