@@ -19,9 +19,9 @@
       "status": "PASS"
     },
     {
-      "detail": "sha=256 r4=128",
+      "detail": "sha=320 r4=128",
       "id": "4",
-      "name": "A4 deep digest is HARMOS-W2048 (256 bytes); legacy _sha_r4 still 128",
+      "name": "A4 deep digest is the live HARMOS-W2304 (320 bytes); legacy _sha_r4 still 128",
       "status": "PASS"
     },
     {
@@ -277,9 +277,9 @@
       "status": "PASS"
     },
     {
-      "detail": "id=HARMOS-W2304-v1 bytes=256 cap=2304",
+      "detail": "id=HARMOS-W2304-v1 bytes=320 cap=2304",
       "id": "47",
-      "name": "D16c the LIVE digest is HARMOS-W2304: 256-byte output, capacity 2304, quantum 768",
+      "name": "D16c the LIVE digest is HARMOS-W2304: 320-byte output, capacity 2304, quantum 768",
       "status": "PASS"
     },
     {
@@ -301,7 +301,7 @@
       "status": "PASS"
     },
     {
-      "detail": "verify=True/ok tamper=False/fold_full_tail root0_len=256",
+      "detail": "verify=True/ok tamper=False/fold_full_tail root0_len=320",
       "id": "51",
       "name": "D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtrip + tail tamper",
       "status": "PASS"
@@ -319,9 +319,9 @@
       "status": "PASS"
     },
     {
-      "detail": "ok=True len=15135 root=256",
+      "detail": "ok=True len=16799 root=320",
       "id": "54",
-      "name": "D22 v4 wire: round-trip verifies, roots 256 bytes, re-serialize is byte-identical",
+      "name": "D22 v4 wire: round-trip verifies, roots 320 bytes, re-serialize is byte-identical",
       "status": "PASS"
     },
     {
@@ -445,11 +445,11 @@
       "status": "PASS"
     }
   ],
-  "commit": "b3fb6630",
+  "commit": "6f28a70b",
   "failed_checks": 0,
   "ok": true,
   "passed_checks": 74,
-  "recorded_at_utc": "2026-12-28T01:19:44Z",
+  "recorded_at_utc": "2026-12-28T04:30:23Z",
   "status": "AVAILABLE",
   "total_checks": 74
 }
