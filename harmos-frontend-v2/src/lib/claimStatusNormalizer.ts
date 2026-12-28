@@ -53,6 +53,7 @@ export type ClaimStatusMode = "live" | "unavailable";
 export interface NormalizedClaimStatus {
   mode: ClaimStatusMode;
   publishedClassicalBits: number | null;
+  digestBytes: number | null;
   claim512Status: string;
   ledger: ClaimLedger;
   ceilings: ClaimCeilings;
@@ -134,6 +135,7 @@ export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
     return {
       mode: "unavailable",
       publishedClassicalBits: null,
+      digestBytes: null,
       claim512Status: "UNAVAILABLE",
       ledger: { prox: null, fs: null, commit: null, bindingTerm: "" },
       ceilings: { v4QuantumCeilingBits: null, v4DigestQuantumBits: null },
@@ -147,6 +149,7 @@ export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
   const r = (env.data && typeof env.data === "object" && !Array.isArray(env.data)
     ? env.data
     : env) as Record<string, unknown>;
+  const rawFigure = (r.figure && typeof r.figure === "object" ? r.figure : {}) as Record<string, unknown>;
   const rawLedger = (r.ledger && typeof r.ledger === "object" ? r.ledger : {}) as Record<string, unknown>;
   const rawCeilings = (r.ceilings && typeof r.ceilings === "object" ? r.ceilings : {}) as Record<string, unknown>;
   const rawK2 = (r.kun_2000 && typeof r.kun_2000 === "object" ? r.kun_2000 : null) as Record<string, unknown> | null;
@@ -168,6 +171,7 @@ export function normalizeClaimStatus(raw: unknown): NormalizedClaimStatus {
   return {
     mode: "live",
     publishedClassicalBits: numOrNull(r.published_classical_bits),
+    digestBytes: numOrNull(rawFigure.digest_bytes),
     claim512Status: strOrEmpty(r.claim_512_status) || "WITHDRAWN",
     ledger: {
       prox: numOrNull(rawLedger.prox),

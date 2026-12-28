@@ -240,6 +240,7 @@
 
   <footer class="qtw-strip mono">
     {#if claimState.mode === "live"}
+      <span>W2304 DIGEST: <strong>{claimState.digestBytes !== null ? claimState.digestBytes + " BYTES" : "NOT REPORTED"}</strong></span>
       <span>PROX: <strong>{claimState.ledger.prox ?? "NOT REPORTED"}</strong></span>
       <span>FS: <strong>{claimState.ledger.fs ?? "NOT REPORTED"}</strong></span>
       <span>COMMIT: <strong>{claimState.ledger.commit ?? "NOT REPORTED"}</strong></span>

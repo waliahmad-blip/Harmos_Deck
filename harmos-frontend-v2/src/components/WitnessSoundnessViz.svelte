@@ -23,7 +23,7 @@
   const profilePostureRows = $derived([
     {
       name: "LEGACY W2304",
-      digest: "wide_digest2304 · 44 lanes",
+      digest: claim.digestBytes !== null ? `wide_digest2304 · 44 lanes · ${claim.digestBytes} bytes` : "wide_digest2304 · 44 lanes",
       fillPct: 100,
       badge: "44/44",
       status:
