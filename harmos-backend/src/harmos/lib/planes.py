@@ -314,6 +314,23 @@ NON_HTTP: frozenset[str] = frozenset()
 # ==============================================================================
 
 SURFACES: frozenset[str] = frozenset({
+    # Gateway-wide liveness across planes (api/v1/system_bridge.py
+    # system_health). Reads process state, the git commit and five plane
+    # probes. Imports no model and owns no table.
+    "system",
+    # Recorded pre-settlement counters (system_bridge.pipeline_metrics).
+    # No event store is initialized in this deployment. Owns no table.
+    "pipeline",
+    # Pre-settlement refusal log (system_bridge.vigil_refusals). Reads
+    # harmos.lib.revocation. Owns no table.
+    "vigil",
+    # Serves the recorded advisor gate artifact from
+    # dev/kun/advisor_gate_record.json (system_bridge.assurance_gate).
+    # Owns no table.
+    "assurance",
+    # Authority policy, revocation and custody posture from
+    # harmos.lib.key_class (system_bridge.authority_state). Owns no table.
+    "authority",
     # Agent call entry point. Owns no table; agent definitions belong to
     # studio (studio_agent_guardrails).
     "agent",

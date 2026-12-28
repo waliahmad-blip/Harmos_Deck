@@ -14,7 +14,6 @@ from harmos.default_deny import PUBLIC_ROUTES
 from harmos.main import app
 
 REVIEWED_PUBLIC = {
-    ("GET", "/bazar/signers"),
     ("GET", "/oracle/news"),
     ("GET", "/oracle/news/health"),
     ("GET", "/oracle/news/{item_id}"),
@@ -33,9 +32,6 @@ REVIEWED_PUBLIC = {
     ("POST", "/auth/password-reset/request"),
     ("POST", "/auth/refresh"),
     ("POST", "/auth/register"),
-    ("POST", "/bazar/auth/otp"),
-    ("POST", "/bazar/auth/otp/verify"),
-    ("POST", "/bazar/telemetry"),
     ("POST", "/billing/webhook/stripe"),
     ("POST", "/identity/login/begin"),
     ("POST", "/identity/login/finish"),

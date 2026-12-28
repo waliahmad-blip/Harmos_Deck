@@ -24,9 +24,6 @@ PUBLIC_ROUTES = frozenset({
     ("POST", "/billing/webhook/stripe"),
     ("POST", "/ask/check-answer"),
     ("POST", "/ask/telemetry"),
-    ("POST", "/bazar/telemetry"),
-    ("POST", "/bazar/auth/otp"),
-    ("POST", "/bazar/auth/otp/verify"),
     ("POST", "/identity/register/begin"), ("POST", "/identity/register/finish"),
     ("POST", "/identity/login/begin"), ("POST", "/identity/login/finish"),
     ("POST", "/machina/telemetry/heartbeat"),
@@ -52,7 +49,6 @@ PUBLIC_ROUTES = frozenset({
     ("POST", "/oracle/news/{item_id}/correct"),
     ("GET", "/trees"),
     ("GET", "/proof/summary"),
-    ("GET", "/bazar/signers"),
     ("POST", "/verify/conservation"),
 })
 
