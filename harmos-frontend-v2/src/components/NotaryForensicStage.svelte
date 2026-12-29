@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+
   export interface NotarySealPosture {
     label: string;
     tone: string;
@@ -29,15 +31,302 @@
   } = $props();
 
   let motionPaused = $state(false);
-  const loupeTicks = Array.from({ length: 36 }, (_, index) => index);
+  let reducedMotion = $state(false);
+  let canvasEl = $state<HTMLCanvasElement | null>(null);
 
   const passedCount = $derived(pipelineStages.filter((s) => s.state === "pass").length);
   const hasFailure = $derived(pipelineStages.some((s) => s.state === "fail"));
   const hasWarn = $derived(pipelineStages.some((s) => s.state === "warn"));
+  const allPassed = $derived(pipelineStages.length > 0 && passedCount === pipelineStages.length && !hasFailure);
 
   function toggleMotion(): void {
     motionPaused = !motionPaused;
   }
+
+  function readTokenRgb(name: string, fallback: string): string {
+    if (typeof window === "undefined") return fallback;
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v ? v.replace(/\s+/g, ", ") : fallback;
+  }
+
+  interface NodePos {
+    x: number;
+    y: number;
+  }
+
+  interface Pulse {
+    edgeIdx: number;
+    t: number;
+    speed: number;
+  }
+
+  onMount(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotion = mq.matches;
+    const onMq = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+    };
+    mq.addEventListener("change", onMq);
+
+    const canvasRaw = canvasEl;
+    if (!canvasRaw) return () => mq.removeEventListener("change", onMq);
+    const ctxRaw = canvasRaw.getContext("2d");
+    if (!ctxRaw) return () => mq.removeEventListener("change", onMq);
+    const canvas: HTMLCanvasElement = canvasRaw;
+    const ctx: CanvasRenderingContext2D = ctxRaw;
+
+    let raf = 0;
+    let clock = 0;
+    let width = 420;
+    let height = 270;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    // 4-tier binary Merkle tree (8 leaves -> 4 -> 2 -> 1 root apex)
+    const pulses: Pulse[] = [];
+    const totalEdges = 14; // 8 + 4 + 2
+    for (let i = 0; i < 12; i++) {
+      pulses.push({
+        edgeIdx: i % totalEdges,
+        t: Math.random(),
+        speed: 0.008 + Math.random() * 0.008,
+      });
+    }
+
+    function buildTree() {
+      const padX = Math.max(28, width * 0.08);
+      const span = Math.max(120, width - padX * 2);
+      const yLevels = [
+        height * 0.86, // 8 leaves
+        height * 0.62, // 4 internal
+        height * 0.39, // 2 sub-roots
+        height * 0.18, // 1 root seal
+      ];
+
+      const row = (count: number, y: number): NodePos[] => {
+        if (count === 1) return [{ x: width * 0.5, y }];
+        return Array.from({ length: count }, (_, i) => ({
+          x: padX + (span * (i + 0.5)) / count,
+          y,
+        }));
+      };
+
+      const l0 = row(8, yLevels[0]);
+      const l1 = row(4, yLevels[1]);
+      const l2 = row(2, yLevels[2]);
+      const l3 = row(1, yLevels[3]);
+
+      const edges: { from: NodePos; to: NodePos; tier: number; idx: number }[] = [];
+      l0.forEach((n, i) => edges.push({ from: n, to: l1[Math.floor(i / 2)], tier: 0, idx: i }));
+      l1.forEach((n, i) => edges.push({ from: n, to: l2[Math.floor(i / 2)], tier: 1, idx: i }));
+      l2.forEach((n, i) => edges.push({ from: n, to: l3[0], tier: 2, idx: i }));
+
+      return { l0, l1, l2, root: l3[0], edges };
+    }
+
+    function drawDiamond(x: number, y: number, r: number, rot: number, stroke: string, fill: string, lw: number) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.86, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.86, 0);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame(step: boolean) {
+      if (step) {
+        clock += busy ? 0.045 : 0.018;
+      }
+
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const cyan = readTokenRgb("--pal-00e5ff", "0, 229, 255");
+      const emerald = readTokenRgb("--pal-3df08a", "61, 240, 138");
+      const amber = readTokenRgb("--pal-f59e0b", "245, 158, 11");
+      const alert = readTokenRgb("--pal-ef4444", "239, 68, 68");
+      const slate = readTokenRgb("--pal-94a3b8", "148, 163, 184");
+
+      const primaryRgb = hasFailure
+        ? alert
+        : allPassed
+          ? emerald
+          : hasWarn || activeMode === "offline"
+            ? amber
+            : cyan;
+      const secondaryRgb = allPassed ? cyan : primaryRgb;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Horizontal forensic calibration lines
+      ctx.strokeStyle = `rgba(${slate}, ${isLight ? 0.14 : 0.08})`;
+      ctx.lineWidth = 1;
+      for (let gy = 20; gy < height; gy += 30) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+      }
+
+      const { l0, l1, l2, root, edges } = buildTree();
+
+      // Atmospheric prism aura behind the Merkle root apex
+      const aura = ctx.createRadialGradient(root.x, root.y, 4, root.x, root.y, height * 0.55);
+      aura.addColorStop(0, `rgba(${primaryRgb}, ${isLight ? 0.2 : 0.26})`);
+      aura.addColorStop(0.5, `rgba(${secondaryRgb}, ${isLight ? 0.06 : 0.09})`);
+      aura.addColorStop(1, `rgba(${primaryRgb}, 0)`);
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle vertical laser alignment guide down center
+      ctx.beginPath();
+      ctx.setLineDash([4, 6]);
+      ctx.moveTo(root.x, 0);
+      ctx.lineTo(root.x, height);
+      ctx.strokeStyle = `rgba(${secondaryRgb}, ${isLight ? 0.22 : 0.16})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw tree convergence edges
+      edges.forEach((e, idx) => {
+        const activeTier = busy || passedCount > e.tier;
+        const rgb = hasFailure && idx === edges.length - 1 ? alert : activeTier ? primaryRgb : slate;
+        const alpha = activeTier ? (isLight ? 0.65 : 0.58) : isLight ? 0.28 : 0.2;
+
+        ctx.beginPath();
+        ctx.moveTo(e.from.x, e.from.y);
+        const midY = (e.from.y + e.to.y) * 0.5;
+        ctx.bezierCurveTo(e.from.x, midY, e.to.x, midY, e.to.x, e.to.y);
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+        ctx.lineWidth = e.tier === 2 ? 1.9 : e.tier === 1 ? 1.5 : 1.15;
+        ctx.stroke();
+      });
+
+      // Update & draw traveling proof pulses
+      for (const pulse of pulses) {
+        if (step) {
+          pulse.t += pulse.speed * (busy ? 2.1 : 1);
+          if (pulse.t >= 1) {
+            pulse.t = 0;
+            pulse.edgeIdx = (pulse.edgeIdx + 1) % edges.length;
+          }
+        }
+        const e = edges[pulse.edgeIdx];
+        const u = pulse.t;
+        const inv = 1 - u;
+        const midY = (e.from.y + e.to.y) * 0.5;
+        const px =
+          inv * inv * inv * e.from.x +
+          3 * inv * inv * u * e.from.x +
+          3 * inv * u * u * e.to.x +
+          u * u * u * e.to.x;
+        const py =
+          inv * inv * inv * e.from.y +
+          3 * inv * inv * u * midY +
+          3 * inv * u * u * midY +
+          u * u * u * e.to.y;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${primaryRgb}, 0.96)`;
+        ctx.shadowColor = `rgba(${primaryRgb}, 0.85)`;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw leaf nodes (tier 0)
+      l0.forEach((n, i) => {
+        const beat = 0.72 + Math.sin(clock * 2.2 + i * 0.8) * 0.28;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${secondaryRgb}, ${beat})`;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${secondaryRgb}, ${beat * 0.35})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Draw internal prism junction nodes (tier 1 & 2)
+      [...l1, ...l2].forEach((n, i) => {
+        const active = busy || passedCount >= (i < 4 ? 2 : 3);
+        const rgb = active ? primaryRgb : slate;
+        drawDiamond(
+          n.x,
+          n.y,
+          i < 4 ? 7 : 9,
+          active ? Math.sin(clock * 0.7 + i) * 0.08 : 0,
+          `rgba(${rgb}, ${active ? 0.9 : 0.45})`,
+          `rgba(${rgb}, ${active ? 0.2 : 0.06})`,
+          1.35
+        );
+      });
+
+      // Draw expanding verification ring at root apex
+      const ringProgress = (clock * 0.45) % 1;
+      const ringR = 14 + ringProgress * 36;
+      const ringAlpha = (1 - ringProgress) * 0.55;
+      ctx.beginPath();
+      ctx.arc(root.x, root.y, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${primaryRgb}, ${ringAlpha})`;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Draw rotating crystalline root seal
+      const spin = hasFailure ? Math.sin(clock * 6) * 0.14 : clock * 0.55;
+      ctx.shadowColor = `rgba(${primaryRgb}, 0.85)`;
+      ctx.shadowBlur = 16;
+      drawDiamond(root.x, root.y, 20, spin, `rgba(${primaryRgb}, 0.95)`, `rgba(${primaryRgb}, 0.2)`, 1.9);
+      drawDiamond(root.x, root.y, 13, -spin * 1.4, `rgba(${secondaryRgb}, 0.92)`, `rgba(${secondaryRgb}, 0.26)`, 1.5);
+      ctx.shadowBlur = 0;
+
+      // Root core dot
+      ctx.beginPath();
+      ctx.arc(root.x, root.y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${primaryRgb}, 1)`;
+      ctx.fill();
+    }
+
+    function loop() {
+      const shouldStep = !motionPaused && !reducedMotion;
+      renderFrame(shouldStep);
+      raf = requestAnimationFrame(loop);
+    }
+
+    renderFrame(false);
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      mq.removeEventListener("change", onMq);
+    };
+  });
 </script>
 
 <section
@@ -45,461 +334,255 @@
   class:motion-paused={motionPaused}
   data-tone={sealPosture.tone}
   data-busy={busy ? "1" : "0"}
-  aria-label="Forensic receipt verification stage"
+  aria-label="Deterministic Merkle convergence verification stage"
 >
-  <div class="nfs-ambient" aria-hidden="true"></div>
-
   <div class="nfs-top-rail mono">
     <div class="nfs-rail-meta">
-      <span class="nfs-led" class:live={passedCount === 5 && !hasFailure} class:warn={hasWarn || activeMode === "offline"} class:fail={hasFailure}></span>
+      <span
+        class="nfs-led"
+        class:live={allPassed}
+        class:warn={hasWarn || activeMode === "offline"}
+        class:fail={hasFailure}
+      ></span>
       <span>FORENSIC BENCH · {activeMode === "live" ? "LIVE GATEWAY LOOKUP" : "OFFLINE BUNDLE INSPECTOR"}</span>
       <span class="nfs-sep">|</span>
       <span>DOMAIN TAG: harmos/merkle/leaf/v2-sha512</span>
     </div>
     <button class="nfs-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>
-      <span class:paused={motionPaused} aria-hidden="true"></span>{motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
+      <span class:paused={motionPaused} aria-hidden="true"></span>
+      {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
     </button>
   </div>
 
   <div class="nfs-main-grid">
-    <!-- Left Instrument: Archival Optical Loupe & Octagonal Regulator Seal Press -->
-    <div class="nfs-loupe-panel">
-      <svg viewBox="0 0 220 220" class="nfs-loupe-svg" role="img" aria-labelledby="nfs-loupe-title nfs-loupe-desc">
-        <title id="nfs-loupe-title">Archival regulator verification seal</title>
-        <desc id="nfs-loupe-desc">An octagonal forensic loupe displaying receipt seal status and optical vernier sweep.</desc>
-        <defs>
-          <radialGradient id="nfs-seal-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="rgb(var(--pal-05070c))" stop-opacity="0" />
-          </radialGradient>
-          <clipPath id="nfs-lens-clip">
-            <circle cx="110" cy="110" r="64" />
-          </clipPath>
-          <filter id="nfs-glow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="2.4" result="blur" />
-            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-
-        <!-- Background field & precision octagonal archival frame -->
-        <circle cx="110" cy="110" r="98" fill="url(#nfs-seal-glow)" />
-        <polygon
-          points="74,16 146,16 204,74 204,146 146,204 74,204 16,146 16,74"
-          class="nfs-oct-outer"
-        />
-        <polygon
-          points="80,26 140,26 194,80 194,140 140,194 80,194 26,140 26,80"
-          class="nfs-oct-inner"
-        />
-
-        <!-- Fixed vernier degree ticks -->
-        <g class="nfs-ticks">
-          {#each loupeTicks as tick}
-            <line
-              x1="110"
-              y1="30"
-              x2="110"
-              y2={tick % 9 === 0 ? 40 : tick % 3 === 0 ? 36 : 33}
-              transform={"rotate(" + tick * 10 + " 110 110)"}
-              class="nfs-tick"
-              class:major={tick % 9 === 0}
-            />
-          {/each}
-        </g>
-
-        <!-- Crosshair reticles -->
-        <line x1="22" y1="110" x2="54" y2="110" class="nfs-crosshair" />
-        <line x1="166" y1="110" x2="198" y2="110" class="nfs-crosshair" />
-        <line x1="110" y1="22" x2="110" y2="54" class="nfs-crosshair" />
-        <line x1="110" y1="166" x2="110" y2="198" class="nfs-crosshair" />
-
-        <!-- Lens interior: engraved document lines + horizontal optical prism sweep -->
-        <g clip-path="url(#nfs-lens-clip)">
-          <circle cx="110" cy="110" r="64" class="nfs-lens-bg" />
-          <line x1="58" y1="86" x2="162" y2="86" class="nfs-doc-line" />
-          <line x1="66" y1="98" x2="154" y2="98" class="nfs-doc-line" />
-          <line x1="58" y1="110" x2="162" y2="110" class="nfs-doc-line strong" />
-          <line x1="66" y1="122" x2="148" y2="122" class="nfs-doc-line" />
-          <line x1="74" y1="134" x2="142" y2="134" class="nfs-doc-line" />
-          <rect x="46" y="46" width="128" height="18" class="nfs-prism-bar" />
-        </g>
-
-        <!-- Precision caliper ring -->
-        <circle cx="110" cy="110" r="64" class="nfs-lens-rim" filter="url(#nfs-glow)" />
-        <g class="nfs-caliper-arc">
-          <path d="M 110 40 A 70 70 0 0 1 171 75" class="nfs-arc-seg" />
-          <path d="M 110 180 A 70 70 0 0 1 49 145" class="nfs-arc-seg" />
-        </g>
-
-        <!-- Center seal emblem -->
-        <circle cx="110" cy="110" r="24" class="nfs-seal-core" />
-        {#if sealPosture.tone === "intel"}
-          <path d="M 99 110 L 107 118 L 122 102" class="nfs-seal-mark" />
-        {:else if sealPosture.tone === "alert"}
-          <path d="M 101 101 L 119 119 M 119 101 L 101 119" class="nfs-seal-mark" />
-        {:else}
-          <polygon points="110,96 122,103 122,117 110,124 98,117 98,103" class="nfs-seal-hex" />
-        {/if}
-        <rect x="60" y="144" width="100" height="16" rx="4" fill="rgb(var(--pal-05070c) / 0.92)" stroke="rgb(var(--pal-223048))" stroke-width="0.9" />
-        <text x="110" y="155" text-anchor="middle" class="nfs-stage-count">{passedCount} / 5 VERIFIED</text>
-      </svg>
-
-      <div class="nfs-posture-copy">
-        <div class="nfs-posture-label font-display">{sealPosture.label}</div>
-        <p class="mono">{sealPosture.sub}</p>
-        <div class="nfs-store-note mono">
-          <span>STORE: {latestStoreNotice}</span>
-          {#if bundleVerifyStatus}
-            <span>BUNDLE: {bundleVerifyStatus}</span>
-          {/if}
-        </div>
+    <div class="nfs-chamber-panel">
+      <canvas
+        bind:this={canvasEl}
+        class="nfs-canvas"
+        aria-label="Deterministic Merkle convergence tree uniting leaf proofs into a cryptographic root seal"
+      ></canvas>
+      <div class="nfs-seal-plate mono">
+        <strong class:live={allPassed} class:warn={hasWarn || activeMode === "offline"} class:fail={hasFailure}>
+          {sealPosture.label}
+        </strong>
+        <span>{sealPosture.sub}</span>
       </div>
     </div>
 
-    <!-- Right Instrument: Directional 5-Stage Forensic Verification Rail -->
-    <div class="nfs-rail-panel">
-      <div class="nfs-rail-head mono">
-        <span>FIVE-STAGE CRYPTOGRAPHIC PROOF CONDUIT</span>
-        <span>SERVER-AUTHORITATIVE · ZERO CLIENT RECOMPUTATION</span>
+    <div class="nfs-pipeline">
+      <div class="nfs-pipe-head mono">
+        <span>VERIFICATION PIPELINE</span>
+        <span>{passedCount}/{pipelineStages.length} PASSED</span>
       </div>
-
-      <!-- Desktop horizontal forensic rail SVG -->
-      <svg viewBox="0 0 760 116" class="nfs-rail-svg desktop" role="img" aria-label="Five-stage cryptographic receipt verification conduit">
-        <defs>
-          <marker id="nfs-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-4aeff7))" />
-          </marker>
-          <marker id="nfs-arrow-pass" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-3df08a))" />
-          </marker>
-        </defs>
-
-        <!-- Base calibration rail -->
-        <line x1="68" y1="48" x2="692" y2="48" class="nfs-rail-base" />
-
-        {#each pipelineStages as st, idx}
-          {@const cx = 68 + idx * 156}
-          {#if idx < pipelineStages.length - 1}
-            <line
-              x1={cx + 28}
-              y1="48"
-              x2={cx + 124}
-              y2="48"
-              class="nfs-rail-link"
-              class:pass={st.state === "pass"}
-              class:active={st.state === "active" || busy}
-              marker-end={st.state === "pass" ? "url(#nfs-arrow-pass)" : "url(#nfs-arrow)"}
-            />
-          {/if}
-
-          <g transform={"translate(" + cx + " 48)"} class="nfs-node" data-state={st.state}>
-            <title>{st.step + " " + st.name + ": " + st.detail}</title>
-            {#if st.state === "active" || st.state === "pass"}
-              <circle r="27" class="nfs-node-halo" />
-            {/if}
-            <polygon points="-24,0 -12,-21 12,-21 24,0 12,21 -12,21" class="nfs-node-hex" />
-            <circle cy="-9" r="2.4" class="nfs-node-led" />
-            <text y="4" text-anchor="middle" class="nfs-node-step">{st.step}</text>
-            <text y="38" text-anchor="middle" class="nfs-node-name">{st.name}</text>
-            <text y="51" text-anchor="middle" class="nfs-node-state">{st.state.toUpperCase()}</text>
-          </g>
-        {/each}
-      </svg>
-
-      <!-- Calibrated 5-column forensic detail cards with hairline scanlines -->
-      <div class="nfs-stage-cards mono">
-        {#each pipelineStages as st, idx}
-          <div class="nfs-stage-card" data-state={st.state}>
-            <div class="nfs-sc-top">
-              <span>{st.step}</span>
-              <strong>{st.state.toUpperCase()}</strong>
+      <div class="nfs-stages">
+        {#each pipelineStages as st}
+          <article class="nfs-stage mono" class:pass={st.state === "pass"} class:warn={st.state === "warn"} class:fail={st.state === "fail"}>
+            <span class="nfs-step">{st.step}</span>
+            <div class="nfs-stage-copy">
+              <strong>{st.name}</strong>
+              <small>{st.detail}</small>
             </div>
-            <div class="nfs-sc-name font-display">{st.name}</div>
-            <div class="nfs-sc-detail">{st.detail}</div>
-            <i class="nfs-sc-bar" style={"animation-delay: " + (idx * -0.9) + "s"}></i>
-          </div>
+            <span class="nfs-state-pill">{st.state.toUpperCase()}</span>
+          </article>
         {/each}
       </div>
     </div>
   </div>
+
+  <footer class="nfs-foot mono">
+    <span>STORE: {latestStoreNotice}</span>
+    {#if bundleVerifyStatus}
+      <span class="nfs-bundle">BUNDLE: {bundleVerifyStatus}</span>
+    {/if}
+  </footer>
 </section>
 
 <style>
   .nfs-wrap {
-    position: relative;
-    overflow: hidden;
-    overflow: clip;
-    border-radius: 8px;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.28);
-    background: rgb(var(--pal-05070c) / 0.78);
-    background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px);
-    display: flex;
-    flex-direction: column;
-    color: var(--proof, rgb(var(--pal-00e5ff)));
-    isolation: isolate;
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.28);
+    background: rgb(var(--pal-0a101d) / 0.8);
+    color: rgb(var(--pal-e6edf4));
   }
-  .nfs-wrap[data-tone="intel"] { color: var(--intel, rgb(var(--pal-3df08a))); border-color: rgb(var(--pal-3df08a) / 0.5); }
-  .nfs-wrap[data-tone="amber"] { color: var(--amber, rgb(var(--pal-f59e0b))); border-color: rgb(var(--pal-f59e0b) / 0.5); }
-  .nfs-wrap[data-tone="alert"] { color: var(--alert, rgb(var(--pal-ef4444))); border-color: rgb(var(--pal-ef4444) / 0.6); }
-  .nfs-wrap[data-tone="mute"]  { color: rgb(var(--pal-4aeff7)); }
-  .nfs-wrap > :not(.nfs-ambient) { position: relative; z-index: 1; }
 
-  .nfs-ambient {
-    position: absolute;
-    inset: -35% -10% auto;
-    height: 55%;
-    pointer-events: none;
-    background: radial-gradient(ellipse, rgb(var(--pal-3df08a) / 0.075), transparent 68%);
-    animation: nfs-ambient-breathe 7.5s ease-in-out infinite;
+  :global([data-theme="light"]) .nfs-wrap {
+    background: rgb(var(--pal-ffffff) / 0.96);
+    border-color: rgb(var(--pal-0f172a) / 0.16);
+    color: rgb(var(--pal-0f172a));
   }
+
   .nfs-top-rail {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.52rem 0.8rem;
-    border-bottom: 1px solid rgb(var(--pal-223048));
-    font-size: 0.58rem;
-    letter-spacing: 0.09em;
-    color: var(--ink-faint);
+    gap: 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    opacity: 0.86;
   }
+
   .nfs-rail-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.48rem;
+    gap: 8px;
   }
-  .nfs-sep { opacity: 0.4; }
+
   .nfs-led {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: rgb(var(--pal-4aeff7));
-    box-shadow: 0 0 8px rgb(var(--pal-4aeff7) / 0.7);
-    animation: nfs-stage-pulse 2.2s ease-in-out infinite;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(var(--pal-00e5ff));
+    box-shadow: 0 0 8px rgb(var(--pal-00e5ff) / 0.75);
   }
+
   .nfs-led.live { background: rgb(var(--pal-3df08a)); box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.8); }
   .nfs-led.warn { background: rgb(var(--pal-f59e0b)); box-shadow: 0 0 8px rgb(var(--pal-f59e0b) / 0.8); }
-  .nfs-led.fail { background: rgb(var(--pal-ef4444)); box-shadow: 0 0 8px rgb(var(--pal-ef4444) / 0.85); }
+  .nfs-led.fail { background: rgb(var(--pal-ef4444)); box-shadow: 0 0 8px rgb(var(--pal-ef4444) / 0.8); }
+
+  .nfs-sep { opacity: 0.4; }
 
   .nfs-motion {
-    min-height: 30px;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.32rem 0.56rem;
-    color: var(--ink-dim);
-    background: rgb(var(--pal-080e16) / 0.8);
-    border: 1px solid rgb(var(--pal-223048));
-    border-radius: 5px;
+    gap: 6px;
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.32);
+    background: transparent;
+    color: inherit;
+    font-size: 10px;
+    letter-spacing: 0.08em;
     cursor: pointer;
-    font-size: 0.58rem;
-    letter-spacing: 0.07em;
-    transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
   }
-  .nfs-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }
-  .nfs-motion:active { transform: scale(0.97); }
-  .nfs-motion:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 2px; }
+
   .nfs-motion > span {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: 999px;
     background: rgb(var(--pal-3df08a));
-    animation: nfs-stage-pulse 1.8s ease-in-out infinite;
   }
-  .nfs-motion > span.paused { background: rgb(var(--pal-f59e0b)); animation: none; }
+
+  .nfs-motion > span.paused {
+    background: rgb(var(--pal-f59e0b));
+  }
 
   .nfs-main-grid {
     display: grid;
-    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
-    gap: 0;
+    grid-template-columns: minmax(280px, 1.2fr) minmax(250px, 1fr);
+    gap: 14px;
+    align-items: stretch;
   }
-  .nfs-loupe-panel {
-    padding: 1rem;
-    border-right: 1px solid rgb(var(--pal-223048));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+
+  .nfs-chamber-panel {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.28);
+    background: rgb(var(--pal-05070c) / 0.9);
+    overflow: hidden;
   }
-  .nfs-loupe-svg {
-    width: 196px;
-    max-width: 100%;
-    height: auto;
+
+  :global([data-theme="light"]) .nfs-chamber-panel {
+    background: rgb(var(--pal-ffffff));
+    border-color: rgb(var(--pal-0f172a) / 0.14);
+  }
+
+  .nfs-canvas {
+    width: 100%;
+    height: 266px;
     display: block;
   }
-  .nfs-oct-outer { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 1.2; }
-  .nfs-oct-inner { fill: rgb(var(--pal-080e16) / 0.55); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 4 4; }
-  .nfs-tick { stroke: currentColor; stroke-opacity: 0.38; stroke-width: 1; }
-  .nfs-tick.major { stroke-opacity: 0.85; stroke-width: 1.5; }
-  .nfs-crosshair { stroke: rgb(var(--pal-4aeff7) / 0.42); stroke-width: 1; stroke-dasharray: 2 3; }
-  .nfs-lens-bg { fill: rgb(var(--pal-05070c) / 0.92); }
-  .nfs-doc-line { stroke: rgb(var(--pal-94a3b8) / 0.24); stroke-width: 1.2; stroke-dasharray: 10 4; }
-  .nfs-doc-line.strong { stroke: currentColor; stroke-opacity: 0.35; }
-  .nfs-prism-bar {
-    fill: currentColor;
-    opacity: 0.16;
-    animation: nfs-loupe-sweep 4.6s ease-in-out infinite;
-  }
-  .nfs-wrap[data-busy="1"] .nfs-prism-bar { animation-duration: 1.1s; opacity: 0.32; }
-  .nfs-lens-rim { fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .nfs-caliper-arc {
-    transform-origin: 110px 110px;
-    animation: nfs-caliper-pan 16s ease-in-out infinite alternate;
-  }
-  .nfs-wrap[data-busy="1"] .nfs-caliper-arc { animation-duration: 2.2s; }
-  .nfs-arc-seg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; opacity: 0.82; }
-  .nfs-seal-core { fill: rgb(var(--pal-05070c)); stroke: currentColor; stroke-width: 1.4; }
-  .nfs-seal-mark { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .nfs-seal-hex { fill: currentColor; fill-opacity: 0.14; stroke: currentColor; stroke-width: 1.5; }
-  .nfs-stage-count { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 8px; font-weight: 700; letter-spacing: 0.1em; }
 
-  .nfs-posture-copy {
-    width: 100%;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.32rem;
-  }
-  .nfs-posture-label {
-    font-size: 0.82rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: currentColor;
-  }
-  .nfs-posture-copy p {
-    font-size: 0.7rem;
-    color: var(--ink-dim);
-    line-height: 1.48;
-  }
-  .nfs-store-note {
-    margin-top: 0.25rem;
-    padding-top: 0.45rem;
-    border-top: 1px solid rgb(var(--pal-223048));
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.6rem;
-    color: var(--ink-faint);
-    overflow-wrap: anywhere;
-  }
-
-  .nfs-rail-panel {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .nfs-rail-head {
+  .nfs-seal-plate {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.4rem;
-    padding: 0.52rem 0.85rem;
-    border-bottom: 1px solid rgb(var(--pal-223048));
-    font-size: 0.56rem;
-    letter-spacing: 0.08em;
-    color: var(--ink-faint);
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.22);
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
   }
-  .nfs-rail-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    padding: 0.65rem 0.6rem 0.25rem;
-  }
-  .nfs-rail-base { stroke: rgb(var(--pal-223048)); stroke-width: 1.2; stroke-dasharray: 2 5; }
-  .nfs-rail-link { stroke: rgb(var(--pal-4aeff7) / 0.42); stroke-width: 1.6; stroke-dasharray: 5 5; }
-  .nfs-rail-link.pass { stroke: rgb(var(--pal-3df08a) / 0.8); animation: nfs-rail-flow 1.8s linear infinite; }
-  .nfs-rail-link.active { stroke: rgb(var(--pal-00e5ff)); animation: nfs-rail-flow 0.9s linear infinite; }
 
-  .nfs-node-hex { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.4; }
-  .nfs-node[data-state="pass"] .nfs-node-hex { stroke: rgb(var(--pal-3df08a)); fill: rgb(var(--pal-3df08a) / 0.08); }
-  .nfs-node[data-state="active"] .nfs-node-hex { stroke: rgb(var(--pal-00e5ff)); fill: rgb(var(--pal-00e5ff) / 0.12); }
-  .nfs-node[data-state="warn"] .nfs-node-hex { stroke: rgb(var(--pal-f59e0b)); fill: rgb(var(--pal-f59e0b) / 0.1); }
-  .nfs-node[data-state="fail"] .nfs-node-hex { stroke: rgb(var(--pal-ef4444)); fill: rgb(var(--pal-ef4444) / 0.12); }
+  .nfs-seal-plate strong { color: rgb(var(--pal-00e5ff)); }
+  .nfs-seal-plate strong.live { color: rgb(var(--pal-3df08a)); }
+  .nfs-seal-plate strong.warn { color: rgb(var(--pal-f59e0b)); }
+  .nfs-seal-plate strong.fail { color: rgb(var(--pal-ef4444)); }
+  .nfs-seal-plate span { opacity: 0.78; font-size: 9.5px; }
 
-  .nfs-node-halo { fill: none; stroke: rgb(var(--pal-3df08a) / 0.45); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: nfs-prism-glint 2.6s ease-out infinite; }
-  .nfs-node[data-state="active"] .nfs-node-halo { stroke: rgb(var(--pal-00e5ff) / 0.65); }
-
-  .nfs-node-led { fill: rgb(var(--pal-94a3b8)); }
-  .nfs-node[data-state="pass"] .nfs-node-led { fill: rgb(var(--pal-3df08a)); }
-  .nfs-node[data-state="active"] .nfs-node-led { fill: rgb(var(--pal-00e5ff)); }
-  .nfs-node[data-state="warn"] .nfs-node-led { fill: rgb(var(--pal-f59e0b)); }
-  .nfs-node[data-state="fail"] .nfs-node-led { fill: rgb(var(--pal-ef4444)); }
-
-  .nfs-node-step { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 10px; font-weight: 800; }
-  .nfs-node-name { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 7.4px; font-weight: 700; letter-spacing: 0.06em; }
-  .nfs-node-state { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6.4px; letter-spacing: 0.08em; }
-  .nfs-node[data-state="pass"] .nfs-node-state { fill: rgb(var(--pal-3df08a)); }
-  .nfs-node[data-state="fail"] .nfs-node-state { fill: rgb(var(--pal-ef4444)); }
-  .nfs-node[data-state="warn"] .nfs-node-state { fill: rgb(var(--pal-f59e0b)); }
-
-  .nfs-stage-cards {
-    margin-top: auto;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    border-top: 1px solid rgb(var(--pal-223048));
-  }
-  .nfs-stage-card {
-    position: relative;
-    padding: 0.72rem 0.7rem;
-    border-right: 1px solid rgb(var(--pal-223048));
+  .nfs-pipeline {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
+    gap: 8px;
+    justify-content: center;
   }
-  .nfs-stage-card:last-child { border-right: 0; }
-  .nfs-sc-top {
+
+  .nfs-pipe-head {
     display: flex;
     justify-content: space-between;
-    font-size: 0.56rem;
-    color: var(--ink-faint);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    opacity: 0.76;
   }
-  .nfs-stage-card[data-state="pass"] .nfs-sc-top strong { color: rgb(var(--pal-3df08a)); }
-  .nfs-stage-card[data-state="active"] .nfs-sc-top strong { color: rgb(var(--pal-00e5ff)); }
-  .nfs-stage-card[data-state="warn"] .nfs-sc-top strong { color: rgb(var(--pal-f59e0b)); }
-  .nfs-stage-card[data-state="fail"] .nfs-sc-top strong { color: rgb(var(--pal-ef4444)); }
-  .nfs-sc-name { font-size: 0.68rem; letter-spacing: 0.07em; color: var(--ink); }
-  .nfs-sc-detail { font-size: 0.62rem; color: var(--ink-dim); overflow-wrap: anywhere; line-height: 1.4; }
-  .nfs-sc-bar {
-    position: absolute;
-    left: 0.7rem;
-    right: 0.7rem;
-    bottom: 0;
-    height: 1.5px;
-    background: rgb(var(--pal-4aeff7) / 0.45);
-    transform-origin: left;
-    animation: nfs-stage-pulse 4.5s ease-in-out infinite;
+
+  .nfs-stages {
+    display: grid;
+    gap: 7px;
   }
-  .nfs-stage-card[data-state="pass"] .nfs-sc-bar { background: rgb(var(--pal-3df08a) / 0.85); }
-  .nfs-stage-card[data-state="fail"] .nfs-sc-bar { background: rgb(var(--pal-ef4444) / 0.9); }
-  .nfs-stage-card[data-state="warn"] .nfs-sc-bar { background: rgb(var(--pal-f59e0b) / 0.9); }
 
-  .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+  .nfs-stage {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.22);
+    background: rgb(var(--pal-94a3b8) / 0.04);
+  }
 
-  @keyframes nfs-ambient-breathe { 0%, 100% { transform: translateX(-3%) scale(0.95); opacity: 0.5; } 50% { transform: translateX(3%) scale(1.06); opacity: 0.95; } }
-  @keyframes nfs-loupe-sweep { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(110px); } }
-  @keyframes nfs-caliper-pan { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
-  @keyframes nfs-rail-flow { to { stroke-dashoffset: -20; } }
-  @keyframes nfs-stage-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-  @keyframes nfs-prism-glint { from { transform: scale(0.76); opacity: 0.8; } to { transform: scale(1.32); opacity: 0; } }
+  .nfs-stage.pass { border-color: rgb(var(--pal-3df08a) / 0.48); background: rgb(var(--pal-3df08a) / 0.05); }
+  .nfs-stage.warn { border-color: rgb(var(--pal-f59e0b) / 0.48); background: rgb(var(--pal-f59e0b) / 0.05); }
+  .nfs-stage.fail { border-color: rgb(var(--pal-ef4444) / 0.55); background: rgb(var(--pal-ef4444) / 0.07); }
 
-  @media (max-width: 1020px) {
+  .nfs-step { font-size: 10px; opacity: 0.6; font-weight: 700; }
+  .nfs-stage-copy { display: grid; gap: 2px; }
+  .nfs-stage-copy strong { font-size: 11px; letter-spacing: 0.05em; }
+  .nfs-stage-copy small { font-size: 10px; opacity: 0.78; }
+
+  .nfs-state-pill {
+    font-size: 9.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.35);
+    font-weight: 700;
+  }
+
+  .nfs-stage.pass .nfs-state-pill { border-color: rgb(var(--pal-3df08a) / 0.68); color: rgb(var(--pal-3df08a)); }
+  .nfs-stage.warn .nfs-state-pill { border-color: rgb(var(--pal-f59e0b) / 0.68); color: rgb(var(--pal-f59e0b)); }
+  .nfs-stage.fail .nfs-state-pill { border-color: rgb(var(--pal-ef4444) / 0.72); color: rgb(var(--pal-ef4444)); }
+
+  .nfs-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgb(var(--pal-94a3b8) / 0.18);
+    font-size: 10px;
+    opacity: 0.76;
+  }
+
+  @media (max-width: 860px) {
     .nfs-main-grid { grid-template-columns: 1fr; }
-    .nfs-loupe-panel { border-right: 0; border-bottom: 1px solid rgb(var(--pal-223048)); }
-    .nfs-stage-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-    .nfs-stage-card { border-bottom: 1px solid rgb(var(--pal-223048)); }
-  }
-  @media (max-width: 680px) {
-    .nfs-rail-svg.desktop { display: none; }
-    .nfs-motion { min-height: 40px; }
-  }
-  @media print {
-    .nfs-motion, .nfs-ambient { display: none !important; }
-    .nfs-wrap *, .nfs-wrap *::before, .nfs-wrap *::after { animation: none !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .nfs-wrap *, .nfs-wrap *::before, .nfs-wrap *::after { animation: none !important; transition-duration: 0.01ms !important; }
   }
 </style>
