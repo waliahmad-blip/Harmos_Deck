@@ -3,6 +3,7 @@
   import { getSectorBriefing, SECTOR_BRIEFINGS } from "../lib/sectorBriefings";
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import ThemeToggle from "./ThemeToggle.svelte";
+  import SectorBankingViz from "./SectorBankingViz.svelte";
 
   let {
     sectorId,
@@ -98,37 +99,7 @@
         </div>
 
         {#if briefing.id === "banking"}
-          <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-bank-t sl-bank-d">
-            <title id="sl-bank-t">Pre-settlement banking rail interceptor</title>
-            <desc id="sl-bank-d">SWIFT, FedNow, and Treasury API rails intercepted before settlement finality with post-quantum receipt sealing.</desc>
-            <defs>
-              <marker id="sl-arr-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-                <path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-00e5ff))" />
-              </marker>
-            </defs>
-            <line x1="112" y1="54" x2="188" y2="108" class="sl-flow" marker-end="url(#sl-arr-c)" />
-            <line x1="112" y1="110" x2="188" y2="110" class="sl-flow" marker-end="url(#sl-arr-c)" />
-            <line x1="112" y1="166" x2="188" y2="112" class="sl-flow" marker-end="url(#sl-arr-c)" />
-            <line x1="286" y1="110" x2="344" y2="110" class="sl-flow ok" marker-end="url(#sl-arr-c)" />
-
-            <rect x="16" y="34" width="96" height="36" rx="5" class="sl-box" />
-            <text x="64" y="56" text-anchor="middle" class="sl-t-k">SWIFT / WIRE</text>
-            <rect x="16" y="92" width="96" height="36" rx="5" class="sl-box" />
-            <text x="64" y="114" text-anchor="middle" class="sl-t-k">TREASURY API</text>
-            <rect x="16" y="150" width="96" height="36" rx="5" class="sl-box" />
-            <text x="64" y="172" text-anchor="middle" class="sl-t-k">AI AGENT RAIL</text>
-
-            <rect x="192" y="56" width="94" height="108" rx="6" class="sl-box accent" />
-            <circle cx="239" cy="84" r="14" class="sl-reticle" /><circle cx="239" cy="84" r="7" class="sl-pulse" /><circle cx="118" cy="110" r="3" class="sl-packet" />
-            <text x="239" y="110" text-anchor="middle" class="sl-t-v">HARMOS</text>
-            <text x="239" y="126" text-anchor="middle" class="sl-t-dim">PRE-SETTLEMENT</text>
-            <text x="239" y="140" text-anchor="middle" class="sl-t-dim">CUTOFF GATE</text>
-
-            <rect x="348" y="68" width="96" height="84" rx="6" class="sl-box ok" />
-            <text x="396" y="98" text-anchor="middle" class="sl-t-v">PQ SEALED</text>
-            <text x="396" y="116" text-anchor="middle" class="sl-t-dim">CORE LEDGER</text>
-            <text x="396" y="132" text-anchor="middle" class="sl-t-dim">UNCHANGED</text>
-          </svg>
+          <SectorBankingViz motionPaused={motionPaused} />
         {:else if briefing.id === "government"}
           <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-gov-t sl-gov-d">
             <title id="sl-gov-t">Sovereign oversight three-pillar architecture</title>
