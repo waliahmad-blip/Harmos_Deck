@@ -89,13 +89,21 @@
   );
 
   const fallbackStatusItems: readonly VerificationItem[] = [
+    { badge: "TESTED", text: "Size-sweep differential (Gap 1 closed): 30/30 byte-identical across 6144 / 30208 / 60160 and all 10 sizes (0 B to 1 MB)." },
+    { badge: "TESTED", text: "Q=10000 rung BUILT (944 lanes, 3776 B rate): differential 10/10, KAT green." },
+    { badge: "TESTED", text: "Throughput EXECUTED (64 MB): 6144 at 128.99 MB/s, 30208 at 86.05 MB/s, 60160 at 62.83 MB/s." },
     { badge: "TESTED", text: "Q=20000 proof round trip: 4/4, 79.00s. Tampered final, swapped index, statement mismatch rejected." },
     { badge: "TESTED", text: "GPU/CPU byte parity: 18/18, 3.78-3.97x, byte-identical." },
-    { badge: "TESTED", text: "Oracle-vs-Rust KAT parity: 6144, 30208, 60160." },
-    { badge: "TESTED", text: "Measured throughput (64 MB): 128.99 / 86.05 / 62.83 MB/s on 6144 / 30208 / 60160." },
+    { badge: "OPEN", text: "Parallel determinism (rayon Merkle vs serial)." },
+    { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
+    { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
     { badge: "OPEN", text: "Structured cryptanalysis on the 1880-lane sponge (20053.33 stays CONJECTURED)." },
+    { badge: "OPEN", text: "fri10000 / fri2000 2-arg alpha (statement binding on lower rungs)." },
+    { badge: "OPEN", text: "Conformance factory re-run (last known 10/12)." },
     { badge: "OPEN", text: "H2a (W11) and benchmark record (W12); FS entropy stays HEURISTIC until H2a closes." },
     { badge: "OPEN", text: "KT-1 proximity and KT-3 ladder machine-checked proofs." },
+    { badge: "OPEN", text: "Audit report triage (271 failures)." },
+    { badge: "OPEN", text: "Stale doc formulas cleanup." },
   ];
 
   const allStatusItems = $derived(parsedItems.length > 0 ? parsedItems : fallbackStatusItems);
@@ -125,7 +133,7 @@
 
   const ladderVisual = [
     { q: "Q=2K", lanes: "192", status: "BUILT CPU", h: 36, tone: "proof" },
-    { q: "Q=10K", lanes: "944", status: "LANDING", h: 52, tone: "conj" },
+    { q: "Q=10K", lanes: "944", status: "BUILT · DIFF 10/10", h: 52, tone: "proof" },
     { q: "Q=20K", lanes: "1880", status: "BUILT GPU", h: 68, tone: "proof" },
     { q: "Q=50K", lanes: "4688", status: "GEN ONLY", h: 82, tone: "open" },
     { q: "Q=100K", lanes: "9376", status: "GEN ONLY", h: 96, tone: "open" },
@@ -327,6 +335,20 @@
           <button type="button" class="ksp-chip open" class:active={statusFilter === "OPEN"} onclick={() => (statusFilter = "OPEN")}>
             OPEN <strong>{openCount}</strong>
           </button>
+        </div>
+      </div>
+
+      <div class="ksp-meta-strip mono">
+        <div>
+          <span class="ksp-meta-k">THE FOUR CONCERNS:</span>
+          <span class="ksp-pill acct">SOUNDNESS</span>
+          <span class="ksp-pill proof">SPEED</span>
+          <span class="ksp-pill conj">ATTACK SURFACE</span>
+          <span class="ksp-pill open">AUDIT READINESS</span>
+        </div>
+        <div>
+          <span class="ksp-meta-k">OPEN GAP COUNT:</span>
+          <span class="ksp-pill conj">10 OPEN (down from 12)</span>
         </div>
       </div>
 
@@ -813,5 +835,26 @@
     .ksp-orbit, .ksp-shimmer::after, .ksp-gauge-card, .ksp-status-row, .ksp-ladder-col {
       animation: none;
     }
+  }
+  .ksp-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px dashed rgb(var(--pal-94a3b8) / 0.3);
+    font-size: 10.5px;
+  }
+  .ksp-meta-strip > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .ksp-meta-k {
+    opacity: 0.72;
+    font-weight: 700;
   }
 </style>

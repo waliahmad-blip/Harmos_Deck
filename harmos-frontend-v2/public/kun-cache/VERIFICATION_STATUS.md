@@ -47,12 +47,23 @@ Every number below was produced by a command run on the build box.
 | Rung | Lanes | Rate | Status |
 |---|---|---|---|
 | Q=2000 | 192 | 768 B | BUILT, CPU-only (no CUDA sponge for 6144) |
-| Q=10000 | 944 | 3776 B | BUILT: per-lane constants both sides, KAT green |
+| Q=10000 | 944 | 3776 B | BUILT: cloned from the verified 60160 structure, differential 10/10, KAT green |
 | Q=20000 | 1880 | 7520 B | BUILT, GPU parity, 79s round trip |
 | Q=50000 | 4688 | - | Generator only, no module |
 | Q=100000 | 9376 | - | Generator only, no module |
 | Micro (Q=64) | - | - | Not started |
 | Max (ell=61688) | - | - | Not started, ~26 GB deduped proofs expected |
+
+## The four concerns
+
+1. Soundness: the three-column ledger above. 1625.7 bits PROVEN, 20053.33 CONJECTURED, 20001.07 ACCOUNTING. Never merged.
+2. Speed: 128.99 / 86.05 / 62.83 MB/s on the 6144 / 30208 / 60160 rungs, 64 MB measured. Q=20000 round trip 79.00s.
+3. Attack surface: KUN-313 is a scaffold. No fuzz targets, no cryptanalysis run yet. The gap list above is the honest map.
+4. Audit readiness: every pin move is recorded in a commit message with its evidence. The 271-failure audit report is untriaged (gap 10).
+
+## Papers: separate, but one programme
+
+KUN is one programme with four divisions, not four papers. KUN-1 is the proof system and the citation root. KUN-12 is the conformance factory (twelve checks, NOT_BUILT never PASS). KUN-313 is the attack layer (red team, fuzzing, adversary-in-CI; currently scaffold). KUN-50000 is the evidence chain (ledger, receipts, anchors). No fifth layer. The soundness ledger, the verification status, and the gap list below are the single source of truth across all four.
 
 ## Honesty rules
 
