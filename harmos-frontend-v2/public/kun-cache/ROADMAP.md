@@ -10,11 +10,11 @@ Generator output from `profile_scale.profile_for(Q)`. The admissible degree is t
 
 | Q | q | n0 | degree required | degree admissible | lanes | capacity | squeezes | quantum | state |
 |---|---|---|---|---|---|---|---|---|---|
-| 2000 | 501 | 512 | 128 | 128 | 104 | 6144 | 12 | 2004 | built, 12 of 12 |
-| 10000 | 2501 | 4096 | 634 | 768 | 480 | 30208 | 59 | 10004 | built, 12 of 12 |
-| 20000 | 5001 | 8192 | 1267 | 1536 | 948 | 60160 | 118 | 20001.07374449058 | primitives built, 10 of 12 |
-| 50000 | 12501 | 16384 | 3167 | 4096 | 2352 | 150016 | 293 | 50004 | arithmetic only |
-| 100000 | 25001 | 32768 | 6333 | 8192 | 4696 | 300032 | 586 | 100004 | arithmetic only |
+| 2000 | 501 | 512 | 128 | 128 | 192 | 6144 | 1 | 2004.0 | built, 12 of 12 |
+| 10000 | 2501 | 4096 | 634 | 768 | 944 | 30208 | 1 | 10004.0 | built, 12 of 12 |
+| 20000 | 5001 | 8192 | 1267 | 1536 | 1880 | 60160 | 1 | 20001.07374449058 | built, round trip green 79.0s, statement-bound alpha |
+| 50000 | 12501 | 16384 | 3167 | 4096 | 4688 | 150016 | 1 | 50004.0 | arithmetic only |
+| 100000 | 25001 | 32768 | 6333 | 8192 | 9376 | 300032 | 1 | 100004.0 | arithmetic only |
 
 `claimable` is false on every rung. The obligations H1, H2a, H3 and G11 to G13 are open.
 
@@ -22,14 +22,14 @@ Generator output from `profile_scale.profile_for(Q)`. The admissible degree is t
 
 | layer | state |
 |---|---|
-| sponge | W2304, W6144, W30208, W60160, all with the stride ladder |
+| sponge | W2304, W6144, W30208, W60160 (1880 lanes, rate 60160, one squeeze), all with the stride ladder |
 | fields | degree 11, 34, 128, 254, 768, 1536 |
 | Merkle | 6144, 30208, 60160 |
-| FRI | 2000 and 10000 in Rust; 20000 in Python only |
+| FRI | 2000, 10000, 20000 in Rust; 20000 round trip green 78.2s |
 | transcript | canonical order, H2a enforced by execution |
 | ledger | union bound in log space, profile cap |
 | factory | emitter, manifest, twelve checks |
-| attack layer | does not exist |
+| attack layer | KUN-313 scaffold: boundary test, corpus pending (W17) |
 | evidence chain | does not exist |
 
 ## 3. The work register
@@ -147,6 +147,44 @@ The four theorems in `SECURITY.md` section 9 are the critical path. Nothing is p
 | min(n,C)/3 | 2048 | 10069.33 | 20053.33 | the figures printed today |
 | min(n,r,C)/3 | 170.67 | 170.67 | 170.67 | every quantum figure collapses |
 
-The rate is 512 bits on every sponge. If the rate enters, reaching 2004 bits needs min(r,c) at least 6012 bits, which is a rate of 94 lanes, a different design rather than a parameter change.
+The rate is 512 bits on W2304, W6144, W30208. W60160 was widened to rate 60160 bits (940 lanes, 1880 total), so its ceiling under min(n,r,c)/3 is 20053.33. The lower rungs are NOT widened: Q=2000 (rate 512) and Q=10000 (rate 512) still collapse to 170.67 under the rate-entering bound. Q=2000 needs min(r,c) >= 6012 bits (94 lanes rate); Q=10000 needs 469 lanes rate. Until those are widened, their quantum figures are 170.67, not 2004/10004.
 
 W24 decides this. Until it closes, no quantum figure is published, and the classical figures are unaffected because they use min(C,n)/2.
+
+## 10. Q=20000 status
+
+| item | state |
+|---|---|
+| wide_digest60160 | built, 5 Rust tests, KAT parity against the oracle |
+| ext_field1536 | built, 5 Rust tests, Capelli certified at import |
+| merkle60160 | built, 5 Rust tests, merkle30208 API, KUN prefix |
+| fold1536 | built, 3 Rust tests |
+| challenge_sites1536 | built, 5 Rust tests, 512-bit rejection by overflow |
+| fri20000_verify | built, parallel across queries, alphas cached per level |
+| fri20000 | built, round trip ignored by default |
+| profile_kun20000 | built, constants from the generator |
+| conformance | 10 of 12 before the Rust layer, re-run pending |
+| H2a record | missing, W11 |
+| benchmark record | missing, W12 |
+
+## 11. The advisor corrections as work items
+
+W32. The level schedule. Implement the 21-level schedule in the CPU and CUDA
+ladders, with the snapshot for level one. The parity tests are the guard. State:
+the CUDA side is green, 18 of 18, FIRST_DIFF None, ONE_ROUND_FIRST_DIFF None.
+The CPU side is the serial reference and stays.
+
+W33. The quantum ceiling decision. The rate enters the bound, so the ceiling is
+170.67 at 512-bit rate. Decide: reduce the target to 170.67, or raise the rate
+to 60159 bits (1880 lanes). This is a founder decision.
+
+W34. The proven column. Print rho, delta, R and n for the rung, then the
+Chai-Fan proven column. The per-query constant depends on delta and is not 4.
+
+W35. The GPU kernel design. The level schedule makes the sponge a batched,
+latency-hiding workload. The design is one block per batch of hashes, each state
+in shared memory, one thread per lane. No measurement exists yet.
+
+W36. The verify improvements. The level schedule, deduplication of
+authentication paths across queries, and vectorisation within a level. All three
+leave the transcript byte-identical.

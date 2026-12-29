@@ -358,3 +358,27 @@ A machine's edge is speed, scale and patience. The answer is properties that do 
 | Machine-checked proofs for changes to the verifier | review cannot be outrun by patch velocity | refinement proof per change (missing) |
 
 **What KUN can and cannot do.** KUN can make a claim about a computation checkable without trusting the party that made it. It cannot read intent, verify the physical world, or stop an ASI. Its protection is narrower and real: an ASI with unlimited speed gains nothing against a proven bound, a fail-closed system, or a consistent public log. Every one of those depends on an open item above.
+
+## 16. The rate enters the quantum bound
+
+The published quantum collision bound for a sponge is governed by
+min(n, r, c), not by the capacity alone, and the matching generic attack costs
+about 2^(min(r,c)/3) quantum queries. The ledger's min(C, n)/3 omits r. With
+r = 512 on every sponge, the ceiling is 170.67 bits, and no capacity can lift
+it. The preimage bound is min(r/2, c/3), which is 256 bits at this rate.
+
+At n = 60160, r = 60160, c = 60160 (W60160 widened, one squeeze): min(n,r,c)/3 = 20053.33 and min(r/2,c/3) = 20053. The lower rungs W2304/W6144/W30208 keep rate 512: their ceiling is 170.67 until widened.
+
+To hold 20053 under this bound a sponge needs min(r, c) >= 60159 bits, which
+means at least 1880 lanes, about double the state. That is a new digest and a
+new cryptanalysis obligation.
+
+Citation: Czajkowski, Groot Bruinderink, Hulsing and Schaffner, "Post-quantum
+security of the sponge construction", IACR ePrint 2017/771, and its SHA3
+application, ePrint 2017/302 (Theorem 1). "The Sponge Is Quantum
+Indifferentiable", ePrint 2025/731, states the O(2^(min(r,c)/3)) attack.
+ePrint 2026/2135 gives the tight form.
+
+The consequence: if KUN publishes 20053 and the rate enters, every quantum
+figure is overstated by a factor of about 118, and the 20000 target has no
+sponge that supports it at 512-bit rate.

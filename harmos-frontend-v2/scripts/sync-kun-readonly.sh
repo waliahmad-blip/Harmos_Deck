@@ -20,6 +20,7 @@ fetch_file() {
 
 fetch_file "dev/kun/q20000_fri_sourced_soundness_table.json" "q20000_fri_sourced_soundness_table.json"
 fetch_file "dev/kun/wide_digest60160_kat.json"                "wide_digest60160_kat.json"
+fetch_file "dev/kun/wide_digest6144_record.json"              "wide_digest6144_record.json"
 fetch_file "kun/profile_scale.py"                             "profile_scale.py"
 fetch_file "docs/SECURITY.md"                                 "SECURITY.md"
 fetch_file "docs/ROADMAP.md"                                  "ROADMAP.md"
@@ -44,6 +45,7 @@ manifest = {
         for name in [
             "q20000_fri_sourced_soundness_table.json",
             "wide_digest60160_kat.json",
+            "wide_digest6144_record.json",
             "profile_scale.py",
             "SECURITY.md",
             "ROADMAP.md",

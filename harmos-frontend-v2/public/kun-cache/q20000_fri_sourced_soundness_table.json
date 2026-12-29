@@ -1,0 +1,26 @@
+{
+ "rung": "Q=20000",
+ "source": "Theorem 3.3, ECCC TR17-134 rev2, repo-sourced excerpts docs/refs/fri_eccc2017_134_rev2_excerpts.md",
+ "generator": "dev/kun/k6_i300_fri_sourced_soundness.py sourced_fri_soundness",
+ "params": {
+  "n": 131072,
+  "rho": 0.0625,
+  "ell": 5001,
+  "eta": 1
+ },
+ "sourced_result": {
+  "eta": 1,
+  "log2_n": 17,
+  "log2_f": 32.0,
+  "delta0_prime": 0.201743932067995,
+  "per_chain_acceptance_a": 0.798256067932005,
+  "bits_at_ell_queries": 1625.7074786040964,
+  "commit_term_bits": 13.415037051689795,
+  "total_proven_bits": 13.415037051689795,
+  "domain_condition_met": true,
+  "queries_needed_for_target": 923,
+  "provenance": "Theorem 3.3 items 1-2, eq. (8)-(10), ECCC TR17-134 rev2 (docs/refs/fri_eccc2017_134_rev2_excerpts.md); ICALP 2018 eq. (9) identical"
+ },
+ "sponge_ceiling_conjectured": 20053.33,
+ "challenge_space_accounting": 20001.07374449058
+}

@@ -1,7 +1,7 @@
-//! HARMOS-W60160: 948-lane sponge, capacity 60160, output 60416 bits (118 squeezes).
+//! HARMOS-W60160: 1880-lane sponge, capacity 60160, output 120064 bits (2 squeezes).
 //!
-//! State 948 x 64 = 60672 bits; rate 512 bits (64 bytes); capacity 60160 bits;
-//! output 60416 bits (7552 bytes).
+//! State 1880 x 64 = 120320 bits; rate 60160 bits (7520 bytes); capacity 60160 bits;
+//! output 60160 bits (7520 bytes, one squeeze).
 //!
 //! Permutation: quarter rounds on aligned blocks of 4 lanes (ChaCha style), then
 //! the stride ladder, then the lane rotation by LANE_SHIFT, then the round
@@ -12,17 +12,17 @@
 //!
 //! Byte-identical to the python oracle in
 //! harmos-backend/src/harmos/lib/kun/wide_digest60160.py.
-pub const LANES: usize = 948;
-pub const RATE_LANES: usize = 8;
-pub const RATE_BYTES: usize = 64;
-pub const OUT_BYTES: usize = 7552;
+pub const LANES: usize = 1880;
+pub const RATE_LANES: usize = 940;
+pub const RATE_BYTES: usize = 7520;
+pub const OUT_BYTES: usize = RATE_BYTES;
 pub const CAPACITY_BITS: usize = LANES * 64 - RATE_LANES * 64;
 pub const ROUNDS: usize = 12;
 pub const LANE_SHIFT: usize = 11;
 pub const LANE_ROT: u32 = 17;
-pub const HASH_ID: &[u8] = b"HARMOS-W60160-v2";
+pub const HASH_ID: &[u8] = b"KUN-W120320-v3";
 
-const LADDER_COUNT: usize = 10;
+const LADDER_COUNT: usize = 11;
 
 const fn ladder_strides() -> [usize; LADDER_COUNT] {
     let mut out = [0usize; LADDER_COUNT];
@@ -95,8 +95,12 @@ fn ladder_inv(s: &mut [u64; LANES]) {
 }
 
 pub fn permute(s: &mut [u64; LANES]) {
+    permute_rounds(s, ROUNDS);
+}
+
+pub fn permute_rounds(s: &mut [u64; LANES], rounds: usize) {
     let mut t = [0u64; LANES];
-    for r in 0..ROUNDS {
+    for r in 0..rounds {
         let mut i = 0;
         while i < LANES {
             let mut a = s[i];
@@ -126,14 +130,14 @@ pub fn permute(s: &mut [u64; LANES]) {
             t[j] = s[fwd(j, LANE_SHIFT)];
         }
         s.copy_from_slice(&t);
-        s[0] ^= ROUND_CONSTANTS[r];
+        for j in 0..LANES { s[j] ^= mk_rc(r * LANES + j); }
     }
 }
 
 pub fn permute_inv(s: &mut [u64; LANES]) {
     let mut t = [0u64; LANES];
     for r in (0..ROUNDS).rev() {
-        s[0] ^= ROUND_CONSTANTS[r];
+        for j in 0..LANES { s[j] ^= mk_rc(r * LANES + j); }
         for j in 0..LANES {
             t[j] = s[back(j, LANE_SHIFT)];
         }
@@ -248,7 +252,7 @@ pub fn hash60160(data: &[u8], domain: &[u8]) -> Vec<u8> {
         permute(&mut s);
     }
     let mut out = Vec::with_capacity(OUT_BYTES);
-    for _ in 0..(OUT_BYTES / RATE_BYTES) {
+    for _ in 0..((OUT_BYTES + RATE_BYTES - 1) / RATE_BYTES) {
         for i in 0..RATE_LANES {
             out.extend_from_slice(&s[i].to_le_bytes());
         }
@@ -303,7 +307,7 @@ mod ladder_tests {
     fn kat_matches_the_python_oracle() {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../harmos-backend/dev/kun/wide_digest60160_kat.json"
+            "/../dev/kun/wide_digest60160_kat.json"
         );
         let text = std::fs::read_to_string(path).expect("kat file");
         let v: serde_json::Value = serde_json::from_str(&text).expect("kat json");
@@ -349,4 +353,68 @@ pub fn hash60160_prefix(data: &[u8], domain: &[u8], nbytes: usize) -> Vec<u8> {
     }
     out.truncate(nbytes);
     out
+}
+
+#[cfg(test)]
+mod advisor_tests {
+    use super::*;
+
+    fn seed_state(tag: u64) -> [u64; LANES] {
+        let mut s = [0u64; LANES];
+        for j in 0..LANES {
+            s[j] = mk_rc((tag.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (j as u64)) as usize);
+        }
+        s
+    }
+
+    #[test]
+    fn round_is_not_affine() {
+        // An affine map over GF(2) satisfies f(a)^f(b)^f(c) = f(a^b^c).
+        // The quarter-round's modular addition breaks this; verify it does.
+        let a = seed_state(1);
+        let b = seed_state(2);
+        let c = seed_state(3);
+        let mut pa = a; permute(&mut pa);
+        let mut pb = b; permute(&mut pb);
+        let mut pc = c; permute(&mut pc);
+        let mut abc = [0u64; LANES];
+        for j in 0..LANES { abc[j] = a[j] ^ b[j] ^ c[j]; }
+        let mut pabc = abc; permute(&mut pabc);
+        let mut diff = 0u64;
+        for j in 0..LANES {
+            diff |= pa[j] ^ pb[j] ^ pc[j] ^ pabc[j];
+        }
+        assert_ne!(diff, 0, "permutation is affine over GF(2): quarter-round has no effective addition");
+    }
+
+    #[test]
+    fn period4_subspace_not_invariant() {
+        // States with period 4 in the lane index must NOT map to period-4 states.
+        // Before per-lane constants this subspace was nearly invariant.
+        let mut s = [0u64; LANES];
+        let quad = [
+            0x0123_4567_89AB_CDEFu64,
+            0xFEDC_BA98_7654_3210u64,
+            0xDEAD_BEEF_CAFE_BABEu64,
+            0x1234_5678_9ABC_DEF0u64,
+        ];
+        for j in 0..LANES { s[j] = quad[j % 4]; }
+        permute(&mut s);
+        let mut period4 = true;
+        for j in 0..LANES - 4 {
+            if s[j] != s[j + 4] { period4 = false; break; }
+        }
+        assert!(!period4, "period-4 subspace is invariant: per-lane constants missing");
+    }
+
+    #[test]
+    fn constants_match_derivation() {
+        // From the all-zero state, one round is QR(0)=0, ladder(0)=0, rot(0)=0,
+        // then injection: lane j must receive mk_rc(0 * LANES + j) = mk_rc(j).
+        let mut s = [0u64; LANES];
+        permute_rounds(&mut s, 1);
+        for j in 0..LANES {
+            assert_eq!(s[j], mk_rc(j), "lane {} constant does not match mk_rc derivation", j);
+        }
+    }
 }
