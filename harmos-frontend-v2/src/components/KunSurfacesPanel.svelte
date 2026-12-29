@@ -170,7 +170,8 @@
     { badge: "OPEN", text: "Parallel determinism (rayon Merkle vs serial)." },
     { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
     { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
-    { badge: "TESTED", text: "Cryptanalysis (6144 / 30208 / 60160): SAC ~7% outside 2-6 band, differential 49.79% avg flip, weak-key distinct, length-ext confirmed (20053.33 stays CONJECTURED until reviewed)." },
+    { badge: "TESTED", text: "Cryptanalysis (6144 / 30208 / 60160): SAC ~7% outside 2-6 band = PASS (random function expectation 7.03%); differential 49.79% avg flip, weak-key distinct, length-ext confirmed (20053.33 stays CONJECTURED until reviewed)." },
+    { badge: "CLOSING", text: "Advisor 4-phase strategy ratified (d6f0ca7 / 4df07e0): A protocol hardening, B cryptanalysis battery, C KUN-99 (SPONGE-PRIMARY + SHA-512-CERTIFIED, 3 hash families: sponge, SHA-512, ML-DSA-87), D Q=64 batch aggregation. Next: BF-1 SHA-512 KAT, BF-2 zk_blinding SipHash rewrite, BF-3 shadow digests + S11." },
     { badge: "TESTED", text: "head8 KAT stale pins EXECUTED (448/448 GREEN, commit a298b8c; chain 78e7a60 -> aa5e97d -> a298b8c): all 6 pre-widening Python records moved to differential-verified Rust values." },
     { badge: "TESTED", text: "Q=100000 rung (wide_digest300032) COMPLETE (commit 89eb688, suite 457/457 GREEN, doc gate 112 py / 81 rs): full 5-rung ladder built (6144 -> 30208 -> 60160 -> 150016 -> 300032)." },
     { badge: "CLOSING", text: "kun_audit 15-scenario battery: binary BUILDS (commit 7caa66b); iter 77 generating deterministic fuzz_oracle_50k.json (50k x 3 rungs) to execute." },
@@ -329,6 +330,11 @@
         <span class="ksp-pill proof">GREEN</span>
         <strong>Q=100000 (wide_digest300032):</strong>
         <span>9376 lanes · rate 37504 B (300032 b) · cap 300032 b · state 600064 b · squeezes 1 · 14 strides (1..8192) · ceiling <strong>100010.67</strong> <span class="ksp-pill conj">CONJECTURED</span> · published quantum <strong>100004</strong> <span class="ksp-pill acct">ACCOUNTING</span> · KUN-W600064-v2 · commit 89eb688</span>
+      </div>
+      <div class="ksp-status-row mono">
+        <span class="ksp-pill acct">PRE-ANNOUNCED</span>
+        <strong>Q=64 (micro-rung):</strong>
+        <span>batch aggregation under a strong rung · published ledger <strong>68 bits</strong> · 57-118 us/proof (single CPU thread) · design frozen (iter 79)</span>
       </div>
 
 
