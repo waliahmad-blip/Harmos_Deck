@@ -1,0 +1,17 @@
+{
+  "id": "banking",
+  "name": "Banking & Settlement",
+  "shortName": "BANKING",
+  "status": "ACTIVE",
+  "trigger": null,
+  "mode": "manifold",
+  "paletteSlot": "accent",
+  "headline": "Pre-Settlement Defense & Quantum Receipt Finality",
+  "summary": "Live institutional clearing protection against autonomous machine-speed intrusions. One active connector, full ML-DSA-87 receipt sealing, and independent notary verification.",
+  "connector": "Clearing Rail Sandbox (1 Active Connector)",
+  "metricsLabel": [
+    "CONVERGENCE",
+    "SEAL GATE",
+    "FINALITY"
+  ]
+}

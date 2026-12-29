@@ -1,0 +1,17 @@
+{
+  "id": "enterprise",
+  "name": "Enterprise Agent Governance",
+  "shortName": "ENTERPRISE",
+  "status": "PLANNED",
+  "trigger": "when the first banking pilot is live",
+  "mode": "lattice",
+  "paletteSlot": "info",
+  "headline": "Autonomous Agent Mandate & Policy Enforcement",
+  "summary": "Scoped policy boundaries, L0-L3 autonomy ladders, and fail-closed revocation for enterprise AI agents.",
+  "connector": "Planned post-banking pilot",
+  "metricsLabel": [
+    "POLICY MESH",
+    "SCOPE LOCK",
+    "AUDIT"
+  ]
+}

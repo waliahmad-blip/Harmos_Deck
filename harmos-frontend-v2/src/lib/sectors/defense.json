@@ -1,0 +1,17 @@
+{
+  "id": "defense",
+  "name": "Defense & Sovereign Assurance",
+  "shortName": "DEFENSE",
+  "status": "PLANNED",
+  "trigger": "when an accredited partner signs",
+  "mode": "polyhedron",
+  "paletteSlot": "amber",
+  "headline": "Post-Quantum Command & Authority Assurance",
+  "summary": "Abstract perimeter assurance architecture with strict chain-of-authority policy and post-quantum durability. No classified imagery in seed demo.",
+  "connector": "Planned pending accredited partner",
+  "metricsLabel": [
+    "PERIMETER",
+    "AUTHORITY",
+    "PQC LOCK"
+  ]
+}

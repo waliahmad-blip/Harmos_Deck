@@ -1,0 +1,17 @@
+{
+  "id": "government",
+  "name": "Government & Sovereign Infrastructure",
+  "shortName": "GOVERNMENT",
+  "status": "PLANNED",
+  "trigger": "when a second institution has verified a receipt independently",
+  "mode": "interferometer",
+  "paletteSlot": "ok",
+  "headline": "Independent Regulator & Twin-Root Oversight",
+  "summary": "Zero-telemetry verification workstation for central banks, ministries, and independent auditors comparing two roots.",
+  "connector": "Planned post-independent verification",
+  "metricsLabel": [
+    "ROOT A",
+    "INTERFERENCE",
+    "ROOT B"
+  ]
+}
