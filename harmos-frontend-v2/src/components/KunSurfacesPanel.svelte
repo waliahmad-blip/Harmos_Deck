@@ -10,63 +10,83 @@
   } from "../lib/kunCache";
 
   type SurfacePage = "ledger" | "status" | "rungs";
+  type StatusFilter = "ALL" | "TESTED" | "CLOSING" | "OPEN";
 
   let activePage = $state<SurfacePage>("ledger");
+  let statusFilter = $state<StatusFilter>("ALL");
   let manifest = $state<CacheManifest | null>(null);
   let friTable = $state<Record<string, unknown> | null>(null);
   let verStatusMd = $state<string | null>(null);
   let loading = $state(true);
+  let animTick = $state(0);
 
   const friPresent = $derived(manifest?.files?.["q20000_fri_sourced_soundness_table.json"]?.present === true);
   const verStatusPresent = $derived(verStatusMd !== null);
 
-  const provenBits = $derived.by(() => {
+  const targetProven = $derived.by(() => {
     const sr = friTable?.sourced_result as Record<string, unknown> | undefined;
     const v = sr?.bits_at_ell_queries;
-    return typeof v === "number" ? v.toFixed(1) : "1625.7";
+    return typeof v === "number" ? v : 1625.7;
   });
-  const conjecturedBits = $derived(
+  const targetConjectured = $derived(
     typeof friTable?.sponge_ceiling_conjectured === "number"
-      ? friTable.sponge_ceiling_conjectured.toFixed(2)
-      : "20053.33"
+      ? friTable.sponge_ceiling_conjectured
+      : 20053.33
   );
-  const accountingBits = $derived(
+  const targetAccounting = $derived(
     typeof friTable?.challenge_space_accounting === "number"
-      ? friTable.challenge_space_accounting.toFixed(2)
-      : "20001.07"
+      ? friTable.challenge_space_accounting
+      : 20001.07
   );
 
-  const ledgerColumns = $derived([
+  // Smooth count-up factor (0 -> 1)
+  const ease = $derived(1 - Math.pow(1 - Math.min(1, animTick), 3));
+
+  const provenBits = $derived((targetProven * ease).toFixed(1));
+  const conjecturedBits = $derived((targetConjectured * ease).toFixed(2));
+  const accountingBits = $derived((targetAccounting * ease).toFixed(2));
+
+  // Separate normalized gauge arcs (visualizing each term inside its own lane, never merged)
+  const RING_R = 46;
+  const RING_C = 2 * Math.PI * RING_R;
+
+  const ledgerGauges = $derived([
     {
-      label: "FRI proven (Thm 3.3, ell=5001)",
-      value: `${provenBits} bits`,
+      id: "proven",
       grade: "PROVEN",
       tone: "proof",
-      note: "ECCC TR17-134 rev2, eta=1, rho=1/16, n=2^17.",
+      label: "FRI Floor (Thm 3.3)",
+      sub: "ell=5001 · eta=1 · rho=1/16",
+      value: `${provenBits}`,
+      unit: "bits",
+      pct: Math.min(1, targetProven / 2000) * ease,
     },
     {
-      label: "Sponge collision ceiling (1880 lanes)",
-      value: conjecturedBits,
+      id: "conjectured",
       grade: "CONJECTURED",
       tone: "conj",
-      note: "Generic bound; not proven until cryptanalysis runs.",
+      label: "Sponge Ceiling (1880 lanes)",
+      sub: "Generic bound · pending cryptanalysis",
+      value: conjecturedBits,
+      unit: "bits",
+      pct: Math.min(1, targetConjectured / 22000) * ease,
     },
     {
-      label: "Published quantum (challenge space)",
-      value: accountingBits,
+      id: "accounting",
       grade: "ACCOUNTING",
       tone: "acct",
-      note: "Challenge-space accounting term (FS binds).",
+      label: "Published Quantum (FS)",
+      sub: "Challenge space · FS term binds",
+      value: accountingBits,
+      unit: "bits",
+      pct: Math.min(1, targetAccounting / 22000) * ease,
     },
   ] as const);
 
+  // Surface B: parsed items + donut geometry
   const parsedItems = $derived<VerificationItem[]>(
     verStatusMd ? parseVerificationStatus(verStatusMd) : []
   );
-
-  const testedCount = $derived(parsedItems.filter((i) => i.badge === "TESTED").length);
-  const closingCount = $derived(parsedItems.filter((i) => i.badge === "CLOSING").length);
-  const openCount = $derived(parsedItems.filter((i) => i.badge === "OPEN").length);
 
   const fallbackStatusItems: readonly VerificationItem[] = [
     { badge: "TESTED", text: "Q=20000 proof round trip: 4/4, 79.00s. Tampered final, swapped index, statement mismatch rejected." },
@@ -78,33 +98,74 @@
     { badge: "OPEN", text: "KT-1 proximity and KT-3 ladder machine-checked proofs." },
   ];
 
-  const displayStatusItems = $derived(
-    parsedItems.length > 0 ? parsedItems : fallbackStatusItems
+  const allStatusItems = $derived(parsedItems.length > 0 ? parsedItems : fallbackStatusItems);
+  const testedCount = $derived(allStatusItems.filter((i) => i.badge === "TESTED").length);
+  const closingCount = $derived(allStatusItems.filter((i) => i.badge === "CLOSING").length);
+  const openCount = $derived(allStatusItems.filter((i) => i.badge === "OPEN").length);
+  const totalStatus = $derived(Math.max(1, allStatusItems.length));
+
+  const filteredItems = $derived(
+    statusFilter === "ALL"
+      ? allStatusItems
+      : allStatusItems.filter((i) => i.badge === statusFilter)
   );
 
-  const rungRows = [
-    { q: "Q=2000", lanes: "192 lanes", throughput: "128.99 MB/s (6144, 64 MB)", status: "BUILT · CPU-only", tone: "proof" },
-    { q: "Q=10000", lanes: "944 lanes", throughput: "86.05 MB/s (30208, 64 MB)", status: "LANDING", tone: "conj" },
-    { q: "Q=20000", lanes: "1880 lanes", throughput: "62.83 MB/s (60160, 64 MB)", status: "BUILT · GPU parity · 79.00s RT", tone: "proof" },
-    { q: "Q=50000", lanes: "4688 lanes", throughput: "-", status: "GENERATOR ONLY", tone: "open" },
-    { q: "Q=100000", lanes: "9376 lanes", throughput: "-", status: "GENERATOR ONLY", tone: "open" },
-    { q: "Micro (Q=64)", lanes: "-", throughput: "-", status: "NOT STARTED", tone: "open" },
-    { q: "Max (ell=61688)", lanes: "-", throughput: "-", status: "NOT STARTED", tone: "open" },
+  const DONUT_R = 44;
+  const DONUT_C = 2 * Math.PI * DONUT_R;
+  const testedLen = $derived((testedCount / totalStatus) * DONUT_C * ease);
+  const closingLen = $derived((closingCount / totalStatus) * DONUT_C * ease);
+  const openLen = $derived((openCount / totalStatus) * DONUT_C * ease);
+
+  // Surface C: Throughput bars + visual rung ladder
+  const throughputBars = [
+    { width: "6144 (Q=2000)", mbs: 128.99, pct: 100, tone: "proof" },
+    { width: "30208 (Q=10000)", mbs: 86.05, pct: 66.7, tone: "conj" },
+    { width: "60160 (Q=20000)", mbs: 62.83, pct: 48.7, tone: "acct" },
   ] as const;
+
+  const ladderVisual = [
+    { q: "Q=2K", lanes: "192", status: "BUILT CPU", h: 36, tone: "proof" },
+    { q: "Q=10K", lanes: "944", status: "LANDING", h: 52, tone: "conj" },
+    { q: "Q=20K", lanes: "1880", status: "BUILT GPU", h: 68, tone: "proof" },
+    { q: "Q=50K", lanes: "4688", status: "GEN ONLY", h: 82, tone: "open" },
+    { q: "Q=100K", lanes: "9376", status: "GEN ONLY", h: 96, tone: "open" },
+  ] as const;
+
+  function replayAnimation() {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      animTick = 1;
+      return;
+    }
+    animTick = 0;
+    const start = performance.now();
+    const duration = 850;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      animTick = p;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function switchTab(page: SurfacePage) {
+    activePage = page;
+    replayAnimation();
+  }
 
   onMount(async () => {
     manifest = await loadCacheManifest();
     friTable = await loadCachedJson<Record<string, unknown>>("q20000_fri_sourced_soundness_table.json");
     verStatusMd = await loadCachedText("VERIFICATION_STATUS.md");
     loading = false;
+    replayAnimation();
   });
 </script>
 
-<section class="ksp-wrap" aria-label="Soundness ledger, verification status, and rung ladder">
+<section class="ksp-wrap" aria-label="Soundness ledger, verification status, and rung ladder graphics">
   <div class="ksp-head">
     <div>
-      <div class="ksp-kicker mono">HARMOS SURFACES · READ-ONLY CACHE</div>
-      <h2 class="ksp-title">Soundness Ledger, Verification Status &amp; Rung Ladder</h2>
+      <div class="ksp-kicker mono">HARMOS TELEMETRY · ANIMATED PROOF GRAPHICS</div>
+      <h2 class="ksp-title">Soundness Gauges, Verification Ring &amp; Speed Ladder</h2>
     </div>
     <div class="ksp-meta mono">
       {#if loading}
@@ -124,9 +185,9 @@
       class="ksp-tab"
       class:active={activePage === "ledger"}
       aria-selected={activePage === "ledger"}
-      onclick={() => (activePage = "ledger")}
+      onclick={() => switchTab("ledger")}
     >
-      A · Soundness Ledger
+      A · Soundness Gauges
     </button>
     <button
       type="button"
@@ -134,9 +195,9 @@
       class="ksp-tab"
       class:active={activePage === "status"}
       aria-selected={activePage === "status"}
-      onclick={() => (activePage = "status")}
+      onclick={() => switchTab("status")}
     >
-      B · What We Ran / Didn't
+      B · Verification Ring
     </button>
     <button
       type="button"
@@ -144,59 +205,134 @@
       class="ksp-tab"
       class:active={activePage === "rungs"}
       aria-selected={activePage === "rungs"}
-      onclick={() => (activePage = "rungs")}
+      onclick={() => switchTab("rungs")}
     >
-      C · Rung Ladder
+      C · Speed &amp; Rung Ladder
     </button>
   </div>
 
-  <!-- SURFACE A: SOUNDNESS LEDGER (three columns side by side, never merged) -->
+  <!-- SURFACE A: THREE SEPARATED ANIMATED RADIAL GAUGES -->
   {#if activePage === "ledger"}
     <div class="ksp-block" data-guide="soundness">
-      <div class="ksp-sub mono">SURFACE A · THREE-COLUMN LEDGER (NEVER MERGED)</div>
-      <div class="ksp-ledger-grid">
-        {#each ledgerColumns as col}
-          <article class={`ksp-ledger-card ksp-tone-${col.tone}`}>
-            <div class="ksp-ledger-top">
-              <span class={`ksp-pill ${col.tone} mono`}>{col.grade}</span>
-              <strong class="ksp-ledger-val mono">{col.value}</strong>
+      <div class="ksp-sub mono">THREE SEPARATE SOUNDNESS LANES (NEVER MERGED)</div>
+      <div class="ksp-gauge-grid">
+        {#each ledgerGauges as g, i}
+          <article class={`ksp-gauge-card ksp-tone-${g.tone}`} style={`animation-delay: ${i * 75}ms`}>
+            <div class="ksp-gauge-stage">
+              <svg class="ksp-gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ksp-orbit" cx="60" cy="60" r="54" />
+                <circle class="ksp-track" cx="60" cy="60" r={RING_R} />
+                <circle
+                  class={`ksp-arc ksp-arc-${g.tone}`}
+                  cx="60"
+                  cy="60"
+                  r={RING_R}
+                  stroke-dasharray={RING_C}
+                  stroke-dashoffset={RING_C * (1 - g.pct)}
+                />
+              </svg>
+              <div class="ksp-gauge-center">
+                <strong class="ksp-gauge-num mono">{g.value}</strong>
+                <span class="ksp-gauge-unit mono">{g.unit}</span>
+              </div>
             </div>
-            <div class="ksp-ledger-label">{col.label}</div>
-            <p class="ksp-ledger-note">{col.note}</p>
+
+            <div class="ksp-gauge-meta">
+              <span class={`ksp-pill ${g.tone} mono`}>{g.grade}</span>
+              <div class="ksp-gauge-label">{g.label}</div>
+              <div class="ksp-gauge-sub">{g.sub}</div>
+            </div>
           </article>
         {/each}
       </div>
+
+      <!-- Visual Round-Trip Speedup Bar -->
+      <div class="ksp-rt-strip">
+        <div class="ksp-rt-top mono">
+          <span>Q=20000 ROUND-TRIP SPEEDUP</span>
+          <strong>79.00s vs 1754.06s · <span class="ksp-pill proof">22.2x FASTER</span></strong>
+        </div>
+        <div class="ksp-rt-bars">
+          <div class="ksp-bar-row mono">
+            <span>Legacy (948 lanes)</span>
+            <div class="ksp-bar-track"><div class="ksp-bar-fill ksp-fill-open" style={`width: ${100 * ease}%`}></div></div>
+            <span>1754.06s</span>
+          </div>
+          <div class="ksp-bar-row mono">
+            <span>Widened (1880 lanes)</span>
+            <div class="ksp-bar-track"><div class="ksp-bar-fill ksp-fill-proof ksp-shimmer" style={`width: ${Math.max(4.5, 4.5 * ease)}%`}></div></div>
+            <span>79.00s</span>
+          </div>
+        </div>
+      </div>
+
       <div class="ksp-ladder-max mono">
         <span>Ladder max <strong>Q=100000</strong>:</span>
         <span><strong>100010.67</strong> <span class="ksp-pill conj">CONJECTURED</span></span>
         <span><strong>100004</strong> <span class="ksp-pill acct">ACCOUNTING</span></span>
+        <span class="ksp-src">{friPresent ? "SOURCE: CACHED JSON" : "SOURCE: NOT_BUILT"}</span>
       </div>
-      <p class="ksp-note mono">
-        Source: dev/kun/q20000_fri_sourced_soundness_table.json ({friPresent ? "CACHED" : "NOT_BUILT"}).
-      </p>
     </div>
   {/if}
 
-  <!-- SURFACE B: VERIFICATION STATUS ("What we ran, what we didn't") -->
+  <!-- SURFACE B: ANIMATED DONUT RING + FILTERABLE STATUS CHIPS -->
   {#if activePage === "status"}
     <div class="ksp-block">
       <div class="ksp-head-inline">
-        <div class="ksp-sub mono">SURFACE B · WHAT WE RAN, WHAT WE DIDN'T</div>
-        <div class="ksp-badges mono">
-          <span class="ksp-pill" class:proof={verStatusPresent} class:open={!verStatusPresent}>
-            {verStatusPresent ? "LIVE: docs/VERIFICATION_STATUS.md" : "FALLBACK TEMPLATE"}
-          </span>
-          {#if parsedItems.length > 0}
-            <span class="ksp-pill proof">TESTED: {testedCount}</span>
-            <span class="ksp-pill conj">CLOSING: {closingCount}</span>
-            <span class="ksp-pill open">OPEN: {openCount}</span>
-          {/if}
+        <div class="ksp-sub mono">WHAT WE RAN, WHAT WE DIDN'T</div>
+        <span class="ksp-pill mono" class:proof={verStatusPresent} class:open={!verStatusPresent}>
+          {verStatusPresent ? "LIVE: VERIFICATION_STATUS.md" : "TEMPLATE MODE"}
+        </span>
+      </div>
+
+      <div class="ksp-donut-hero">
+        <div class="ksp-donut-box">
+          <svg class="ksp-donut-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ksp-track" cx="60" cy="60" r={DONUT_R} />
+            <circle
+              class="ksp-arc ksp-arc-proof"
+              cx="60" cy="60" r={DONUT_R}
+              stroke-dasharray={`${testedLen} ${DONUT_C}`}
+              stroke-dashoffset="0"
+            />
+            <circle
+              class="ksp-arc ksp-arc-conj"
+              cx="60" cy="60" r={DONUT_R}
+              stroke-dasharray={`${closingLen} ${DONUT_C}`}
+              stroke-dashoffset={-testedLen}
+            />
+            <circle
+              class="ksp-arc ksp-arc-open"
+              cx="60" cy="60" r={DONUT_R}
+              stroke-dasharray={`${openLen} ${DONUT_C}`}
+              stroke-dashoffset={-(testedLen + closingLen)}
+            />
+          </svg>
+          <div class="ksp-gauge-center">
+            <strong class="ksp-gauge-num mono">{Math.round(totalStatus * ease)}</strong>
+            <span class="ksp-gauge-unit mono">ITEMS</span>
+          </div>
+        </div>
+
+        <div class="ksp-stat-chips mono">
+          <button type="button" class="ksp-chip" class:active={statusFilter === "ALL"} onclick={() => (statusFilter = "ALL")}>
+            ALL <strong>{totalStatus}</strong>
+          </button>
+          <button type="button" class="ksp-chip proof" class:active={statusFilter === "TESTED"} onclick={() => (statusFilter = "TESTED")}>
+            TESTED <strong>{testedCount}</strong>
+          </button>
+          <button type="button" class="ksp-chip conj" class:active={statusFilter === "CLOSING"} onclick={() => (statusFilter = "CLOSING")}>
+            CLOSING <strong>{closingCount}</strong>
+          </button>
+          <button type="button" class="ksp-chip open" class:active={statusFilter === "OPEN"} onclick={() => (statusFilter = "OPEN")}>
+            OPEN <strong>{openCount}</strong>
+          </button>
         </div>
       </div>
 
       <div class="ksp-status-list">
-        {#each displayStatusItems as item}
-          <div class="ksp-status-row">
+        {#each filteredItems as item, idx}
+          <div class="ksp-status-row" style={`animation-delay: ${Math.min(idx, 8) * 35}ms`}>
             <span
               class="ksp-pill mono"
               class:proof={item.badge === "TESTED"}
@@ -212,36 +348,45 @@
     </div>
   {/if}
 
-  <!-- SURFACE C: RUNG LADDER + THROUGHPUT -->
+  <!-- SURFACE C: ANIMATED THROUGHPUT BARS + VERTICAL RUNG LADDER -->
   {#if activePage === "rungs"}
     <div class="ksp-block">
-      <div class="ksp-sub mono">SURFACE C · RUNG LADDER &amp; MEASURED THROUGHPUT (64 MB)</div>
-      <div class="ksp-table-wrap">
-        <table class="ksp-table mono">
-          <thead>
-            <tr>
-              <th>Rung</th>
-              <th>Lanes</th>
-              <th>Measured Throughput (64 MB)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each rungRows as row}
-              <tr>
-                <td><strong>{row.q}</strong></td>
-                <td>{row.lanes}</td>
-                <td>{row.throughput}</td>
-                <td>
-                  <span class={`ksp-pill ${row.tone}`}>{row.status}</span>
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+      <div class="ksp-sub mono">MEASURED THROUGHPUT (64 MB INPUT)</div>
+      <div class="ksp-rt-bars">
+        {#each throughputBars as b}
+          <div class="ksp-bar-row mono">
+            <span>{b.width}</span>
+            <div class="ksp-bar-track">
+              <div
+                class={`ksp-bar-fill ksp-fill-${b.tone} ksp-shimmer`}
+                style={`width: ${b.pct * ease}%`}
+              ></div>
+            </div>
+            <strong>{(b.mbs * ease).toFixed(2)} MB/s</strong>
+          </div>
+        {/each}
+      </div>
+    </div>
+
+    <div class="ksp-block">
+      <div class="ksp-sub mono">RUNG LADDER VISUALIZATION (LANE WIDTH &amp; BUILD STATUS)</div>
+      <div class="ksp-ladder-chart">
+        {#each ladderVisual as col, i}
+          <div class="ksp-ladder-col" style={`animation-delay: ${i * 65}ms`}>
+            <div class="ksp-col-lanes mono">{col.lanes} lanes</div>
+            <div class="ksp-col-rail">
+              <div
+                class={`ksp-col-bar ksp-fill-${col.tone}`}
+                style={`height: ${col.h * ease}%`}
+              ></div>
+            </div>
+            <div class="ksp-col-q mono">{col.q}</div>
+            <span class={`ksp-pill ${col.tone} mono`}>{col.status}</span>
+          </div>
+        {/each}
       </div>
       <p class="ksp-note mono">
-        Measured throughput across active widths: 128.99 MB/s (6144) / 86.05 MB/s (30208) / 62.83 MB/s (60160) on 64 MB input.
+        Micro (Q=64) and Max (ell=61688, ~26 GB deduped expected): <span class="ksp-pill open">NOT STARTED</span>
       </p>
     </div>
   {/if}
@@ -252,14 +397,14 @@
     display: grid;
     gap: 14px;
     padding: 18px;
-    border-radius: 14px;
-    border: 1px solid rgb(var(--pal-94a3b8) / 0.24);
-    background: rgb(var(--pal-0a101d) / 0.72);
+    border-radius: 16px;
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.25);
+    background: rgb(var(--pal-0a101d) / 0.78);
     color: rgb(var(--pal-e6edf4));
   }
 
   :global([data-theme="light"]) .ksp-wrap {
-    background: rgb(var(--pal-ffffff) / 0.96);
+    background: rgb(var(--pal-ffffff) / 0.97);
     color: rgb(var(--pal-0f172a));
     border-color: rgb(var(--pal-0f172a) / 0.16);
   }
@@ -272,28 +417,22 @@
     gap: 10px;
   }
 
-  .ksp-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
   .ksp-kicker, .ksp-sub {
     font-size: 10.5px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     opacity: 0.82;
     font-weight: 700;
   }
 
   .ksp-title {
     margin: 4px 0 0;
-    font-size: clamp(16px, 2vw, 20px);
+    font-size: clamp(17px, 2.2vw, 22px);
     font-weight: 700;
   }
 
-  .ksp-meta {
+  .ksp-meta, .ksp-src {
     font-size: 11px;
-    opacity: 0.75;
+    opacity: 0.72;
   }
 
   .ksp-tabs {
@@ -303,9 +442,9 @@
   }
 
   .ksp-tab {
-    min-height: 36px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 999px;
     border: 1px solid rgb(var(--pal-94a3b8) / 0.3);
     background: transparent;
     color: inherit;
@@ -313,71 +452,202 @@
     font-weight: 600;
     cursor: pointer;
     opacity: 0.78;
+    transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+  }
+
+  .ksp-tab:hover {
+    opacity: 1;
+    transform: translateY(-1px);
   }
 
   .ksp-tab.active {
     opacity: 1;
     border-color: rgb(var(--pal-00e5ff));
-    background: rgb(var(--pal-00e5ff) / 0.14);
+    background: rgb(var(--pal-00e5ff) / 0.16);
   }
 
   .ksp-block {
     display: grid;
-    gap: 12px;
-    padding: 14px;
-    border-radius: 12px;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 14px;
     border: 1px solid rgb(var(--pal-94a3b8) / 0.2);
     background: rgb(var(--pal-94a3b8) / 0.04);
   }
 
-  .ksp-ledger-grid {
+  /* Surface A: Radial Gauges */
+  .ksp-gauge-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
 
-  @media (max-width: 860px) {
-    .ksp-ledger-grid {
+  @media (max-width: 820px) {
+    .ksp-gauge-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  .ksp-ledger-card {
+  .ksp-gauge-card {
     display: grid;
-    gap: 7px;
-    padding: 14px;
-    border-radius: 12px;
-    border: 1px solid rgb(var(--pal-94a3b8) / 0.25);
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 18px 14px;
+    border-radius: 14px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.24);
     background: rgb(var(--pal-94a3b8) / 0.05);
+    animation: ksp-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .ksp-tone-proof { border-color: rgb(var(--pal-3df08a) / 0.58); }
-  .ksp-tone-conj { border-color: rgb(var(--pal-f59e0b) / 0.58); }
-  .ksp-tone-acct { border-color: rgb(var(--pal-00e5ff) / 0.58); }
-
-  .ksp-ledger-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+  .ksp-gauge-card:hover {
+    transform: translateY(-3px);
   }
 
-  .ksp-ledger-val {
+  .ksp-tone-proof { border-color: rgb(var(--pal-3df08a) / 0.55); box-shadow: 0 0 28px rgb(var(--pal-3df08a) / 0.09); }
+  .ksp-tone-conj { border-color: rgb(var(--pal-f59e0b) / 0.55); box-shadow: 0 0 28px rgb(var(--pal-f59e0b) / 0.09); }
+  .ksp-tone-acct { border-color: rgb(var(--pal-00e5ff) / 0.55); box-shadow: 0 0 28px rgb(var(--pal-00e5ff) / 0.09); }
+
+  .ksp-gauge-stage, .ksp-donut-box {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ksp-gauge-svg, .ksp-donut-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ksp-orbit {
+    fill: none;
+    stroke: rgb(var(--pal-94a3b8) / 0.18);
+    stroke-width: 1;
+    stroke-dasharray: 4 7;
+    transform-origin: 60px 60px;
+    animation: ksp-spin 22s linear infinite;
+  }
+
+  .ksp-track {
+    fill: none;
+    stroke: rgb(var(--pal-94a3b8) / 0.2);
+    stroke-width: 9;
+  }
+
+  .ksp-arc {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .ksp-arc-proof { stroke: rgb(var(--pal-3df08a)); }
+  .ksp-arc-conj { stroke: rgb(var(--pal-f59e0b)); }
+  .ksp-arc-acct { stroke: rgb(var(--pal-00e5ff)); }
+  .ksp-arc-open { stroke: rgb(var(--pal-94a3b8) / 0.65); }
+
+  .ksp-gauge-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  .ksp-gauge-num {
     font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .ksp-gauge-unit {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    opacity: 0.72;
+  }
+
+  .ksp-gauge-meta {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+
+  .ksp-gauge-label {
+    font-size: 13px;
     font-weight: 700;
   }
 
-  .ksp-ledger-label {
-    font-size: 12.5px;
-    font-weight: 600;
+  .ksp-gauge-sub {
+    font-size: 11px;
+    opacity: 0.76;
   }
 
-  .ksp-ledger-note {
-    margin: 0;
+  /* Speed & Progress Bars */
+  .ksp-rt-strip {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.22);
+  }
+
+  .ksp-rt-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     font-size: 11.5px;
-    line-height: 1.45;
-    opacity: 0.84;
+  }
+
+  .ksp-rt-bars {
+    display: grid;
+    gap: 10px;
+  }
+
+  .ksp-bar-row {
+    display: grid;
+    grid-template-columns: 155px 1fr 84px;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+  }
+
+  @media (max-width: 600px) {
+    .ksp-bar-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  .ksp-bar-track {
+    height: 12px;
+    border-radius: 999px;
+    background: rgb(var(--pal-94a3b8) / 0.18);
+    overflow: hidden;
+  }
+
+  .ksp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ksp-fill-proof { background: rgb(var(--pal-3df08a)); }
+  .ksp-fill-conj { background: rgb(var(--pal-f59e0b)); }
+  .ksp-fill-acct { background: rgb(var(--pal-00e5ff)); }
+  .ksp-fill-open { background: rgb(var(--pal-94a3b8) / 0.55); }
+
+  .ksp-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(var(--pal-ffffff) / 0.45), transparent);
+    animation: ksp-sweep 2.2s ease-in-out infinite;
   }
 
   .ksp-ladder-max {
@@ -391,10 +661,50 @@
     font-size: 12px;
   }
 
+  /* Surface B: Donut Hero + Chips */
+  .ksp-donut-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ksp-stat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .ksp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.32);
+    background: transparent;
+    color: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .ksp-chip:hover, .ksp-chip.active {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  .ksp-chip.proof.active { border-color: rgb(var(--pal-3df08a)); background: rgb(var(--pal-3df08a) / 0.14); }
+  .ksp-chip.conj.active { border-color: rgb(var(--pal-f59e0b)); background: rgb(var(--pal-f59e0b) / 0.14); }
+  .ksp-chip.open.active { border-color: rgb(var(--pal-94a3b8)); background: rgb(var(--pal-94a3b8) / 0.18); }
+
   .ksp-status-list {
     display: grid;
-    gap: 7px;
-    max-height: 460px;
+    gap: 6px;
+    max-height: 340px;
     overflow-y: auto;
   }
 
@@ -404,25 +714,59 @@
     gap: 10px;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid rgb(var(--pal-94a3b8) / 0.2);
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.18);
     font-size: 12px;
-    line-height: 1.45;
+    line-height: 1.4;
+    animation: ksp-rise 0.25s ease-out both;
   }
 
-  .ksp-table-wrap {
-    overflow-x: auto;
+  /* Surface C: Vertical Rung Ladder */
+  .ksp-ladder-chart {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    padding: 12px 6px 4px;
   }
 
-  .ksp-table {
+  @media (max-width: 640px) {
+    .ksp-ladder-chart {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ksp-ladder-col {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    animation: ksp-rise 0.35s ease-out both;
+  }
+
+  .ksp-col-lanes {
+    font-size: 10px;
+    opacity: 0.72;
+  }
+
+  .ksp-col-rail {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+    max-width: 58px;
+    height: 130px;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.22);
+    background: rgb(var(--pal-94a3b8) / 0.08);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
   }
 
-  .ksp-table th, .ksp-table td {
-    text-align: left;
-    padding: 9px 10px;
-    border-bottom: 1px solid rgb(var(--pal-94a3b8) / 0.18);
+  .ksp-col-bar {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .ksp-col-q {
+    font-size: 12px;
+    font-weight: 700;
   }
 
   .ksp-note {
@@ -434,42 +778,40 @@
   .ksp-pill {
     display: inline-block;
     font-size: 10px;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
     border: 1px solid rgb(var(--pal-94a3b8) / 0.38);
     font-weight: 700;
     white-space: nowrap;
   }
 
-  .ksp-pill.proof {
-    border-color: rgb(var(--pal-3df08a) / 0.72);
-    color: rgb(var(--pal-3df08a));
+  .ksp-pill.proof { border-color: rgb(var(--pal-3df08a) / 0.72); color: rgb(var(--pal-3df08a)); }
+  .ksp-pill.conj { border-color: rgb(var(--pal-f59e0b) / 0.72); color: rgb(var(--pal-f59e0b)); }
+  .ksp-pill.acct { border-color: rgb(var(--pal-00e5ff) / 0.72); color: rgb(var(--pal-00e5ff)); }
+  .ksp-pill.open { border-color: rgb(var(--pal-94a3b8) / 0.55); color: rgb(var(--pal-94a3b8)); }
+
+  :global([data-theme="light"]) .ksp-pill.proof { color: rgb(var(--pal-15803d)); }
+  :global([data-theme="light"]) .ksp-pill.acct { color: rgb(var(--pal-0369a1)); }
+  :global([data-theme="light"]) .ksp-pill.open { color: rgb(var(--pal-334155)); }
+
+  @keyframes ksp-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
 
-  .ksp-pill.conj {
-    border-color: rgb(var(--pal-f59e0b) / 0.72);
-    color: rgb(var(--pal-f59e0b));
+  @keyframes ksp-sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
   }
 
-  .ksp-pill.acct {
-    border-color: rgb(var(--pal-00e5ff) / 0.72);
-    color: rgb(var(--pal-00e5ff));
+  @keyframes ksp-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  .ksp-pill.open {
-    border-color: rgb(var(--pal-94a3b8) / 0.55);
-    color: rgb(var(--pal-94a3b8));
-  }
-
-  :global([data-theme="light"]) .ksp-pill.proof {
-    color: rgb(var(--pal-15803d));
-  }
-
-  :global([data-theme="light"]) .ksp-pill.acct {
-    color: rgb(var(--pal-0369a1));
-  }
-
-  :global([data-theme="light"]) .ksp-pill.open {
-    color: rgb(var(--pal-334155));
+  @media (prefers-reduced-motion: reduce) {
+    .ksp-orbit, .ksp-shimmer::after, .ksp-gauge-card, .ksp-status-row, .ksp-ladder-col {
+      animation: none;
+    }
   }
 </style>
