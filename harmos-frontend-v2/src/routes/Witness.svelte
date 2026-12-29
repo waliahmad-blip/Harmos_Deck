@@ -5,6 +5,7 @@
   import { KUN_4000_DEV_REFERENCE, KUN_10000_DEV_REFERENCE, KUN_EXTENDED_LADDER_RUNGS, KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import { normalizeClaimStatus, type NormalizedClaimStatus } from "../lib/claimStatusNormalizer";
   import KunSpecPanel from "../components/KunSpecPanel.svelte";
+  import KunSurfacesPanel from "../components/KunSurfacesPanel.svelte";
   import WitnessSoundnessViz from "../components/WitnessSoundnessViz.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
@@ -190,6 +191,8 @@
       </div>
     </article>
   </section>
+
+  <KunSurfacesPanel />
 
   <KunSpecPanel kun={claim.kun2000} kun10000={claim.kun10000} provSource={claimProv} errorDetail={claimErr} />
 

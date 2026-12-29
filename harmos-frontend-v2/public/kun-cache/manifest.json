@@ -1,0 +1,38 @@
+{
+  "synced_at": "2026-12-29T11:04:17.122031+00:00",
+  "source_repo": "waliahmad-blip/KUN (read-only cache)",
+  "files": {
+    "q20000_fri_sourced_soundness_table.json": {
+      "present": false,
+      "bytes": 0
+    },
+    "wide_digest60160_kat.json": {
+      "present": true,
+      "bytes": 30536
+    },
+    "profile_scale.py": {
+      "present": true,
+      "bytes": 1946
+    },
+    "SECURITY.md": {
+      "present": true,
+      "bytes": 31560
+    },
+    "ROADMAP.md": {
+      "present": true,
+      "bytes": 9853
+    },
+    "fri20000_verify.rs": {
+      "present": true,
+      "bytes": 4010
+    },
+    "wide_digest60160.rs": {
+      "present": true,
+      "bytes": 9748
+    },
+    "recent_commits.json": {
+      "present": true,
+      "bytes": 2420
+    }
+  }
+}
