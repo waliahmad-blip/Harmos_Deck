@@ -6,6 +6,7 @@
   import { normalizeClaimStatus, type NormalizedClaimStatus } from "../lib/claimStatusNormalizer";
   import KunSpecPanel from "../components/KunSpecPanel.svelte";
   import KunSurfacesPanel from "../components/KunSurfacesPanel.svelte";
+  import CryptographicOrbitChamber from "../components/CryptographicOrbitChamber.svelte";
   import WitnessSoundnessViz from "../components/WitnessSoundnessViz.svelte";
   import ProvChip from "../components/ProvChip.svelte";
 
@@ -190,11 +191,16 @@
         {#each KUN_EXTENDED_LADDER_RUNGS as rung, idx}{idx > 0 ? " · " : ""}Q={rung.targetQ} → {rung.quantumLedgerBits} ({rung.status}, claimable: {String(rung.claimable)}, {rung.primitiveStatus}){/each}
       </div>
     </article>
-  </section>
+</section>
 
   <KunSurfacesPanel />
 
-  <KunSpecPanel kun={claim.kun2000} kun10000={claim.kun10000} provSource={claimProv} errorDetail={claimErr} />
+  <CryptographicOrbitChamber />
+
+  <details style="margin-top: 8px; opacity: 0.9;">
+    <summary class="mono" style="cursor: pointer; font-size: 11px; letter-spacing: 0.1em; padding: 8px 0;">[ + ] INSPECT RAW SPEC TABLES &amp; PIPELINE RECORDS</summary>
+    <KunSpecPanel kun={claim.kun2000} kun10000={claim.kun10000} provSource={claimProv} errorDetail={claimErr} />
+  </details>
 
   <section class="w-grid">
     <article class="w-panel hud-panel proof glass">
