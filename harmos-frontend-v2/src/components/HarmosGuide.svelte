@@ -199,7 +199,7 @@
 
 {#if isOpen}
   <div class="hg-backdrop" onclick={closeGuide} aria-hidden="true"></div>
-  <aside class="hg-sheet" role="dialog" aria-modal="false" aria-label="Harmos interactive guide">
+  <div class="hg-sheet" role="dialog" aria-modal="false" aria-label="Harmos interactive guide">
     {#if tourActive}
       <div class="hg-progress-rail" aria-hidden="true">
         <div class="hg-progress-fill" style={`width: ${tourPct}%`}></div>
@@ -277,7 +277,7 @@
         <button type="button" class="hg-btn primary" onclick={startTour}>Start 4-step tour</button>
       {/if}
     </div>
-  </aside>
+  </div>
 {/if}
 
 <style>

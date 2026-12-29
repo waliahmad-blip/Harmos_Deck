@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import {onMount, onDestroy} from "svelte";
   import { go } from "../lib/router.svelte";
   import {
     loadCacheManifest,
@@ -91,6 +91,8 @@
     { region: "Africa", focus: "Mobile-money solvency proofs, 2G/3G micro-rung verification" },
   ] as const;
   let loading = $state(true);
+  let animRafId = 0;
+  onDestroy(() => { if (animRafId) cancelAnimationFrame(animRafId); });
   let animTick = $state(0);
 
   const friPresent = $derived(manifest?.files?.["q20000_fri_sourced_soundness_table.json"]?.present === true);
@@ -223,13 +225,15 @@
     }
     animTick = 0;
     const start = performance.now();
+    if (animRafId) cancelAnimationFrame(animRafId);
     const duration = 850;
     const step = (now: number) => {
       const p = Math.min(1, (now - start) / duration);
       animTick = p;
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) animRafId = requestAnimationFrame(step);
+      else animRafId = 0;
     };
-    requestAnimationFrame(step);
+    animRafId = requestAnimationFrame(step);
   }
 
   function switchTab(page: SurfacePage) {
