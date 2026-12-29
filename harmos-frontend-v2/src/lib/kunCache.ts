@@ -139,3 +139,46 @@ export function buildQ20000Summary(friTable: Record<string, unknown> | null): So
     status: hasFile ? "MEASURED" : "NOT_BUILT",
   };
 }
+
+
+export interface VerificationItem {
+  readonly badge: "TESTED" | "CLOSING" | "OPEN";
+  readonly text: string;
+}
+
+export async function loadCachedText(fileName: string): Promise<string | null> {
+  try {
+    const res = await fetch(`/kun-cache/${fileName}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const text = await res.text();
+    return text.trim().length > 0 ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseVerificationStatus(md: string): VerificationItem[] {
+  const items: VerificationItem[] = [];
+  for (const rawLine of md.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#") || line.startsWith("|---")) continue;
+    const upper = line.toUpperCase();
+    let badge: "TESTED" | "CLOSING" | "OPEN" | null = null;
+    if (upper.includes("TESTED")) badge = "TESTED";
+    else if (upper.includes("CLOSING")) badge = "CLOSING";
+    else if (upper.includes("OPEN")) badge = "OPEN";
+    if (!badge) continue;
+    if (line.startsWith("-") || line.startsWith("*") || /^\d+\./.test(line) || line.startsWith("|")) {
+      const cleaned = line
+        .replace(/^[-*]\s*/, "")
+        .replace(/^\d+\.\s*/, "")
+        .replace(/^\||\|$/g, "")
+        .replace(/\s*\|\s*/g, " | ")
+        .trim();
+      if (cleaned.length >= 8) {
+        items.push({ badge, text: cleaned });
+      }
+    }
+  }
+  return items;
+}

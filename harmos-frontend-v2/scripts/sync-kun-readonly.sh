@@ -23,6 +23,9 @@ fetch_file "dev/kun/wide_digest60160_kat.json"                "wide_digest60160_
 fetch_file "dev/kun/wide_digest6144_record.json"              "wide_digest6144_record.json"
 fetch_file "kun/profile_scale.py"                             "profile_scale.py"
 fetch_file "docs/SECURITY.md"                                 "SECURITY.md"
+fetch_file "docs/ARCHITECTURE.md" "ARCHITECTURE.md"
+fetch_file "docs/HANDOFF.md" "HANDOFF.md"
+fetch_file "docs/VERIFICATION_STATUS.md" "VERIFICATION_STATUS.md"
 fetch_file "docs/ROADMAP.md"                                  "ROADMAP.md"
 fetch_file "rust/src/fri20000_verify.rs"                      "fri20000_verify.rs"
 fetch_file "rust/src/wide_digest60160.rs"                     "wide_digest60160.rs"
@@ -48,6 +51,9 @@ manifest = {
             "wide_digest6144_record.json",
             "profile_scale.py",
             "SECURITY.md",
+            "ARCHITECTURE.md",
+            "HANDOFF.md",
+            "VERIFICATION_STATUS.md",
             "ROADMAP.md",
             "fri20000_verify.rs",
             "wide_digest60160.rs",

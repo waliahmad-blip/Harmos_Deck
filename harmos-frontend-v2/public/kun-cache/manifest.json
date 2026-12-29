@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-29T11:19:37.055981+00:00",
+  "synced_at": "2026-12-29T11:51:05.972261+00:00",
   "source_repo": "waliahmad-blip/KUN (read-only cache)",
   "files": {
     "q20000_fri_sourced_soundness_table.json": {
@@ -22,6 +22,18 @@
       "present": true,
       "bytes": 32889
     },
+    "ARCHITECTURE.md": {
+      "present": true,
+      "bytes": 15424
+    },
+    "HANDOFF.md": {
+      "present": true,
+      "bytes": 20487
+    },
+    "VERIFICATION_STATUS.md": {
+      "present": true,
+      "bytes": 4159
+    },
     "ROADMAP.md": {
       "present": true,
       "bytes": 12021
@@ -36,7 +48,7 @@
     },
     "recent_commits.json": {
       "present": true,
-      "bytes": 2488
+      "bytes": 2502
     }
   }
 }
