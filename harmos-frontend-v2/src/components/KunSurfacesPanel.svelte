@@ -171,7 +171,7 @@
     { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
     { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
     { badge: "TESTED", text: "Cryptanalysis (6144 / 30208 / 60160): SAC ~7% outside 2-6 band, differential 49.79% avg flip, weak-key distinct, length-ext confirmed (20053.33 stays CONJECTURED until reviewed)." },
-    { badge: "CLOSING", text: "head8 KAT stale pins (447/448 green, commit 78e7a60 moved 5/6): only merkle30208 leaf+root remains (iter 65 in flight; differential-verified Rust values replace pre-widening records)." },
+    { badge: "TESTED", text: "head8 KAT stale pins EXECUTED (448/448 GREEN, commit a298b8c; chain 78e7a60 -> aa5e97d -> a298b8c): all 6 pre-widening Python records moved to differential-verified Rust values." },
     { badge: "OPEN", text: "fri10000 / fri2000 2-arg alpha (statement binding on lower rungs)." },
     { badge: "OPEN", text: "Conformance factory re-run (last known 10/12)." },
     { badge: "OPEN", text: "H2a (W11) and benchmark record (W12); FS entropy stays HEURISTIC until H2a closes." },
@@ -314,7 +314,7 @@
         <div>
           <span class="ksp-meta-k">HASH_ID:</span>
           <span class="ksp-pill proof">KUN-W300032-v2 (545a751)</span>
-          <span class="ksp-pill conj">KUN-W600064-v2 (proposed)</span>
+          <span class="ksp-pill conj">KUN-W600064-v2 (iter 67 landing)</span>
         </div>
       </div>
 
