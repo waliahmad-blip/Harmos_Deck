@@ -147,6 +147,7 @@
   <div class="notary-viewport">
     <div class="quantum-bg" aria-hidden="true"></div>
     <div class="quantum-grid" aria-hidden="true"></div>
+    <TopBar />
     <div class="stage-layer">
       {#key notaryReceiptId}
         {#await screen("notary")}
@@ -167,7 +168,10 @@
     <div class="quantum-bg" aria-hidden="true"></div>
     <div class="quantum-grid" aria-hidden="true"></div>
     <div class="stage-layer">
-      {#if gate.stage === "boot"}
+      {#if gate.stage !== "boot"}
+      <TopBar />
+    {/if}
+    {#if gate.stage === "boot"}
         <BootSequence
           onComplete={enterConsole}
           onOpenNotary={openNotary}
@@ -190,9 +194,7 @@
           onOpenSandbox={openSandbox}
         />
       {:else}
-        {#if page === "bastion"}
-          <TopBar />
-        {/if}
+
         {#key page}
           <div class="route-stage">
             {#if page === "bastion"}
@@ -225,6 +227,8 @@
   {#if gate.stage === "console"}
     <BackendSyncBanner />
     <FeedHealth />
+  {/if}
+  {#if gate.stage !== "boot"}
     <PrimeVectorButton currentPage={page} />
   {/if}
 {/if}

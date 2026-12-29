@@ -1,5 +1,6 @@
 <script lang="ts">
   import { go } from "../lib/router.svelte";
+  import { gate } from "../lib/gateState.svelte";
 
   let {
     currentPage = "bastion",
@@ -9,7 +10,7 @@
     isolated?: boolean;
   } = $props();
 
-  const onMain = $derived(currentPage === "bastion");
+  const onMain = $derived(currentPage === "bastion" && gate.stage === "console");
   const actionLabel = $derived(
     onMain
       ? "Scroll to top of Bastion main dashboard"
@@ -18,6 +19,7 @@
 
   function engagePrimeVector(): void {
     if (!onMain) {
+      gate.stage = "console";
       go("/");
     }
     if (typeof window !== "undefined") {
