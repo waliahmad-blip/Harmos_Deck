@@ -9,7 +9,7 @@
     type VerificationItem,
   } from "../lib/kunCache";
 
-  type SurfacePage = "ledger" | "status" | "rungs";
+  type SurfacePage = "ledger" | "status" | "rungs" | "audit";
   type StatusFilter = "ALL" | "TESTED" | "CLOSING" | "OPEN";
 
   let activePage = $state<SurfacePage>("ledger");
@@ -17,6 +17,78 @@
   let manifest = $state<CacheManifest | null>(null);
   let friTable = $state<Record<string, unknown> | null>(null);
   let verStatusMd = $state<string | null>(null);
+  let auditMd = $state<string | null>(null);
+  let auditView = $state<"executed" | "pqc" | "scenarios" | "regions">("executed");
+  const auditLive = $derived(auditMd !== null);
+
+  const auditorSources = [
+    { name: "CertiK", status: "VERIFIED", note: "6,302+ audits, PQC migration tracker, formal verification" },
+    { name: "Zellic", status: "VERIFIED", note: "Applied cryptography, ZK underconstrained-circuit hunting" },
+    { name: "Trail of Bits", status: "UNVERIFIED", note: "Fetch failure logged in repo; unverified lineage" },
+    { name: "NCC Group", status: "UNVERIFIED", note: "Fetch failure logged in repo; unverified lineage" },
+  ] as const;
+
+  const executedTests = [
+    { id: "E1", name: "KAT parity", result: "30/30 byte-identical" },
+    { id: "E2", name: "Q=20000 round trip", result: "4/4 green, 79.00s" },
+    { id: "E3", name: "GPU/CPU parity", result: "18/18 byte-identical, 3.78-3.97x" },
+    { id: "E4", name: "Avalanche", result: "50.0% (6144), 60160 recorded" },
+    { id: "E5", name: "Determinism", result: "Serial deterministic" },
+    { id: "E6", name: "Throughput (64 MB)", result: "128.99 / 86.05 / 62.83 MB/s" },
+    { id: "E7", name: "Statement binding", result: "PROVEN (Q=20000)" },
+    { id: "E8", name: "Non-affinity", result: "Measured" },
+    { id: "E9", name: "Period-4 subspace", result: "Measured" },
+    { id: "E10", name: "Constants derivation", result: "Verified" },
+    { id: "E11", name: "Union bound", result: "Checked" },
+    { id: "E12", name: "Rate sizing", result: "Verified across active rungs" },
+  ] as const;
+
+  const pqcPasses = [
+    { id: "P1", name: "Harvest-now-decrypt-later (HNDL)", status: "PLANNED" },
+    { id: "P2", name: "Hybrid binding", status: "PLANNED" },
+    { id: "P3", name: "Downgrade prevention", status: "PLANNED" },
+    { id: "P4", name: "FIPS 203/204/205 conformance", status: "PLANNED" },
+    { id: "P5", name: "Key lifetime", status: "PLANNED" },
+  ] as const;
+
+  const auditScenarios = [
+    { id: "S1", group: "Sponge", title: "Differential trail search", status: "PLANNED" },
+    { id: "S2", group: "Sponge", title: "Linear trail search", status: "PLANNED" },
+    { id: "S3", group: "Sponge", title: "Reduced-round collision hunt", status: "PLANNED" },
+    { id: "S4", group: "Sponge", title: "Weak-key / invariant subspace sweep", status: "PLANNED" },
+    { id: "S5", group: "Sponge", title: "Algebraic degree & branch number", status: "PLANNED" },
+    { id: "S6", group: "Sponge", title: "Zero/constant input symmetry", status: "PLANNED" },
+    { id: "S7", group: "Merkle", title: "Second-preimage resistance", status: "PLANNED" },
+    { id: "S8", group: "Merkle", title: "Deep-tree depth & memory stress", status: "PLANNED" },
+    { id: "S9", group: "Merkle", title: "Duplicate leaf / domain confusion", status: "PLANNED" },
+    { id: "S10", group: "Merkle", title: "Parallel rayon vs serial determinism", status: "PLANNED" },
+    { id: "S11", group: "FRI", title: "Statement substitution (lower rungs)", status: "PLANNED" },
+    { id: "S12", group: "FRI", title: "Query index replay & bias check", status: "PLANNED" },
+    { id: "S13", group: "FRI", title: "Final poly tamper sweep", status: "PLANNED" },
+    { id: "S14", group: "FRI", title: "Fold consistency & degree bound", status: "PLANNED" },
+    { id: "S15", group: "Transcript", title: "Transcript collision tests", status: "PLANNED" },
+    { id: "S16", group: "Transcript", title: "Domain separation across rungs", status: "PLANNED" },
+    { id: "S17", group: "Transcript", title: "H2a order enforcement audit", status: "PLANNED" },
+    { id: "S18", group: "System", title: "Continuous fuzzing targets", status: "PLANNED" },
+    { id: "S19", group: "System", title: "Constant-time / timing side-channel", status: "PLANNED" },
+    { id: "S20", group: "System", title: "DoS / malformed input resilience", status: "PLANNED" },
+    { id: "S21", group: "System", title: "Concurrency & race audit", status: "PLANNED" },
+    { id: "S22", group: "System", title: "Cross-rung wire/version isolation", status: "PLANNED" },
+    { id: "S23", group: "System", title: "271-failure audit report triage", status: "PLANNED" },
+    { id: "S24", group: "System", title: "Stale doc formula reconciliation", status: "PLANNED" },
+  ] as const;
+
+  const regionalScenarios = [
+    { region: "Middle East", focus: "RWA/VARA proofs, sovereign 30-year HNDL threat, rig terminals" },
+    { region: "EU", focus: "DORA evidence chains, MiCA reserve proofs, eIDAS PQC" },
+    { region: "China", focus: "Guomi dual-stack hybrid binding, PIPL proof-over-data" },
+    { region: "Pakistan", focus: "Audit-infrastructure gap, transparent proofs as substitute" },
+    { region: "India", focus: "CERT-In PQC migration, UPI-scale batch proofs" },
+    { region: "London", focus: "FCA reserve proofs, adversarial-math doctrine" },
+    { region: "Canada", focus: "CSE hybrid KEM alignment" },
+    { region: "USA", focus: "NIST FIPS conformance, SEC evidence chains" },
+    { region: "Africa", focus: "Mobile-money solvency proofs, 2G/3G micro-rung verification" },
+  ] as const;
   let loading = $state(true);
   let animTick = $state(0);
 
@@ -164,6 +236,7 @@
     manifest = await loadCacheManifest();
     friTable = await loadCachedJson<Record<string, unknown>>("q20000_fri_sourced_soundness_table.json");
     verStatusMd = await loadCachedText("VERIFICATION_STATUS.md");
+    auditMd = await loadCachedText("AUDIT_METHODOLOGY.md");
     loading = false;
     replayAnimation();
   });
@@ -216,6 +289,16 @@
       onclick={() => switchTab("rungs")}
     >
       C · Speed &amp; Rung Ladder
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="ksp-tab"
+      class:active={activePage === "audit"}
+      aria-selected={activePage === "audit"}
+      onclick={() => switchTab("audit")}
+    >
+      D · Audit Methodology
     </button>
   </div>
 
@@ -453,6 +536,90 @@
       <p class="ksp-note mono">
         Micro (Q=64) and Max (ell=61688, ~26 GB deduped expected): <span class="ksp-pill open">NOT STARTED</span>
       </p>
+    </div>
+  {/if}
+
+  <!-- SURFACE D: AUDIT METHODOLOGY v2 -->
+  {#if activePage === "audit"}
+    <div class="ksp-block">
+      <div class="ksp-head-inline">
+        <div class="ksp-sub mono">SURFACE D · AUDIT METHODOLOGY (EXECUTED VS PLANNED)</div>
+        <span class="ksp-pill mono" class:proof={auditLive} class:open={!auditLive}>
+          {auditLive ? "LIVE: AUDIT_METHODOLOGY.md" : "PENDING SYNC: TEMPLATE"}
+        </span>
+      </div>
+
+      <div class="ksp-roster-grid">
+        {#each auditorSources as firm}
+          <div class="ksp-roster-card mono">
+            <div class="ksp-head-inline">
+              <strong>{firm.name}</strong>
+              <span class="ksp-pill" class:proof={firm.status === "VERIFIED"} class:conj={firm.status !== "VERIFIED"}>
+                {firm.status}
+              </span>
+            </div>
+            <small>{firm.note}</small>
+          </div>
+        {/each}
+      </div>
+
+      <div class="ksp-stat-chips mono">
+        <button type="button" class="ksp-chip proof" class:active={auditView === "executed"} onclick={() => (auditView = "executed")}>
+          TESTS WE RAN <strong>E1-E12</strong>
+        </button>
+        <button type="button" class="ksp-chip conj" class:active={auditView === "pqc"} onclick={() => (auditView = "pqc")}>
+          PQC PASSES <strong>P1-P5</strong>
+        </button>
+        <button type="button" class="ksp-chip open" class:active={auditView === "scenarios"} onclick={() => (auditView = "scenarios")}>
+          AUDIT PLAN <strong>S1-S24</strong>
+        </button>
+        <button type="button" class="ksp-chip" class:active={auditView === "regions"} onclick={() => (auditView = "regions")}>
+          REGIONAL LAYER <strong>9</strong>
+        </button>
+      </div>
+
+      {#if auditView === "executed"}
+        <div class="ksp-status-list">
+          {#each executedTests as t}
+            <div class="ksp-status-row mono">
+              <span class="ksp-pill proof">EXECUTED</span>
+              <strong>{t.id} · {t.name}:</strong>
+              <span>{t.result}</span>
+            </div>
+          {/each}
+        </div>
+      {:else if auditView === "pqc"}
+        <div class="ksp-status-list">
+          {#each pqcPasses as pass}
+            <div class="ksp-status-row mono">
+              <span class="ksp-pill conj">{pass.status}</span>
+              <strong>{pass.id} · {pass.name}</strong>
+            </div>
+          {/each}
+        </div>
+      {:else if auditView === "scenarios"}
+        <div class="ksp-status-list">
+          {#each auditScenarios as s}
+            <div class="ksp-status-row mono">
+              <span class="ksp-pill open">{s.status}</span>
+              <strong>{s.id} · [{s.group}]</strong>
+              <span>{s.title}</span>
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <div class="ksp-region-grid">
+          {#each regionalScenarios as r}
+            <article class="ksp-region-card">
+              <div class="ksp-head-inline mono">
+                <strong>{r.region}</strong>
+                <span class="ksp-pill acct">SCENARIO</span>
+              </div>
+              <p>{r.focus}</p>
+            </article>
+          {/each}
+        </div>
+      {/if}
     </div>
   {/if}
 </section>
@@ -934,4 +1101,7 @@
   @keyframes ksp-blip { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); } }
   @media (prefers-reduced-motion: reduce) { .ksp-lock-outer, .ksp-lock-hex-a, .ksp-lock-hex-b, .ksp-lock-core-ring, .ksp-wave-bar, .ksp-radar-sweep, .ksp-radar-blip { animation: none; } }
 
+  .ksp-roster-grid, .ksp-region-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .ksp-roster-card, .ksp-region-card { display: grid; gap: 4px; padding: 9px 11px; border-radius: 9px; border: 1px solid rgb(var(--pal-94a3b8) / 0.22); background: rgb(var(--pal-94a3b8) / 0.04); font-size: 11px; }
+  .ksp-roster-card small, .ksp-region-card p { margin: 0; font-size: 11px; line-height: 1.4; opacity: 0.82; }
 </style>

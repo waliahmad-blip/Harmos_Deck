@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-29T12:01:04.501441+00:00",
+  "synced_at": "2026-12-29T12:15:10.900095+00:00",
   "source_repo": "waliahmad-blip/KUN (read-only cache)",
   "files": {
     "q20000_fri_sourced_soundness_table.json": {
@@ -34,6 +34,10 @@
       "present": true,
       "bytes": 5215
     },
+    "AUDIT_METHODOLOGY.md": {
+      "present": true,
+      "bytes": 16105
+    },
     "ROADMAP.md": {
       "present": true,
       "bytes": 12021
@@ -48,7 +52,7 @@
     },
     "recent_commits.json": {
       "present": true,
-      "bytes": 2531
+      "bytes": 2641
     }
   }
 }
