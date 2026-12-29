@@ -81,6 +81,22 @@
         <i class="tb-active-laser" aria-hidden="true"></i>
       {/if}
     </button>
+    <button
+      type="button"
+      class="tb-link tb-audit-link btn-ghost mono"
+      class:active={onSandbox}
+      data-nav
+      onclick={() => go("/audit")}
+      title="Non-settlement Forensic Audit & 16-row attack docket"
+    >
+      <span class="tb-sb-dot" aria-hidden="true"></span>
+      <span class="tb-idx">06</span>
+      <span>Audit</span>
+      <span class="tb-sb-tag">SIM</span>
+      {#if onSandbox}
+        <i class="tb-active-laser" aria-hidden="true"></i>
+      {/if}
+    </button>
   </nav>
 
   <div class="tb-controls">
