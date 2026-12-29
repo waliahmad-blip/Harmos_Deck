@@ -165,7 +165,7 @@
     <div class="stage-layer">
       {#if gate.stage === "boot"}
         <BootSequence
-          onComplete={() => (gate.stage = "gateway")}
+          onComplete={enterConsole}
           onOpenNotary={openNotary}
         />
       {:else if gate.stage === "gateway"}
@@ -186,7 +186,9 @@
           onOpenSandbox={openSandbox}
         />
       {:else}
-        <TopBar />
+        {#if page === "bastion"}
+          <TopBar />
+        {/if}
         {#key page}
           <div class="route-stage">
             {#if page === "bastion"}
