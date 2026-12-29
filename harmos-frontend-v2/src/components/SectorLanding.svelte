@@ -6,6 +6,7 @@
   import SectorBankingViz from "./SectorBankingViz.svelte";
   import SectorEnterpriseViz from "./SectorEnterpriseViz.svelte";
   import SectorDefenseViz from "./SectorDefenseViz.svelte";
+  import SectorGovernmentViz from "./SectorGovernmentViz.svelte";
 
   let {
     sectorId,
@@ -103,33 +104,7 @@
         {#if briefing.id === "banking"}
           <SectorBankingViz motionPaused={motionPaused} />
         {:else if briefing.id === "government"}
-          <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-gov-t sl-gov-d">
-            <title id="sl-gov-t">Sovereign oversight three-pillar architecture</title>
-            <desc id="sl-gov-d">Statutory Policy Gate, Append-Only Chronicle, and Isolated Oversight Notary separated by a zero-telemetry boundary.</desc>
-            <rect x="20" y="26" width="126" height="114" rx="6" class="sl-box ok" />
-            <text x="83" y="58" text-anchor="middle" class="sl-t-k">PILLAR 01</text>
-            <text x="83" y="84" text-anchor="middle" class="sl-t-v">STATUTORY</text>
-            <text x="83" y="102" text-anchor="middle" class="sl-t-dim">COMMAND GATE</text>
-            <circle cx="83" cy="122" r="5" class="sl-pulse ok" />
-
-            <rect x="167" y="26" width="126" height="114" rx="6" class="sl-box accent" />
-            <text x="230" y="58" text-anchor="middle" class="sl-t-k">PILLAR 02</text>
-            <text x="230" y="84" text-anchor="middle" class="sl-t-v">CHRONICLE</text>
-            <text x="230" y="102" text-anchor="middle" class="sl-t-dim">PQ ARCHIVE</text>
-            <circle cx="230" cy="122" r="5" class="sl-pulse" />
-
-            <rect x="314" y="26" width="126" height="114" rx="6" class="sl-box ok" />
-            <text x="377" y="58" text-anchor="middle" class="sl-t-k">PILLAR 03</text>
-            <text x="377" y="84" text-anchor="middle" class="sl-t-v">ISOLATED</text>
-            <text x="377" y="102" text-anchor="middle" class="sl-t-dim">NOTARY AUDIT</text>
-            <circle cx="377" cy="122" r="5" class="sl-pulse ok" />
-
-            <line x1="146" y1="83" x2="167" y2="83" class="sl-flow ok" />
-            <line x1="293" y1="83" x2="314" y2="83" class="sl-flow ok" />
-
-            <rect x="20" y="160" width="420" height="36" rx="5" class="sl-box" />
-            <text x="230" y="182" text-anchor="middle" class="sl-t-k">ISOLATED NOTARY BOUNDARY · SOVEREIGN KEY CUSTODY</text>
-          </svg>
+          <SectorGovernmentViz motionPaused={motionPaused} />
         {:else if briefing.id === "defense"}
           <SectorDefenseViz motionPaused={motionPaused} />
         {:else}
