@@ -120,7 +120,7 @@
       <div class="bh-schematic" aria-label="Pre-settlement verification pipeline schematic">
         <div class="bs-label mono">
           <span>PRE-SETTLEMENT INTERCEPTION TOPOLOGY</span>
-          <span class="bs-label-sub">{kunRef.profileId} ({kunRef.spongeId}, 2004b, IN DEVELOPMENT, claimable: false) · {KUN_10000_DEV_REFERENCE.profileId} ({KUN_10000_DEV_REFERENCE.spongeId}, {KUN_10000_DEV_REFERENCE.quantumLedgerBits}b, IN DEVELOPMENT, claimable: false)</span>
+          <span class="bs-label-sub">Q=20000 BUILT (1880 lanes · 79.00s RT · PROVEN 1625.7 / CONJECTURED 20053.33 / ACCOUNTING 20001.07) · Q=2000 (192 lanes, CPU-only)</span>
         </div>
         <svg viewBox="0 0 560 172" class="bs-svg" role="img" aria-labelledby="bs-pipe-title bs-pipe-desc">
           <title id="bs-pipe-title">Pre-settlement instruction verification topology</title>

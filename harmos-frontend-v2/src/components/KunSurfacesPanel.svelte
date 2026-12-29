@@ -26,6 +26,22 @@
   let rec6144 = $state<Record<string, unknown> | null>(null);
   let loading = $state(true);
 
+  const provenBits = $derived.by(() => {
+    const sr = friTable?.sourced_result as Record<string, unknown> | undefined;
+    const v = sr?.bits_at_ell_queries;
+    return typeof v === "number" ? v.toFixed(1) : "NOT_BUILT";
+  });
+  const conjecturedBits = $derived(
+    typeof friTable?.sponge_ceiling_conjectured === "number"
+      ? friTable.sponge_ceiling_conjectured.toFixed(2)
+      : "NOT_BUILT"
+  );
+  const accountingBits = $derived(
+    typeof friTable?.challenge_space_accounting === "number"
+      ? friTable.challenge_space_accounting.toFixed(2)
+      : "NOT_BUILT"
+  );
+
   const friPresent = $derived(manifest?.files?.["q20000_fri_sourced_soundness_table.json"]?.present === true);
   const katPresent = $derived(manifest?.files?.["wide_digest60160_kat.json"]?.present === true);
   const rec6144Present = $derived(manifest?.files?.["wide_digest6144_record.json"]?.present === true);
@@ -175,16 +191,16 @@
               <td><strong>Q=20000</strong></td>
               <td>
                 <span class="ksp-pill proof">PROVEN</span>
-                <strong>1625.7 bits</strong>
+                <strong>{provenBits} bits</strong>
               </td>
               <td>
                 <span class="ksp-pill warn">CONJECTURED</span>
-                <strong>20053.33 bits</strong>
+                <strong>{conjecturedBits} bits</strong>
                 <div class="ksp-cell-note">Generic bound until cryptanalysis runs</div>
               </td>
               <td>
                 <span class="ksp-pill acct">ACCOUNTING</span>
-                <strong>20001.07 bits</strong>
+                <strong>{accountingBits} bits</strong>
                 <div class="ksp-cell-note">FS term binds (not proven)</div>
               </td>
               <td>

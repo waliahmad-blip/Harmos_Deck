@@ -47,7 +47,7 @@ export const HARMOS_GUIDE_TOPICS: readonly GuideTopic[] = [
     plain:
       "Strong math used to be painfully slow. Harmos cut full proof round-trip time from nearly half an hour down to under 80 seconds, making real-time institutional checks practical.",
     math:
-      "Baseline 1754.06s (old 948-lane sponge) reduced to 78.99s (1880-lane sponge, 7520-byte digest in 1 squeeze). Measured speedup: 22.21x, 4/4 tests green.",
+      "Baseline 1754.06s (old 948-lane sponge) reduced to 79.00s (1880-lane sponge, 7520-byte digest in 1 squeeze). Measured speedup: 22.2x, 4/4 tests green.",
     scenarios: [
       {
         sector: "Treasury & Payments",
@@ -181,7 +181,7 @@ export const HARMOS_TOUR_STEPS = [
     targetTopicId: "speed",
     stepLabel: "02 / 04",
     title: "Built for Real-Time Speed",
-    body: "Full verification round-trips dropped from 1754.06 seconds to 78.99 seconds, a 22.21x speedup built for live banking and government workflows.",
+    body: "Full verification round-trips dropped from 1754.06 seconds to 79.00 seconds, a 22.2x speedup built for live banking and government workflows.",
   },
   {
     id: "tour-astrolabe",

@@ -158,8 +158,8 @@ export const KUN_20000_DEV_REFERENCE = {
   status: "IN DEVELOPMENT",
   rtTelemetry: {
     baselineSeconds: 1754.06,
-    latestSeconds: 78.99,
-    speedupVsBaseline: 22.21,
+    latestSeconds: 79.00,
+    speedupVsBaseline: 22.2,
     testsPassed: 4,
     testsFailed: 0,
     rtExit: 0,
@@ -178,7 +178,7 @@ export const KUN_EXTENDED_LADDER_RUNGS = [
     fsAlphaStatus: "AUDIT PENDING",
     claimable: false,
     status: "IN DEVELOPMENT",
-    primitiveStatus: "HARMOS-W120320-v3 prototype built (78.99s RT, 4/4 green)",
+    primitiveStatus: "HARMOS-W120320-v3 prototype built (79.00s RT, 4/4 green)",
   },
   {
     targetQ: 50000,

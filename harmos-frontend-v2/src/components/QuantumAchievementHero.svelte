@@ -139,7 +139,7 @@
   </header>
 
   <div class="qtw-wall">
-    <!-- LEFT STAGE: LEGACY W2304 -->
+    <!-- LEFT STAGE: Q=20000 PROVEN FLOOR -->
     <article class="qtw-stage left">
       <div class="qtw-matrix proof" aria-hidden="true">
         {#each leftMatrixCols as col}
