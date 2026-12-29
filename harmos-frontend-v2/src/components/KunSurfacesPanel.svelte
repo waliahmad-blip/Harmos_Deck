@@ -223,35 +223,78 @@
   {#if activePage === "ledger"}
     <div class="ksp-block" data-guide="soundness">
       <div class="ksp-sub mono">THREE SEPARATE SOUNDNESS LANES (NEVER MERGED)</div>
-      <div class="ksp-gauge-grid">
-        {#each ledgerGauges as g, i}
-          <article class={`ksp-gauge-card ksp-tone-${g.tone}`} style={`animation-delay: ${i * 75}ms`}>
-            <div class="ksp-gauge-stage">
-              <svg class="ksp-gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="ksp-orbit" cx="60" cy="60" r="54" />
-                <circle class="ksp-track" cx="60" cy="60" r={RING_R} />
-                <circle
-                  class={`ksp-arc ksp-arc-${g.tone}`}
-                  cx="60"
-                  cy="60"
-                  r={RING_R}
-                  stroke-dasharray={RING_C}
-                  stroke-dashoffset={RING_C * (1 - g.pct)}
-                />
-              </svg>
-              <div class="ksp-gauge-center">
-                <strong class="ksp-gauge-num mono">{g.value}</strong>
-                <span class="ksp-gauge-unit mono">{g.unit}</span>
-              </div>
+      <div class="ksp-lane-trio">
+        <!-- LANE 1: PROVEN - Counter-rotating Precision Vault Lock -->
+        <article class="ksp-lane-card ksp-tone-proof">
+          <div class="ksp-viz-box">
+            <svg class="ksp-viz-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ksp-lock-outer" cx="70" cy="70" r="56" />
+              <polygon class="ksp-lock-hex-a" points="70,18 115,44 115,96 70,122 25,96 25,44" />
+              <polygon class="ksp-lock-hex-b" points="70,28 106,49 106,91 70,112 34,91 34,49" />
+              <circle class="ksp-lock-core-ring" cx="70" cy="70" r="32" />
+            </svg>
+            <div class="ksp-viz-center">
+              <strong class="ksp-viz-num mono">{provenBits}</strong>
+              <span class="ksp-viz-unit mono">bits</span>
             </div>
+          </div>
+          <div class="ksp-gauge-meta">
+            <span class="ksp-pill proof mono">PROVEN</span>
+            <div class="ksp-gauge-label">FRI Floor (Thm 3.3)</div>
+            <div class="ksp-gauge-sub">ell=5001 · eta=1 · rho=1/16</div>
+          </div>
+        </article>
 
-            <div class="ksp-gauge-meta">
-              <span class={`ksp-pill ${g.tone} mono`}>{g.grade}</span>
-              <div class="ksp-gauge-label">{g.label}</div>
-              <div class="ksp-gauge-sub">{g.sub}</div>
+        <!-- LANE 2: CONJECTURED - 1880-Lane Wave Spectrum Matrix -->
+        <article class="ksp-lane-card ksp-tone-conj">
+          <div class="ksp-viz-box ksp-wave-box">
+            <div class="ksp-wave-bars" aria-hidden="true">
+              {#each [0,1,2,3,4,5,6,7,8,9,10,11,12,13] as i}
+                <span
+                  class="ksp-wave-bar"
+                  style={`animation-delay: ${(i * 0.11).toFixed(2)}s; animation-duration: ${(1.15 + (i % 4) * 0.22).toFixed(2)}s;`}
+                ></span>
+              {/each}
             </div>
-          </article>
-        {/each}
+            <div class="ksp-viz-center ksp-viz-center-scrim">
+              <strong class="ksp-viz-num mono">{conjecturedBits}</strong>
+              <span class="ksp-viz-unit mono">bits</span>
+            </div>
+          </div>
+          <div class="ksp-gauge-meta">
+            <span class="ksp-pill conj mono">CONJECTURED</span>
+            <div class="ksp-gauge-label">Sponge Ceiling (1880 lanes)</div>
+            <div class="ksp-gauge-sub">Generic bound · pending cryptanalysis</div>
+          </div>
+        </article>
+
+        <!-- LANE 3: ACCOUNTING - Challenge-Space Polar Radar Sweep -->
+        <article class="ksp-lane-card ksp-tone-acct">
+          <div class="ksp-viz-box">
+            <svg class="ksp-viz-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="ksp-radar-ring" cx="70" cy="70" r="56" />
+              <circle class="ksp-radar-ring inner" cx="70" cy="70" r="38" />
+              <line class="ksp-radar-axis" x1="14" y1="70" x2="126" y2="70" />
+              <line class="ksp-radar-axis" x1="70" y1="14" x2="70" y2="126" />
+              <g class="ksp-radar-sweep">
+                <path class="ksp-radar-cone" d="M70,70 L70,14 A56,56 0 0,1 116,38 Z" />
+                <line class="ksp-radar-beam" x1="70" y1="70" x2="70" y2="14" />
+              </g>
+              <circle class="ksp-radar-blip b1" cx="96" cy="44" r="3" />
+              <circle class="ksp-radar-blip b2" cx="46" cy="92" r="2.6" />
+              <circle class="ksp-radar-blip b3" cx="99" cy="86" r="2.2" />
+            </svg>
+            <div class="ksp-viz-center ksp-viz-center-scrim">
+              <strong class="ksp-viz-num mono">{accountingBits}</strong>
+              <span class="ksp-viz-unit mono">bits</span>
+            </div>
+          </div>
+          <div class="ksp-gauge-meta">
+            <span class="ksp-pill acct mono">ACCOUNTING</span>
+            <div class="ksp-gauge-label">Published Quantum (FS)</div>
+            <div class="ksp-gauge-sub">Challenge space · FS term binds</div>
+          </div>
+        </article>
       </div>
 
       <!-- Visual Round-Trip Speedup Bar -->
@@ -857,4 +900,38 @@
     opacity: 0.72;
     font-weight: 700;
   }
+
+  .ksp-lane-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .ksp-lane-trio { grid-template-columns: 1fr; } }
+  .ksp-lane-card { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 18px 14px; border-radius: 14px; border: 1px solid rgb(var(--pal-94a3b8) / 0.24); background: rgb(var(--pal-94a3b8) / 0.05); animation: ksp-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .ksp-lane-card:hover { transform: translateY(-3px); }
+  .ksp-viz-box { position: relative; width: 144px; height: 144px; display: grid; place-items: center; border-radius: 14px; overflow: hidden; }
+  .ksp-viz-svg { width: 100%; height: 100%; display: block; }
+  .ksp-viz-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+  .ksp-viz-center-scrim { background: radial-gradient(circle, rgb(var(--pal-0a101d) / 0.82) 0%, transparent 66%); }
+  :global([data-theme="light"]) .ksp-viz-center-scrim { background: radial-gradient(circle, rgb(var(--pal-ffffff) / 0.9) 0%, transparent 68%); }
+  .ksp-viz-num { font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .ksp-viz-unit { font-size: 10px; letter-spacing: 0.1em; opacity: 0.78; }
+  .ksp-lock-outer { fill: none; stroke: rgb(var(--pal-3df08a) / 0.42); stroke-width: 1.6; stroke-dasharray: 8 6; transform-origin: 70px 70px; animation: ksp-spin 18s linear infinite; }
+  .ksp-lock-hex-a { fill: rgb(var(--pal-3df08a) / 0.05); stroke: rgb(var(--pal-3df08a) / 0.82); stroke-width: 1.8; transform-origin: 70px 70px; animation: ksp-spin-rev 26s linear infinite; }
+  .ksp-lock-hex-b { fill: none; stroke: rgb(var(--pal-3df08a) / 0.55); stroke-width: 1.2; stroke-dasharray: 5 4; transform-origin: 70px 70px; animation: ksp-spin 14s linear infinite; }
+  .ksp-lock-core-ring { fill: none; stroke: rgb(var(--pal-3df08a)); stroke-width: 1.8; transform-origin: 70px 70px; animation: ksp-lock-pulse 2.4s ease-in-out infinite; }
+  .ksp-wave-box { border: 1px solid rgb(var(--pal-f59e0b) / 0.28); background: linear-gradient(180deg, rgb(var(--pal-f59e0b) / 0.04), rgb(var(--pal-f59e0b) / 0.1)); }
+  .ksp-wave-bars { width: 100%; height: 100%; padding: 18px 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; }
+  .ksp-wave-bar { flex: 1; height: 45%; border-radius: 3px 3px 1px 1px; background: rgb(var(--pal-f59e0b) / 0.72); transform-origin: bottom; animation: ksp-wave 1.4s ease-in-out infinite alternate; }
+  .ksp-radar-ring { fill: none; stroke: rgb(var(--pal-00e5ff) / 0.34); stroke-width: 1.2; }
+  .ksp-radar-ring.inner { stroke-dasharray: 4 5; }
+  .ksp-radar-axis { stroke: rgb(var(--pal-00e5ff) / 0.18); stroke-width: 1; }
+  .ksp-radar-sweep { transform-origin: 70px 70px; animation: ksp-spin 4.8s linear infinite; }
+  .ksp-radar-cone { fill: rgb(var(--pal-00e5ff) / 0.18); }
+  .ksp-radar-beam { stroke: rgb(var(--pal-00e5ff)); stroke-width: 1.8; }
+  .ksp-radar-blip { fill: rgb(var(--pal-00e5ff)); animation: ksp-blip 2.4s ease-in-out infinite; }
+  .ksp-radar-blip.b2 { animation-delay: 0.8s; }
+  .ksp-radar-blip.b3 { animation-delay: 1.5s; }
+  @keyframes ksp-spin-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  @keyframes ksp-lock-pulse { 0%, 100% { transform: scale(0.96); opacity: 0.55; } 50% { transform: scale(1.06); opacity: 1; } }
+  @keyframes ksp-wave { 0% { transform: scaleY(0.28); opacity: 0.48; } 100% { transform: scaleY(1.85); opacity: 0.95; } }
+  @keyframes ksp-blip { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .ksp-lock-outer, .ksp-lock-hex-a, .ksp-lock-hex-b, .ksp-lock-core-ring, .ksp-wave-bar, .ksp-radar-sweep, .ksp-radar-blip { animation: none; } }
+
 </style>
