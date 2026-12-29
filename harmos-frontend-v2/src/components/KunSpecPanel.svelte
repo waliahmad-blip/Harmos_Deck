@@ -27,7 +27,7 @@
   });
 
   const activeProfileId = $derived.by(() => {
-    if (!kun.profileId || kun.profileId === "KUN-2000-v1") return ref.profileId;
+    if (!kun.profileId || kun.profileId === "HARMOS-2000-v1") return ref.profileId;
     return kun.profileId;
   });
 
@@ -55,7 +55,7 @@
 <section
   class="ksp-card hud-panel amber glass-2 edge-hl"
   class:motion-paused={motionPaused}
-  aria-label="KUN-2000 and wide-digest v2 development specification"
+  aria-label="HARMOS-2000 and wide-digest v2 development specification"
 >
   <span class="eh-t" aria-hidden="true"></span>
   <span class="eh-b" aria-hidden="true"></span>
@@ -63,7 +63,7 @@
 
   <header class="ksp-head">
     <div>
-      <div class="micro">KUN DEVELOPMENT SPECIFICATION · REF COMMIT {ref.commit}</div>
+      <div class="micro">HARMOS DEVELOPMENT SPECIFICATION · REF COMMIT {ref.commit}</div>
       <h2 class="ksp-title font-display spectral-text">{activeProfileId} · {activeSpongeId}</h2>
     </div>
     <div class="ksp-badges">
@@ -92,7 +92,7 @@
         <span class="text-amber">IN DEVELOPMENT, claimable: false</span>
       </div>
       <svg viewBox="0 0 760 116" class="ksp-bp-svg" role="img" aria-labelledby="ksp-svg-title ksp-svg-desc">
-        <title id="ksp-svg-title">KUN-2000 v2 digest parameter schematic</title>
+        <title id="ksp-svg-title">HARMOS-2000 v2 digest parameter schematic</title>
         <desc id="ksp-svg-desc">State lane register, squeeze parameter bank, and output register for HARMOS-W6144-v2.</desc>
         <defs>
           <marker id="ksp-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
@@ -156,14 +156,14 @@
     </div>
   {:else}
     <div class="ksp-unavail mono" role="status">
-      KUN-2000 block reported UNAVAILABLE by live API ({errorDetail || "module unavailable or gateway offline"}). No values fabricated.
+      HARMOS-2000 block reported UNAVAILABLE by live API ({errorDetail || "module unavailable or gateway offline"}). No values fabricated.
     </div>
   {/if}
 
 
-  <div class="ksp-10k-section" aria-label="KUN-10000 live development specification">
+  <div class="ksp-10k-section" aria-label="HARMOS-10000 live development specification">
     <div class="ksp-v2-head mono">
-      <span>LIVE KUN-10000 PROFILE · GET /v1/kun/claim-status (kun_10000)</span>
+      <span>LIVE HARMOS-10000 PROFILE · GET /v1/kun/claim-status (kun_10000)</span>
       <span class="text-amber">{kun10000?.available ? `${kun10000.status} · claimable: ${String(kun10000.claimable)}` : "UNAVAILABLE"}</span>
     </div>
     {#if kun10000?.available}
@@ -187,7 +187,7 @@
           <div class="ksp-cell"><span>Query Cap / Required</span><strong>{kun10000.queryCap} / {kun10000.requiredQueryCap}</strong></div>
         </div>
                 {#if kun10000.pipelineRecord}
-          <div class="ksp-10k-pipe mono" aria-label="KUN-10000 executed pipeline record">
+          <div class="ksp-10k-pipe mono" aria-label="HARMOS-10000 executed pipeline record">
             <div class="ksp-10k-pipe-head">
               <span>EXECUTED PIPELINE RECORD (kun_10000.pipeline_record)</span>
               <span class="text-intel">IMPLEMENTATION FACT · CLAIMABLE: FALSE</span>
@@ -204,7 +204,7 @@
         {/if}
 
         <div class="ksp-poly mono">
-          <span class="ksp-poly-label">KUN-10000 FIELD POLYNOMIAL</span>
+          <span class="ksp-poly-label">HARMOS-10000 FIELD POLYNOMIAL</span>
           <code>{kun10000.fieldPolynomial || "NOT REPORTED"}</code>
           {#if kun10000.fieldPolynomial}
             <button type="button" class="btn-ghost proof btn-sm mono" onclick={copyPoly10k}>

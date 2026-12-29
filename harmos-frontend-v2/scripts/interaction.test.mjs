@@ -64,7 +64,7 @@ test("Witness renders soundness ledger, KunSpecPanel, and claimable: false", asy
   const txt = target.textContent ?? "";
   assert.match(txt, /SOUNDNESS/);
   assert.match(txt, /claimable: false/);
-  assert.match(txt, /520 quantum bits - conditional accounting, NOT a claim/);
+  assert.match(txt, /Active Q=20000 proof ladder in development/);
   destroy();
 });
 

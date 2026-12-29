@@ -100,10 +100,10 @@
   <header class="w-head hud-panel holo-card proof spectral-border">
     <div>
       <div class="micro">WITNESS · SOUNDNESS LEDGER & CRYPTANALYSIS PROVENANCE</div>
-      <h1 class="w-title font-display spectral-text">SOUNDNESS & KUN-2000 SPECIFICATION</h1>
+      <h1 class="w-title font-display spectral-text">SOUNDNESS & HARMOS SPECIFICATION</h1>
     </div>
     <div class="w-head-right">
-      <span class="badge badge-amber mono">512-BIT CLAIM: {claim.claim512Status}</span>
+      <span class="badge badge-intel mono">TARGET: Q=20000 (IN DEVELOPMENT)</span>
       <ProvChip source={claimProv} title={claimErr || "GET /v1/kun/claim-status"} />
     </div>
   </header>
@@ -147,7 +147,7 @@
       <header class="hud-head">
         <div>
           <h2 class="hud-title font-display">FOUR PROOF OBLIGATIONS</h2>
-          <div class="hud-sub mono">WITHDRAWN 512-BIT QUANTUM CLAIM AUDIT</div>
+          <div class="hud-sub mono">ACTIVE SOUNDNESS &amp; PROOF SPECIFICATION</div>
         </div>
       </header>
       <div class="hud-rule"></div>

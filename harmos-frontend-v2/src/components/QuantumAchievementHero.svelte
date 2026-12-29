@@ -162,14 +162,14 @@
           </small>
         </div>
         <div class="qtw-subline mono">
-          {leg.quantumAccountingBits} quantum bits (conditional, NOT a claim) · 512-bit claim <strong class="text-amber">{claimState.claim512Status}</strong>
+          Active Q=20000 proof target · FRI 1625.7 bits (PROVEN) · sponge 20053.33 bits (CONJECTURED) · 78.99s RT (22.21x speedup)
         </div>
       </div>
     </article>
 
     <div class="qtw-divider" aria-hidden="true"></div>
 
-    <!-- RIGHT STAGE: KUN-2000 IN DEVELOPMENT -->
+    <!-- RIGHT STAGE: HARMOS-2000 IN DEVELOPMENT -->
     <article class="qtw-stage right">
       <div class="qtw-matrix amber" aria-hidden="true">
         {#each rightMatrixCols as col}

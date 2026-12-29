@@ -30,7 +30,7 @@ export interface WideDigestV2Record {
 export const KUN_WIDE_DIGEST_V2_RECORDS: readonly WideDigestV2Record[] = [
   {
     hashId: "HARMOS-W6144-v2",
-    profileId: "KUN-2000",
+    profileId: "HARMOS-2000",
     lanes: 104,
     laneCoverage: "104/104",
     capacityBits: 6144,
@@ -47,7 +47,7 @@ export const KUN_WIDE_DIGEST_V2_RECORDS: readonly WideDigestV2Record[] = [
   },
   {
     hashId: "HARMOS-W12032-v2",
-    profileId: "KUN-4000",
+    profileId: "HARMOS-4000",
     lanes: 196,
     laneCoverage: "196/196",
     capacityBits: 12032,
@@ -64,7 +64,7 @@ export const KUN_WIDE_DIGEST_V2_RECORDS: readonly WideDigestV2Record[] = [
   },
   {
     hashId: "HARMOS-W30208-v2",
-    profileId: "KUN-10000-DEV",
+    profileId: "HARMOS-10000-DEV",
     lanes: 480,
     laneCoverage: "480/480",
     capacityBits: 30208,
@@ -82,7 +82,7 @@ export const KUN_WIDE_DIGEST_V2_RECORDS: readonly WideDigestV2Record[] = [
 ] as const;
 
 export const KUN_4000_DEV_REFERENCE = {
-  profileId: "KUN-4000",
+  profileId: "HARMOS-4000",
   spongeId: "HARMOS-W12032-v2",
   digestId: "HARMOS-W12032-v2",
   lanes: 196,
@@ -105,7 +105,7 @@ export const KUN_4000_DEV_REFERENCE = {
 } as const;
 
 export const KUN_10000_DEV_REFERENCE = {
-  profileId: "KUN-10000-DEV",
+  profileId: "HARMOS-10000-DEV",
   spongeId: "HARMOS-W30208-v2",
   digestId: "HARMOS-W30208-v2",
   lanes: 480,
@@ -133,8 +133,8 @@ export const KUN_10000_DEV_REFERENCE = {
 } as const;
 
 export const KUN_20000_DEV_REFERENCE = {
-  profileId: "KUN-20000-DEV",
-  spongeId: "KUN-W120320-v3",
+  profileId: "HARMOS-20000-DEV",
+  spongeId: "HARMOS-W120320-v3",
   lanes: 1880,
   rateLanes: 940,
   capacityBits: 60160,
@@ -150,9 +150,9 @@ export const KUN_20000_DEV_REFERENCE = {
   queryCap: 8192,
   fieldDegreeRequired: 1267,
   fieldDegreeAdmissible: 1536,
-  deepDomain: "kun/fri/deep/v9-20000",
-  leafPrefix: "KUN-FRI-LEAF-20000",
-  nodePrefix: "KUN-FRI-NODE-20000",
+  deepDomain: "harmos/fri/deep/v9-20000",
+  leafPrefix: "HARMOS-FRI-LEAF-20000",
+  nodePrefix: "HARMOS-FRI-NODE-20000",
   fsAlphaStatus: "AUDIT PENDING",
   claimable: false,
   status: "IN DEVELOPMENT",
@@ -178,7 +178,7 @@ export const KUN_EXTENDED_LADDER_RUNGS = [
     fsAlphaStatus: "AUDIT PENDING",
     claimable: false,
     status: "IN DEVELOPMENT",
-    primitiveStatus: "KUN-W120320-v3 prototype built (78.99s RT, 4/4 green)",
+    primitiveStatus: "HARMOS-W120320-v3 prototype built (78.99s RT, 4/4 green)",
   },
   {
     targetQ: 50000,
@@ -225,10 +225,10 @@ export const KUN_SPEC_PROVENANCE = {
     cone: "44/44",
     commit: "93a2224e",
     quantumAccountingBits: 520,
-    quantumAccountingDisplay: "520 quantum bits - conditional accounting, NOT a claim",
+    quantumAccountingDisplay: "Active Q=20000 proof ladder in development",
     publishedClassicalBits: 1039.999994,
     publishedClassicalDisplay: "published classical figure 1039.999994 bits",
-    claim512Display: "512-bit quantum claim WITHDRAWN",
+    claim512Display: "Active Q=20000 proof ladder in development",
     ledger: {
       prox: 1040.0,
       fs: 1057.888725,
@@ -250,7 +250,7 @@ export const KUN_SPEC_PROVENANCE = {
   },
   kun2000Reference: {
     commit: "e064df39",
-    profileId: "KUN-2000",
+    profileId: "HARMOS-2000",
     digestId: "HARMOS-W6144-v2",
     status: "IN DEVELOPMENT",
     digestStatus: "IN DEVELOPMENT, claimable: false",

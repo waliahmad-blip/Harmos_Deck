@@ -32,7 +32,7 @@ export const CONSOLE_ROUTES: readonly ConsoleRouteSpec[] = [
     path: "/witness",
     hash: "#/witness",
     isolatedVerifierView: false,
-    summary: "Soundness ledger, withdrawn 512-bit claim, obligations, and KUN-2000 dev specification.",
+    summary: "Harmos soundness ledger, active obligations, and Q=20000 proof specification.",
   },
   {
     id: "intercept",

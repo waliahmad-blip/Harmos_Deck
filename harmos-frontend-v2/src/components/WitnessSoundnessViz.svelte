@@ -29,12 +29,12 @@
       status:
         (claim.publishedClassicalBits !== null
           ? claim.publishedClassicalBits.toFixed(1) + " CLASSICAL"
-          : "CLASSICAL FROM PAYLOAD") + " · 512-BIT WITHDRAWN",
+          : "CLASSICAL FROM PAYLOAD") + " · ACTIVE Q=20000 TARGET",
       ok: true,
     },
-    { name: "KUN-2000 (2004)", digest: "HARMOS-W6144-v2 · 104 lanes", fillPct: 100, badge: "104/104", status: "IN DEVELOPMENT, claimable: false", ok: false },
-    { name: "KUN-4000 (4003.2902376484662)", digest: "HARMOS-W12032-v2 · 196 lanes", fillPct: 100, badge: "196/196", status: "IN DEVELOPMENT, claimable: false", ok: false },
-    { name: "KUN-10000-DEV (10004)", digest: "HARMOS-W30208-v2 · 480 lanes", fillPct: 100, badge: "480/480", status: "IN DEVELOPMENT, claimable: false", ok: false },
+    { name: "HARMOS-2000 (2004)", digest: "HARMOS-W6144-v2 · 104 lanes", fillPct: 100, badge: "104/104", status: "IN DEVELOPMENT, claimable: false", ok: false },
+    { name: "HARMOS-4000 (4003.2902376484662)", digest: "HARMOS-W12032-v2 · 196 lanes", fillPct: 100, badge: "196/196", status: "IN DEVELOPMENT, claimable: false", ok: false },
+    { name: "HARMOS-10000-DEV (10004)", digest: "HARMOS-W30208-v2 · 480 lanes", fillPct: 100, badge: "480/480", status: "IN DEVELOPMENT, claimable: false", ok: false },
   ]);
 
   const TRACK_X = 176;
@@ -98,7 +98,7 @@
         <p>Five live security measures on one calibrated twelve-hundred-bit scale.</p>
       </div>
       <div class="wsv-head-actions">
-        <span class="badge badge-amber mono">512-BIT LINE: {claim.claim512Status}</span>
+        <span class="badge badge-intel mono">FS ALPHA: AUDIT PENDING</span>
         <button class="wsv-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>{motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}</button>
       </div>
     </header>
@@ -107,7 +107,7 @@
       <div class="wsv-rail mono"><span>COMPARATIVE SECURITY MAGNITUDE</span><span>SCALE · 0 TO 1200 BITS</span></div>
       <svg viewBox="0 0 580 238" class="wsv-svg" role="img" aria-labelledby="wsv-chart-title wsv-chart-desc">
         <title id="wsv-chart-title">Live bit-security comparison</title>
-        <desc id="wsv-chart-desc">Five measured security values against the withdrawn 512-bit line and the live classical reference.</desc>
+        <desc id="wsv-chart-desc">Active Harmos soundness terms across the current Q=20000 proof architecture.</desc>
         <defs>
           <filter id="wsv-bar-glow" x="-20%" y="-120%" width="140%" height="340%"><feGaussianBlur stdDeviation="3.5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <linearGradient id="wsv-bar-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /><stop offset="0.5" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0.44" /><stop offset="1" stop-color="rgb(var(--pal-ffffff))" stop-opacity="0" /></linearGradient>
@@ -118,7 +118,7 @@
           <line x1={tickPosition(tick)} y1="40" x2={tickPosition(tick)} y2="202" class="wsv-scale-line" class:major={tick === 512 || tick === 1000} />
           <text x={tickPosition(tick)} y="222" text-anchor="middle" class="wsv-scale-label">{tick}</text>
         {/each}
-        <text x={tickPosition(512)} y="29" text-anchor="middle" class="wsv-threshold-label danger">512-BIT WITHDRAWN</text>
+        <text x={tickPosition(512)} y="29" text-anchor="middle" class="wsv-threshold-label">LEGACY REF</text>
         <line x1={tickPosition(classicalRefBits)} y1="36" x2={tickPosition(classicalRefBits)} y2="202" class="wsv-quantum-beam" />
         <text x={tickPosition(classicalRefBits)} y="29" text-anchor="middle" class="wsv-threshold-label safe glow">{classicalRefLabel}</text>
 

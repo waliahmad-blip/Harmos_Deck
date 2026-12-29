@@ -112,7 +112,7 @@
         </div>
         <div class="bh-actions">
           <button type="button" class="btn-primary btn-sm mono" data-nav onclick={() => go("/intercept")}>OPEN INTERCEPT CONSOLE</button>
-          <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={() => go("/witness")}>INSPECT KUN-2000 & Q=10000 DEV</button>
+          <button type="button" class="btn-ghost proof btn-sm mono" data-nav onclick={() => go("/witness")}>INSPECT HARMOS-2000 & Q=10000 DEV</button>
           <button type="button" class="btn-ghost btn-sm mono" data-nav onclick={() => go("/notary")}>LAUNCH ISOLATED NOTARY</button>
         </div>
       </div>
