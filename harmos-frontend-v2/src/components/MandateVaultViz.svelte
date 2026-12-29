@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { AuthorityStateResponse } from "../lib/api";
   import { SECTOR_PROFILES } from "../lib/consoleRoutes";
   import { consoleState } from "../lib/suiteState.svelte";
@@ -12,207 +13,530 @@
   } = $props();
 
   let motionPaused = $state(false);
+  let reducedMotion = $state(false);
+  let canvasEl = $state<HTMLCanvasElement | null>(null);
+
   const unlocked = $derived(authority?.status === "AVAILABLE");
-  const activeSector = $derived(SECTOR_PROFILES.find((sector) => sector.id === consoleState.sector) ?? SECTOR_PROFILES[0]);
+  const activeSector = $derived(
+    SECTOR_PROFILES.find((sector) => sector.id === consoleState.sector) ?? SECTOR_PROFILES[0]
+  );
   const policyKeyCount = $derived(policy ? Object.keys(policy).length : 0);
-  const vaultTicks = Array.from({ length: 64 }, (_, index) => index);
+
   const custodyPath = $derived.by(() => [
     { label: "AUTHORITY GATE", value: authority?.status || "LOCKED", active: unlocked },
     { label: "POLICY RECORD", value: policyKeyCount > 0 ? policyKeyCount + " LIVE FIELDS" : "PENDING", active: policyKeyCount > 0 },
     { label: "CUSTODY BACKEND", value: authority?.custody_backend || "LOCKED", active: Boolean(authority?.custody_backend) },
     { label: "ENFORCEMENT MODE", value: authority?.enforcement_mode || "BEARER REQUIRED", active: Boolean(authority?.enforcement_mode) },
   ]);
-  function toggleMotion(): void { motionPaused = !motionPaused; }
+
+  function toggleMotion(): void {
+    motionPaused = !motionPaused;
+  }
+
+  function readTokenRgb(name: string, fallback: string): string {
+    if (typeof window === "undefined") return fallback;
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v ? v.replace(/\s+/g, ", ") : fallback;
+  }
+
+  interface Vec3 {
+    x: number;
+    y: number;
+    z: number;
+  }
+
+  function rotX(v: Vec3, a: number): Vec3 {
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c };
+  }
+
+  function rotY(v: Vec3, a: number): Vec3 {
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
+  }
+
+  function rotZ(v: Vec3, a: number): Vec3 {
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return { x: v.x * c - v.y * s, y: v.x * s + v.y * c, z: v.z };
+  }
+
+  onMount(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotion = mq.matches;
+    const onMq = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+    };
+    mq.addEventListener("change", onMq);
+
+    const canvasRaw = canvasEl;
+    if (!canvasRaw) return () => mq.removeEventListener("change", onMq);
+    const ctxRaw = canvasRaw.getContext("2d");
+    if (!ctxRaw) return () => mq.removeEventListener("change", onMq);
+    const canvas: HTMLCanvasElement = canvasRaw;
+    const ctx: CanvasRenderingContext2D = ctxRaw;
+
+    let raf = 0;
+    let t = 0;
+    let width = 340;
+    let height = 300;
+    let pointerX = 0;
+    let pointerY = 0;
+    let targetPX = 0;
+    let targetPY = 0;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function onMove(e: PointerEvent) {
+      const rect = canvas.getBoundingClientRect();
+      targetPX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.45;
+      targetPY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.35;
+    }
+
+    function onLeave() {
+      targetPX = 0;
+      targetPY = 0;
+    }
+
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerleave", onLeave);
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    function project(v: Vec3, fov = 420) {
+      const scale = fov / (fov + v.z + 180);
+      return {
+        x: width * 0.5 + v.x * scale,
+        y: height * 0.5 + v.y * scale,
+        scale,
+        z: v.z,
+      };
+    }
+
+    // Core octahedron vertices & edges
+    const octVerts: Vec3[] = [
+      { x: 0, y: -36, z: 0 },
+      { x: 32, y: 0, z: 0 },
+      { x: 0, y: 0, z: 32 },
+      { x: -32, y: 0, z: 0 },
+      { x: 0, y: 0, z: -32 },
+      { x: 0, y: 36, z: 0 },
+    ];
+    const octEdges: [number, number][] = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [5, 1], [5, 2], [5, 3], [5, 4],
+      [1, 2], [2, 3], [3, 4], [4, 1],
+    ];
+
+    function renderFrame(step: boolean) {
+      if (step) {
+        t += 0.012;
+      }
+      pointerX += (targetPX - pointerX) * 0.08;
+      pointerY += (targetPY - pointerY) * 0.08;
+
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const emerald = readTokenRgb("--pal-3df08a", "61, 240, 138");
+      const amber = readTokenRgb("--pal-f59e0b", "245, 158, 11");
+      const cyan = readTokenRgb("--pal-00e5ff", "0, 229, 255");
+      const slate = readTokenRgb("--pal-94a3b8", "148, 163, 184");
+
+      const coreRgb = unlocked ? emerald : amber;
+      const accentRgb = unlocked ? cyan : amber;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const baseR = Math.min(width, height) * 0.37;
+
+      // Atmospheric radial halo
+      const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.4);
+      halo.addColorStop(0, `rgba(${coreRgb}, ${isLight ? 0.2 : 0.26})`);
+      halo.addColorStop(0.55, `rgba(${accentRgb}, ${isLight ? 0.05 : 0.08})`);
+      halo.addColorStop(1, `rgba(${coreRgb}, 0)`);
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle architectural crosshairs
+      ctx.strokeStyle = `rgba(${slate}, ${isLight ? 0.14 : 0.09})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - baseR * 1.25, cy);
+      ctx.lineTo(cx + baseR * 1.25, cy);
+      ctx.moveTo(cx, cy - baseR * 1.15);
+      ctx.lineTo(cx, cy + baseR * 1.15);
+      ctx.stroke();
+
+      // 3 tilted 3D gyroscope rings
+      const rings = [
+        { r: baseR * 1.0, tiltX: 0.92 + pointerY, tiltY: t * 0.48 + pointerX, tiltZ: 0.15, lw: 1.5, a: 0.62, rgb: accentRgb },
+        { r: baseR * 0.84, tiltX: -0.58 + pointerY, tiltY: -t * 0.34 + pointerX, tiltZ: 0.72, lw: 1.25, a: 0.52, rgb: coreRgb },
+        { r: baseR * 0.68, tiltX: 0.28 + pointerY, tiltY: t * 0.62 + pointerX, tiltZ: -0.95, lw: 1.1, a: 0.42, rgb: accentRgb },
+      ];
+
+      const quorumNodes: { x: number; y: number; z: number; scale: number; ringIdx: number }[] = [];
+
+      rings.forEach((ring, rIdx) => {
+        const segs = 72;
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          let p0: Vec3 = { x: Math.cos(a0) * ring.r, y: Math.sin(a0) * ring.r, z: 0 };
+          let p1: Vec3 = { x: Math.cos(a1) * ring.r, y: Math.sin(a1) * ring.r, z: 0 };
+
+          p0 = rotZ(rotY(rotX(p0, ring.tiltX), ring.tiltY), ring.tiltZ);
+          p1 = rotZ(rotY(rotX(p1, ring.tiltX), ring.tiltY), ring.tiltZ);
+
+          const pr0 = project(p0);
+          const pr1 = project(p1);
+          const depthAlpha = Math.max(0.14, Math.min(1, 0.55 - (pr0.z + pr1.z) / (baseR * 3.8)));
+
+          ctx.beginPath();
+          ctx.moveTo(pr0.x, pr0.y);
+          ctx.lineTo(pr1.x, pr1.y);
+          ctx.strokeStyle = `rgba(${ring.rgb}, ${depthAlpha * ring.a})`;
+          ctx.lineWidth = ring.lw * (0.7 + pr0.scale * 0.45);
+          ctx.stroke();
+        }
+
+        // 2 orbiting quorum nodes per ring
+        for (let n = 0; n < 2; n++) {
+          const ang = t * (rIdx % 2 === 0 ? 1.1 : -0.85) + n * Math.PI + rIdx * 1.05;
+          let np: Vec3 = { x: Math.cos(ang) * ring.r, y: Math.sin(ang) * ring.r, z: 0 };
+          np = rotZ(rotY(rotX(np, ring.tiltX), ring.tiltY), ring.tiltZ);
+          const pr = project(np);
+          quorumNodes.push({ ...pr, ringIdx: rIdx });
+        }
+      });
+
+      // Lattice filaments connecting quorum nodes to each other & core
+      for (let i = 0; i < quorumNodes.length; i++) {
+        const a = quorumNodes[i];
+        const b = quorumNodes[(i + 1) % quorumNodes.length];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(${coreRgb}, ${isLight ? 0.24 : 0.18})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Tether from node to central core
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(cx, cy);
+        ctx.strokeStyle = `rgba(${accentRgb}, ${isLight ? 0.22 : 0.16})`;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+
+      // Draw central 3D rotating octahedron seal
+      const pulse = 1 + Math.sin(t * 2.8) * 0.055;
+      const coreProj = octVerts.map((v) => {
+        const scaled = { x: v.x * pulse, y: v.y * pulse, z: v.z * pulse };
+        return project(rotX(rotY(scaled, t * 0.95 + pointerX * 1.6), 0.35 + pointerY * 1.4));
+      });
+
+      ctx.shadowColor = `rgba(${coreRgb}, 0.8)`;
+      ctx.shadowBlur = 12;
+      for (const [i0, i1] of octEdges) {
+        const p0 = coreProj[i0];
+        const p1 = coreProj[i1];
+        const depth = Math.max(0.28, Math.min(1, 0.72 - (p0.z + p1.z) / 140));
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = `rgba(${coreRgb}, ${depth})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+
+      // Inner luminous singularity point
+      ctx.beginPath();
+      ctx.arc(cx, cy, unlocked ? 6.5 : 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${coreRgb}, 0.95)`;
+      ctx.shadowColor = `rgba(${coreRgb}, 0.9)`;
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Draw quorum nodes sorted by depth
+      quorumNodes.sort((a, b) => b.z - a.z);
+      for (const n of quorumNodes) {
+        const r = Math.max(2.6, 4.4 * n.scale);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r + 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${coreRgb}, 0.16)`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${n.ringIdx === 1 ? coreRgb : accentRgb}, 0.95)`;
+        ctx.shadowColor = `rgba(${coreRgb}, 0.75)`;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function loop() {
+      const shouldStep = !motionPaused && !reducedMotion;
+      renderFrame(shouldStep);
+      raf = requestAnimationFrame(loop);
+    }
+
+    renderFrame(false);
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerleave", onLeave);
+      mq.removeEventListener("change", onMq);
+    };
+  });
 </script>
 
-<section class="mvv-card hud-panel holo-card glass-2 edge-hl" class:proof={unlocked} class:amber={!unlocked} class:motion-paused={motionPaused} aria-label="Institutional custody vault visualization">
-  <span class="eh-t" aria-hidden="true"></span><span class="eh-b" aria-hidden="true"></span>
-  <div class="mvv-material" aria-hidden="true"></div>
+<section
+  class="mvv-card hud-panel holo-card glass-2 edge-hl"
+  class:proof={unlocked}
+  class:amber={!unlocked}
+  class:motion-paused={motionPaused}
+  aria-label="Institutional custody lattice visualization"
+>
   <header class="mvv-head">
     <div class="mvv-heading">
-      <div class="micro">ACTIVE CUSTODY & GOVERNANCE TOPOLOGY</div>
+      <div class="micro">ACTIVE CUSTODY &amp; GOVERNANCE TOPOLOGY</div>
       <h2 class="hud-title font-display">{activeSector.label.toUpperCase()}</h2>
       <p class="mvv-scope">{activeSector.scope}</p>
     </div>
     <div class="mvv-actions">
-      <span class="badge mono" class:badge-intel={unlocked} class:badge-amber={!unlocked}>{unlocked ? "AUTHORITY LIVE" : "FAIL-CLOSED CUSTODY"}</span>
-      <button class="mvv-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>{motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}</button>
+      <span class="badge mono" class:badge-intel={unlocked} class:badge-amber={!unlocked}>
+        {unlocked ? "AUTHORITY LIVE" : "FAIL-CLOSED CUSTODY"}
+      </span>
+      <button class="mvv-motion mono" type="button" onclick={toggleMotion} aria-pressed={motionPaused}>
+        {motionPaused ? "RESUME MOTION" : "PAUSE MOTION"}
+      </button>
     </div>
   </header>
 
   <div class="mvv-layout">
-    <div class="mvv-vault">
-      <svg viewBox="0 0 260 282" class="mvv-svg" role="img" aria-labelledby="mvv-vault-title mvv-vault-desc">
-        <title id="mvv-vault-title">Institutional custody posture</title>
-        <desc id="mvv-vault-desc">A mechanical vault display showing whether live authority is unlocked or sealed.</desc>
-        <defs>
-          <radialGradient id="mvv-core-gradient"><stop offset="0" stop-color={unlocked ? "rgb(var(--pal-3df08a))" : "rgb(var(--pal-f59e0b))"} stop-opacity="0.2" /><stop offset="1" stop-color="rgb(var(--pal-05070c))" stop-opacity="0" /></radialGradient>
-          <filter id="mvv-core-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        <circle cx="130" cy="124" r="112" fill="url(#mvv-core-gradient)" class="mvv-field" />
-        <circle cx="130" cy="124" r="104" class="mvv-orbit outer" />
-        <circle cx="130" cy="124" r="90" class="mvv-orbit" />
-        <g class="mvv-tick-dial">
-          {#each vaultTicks as tick}
-            <line x1="130" y1="14" x2="130" y2={tick % 8 === 0 ? 25 : tick % 4 === 0 ? 21 : 18} transform={"rotate(" + tick * 5.625 + " 130 124)"} class="mvv-tick" class:major={tick % 8 === 0} />
-          {/each}
-        </g>
-        <g class="mvv-ring-cw">
-          <circle cx="130" cy="124" r="76" class="mvv-ring outer" />
-          <path d="M 130 48 A 76 76 0 0 1 196 86" class="mvv-arc-highlight" />
-          <path d="M 130 200 A 76 76 0 0 1 64 162" class="mvv-arc-highlight" />
-        </g>
-        <g class="mvv-ring-ccw">
-          <circle cx="130" cy="124" r="59" class="mvv-ring inner" />
-          <circle cx="130" cy="65" r="4" class="mvv-orbit-satellite" />
-          <circle cx="130" cy="183" r="4" class="mvv-orbit-satellite" />
-        </g>
-        <polygon points="130,64 182,94 182,154 130,184 78,154 78,94" class="mvv-core-hex" />
-        <polygon points="130,76 171,100 171,148 130,172 89,148 89,100" class="mvv-core-hex inner" />
-        <circle cx="130" cy="124" r="35" class="mvv-lock-core" filter="url(#mvv-core-glow)" />
-        <path d="M 118 118 L 118 111 C 118 95 142 95 142 111 L 142 118" class="mvv-lock-shackle" />
-        <rect x="111" y="117" width="38" height="31" rx="4" class="mvv-lock-body" />
-        <circle cx="130" cy="130" r="3.6" class="mvv-lock-keyhole" />
-        <line x1="130" y1="133" x2="130" y2="140" class="mvv-lock-keyhole" />
-
-        <rect x="58" y="244" width="144" height="30" rx="5" class="mvv-plate" />
-        <text x="130" y="257" text-anchor="middle" class="mvv-vault-state">{unlocked ? "UNLOCKED" : "SEALED"}</text>
-        <text x="130" y="269" text-anchor="middle" class="mvv-vault-substate">{unlocked ? "AUTHORITY LIVE" : "FAIL-CLOSED"}</text>
-      </svg>
-      <div class="mvv-vault-caption mono"><span class:up={unlocked}></span><strong>{unlocked ? "CUSTODY CHANNEL AUTHENTICATED" : "CUSTODY CHANNEL AWAITING AUTHORITY"}</strong></div>
-    </div>
-
-    <div class="mvv-info">
-      <div class="mvv-readout mono"><span>VAULT INSTRUMENT</span><strong>CONCENTRIC CUSTODY POSTURE</strong><small>Live authority, policy, custody, and enforcement state.</small></div>
-      <div class="mvv-stats mono">
-        <div class="mvv-stat"><span>AUTHORITY GATE</span><strong class:text-intel={unlocked} class:text-amber={!unlocked}>{authority?.status || "FAIL-CLOSED (401)"}</strong><i></i></div>
-        <div class="mvv-stat"><span>ENFORCEMENT MODE</span><strong>{authority?.enforcement_mode || "BEARER REQUIRED"}</strong><i></i></div>
-        <div class="mvv-stat"><span>CUSTODY BACKEND</span><strong>{authority?.custody_backend || "LOCKED"}</strong><i></i></div>
-        <div class="mvv-stat"><span>POLICY FIELDS</span><strong class="text-proof">{policyKeyCount > 0 ? policyKeyCount + " LIVE FIELDS" : "PENDING"}</strong><i></i></div>
+    <div class="mvv-orrery-shell" data-unlocked={unlocked ? "1" : "0"}>
+      <canvas
+        bind:this={canvasEl}
+        class="mvv-canvas"
+        aria-label="3D sovereign authority lattice showing rotating custody rings and quorum nodes"
+      ></canvas>
+      <div class="mvv-plate mono">
+        <strong class:live={unlocked}>{unlocked ? "UNLOCKED" : "SEALED"}</strong>
+        <span>{unlocked ? "QUORUM VERIFIED · LIVE" : "FAIL-CLOSED · BEARER REQUIRED"}</span>
       </div>
     </div>
-  </div>
 
-  <div class="mvv-path-wrap">
-    <div class="mvv-path-rail mono"><span>LIVE GOVERNANCE PATH</span><span>AUTHORITY -> POLICY -> CUSTODY -> ENFORCEMENT</span></div>
-    <svg viewBox="0 0 800 124" class="mvv-path-svg" role="img" aria-label="Directional live governance path">
-      <defs><marker id="mvv-path-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="rgb(var(--pal-00e5ff))" /></marker></defs>
-      {#each custodyPath as node, index}
-        {@const cx = 100 + index * 200}
-        {#if index < custodyPath.length - 1}
-          <line x1={cx + 34} y1="42" x2={cx + 162} y2="42" class="mvv-path-link" class:active={node.active} marker-end="url(#mvv-path-arrow)" />
-        {/if}
-        <g transform={"translate(" + cx + " 42)"} class="mvv-path-node" class:active={node.active}>
-          <circle r="27" class="mvv-path-shell" /><circle r="21" class="mvv-path-inner" /><circle cy="-10" r="2.6" class="mvv-path-light" />
-          <text y="6" text-anchor="middle" class="mvv-path-index">{String(index + 1).padStart(2, "0")}</text>
-          <text y="46" text-anchor="middle" class="mvv-path-label">{node.label}</text>
-          <text y="61" text-anchor="middle" class="mvv-path-value">{node.value}</text>
-        </g>
-      {/each}
-    </svg>
-    <svg viewBox="0 0 320 440" class="mvv-path-svg mobile" role="img" aria-label="Vertical live governance path">
-      <defs><marker id="mvv-mobile-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="rgb(var(--pal-00e5ff))" /></marker></defs>
-      {#each custodyPath as node, index}
-        {@const cy = 54 + index * 110}
-        {#if index < custodyPath.length - 1}
-          <line x1="58" y1={cy + 31} x2="58" y2={cy + 75} class="mvv-path-link" class:active={node.active} marker-end="url(#mvv-mobile-arrow)" />
-        {/if}
-        <g transform={"translate(58 " + cy + ")"} class="mvv-path-node" class:active={node.active}>
-          <circle r="25" class="mvv-path-shell" /><circle r="19" class="mvv-path-inner" /><circle cy="-9" r="2.4" class="mvv-path-light" />
-          <text y="5" text-anchor="middle" class="mvv-path-index">{String(index + 1).padStart(2, "0")}</text>
-          <text x="38" y="-3" text-anchor="start" class="mvv-path-label">{node.label}</text>
-          <text x="38" y="13" text-anchor="start" class="mvv-path-value">{node.value}</text>
-        </g>
-      {/each}
-    </svg>
+    <div class="mvv-path" aria-label="Live governance custody path">
+      <div class="micro">CUSTODY VERIFICATION PATH</div>
+      <div class="mvv-steps">
+        {#each custodyPath as step, idx}
+          <article class="mvv-step mono" class:active={step.active}>
+            <span class="mvv-step-idx">0{idx + 1}</span>
+            <div class="mvv-step-copy">
+              <strong>{step.label}</strong>
+              <small>{step.value}</small>
+            </div>
+            <i class="mvv-dot" class:on={step.active} aria-hidden="true"></i>
+          </article>
+        {/each}
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .mvv-card { position: relative; overflow: hidden; overflow: clip; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 1rem; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgb(var(--pal-94a3b8) / 0.012) 3px 4px); isolation: isolate; }
-  .mvv-card > :not(.mvv-material) { position: relative; z-index: 1; }
-  .mvv-material { position: absolute; width: 55%; height: 80%; left: -15%; top: -20%; pointer-events: none; background: radial-gradient(ellipse, rgb(var(--pal-f59e0b) / 0.07), transparent 68%); animation: mvv-material-breathe 8s ease-in-out infinite; }
-  .mvv-card.proof .mvv-material { background: radial-gradient(ellipse, rgb(var(--pal-3df08a) / 0.065), transparent 68%); }
-  .mvv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.7rem; }
-  .mvv-heading { display: flex; flex-direction: column; gap: 0.28rem; min-width: 0; }
-  .mvv-scope { margin: 0; color: var(--ink-dim); font-size: 0.82rem; line-height: 1.55; max-width: 70ch; }
-  .mvv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
-  .mvv-motion { min-height: 32px; padding: 0.38rem 0.58rem; color: var(--ink-dim); background: rgb(var(--pal-05070c) / 0.62); border: 1px solid rgb(var(--pal-223048)); border-radius: 5px; cursor: pointer; font-size: 0.6rem; letter-spacing: 0.07em; transition: color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }
-  .mvv-motion:hover { color: var(--ink); border-color: rgb(var(--pal-4aeff7) / 0.6); }
-  .mvv-motion:active { transform: scale(0.97); }
-  .mvv-motion:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
-  .mvv-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1.35rem; align-items: center; }
-  .mvv-vault { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
-  .mvv-svg { width: 252px; max-width: 100%; height: auto; display: block; }
-  .mvv-field { stroke: rgb(var(--pal-223048)); }
-  .mvv-orbit { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 1; stroke-dasharray: 2 5; }
-  .mvv-orbit.outer { stroke: rgb(var(--pal-4aeff7) / 0.25); stroke-dasharray: 1 7; }
-  .mvv-tick-dial { transform-origin: 130px 124px; animation: mvv-rotate 48s linear infinite; }
-  .mvv-tick { stroke: rgb(var(--pal-f59e0b) / 0.38); stroke-width: 1; }
-  .mvv-card.proof .mvv-tick { stroke: rgb(var(--pal-3df08a) / 0.38); }
-  .mvv-tick.major { stroke-width: 1.6; opacity: 1; }
-  .mvv-ring-cw, .mvv-ring-ccw { transform-origin: 130px 124px; }
-  .mvv-ring-cw { animation: mvv-rotate 18s linear infinite; }
-  .mvv-ring-ccw { animation: mvv-rotate-reverse 12s linear infinite; }
-  .mvv-ring { fill: none; stroke: rgb(var(--pal-f59e0b) / 0.72); }
-  .mvv-card.proof .mvv-ring { stroke: rgb(var(--pal-3df08a) / 0.72); }
-  .mvv-ring.outer { stroke-width: 2.4; stroke-dasharray: 34 13 8 13; }
-  .mvv-ring.inner { stroke: rgb(var(--pal-00e5ff) / 0.66); stroke-width: 1.8; stroke-dasharray: 16 9; }
-  .mvv-arc-highlight { fill: none; stroke: rgb(var(--pal-4aeff7)); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(var(--pal-00e5ff))); }
-  .mvv-orbit-satellite { fill: rgb(var(--pal-00e5ff)); filter: drop-shadow(0 0 5px rgb(var(--pal-00e5ff))); }
-  .mvv-core-hex { fill: rgb(var(--pal-080e16) / 0.76); stroke: rgb(var(--pal-f59e0b) / 0.52); stroke-width: 1.2; }
-  .mvv-card.proof .mvv-core-hex { stroke: rgb(var(--pal-3df08a) / 0.52); }
-  .mvv-core-hex.inner { fill: rgb(var(--pal-00e5ff) / 0.025); stroke: rgb(var(--pal-4aeff7) / 0.3); stroke-dasharray: 3 4; }
-  .mvv-lock-core { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-f59e0b)); stroke-width: 1.4; }
-  .mvv-card.proof .mvv-lock-core { stroke: rgb(var(--pal-3df08a)); }
-  .mvv-lock-shackle, .mvv-lock-body { fill: none; stroke: rgb(var(--pal-f59e0b)); stroke-width: 2.8; }
-  .mvv-card.proof .mvv-lock-shackle, .mvv-card.proof .mvv-lock-body { stroke: rgb(var(--pal-3df08a)); }
-  .mvv-lock-body { fill: rgb(var(--pal-f59e0b) / 0.1); }
-  .mvv-card.proof .mvv-lock-body { fill: rgb(var(--pal-3df08a) / 0.1); }
-  .mvv-lock-keyhole { stroke: rgb(var(--pal-e8ecf1)); fill: rgb(var(--pal-e8ecf1)); stroke-width: 1.8; }
-  .mvv-plate { fill: rgb(var(--pal-05070c) / 0.94); stroke: rgb(var(--pal-223048)); stroke-width: 1.1; }
-  .mvv-vault-state { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; }
-  .mvv-vault-substate { fill: rgb(var(--pal-f59e0b)); font-family: monospace; font-size: 6.4px; letter-spacing: 0.07em; }
-  .mvv-card.proof .mvv-vault-substate { fill: rgb(var(--pal-3df08a)); }
-  .mvv-vault-caption { display: flex; align-items: center; gap: 0.45rem; color: var(--ink-dim); font-size: 0.56rem; text-align: center; }
-  .mvv-vault-caption > span { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--pal-f59e0b)); }
-  .mvv-vault-caption > span.up { background: rgb(var(--pal-3df08a)); box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.7); animation: mvv-light-pulse 2s ease-in-out infinite; }
-  .mvv-info { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
-  .mvv-readout { display: flex; flex-direction: column; gap: 0.25rem; padding-bottom: 0.7rem; border-bottom: 1px solid rgb(var(--pal-223048)); }
-  .mvv-readout > span { color: var(--ink-faint); font-size: 0.55rem; letter-spacing: 0.1em; }
-  .mvv-readout strong { color: var(--ink); font-size: 0.76rem; }
-  .mvv-readout small { color: var(--ink-dim); font-size: 0.65rem; line-height: 1.5; }
-  .mvv-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgb(var(--pal-223048)); border-left: 1px solid rgb(var(--pal-223048)); }
-  .mvv-stat { position: relative; min-width: 0; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.32rem; border-right: 1px solid rgb(var(--pal-223048)); border-bottom: 1px solid rgb(var(--pal-223048)); }
-  .mvv-stat span { font-size: 0.56rem; letter-spacing: 0.08em; color: var(--ink-faint); }
-  .mvv-stat strong { font-size: 0.72rem; color: var(--ink); overflow-wrap: anywhere; }
-  .mvv-stat i { position: absolute; left: 0.75rem; bottom: -1px; width: 38%; height: 1px; background: rgb(var(--pal-00e5ff) / 0.62); transform-origin: left; animation: mvv-stat-scan 5s ease-in-out infinite; }
-  .mvv-stat:nth-child(2) i { animation-delay: -1.25s; }
-  .mvv-stat:nth-child(3) i { animation-delay: -2.5s; }
-  .mvv-stat:nth-child(4) i { animation-delay: -3.75s; }
-  .mvv-path-wrap { overflow-x: auto; border: 1px solid rgb(var(--pal-223048)); border-radius: 6px; background: rgb(var(--pal-05070c) / 0.72); }
-  .mvv-path-rail { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.48rem 0.65rem; border-bottom: 1px solid rgb(var(--pal-223048)); color: var(--ink-faint); font-size: 0.56rem; letter-spacing: 0.08em; }
-  .mvv-path-svg { width: 100%; min-width: 640px; height: auto; display: block; }
-  .mvv-path-svg.mobile { display: none; }
-  .mvv-path-link { stroke: rgb(var(--pal-223048)); stroke-width: 2; stroke-dasharray: 5 5; }
-  .mvv-path-link.active { stroke: rgb(var(--pal-00e5ff) / 0.7); animation: mvv-path-flow 1.8s linear infinite; }
-  .mvv-path-shell { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-f59e0b) / 0.65); stroke-width: 1.3; stroke-dasharray: 4 3; transform-box: fill-box; transform-origin: center; }
-  .mvv-path-node.active .mvv-path-shell { stroke: rgb(var(--pal-3df08a)); animation: mvv-rotate 14s linear infinite; }
-  .mvv-path-inner { fill: rgb(var(--pal-f59e0b) / 0.035); stroke: rgb(var(--pal-223048)); }
-  .mvv-path-node.active .mvv-path-inner { fill: rgb(var(--pal-3df08a) / 0.045); }
-  .mvv-path-light { fill: rgb(var(--pal-f59e0b)); }
-  .mvv-path-node.active .mvv-path-light { fill: rgb(var(--pal-3df08a)); filter: drop-shadow(0 0 4px rgb(var(--pal-3df08a))); }
-  .mvv-path-index { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 10.5px; font-weight: 800; }
-  .mvv-path-label { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 6.4px; letter-spacing: 0.06em; }
-  .mvv-path-value { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 7.4px; font-weight: 700; }
-  .motion-paused *, .motion-paused *::before, .mvv-card.motion-paused *::after { animation-play-state: paused !important; }
-  @keyframes mvv-rotate { to { transform: rotate(360deg); } }
-  @keyframes mvv-rotate-reverse { to { transform: rotate(-360deg); } }
-  @keyframes mvv-light-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-  @keyframes mvv-path-flow { to { stroke-dashoffset: -20; } }
-  @keyframes mvv-stat-scan { 0%, 100% { transform: scaleX(0.15); opacity: 0.25; } 50% { transform: scaleX(1.8); opacity: 0.85; } }
-  @keyframes mvv-material-breathe { 0%, 100% { transform: translateX(-4%) scale(0.94); opacity: 0.5; } 50% { transform: translateX(4%) scale(1.08); opacity: 1; } }
-  @media (max-width: 860px) { .mvv-layout { grid-template-columns: 240px minmax(0, 1fr); } .mvv-svg { width: 230px; } }
-  @media (max-width: 680px) { .mvv-card { padding: 1rem; } .mvv-layout { grid-template-columns: 1fr; } .mvv-stats { grid-template-columns: 1fr; } .mvv-path-rail { flex-direction: column; } .mvv-path-wrap { overflow-x: hidden; } .mvv-path-svg:not(.mobile) { display: none; } .mvv-path-svg.mobile { display: block; min-width: 0; } .mvv-motion { min-height: 44px; } .mvv-scope { font-size: 0.875rem; } }
-  @media (prefers-reduced-motion: reduce) { .mvv-card *, .mvv-card *::before, .mvv-card *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+  .mvv-card {
+    position: relative;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .mvv-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mvv-scope {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    opacity: 0.82;
+    max-width: 58ch;
+  }
+
+  .mvv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .mvv-motion {
+    min-height: 32px;
+    padding: 0.36rem 0.65rem;
+    color: var(--ink-dim);
+    background: rgb(var(--pal-05070c) / 0.62);
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.32);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  :global([data-theme="light"]) .mvv-motion {
+    background: rgb(var(--pal-ffffff));
+    color: rgb(var(--pal-0f172a));
+  }
+
+  .mvv-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.15fr) minmax(240px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .mvv-orrery-shell {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgb(var(--pal-f59e0b) / 0.35);
+    background: rgb(var(--pal-05070c) / 0.88);
+    overflow: hidden;
+  }
+
+  .mvv-orrery-shell[data-unlocked="1"] {
+    border-color: rgb(var(--pal-3df08a) / 0.42);
+  }
+
+  :global([data-theme="light"]) .mvv-orrery-shell {
+    background: rgb(var(--pal-ffffff) / 0.96);
+    border-color: rgb(var(--pal-0f172a) / 0.16);
+  }
+
+  .mvv-canvas {
+    width: 100%;
+    height: 270px;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .mvv-plate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.24);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .mvv-plate strong {
+    color: rgb(var(--pal-f59e0b));
+  }
+
+  .mvv-plate strong.live {
+    color: rgb(var(--pal-3df08a));
+  }
+
+  .mvv-plate span {
+    opacity: 0.78;
+    font-size: 9.5px;
+  }
+
+  .mvv-path {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .mvv-steps {
+    display: grid;
+    gap: 9px;
+  }
+
+  .mvv-step {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid rgb(var(--pal-94a3b8) / 0.22);
+    background: rgb(var(--pal-94a3b8) / 0.04);
+  }
+
+  .mvv-step.active {
+    border-color: rgb(var(--pal-3df08a) / 0.45);
+    background: rgb(var(--pal-3df08a) / 0.06);
+  }
+
+  .mvv-step-idx {
+    font-size: 10px;
+    opacity: 0.6;
+    font-weight: 700;
+  }
+
+  .mvv-step-copy {
+    display: grid;
+    gap: 2px;
+  }
+
+  .mvv-step-copy strong {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .mvv-step-copy small {
+    font-size: 10.5px;
+    opacity: 0.78;
+  }
+
+  .mvv-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(var(--pal-f59e0b) / 0.65);
+  }
+
+  .mvv-dot.on {
+    background: rgb(var(--pal-3df08a));
+    box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.8);
+  }
+
+  @media (max-width: 860px) {
+    .mvv-layout {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
