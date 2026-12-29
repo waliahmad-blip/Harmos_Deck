@@ -171,7 +171,7 @@
     { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
     { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
     { badge: "TESTED", text: "Cryptanalysis (6144 / 30208 / 60160): SAC ~7% outside 2-6 band, differential 49.79% avg flip, weak-key distinct, length-ext confirmed (20053.33 stays CONJECTURED until reviewed)." },
-    { badge: "CLOSING", text: "head8 KAT stale pins (iter 64 in flight): 6 pre-widening Python records (cs128 rho, cs768 rho x2 + alpha, fold768 fold, merkle30208 leaf+root) moving to differential-verified Rust values (target 448/448)." },
+    { badge: "CLOSING", text: "head8 KAT stale pins (447/448 green, commit 78e7a60 moved 5/6): only merkle30208 leaf+root remains (iter 65 in flight; differential-verified Rust values replace pre-widening records)." },
     { badge: "OPEN", text: "fri10000 / fri2000 2-arg alpha (statement binding on lower rungs)." },
     { badge: "OPEN", text: "Conformance factory re-run (last known 10/12)." },
     { badge: "OPEN", text: "H2a (W11) and benchmark record (W12); FS entropy stays HEURISTIC until H2a closes." },
