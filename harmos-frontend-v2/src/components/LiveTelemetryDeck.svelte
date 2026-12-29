@@ -362,26 +362,6 @@
   .ltd-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.61rem; line-height: 1.5; color: var(--ink-dim); }
 
   .ltd-radar-wrap { display: grid; grid-template-columns: minmax(220px, 1.15fr) minmax(150px, 0.85fr); gap: 0.85rem; align-items: center; flex: 1; }
-  .ltd-radar-svg { width: 100%; max-width: 340px; height: auto; margin: 0 auto; display: block; }
-  .ltd-orbit-line { fill: none; stroke: rgb(var(--pal-223048)); stroke-width: 0.85; stroke-dasharray: 2 5; }
-  .ltd-orbit-line.outer { stroke: rgb(var(--pal-4aeff7) / 0.22); stroke-dasharray: 1 7; }
-  .ltd-orbit-line.core { stroke: rgb(var(--pal-00e5ff) / 0.45); stroke-dasharray: none; }
-  .ltd-dial { transform-origin: 170px 134px; animation: ltd-radar-spin 36s linear infinite; }
-  .ltd-dial-tick { stroke: rgb(var(--pal-4aeff7) / 0.42); stroke-width: 1; }
-  .ltd-sweep-group { transform-origin: 170px 134px; animation: ltd-radar-spin 7s linear infinite; }
-  .ltd-sweep-wedge { fill: rgb(var(--pal-00e5ff) / 0.085); }
-  .ltd-sweep-line { stroke: rgb(var(--pal-4aeff7) / 0.6); stroke-width: 1; }
-  .ltd-neighbor-link { stroke: rgb(var(--pal-223048) / 0.75); stroke-width: 1; stroke-dasharray: 3 5; }
-  .ltd-conduit { stroke: rgb(var(--pal-3df08a) / 0.72); stroke-width: 1.3; stroke-dasharray: 5 5; animation: ltd-packet-flow 1.8s linear infinite; }
-  .ltd-conduit.pending { stroke: rgb(var(--pal-f59e0b) / 0.65); }
-  .ltd-core-shell { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-00e5ff) / 0.8); stroke-width: 1.4; stroke-dasharray: 4 3; transform-origin: 170px 134px; animation: ltd-radar-spin 12s linear infinite; }
-  .ltd-core-inner { fill: rgb(var(--pal-00e5ff) / 0.08); stroke: rgb(var(--pal-4aeff7) / 0.42); }
-  .ltd-core-title { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 7.5px; font-weight: 800; letter-spacing: 0.06em; }
-  .ltd-core-subtitle { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 5.8px; letter-spacing: 0.08em; }
-  .ltd-node-shell { fill: rgb(var(--pal-05070c)); stroke: rgb(var(--pal-3df08a)); stroke-width: 1.25; }
-  .ltd-node-inner { fill: rgb(var(--pal-3df08a) / 0.07); stroke: rgb(var(--pal-3df08a) / 0.25); stroke-width: 0.8; }
-  .ltd-node-light { fill: rgb(var(--pal-3df08a)); }
-  .ltd-node-label { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 5.8px; font-weight: 700; letter-spacing: 0.04em; }
   .ltd-node-pulse { fill: none; stroke: rgb(var(--pal-3df08a) / 0.45); transform-box: fill-box; transform-origin: center; animation: ltd-node-expand 2.6s ease-out infinite; }
   .ltd-plane-node.pending .ltd-node-shell { stroke: rgb(var(--pal-f59e0b)); }
   .ltd-plane-node.pending .ltd-node-inner { fill: rgb(var(--pal-f59e0b) / 0.07); stroke: rgb(var(--pal-f59e0b) / 0.28); }

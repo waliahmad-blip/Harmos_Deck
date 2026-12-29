@@ -17,7 +17,7 @@
   let verifying = $state(false);
   let motionPaused = $state(false);
   let gatewayLive = $state(false);
-  let activePlanes = $state<string[]>(["KUN", "ASK", "VIGIL", "AUTHORITY", "NOTARY"]);
+  let activePlanes = $state<string[]>(["LEDGER", "ASK", "VIGIL", "AUTHORITY", "NOTARY"]);
 
   const hasDraft = $derived(tokenInput.trim().length > 0);
   const irisTicks = Array.from({ length: 36 }, (_, i) => i);

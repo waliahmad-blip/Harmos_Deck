@@ -221,22 +221,6 @@
     letter-spacing: 0.09em;
     color: var(--ink-faint);
   }
-  .sl-svg { width: 100%; height: auto; display: block; }
-  .sl-box { fill: rgb(var(--pal-080e16)); stroke: rgb(var(--pal-3a4a62)); stroke-width: 1.2; }
-  .sl-box.accent { stroke: rgb(var(--pal-00e5ff)); fill: rgb(var(--pal-00e5ff) / 0.08); }
-  .sl-box.ok { stroke: rgb(var(--pal-3df08a)); fill: rgb(var(--pal-3df08a) / 0.08); }
-  .sl-box.amber { stroke: rgb(var(--pal-f59e0b)); fill: rgb(var(--pal-f59e0b) / 0.08); }
-  .sl-enclave { fill: rgb(var(--pal-05070c) / 0.6); stroke: rgb(var(--pal-f59e0b) / 0.55); stroke-width: 1.2; stroke-dasharray: 6 4; }
-  .sl-t-k { fill: rgb(var(--pal-4aeff7)); font-family: monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; }
-  .sl-t-v { fill: rgb(var(--pal-e8ecf1)); font-family: monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; }
-  .sl-t-dim { fill: rgb(var(--pal-94a3b8)); font-family: monospace; font-size: 7.5px; }
-  .sl-t-amber { fill: rgb(var(--pal-f59e0b)); font-family: monospace; font-size: 7.8px; font-weight: 700; letter-spacing: 0.08em; }
-  .sl-flow { stroke: rgb(var(--pal-00e5ff) / 0.8); stroke-width: 1.8; stroke-dasharray: 6 5; animation: sl-flow-dash 1.8s linear infinite; }
-  .sl-flow.ok { stroke: rgb(var(--pal-3df08a) / 0.85); }
-  .sl-flow.amber { stroke: rgb(var(--pal-f59e0b) / 0.85); }
-  .sl-pulse { fill: rgb(var(--pal-00e5ff)); animation: sl-pulse-node 2.2s ease-in-out infinite; }
-  .sl-pulse.ok { fill: rgb(var(--pal-3df08a)); }
-  .sl-pulse.amber { fill: rgb(var(--pal-f59e0b)); }
 
   .sl-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .sl-box-card { padding: 1.15rem 1.3rem; display: flex; flex-direction: column; gap: 0.55rem; }
@@ -245,8 +229,6 @@
   .sl-cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .sl-cap { position: relative; overflow: hidden; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .sl-cap-scanline { position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 1.5px; background: rgb(var(--pal-00e5ff) / 0.55); transform-origin: left; animation: sl-cap-scan 4.8s ease-in-out infinite; }
-  .sl-reticle { fill: none; stroke: rgb(var(--pal-4aeff7) / 0.7); stroke-width: 1.1; stroke-dasharray: 4 3; transform-origin: 239px 84px; animation: sl-reticle-spin 12s linear infinite; }
-  .sl-packet { fill: rgb(var(--pal-ffffff)); animation: sl-packet-glide 2.1s ease-in-out infinite; }
   .sl-cap-code { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; color: var(--proof); }
   .sl-cap h3 { font-size: 0.86rem; letter-spacing: 0.06em; color: var(--ink); }
   .sl-cap p { font-size: 0.78rem; line-height: 1.56; color: var(--ink-dim); }
