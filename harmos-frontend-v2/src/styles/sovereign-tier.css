@@ -317,3 +317,13 @@
     height: auto;
   }
 }
+
+
+/* === HARMOS GUIDE SPOTLIGHT RING === */
+[data-guide-active="true"] {
+  outline: 2px solid rgb(var(--pal-00e5ff) / 0.82);
+  outline-offset: 6px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 6px rgb(var(--pal-00e5ff) / 0.14);
+  transition: outline-color 0.25s ease, box-shadow 0.25s ease;
+}
