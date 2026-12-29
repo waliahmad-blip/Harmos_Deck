@@ -202,7 +202,7 @@ export const KUN_EXTENDED_LADDER_RUNGS = [
     fsAlphaStatus: "AUDIT PENDING",
     claimable: false,
     status: "IN DEVELOPMENT",
-    primitiveStatus: "wide_digest300032 scaffolded (9376 lanes, 600064 b state, 37504 B rate, 1 squeeze, 14 strides 1..8192, KUN-W600064-v2 proposed)",
+    primitiveStatus: "wide_digest300032 GREEN (9376 lanes, 600064 b state, 37504 B rate, 1 squeeze, 14 strides 1..8192, KUN-W600064-v2, commit 89eb688)",
   },
 ] as const;
 
