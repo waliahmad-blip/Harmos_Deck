@@ -170,7 +170,7 @@
     { badge: "OPEN", text: "Parallel determinism (rayon Merkle vs serial)." },
     { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
     { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
-    { badge: "OPEN", text: "Structured cryptanalysis on the 1880-lane sponge (20053.33 stays CONJECTURED)." },
+    { badge: "OPEN", text: "Cryptanalysis (iter 57 pending commit): SAC + differential + weak keys + length-extension on all 3 existing rungs (20053.33 stays CONJECTURED until reviewed)." },
     { badge: "OPEN", text: "fri10000 / fri2000 2-arg alpha (statement binding on lower rungs)." },
     { badge: "OPEN", text: "Conformance factory re-run (last known 10/12)." },
     { badge: "OPEN", text: "H2a (W11) and benchmark record (W12); FS entropy stays HEURISTIC until H2a closes." },
@@ -302,6 +302,26 @@
       D · Audit Methodology
     </button>
   </div>
+      <div class="ksp-meta-strip mono">
+        <div>
+          <span class="ksp-meta-k">LADDER STRIDES:</span>
+          <span class="ksp-pill proof">6144 -&gt; 11</span>
+          <span class="ksp-pill proof">30208 -&gt; 10</span>
+          <span class="ksp-pill acct">150016 -&gt; 13 (1..4096)</span>
+          <span class="ksp-pill acct">300032 -&gt; 14 (1..8192)</span>
+        </div>
+        <div>
+          <span class="ksp-meta-k">HASH_ID:</span>
+          <span class="ksp-pill conj">KUN-W300032-v2 (iter 57 pending)</span>
+        </div>
+      </div>
+
+      <div class="ksp-status-row mono">
+        <span class="ksp-pill conj">PENDING</span>
+        <strong>Q=50000 (wide_digest150016):</strong>
+        <span>4688 lanes · state 300032 b · rate 150016 b · cap 150016 b · ONE squeeze · quantum 50004.0 · 13 strides</span>
+      </div>
+
 
   <!-- SURFACE A: THREE SEPARATED ANIMATED RADIAL GAUGES -->
   {#if activePage === "ledger"}
