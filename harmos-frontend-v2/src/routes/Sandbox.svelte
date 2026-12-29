@@ -686,7 +686,7 @@
   </header>
 
   <!-- RADIAL ADVERSARIAL CONTAINMENT REACTOR & TELEMETRY OSCILLOSCOPE -->
-  <section class="sb-reactor-deck hud-panel glass-2" aria-label="Adversarial containment reactor and live oscilloscope">
+  <section data-guide="sandbox" class="sb-reactor-deck hud-panel glass-2" aria-label="Adversarial containment reactor and live oscilloscope">
     <div class="sb-schem-top">
       <div>
         <span class="micro">ADVERSARIAL DETONATION &amp; CONTAINMENT REACTOR · {SECTOR_PRESETS[sector].rail}</span>

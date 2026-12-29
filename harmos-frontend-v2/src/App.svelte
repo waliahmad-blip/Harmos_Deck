@@ -5,6 +5,7 @@
   import BackendSyncBanner from "./components/BackendSyncBanner.svelte";
   import FeedHealth from "./components/FeedHealth.svelte";
   import PrimeVectorButton from "./components/PrimeVectorButton.svelte";
+  import HarmosGuide from "./components/HarmosGuide.svelte";
   import BootSequence from "./components/BootSequence.svelte";
   import SectorGateway from "./components/SectorGateway.svelte";
   import SectorLanding from "./components/SectorLanding.svelte";
@@ -154,6 +155,7 @@
       {/key}
     </div>
     <PrimeVectorButton currentPage="notary" isolated={true} />
+<HarmosGuide />
   </div>
 {:else}
   <div class="app-shell">
