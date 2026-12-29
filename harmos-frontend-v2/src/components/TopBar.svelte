@@ -8,6 +8,20 @@
 
   const activePath = $derived(route.path);
   const onSandbox = $derived(activePath === "/sandbox" || activePath.startsWith("/sandbox/"));
+  const onAudit = $derived(activePath === "/audit" || activePath.startsWith("/audit/"));
+
+  function navigate(path: string): void {
+    gate.stage = "console";
+    go(path);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  function goHome(event: MouseEvent): void {
+    event.preventDefault();
+    navigate("/");
+  }
 
   function openClearance(): void {
     gate.lockOpen = true;
@@ -15,6 +29,12 @@
 
   function openDomains(): void {
     gate.stage = "gateway";
+    if (activePath === "/notary" || activePath.startsWith("/notary/")) {
+      go("/");
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
 
   function lockNow(): void {
@@ -31,14 +51,14 @@
   <span class="tb-laser-top" aria-hidden="true"></span>
 
   <div class="tb-brand">
-    <a class="tb-emblem brand-logo" href="#/" data-nav aria-label="Harmos AI Bastion Home">
+    <a class="tb-emblem brand-logo" href="#/" data-nav aria-label="Harmos AI Bastion Home" onclick={goHome}>
       <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
         <polygon points="18,2 33,10.5 33,25.5 18,34 3,25.5 3,10.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.65" />
         <path d="M11 10 L15 10 L15 16.5 L21 16.5 L21 10 L25 10 L25 26 L21 26 L21 19.5 L15 19.5 L15 26 L11 26 Z" fill="currentColor" />
       </svg>
     </a>
     <div class="tb-wordmark">
-      <a class="tb-logo font-display spectral-text" href="#/" data-nav>HARMOS AI</a>
+      <a class="tb-logo font-display spectral-text" href="#/" data-nav onclick={goHome}>HARMOS AI</a>
       <span class="tb-sub mono">
         <span class="pulse-dot q-sync" class:proof={link.gatewayUp} class:amber={!link.gatewayUp}></span>
         <span>{link.gatewayUp ? "GATEWAY LIVE" : "GATEWAY STANDBY"} · PRE-SETTLEMENT CONSOLE</span>
@@ -48,14 +68,14 @@
 
   <nav class="tb-nav" aria-label="Primary routes">
     {#each CONSOLE_ROUTES as item, idx}
-      {@const current = item.path === "/" ? activePath === "/" : activePath === item.path || activePath.startsWith(`${item.path}/`)}
+      {@const current = gate.stage === "console" && (item.path === "/" ? activePath === "/" : activePath === item.path || activePath.startsWith(`${item.path}/`))}
       <button
         type="button"
         class="tb-link btn-ghost mono"
         class:active={current}
         class:notary-link={item.isolatedVerifierView}
         data-nav
-        onclick={() => go(item.path)}
+        onclick={() => navigate(item.path)}
       >
         <span class="tb-idx">0{idx + 1}</span>
         <span>{item.name}</span>
@@ -70,7 +90,7 @@
       class="tb-link tb-sandbox-link btn-ghost mono"
       class:active={onSandbox}
       data-nav
-      onclick={() => go("/sandbox")}
+      onclick={() => navigate("/sandbox")}
       title="Non-settlement Forensic Sandbox & 16-row attack docket"
     >
       <span class="tb-sb-dot" aria-hidden="true"></span>
@@ -84,16 +104,16 @@
     <button
       type="button"
       class="tb-link tb-audit-link btn-ghost mono"
-      class:active={onSandbox}
+      class:active={onAudit}
       data-nav
-      onclick={() => go("/audit")}
-      title="Non-settlement Forensic Audit & 16-row attack docket"
+      onclick={() => navigate("/audit")}
+      title="Audit methodology and verification framework"
     >
       <span class="tb-sb-dot" aria-hidden="true"></span>
-      <span class="tb-idx">06</span>
+      <span class="tb-idx">07</span>
       <span>Audit</span>
-      <span class="tb-sb-tag">SIM</span>
-      {#if onSandbox}
+      <span class="tb-sb-tag">DOC</span>
+      {#if onAudit}
         <i class="tb-active-laser" aria-hidden="true"></i>
       {/if}
     </button>
