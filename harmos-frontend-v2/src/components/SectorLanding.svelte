@@ -5,6 +5,7 @@
   import ThemeToggle from "./ThemeToggle.svelte";
   import SectorBankingViz from "./SectorBankingViz.svelte";
   import SectorEnterpriseViz from "./SectorEnterpriseViz.svelte";
+  import SectorDefenseViz from "./SectorDefenseViz.svelte";
 
   let {
     sectorId,
@@ -130,33 +131,7 @@
             <text x="230" y="182" text-anchor="middle" class="sl-t-k">ISOLATED NOTARY BOUNDARY · SOVEREIGN KEY CUSTODY</text>
           </svg>
         {:else if briefing.id === "defense"}
-          <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-def-t sl-def-d">
-            <title id="sl-def-t">Fail-closed enclave command and custody grid</title>
-            <desc id="sl-def-d">Hardened enclave boundary enclosing HSM custody lock, revocation registry, and fail-closed actuation gate.</desc>
-            <rect x="18" y="20" width="424" height="180" rx="8" class="sl-enclave" />
-            <text x="34" y="40" class="sl-t-amber">HARDENED FAIL-CLOSED ENCLAVE PERIMETER</text>
-
-            <rect x="36" y="58" width="118" height="118" rx="6" class="sl-box amber" />
-            <text x="95" y="92" text-anchor="middle" class="sl-t-k">01 CUSTODY</text>
-            <text x="95" y="114" text-anchor="middle" class="sl-t-v">HSM / KMS</text>
-            <text x="95" y="132" text-anchor="middle" class="sl-t-dim">RAM-ONLY AUTH</text>
-            <circle cx="95" cy="154" r="5" class="sl-pulse amber" />
-
-            <rect x="171" y="58" width="118" height="118" rx="6" class="sl-box accent" />
-            <text x="230" y="92" text-anchor="middle" class="sl-t-k">02 INTERCEPT</text>
-            <text x="230" y="114" text-anchor="middle" class="sl-t-v">ACTUATION</text>
-            <text x="230" y="132" text-anchor="middle" class="sl-t-dim">REVOCATION CHECK</text>
-            <circle cx="230" cy="154" r="5" class="sl-pulse" />
-
-            <rect x="306" y="58" width="118" height="118" rx="6" class="sl-box ok" />
-            <text x="365" y="92" text-anchor="middle" class="sl-t-k">03 RECEIPT</text>
-            <text x="365" y="114" text-anchor="middle" class="sl-t-v">PQ SEALED</text>
-            <text x="365" y="132" text-anchor="middle" class="sl-t-dim">5-FLAG GATE</text>
-            <circle cx="365" cy="154" r="5" class="sl-pulse ok" />
-
-            <line x1="154" y1="117" x2="171" y2="117" class="sl-flow amber" />
-            <line x1="289" y1="117" x2="306" y2="117" class="sl-flow ok" />
-          </svg>
+          <SectorDefenseViz motionPaused={motionPaused} />
         {:else}
           <SectorEnterpriseViz motionPaused={motionPaused} />
         {/if}
