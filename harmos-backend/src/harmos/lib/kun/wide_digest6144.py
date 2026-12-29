@@ -1,4 +1,4 @@
-"""HARMOS-W6144: 104-lane sponge, capacity 6144, output 6144 bits (12 squeezes).
+"""KUN-W12288-v2: 192-lane sponge, rate 96 lanes (6144 bits), capacity 6144 bits, output 6144 bits (1 squeeze).
 
 State 104 x 64 = 6656 bits; rate 512 bits (64 bytes); capacity 6144 bits;
 output 6144 bits (768 bytes).
@@ -10,14 +10,14 @@ in place and forward; the inverse runs the strides in reverse with j descending.
 Invariant: the backward dependency cone of lane 0 reaches the full state at round 1.
 """
 MASK = (1 << 64) - 1
-LANES = 104
-RATE_LANES = 8
-RATE_BYTES = 64
+LANES = 192
+RATE_LANES = 96
+RATE_BYTES = 768
 CAPACITY_BITS = 6144
-OUT_BYTES = 768
+OUT_BYTES = RATE_BYTES
 ROUNDS = 12
 LANE_SHIFT = 11
-HASH_ID = b"HARMOS-W6144-v2"
+HASH_ID = b"KUN-W12288-v2"
 assert LANES % 4 == 0
 assert LANES * 64 - RATE_LANES * 64 == CAPACITY_BITS
 

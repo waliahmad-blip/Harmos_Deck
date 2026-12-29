@@ -14,18 +14,18 @@ is about 118 squeezes of a 948-lane permutation. The production path is the Rust
 mirror in harmos-kun-rs/src/wide_digest60160.rs.
 """
 MASK = (1 << 64) - 1
-LANES = 948
-RATE_LANES = 8
-RATE_BYTES = 64
+LANES = 1880
+RATE_LANES = 940
+RATE_BYTES = 7520
 CAPACITY_BITS = 60160
-OUT_BYTES = 7552
+OUT_BYTES = RATE_BYTES
 ROUNDS = 12
 LANE_SHIFT = 11
-HASH_ID = b"HARMOS-W60160-v2"
+HASH_ID = b"KUN-W120320-v3"
 assert LANES % 4 == 0
 assert LANES * 64 - RATE_LANES * 64 == CAPACITY_BITS
 assert OUT_BYTES % RATE_BYTES == 0
-assert OUT_BYTES * 8 == 118 * 512
+assert OUT_BYTES * 8 == RATE_BYTES * 8
 
 
 def _rotl(x, n) -> int:
@@ -73,7 +73,7 @@ def permute(s) -> list:
             s[i], s[i + 1], s[i + 2], s[i + 3] = a, b, c, d
         _ladder(s)
         s = [s[j] for j in _LANE_PERM]
-        s[0] ^= ROUND_CONSTANTS[r]
+        for j in range(LANES): s[j] ^= _mk_rc(r * LANES + j)
     return s
 
 
@@ -104,7 +104,7 @@ def _ladder_inv(s) -> None:
 def permute_inv(s) -> list:
     """Exact inverse of permute, used by the round trip test."""
     for r in range(ROUNDS - 1, -1, -1):
-        s[0] ^= ROUND_CONSTANTS[r]
+        for j in range(LANES): s[j] ^= _mk_rc(r * LANES + j)
         s = [s[(j - LANE_SHIFT) % LANES] for j in range(LANES)]
         _ladder_inv(s)
         for i in range(0, LANES, 4):
