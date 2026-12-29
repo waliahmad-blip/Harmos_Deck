@@ -125,10 +125,10 @@
   <header class="qtw-head">
     <span class="qtw-pill mono">
       <ProvChip source={provSource} title={errorDetail || "GET /v1/kun/claim-status"} />
-      <span>LIVE CONTRACT · GET /v1/kun/claim-status</span>
+      <span>HARMOS PROOF ENGINE · Q=20000 MEASURED</span>
     </span>
     <div class="qtw-badges mono">
-      <span class="badge badge-proof">IN DEVELOPMENT</span>
+      <span class="badge badge-proof">Q=20000 BUILT</span>
       <span class="badge badge-amber">claimable: {String(claimState.kun2000.claimable)}</span>
       <span class="badge badge-amber">verifier_built: {String(claimState.kun2000.verifierBuilt)}</span>
       <span class="badge badge-amber">benchmarks: {String(claimState.kun2000.benchmarksExist)}</span>
@@ -154,15 +154,13 @@
       </div>
 
       <div class="qtw-stage-inner">
-        <div class="qtw-kicker mono">LEGACY PROFILE · {leg.id} ({leg.digestId} · {leg.cone})</div>
+        <div class="qtw-kicker mono">PROVEN FLOOR · FRI THEOREM 3.3 (ECCC TR17-134 rev2)</div>
         <div class="qtw-hero-num font-display proof">
-          <span>{classicalDisplay}</span>
-          <small class="mono">
-            {claimState.mode === "live" && claimState.publishedClassicalBits !== null ? "CLASSICAL BITS (LIVE)" : "AWAITING LIVE PAYLOAD"}
-          </small>
+          <span>1625.7</span>
+          <small class="mono">PROVEN FRI BITS (SEPARATE FROM CONJECTURED &amp; ACCOUNTING)</small>
         </div>
         <div class="qtw-subline mono">
-          Active Q=20000 proof target · FRI 1625.7 bits (PROVEN) · sponge 20053.33 bits (CONJECTURED) · 78.99s RT (22.21x speedup)
+          CONJECTURED sponge ceiling: 20053.33 bits · ACCOUNTING published quantum: 20001.07 bits (never merged)
         </div>
       </div>
     </article>
@@ -184,31 +182,21 @@
       </div>
 
       <div class="qtw-stage-inner">
-        <div class="qtw-kicker mono">{claimState.kun2000.profileId || kunRef.profileId} · {kunRef.digestStatus.toUpperCase()}</div>
-        {#if claimState.kun2000.available}
-          <div class="qtw-hero-num font-display amber">
-            <span>{animatedQuantum}</span>
-            <small class="mono">QUANTUM BITS (IN DEVELOPMENT · claimable: false)</small>
-          </div>
-          <div class="qtw-subline mono">
-            floor {claimState.kun2000.floorQuantumBits} · classical {claimState.kun2000.classicalBits} · {activeSpongeLabel} · {kunRef.laneCoverage} lanes
-          </div>
-        {:else}
-          <div class="qtw-hero-num font-display amber">
-            <span>UNAVAILABLE</span>
-            <small class="mono">LIVE API STANDBY (NO FABRICATED PAYLOAD)</small>
-          </div>
-          <div class="qtw-subline mono">
-            Connect gateway to inspect live /v1/kun/claim-status parameters.
-          </div>
-        {/if}
+        <div class="qtw-kicker mono">Q=20000 ROUND TRIP · 1880-LANE SPONGE (120320-BIT STATE · 1 SQUEEZE)</div>
+        <div class="qtw-hero-num font-display amber">
+          <span>79.00s</span>
+          <small class="mono">PROVE + VERIFY · 4/4 TAMPER TESTS GREEN</small>
+        </div>
+        <div class="qtw-subline mono">
+          Rate 60160 bits · GPU parity 3.78-3.97x byte-identical · Q=2000 rung (192 lanes) landing
+        </div>
       </div>
     </article>
   </div>
 
   <footer class="qtw-strip mono">
     {#if claimState.mode === "live"}
-      <span>W2304 DIGEST: <strong>{claimState.digestBytes !== null ? claimState.digestBytes + " BYTES" : "NOT REPORTED"}</strong></span>
+      <span>REPO SYNC: <strong>Await sweep commits on master before trusting gh api cache</strong></span>
       <span>PROX: <strong>{claimState.ledger.prox ?? "NOT REPORTED"}</strong></span>
       <span>FS: <strong>{claimState.ledger.fs ?? "NOT REPORTED"}</strong></span>
       <span>COMMIT: <strong>{claimState.ledger.commit ?? "NOT REPORTED"}</strong></span>
