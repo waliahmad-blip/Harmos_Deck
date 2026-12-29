@@ -4,6 +4,7 @@
   import { KUN_SPEC_PROVENANCE } from "../lib/kunNumbers";
   import ThemeToggle from "./ThemeToggle.svelte";
   import SectorBankingViz from "./SectorBankingViz.svelte";
+  import SectorEnterpriseViz from "./SectorEnterpriseViz.svelte";
 
   let {
     sectorId,
@@ -157,32 +158,7 @@
             <line x1="289" y1="117" x2="306" y2="117" class="sl-flow ok" />
           </svg>
         {:else}
-          <svg viewBox="0 0 460 220" class="sl-svg" role="img" aria-labelledby="sl-ent-t sl-ent-d">
-            <title id="sl-ent-t">Enterprise autonomous AI execution guardrail bus</title>
-            <desc id="sl-ent-d">Enterprise AI agents, ERP automation, and cloud APIs routed through Harmos verdict, appeal, and board audit verification.</desc>
-            <line x1="36" y1="74" x2="424" y2="74" class="sl-flow" />
-            <line x1="36" y1="146" x2="424" y2="146" class="sl-flow ok" />
-
-            <rect x="24" y="46" width="112" height="54" rx="6" class="sl-box" />
-            <text x="80" y="69" text-anchor="middle" class="sl-t-k">AI AGENTS</text>
-            <text x="80" y="86" text-anchor="middle" class="sl-t-dim">ERP / CLOUD API</text>
-
-            <rect x="174" y="46" width="112" height="54" rx="6" class="sl-box accent" />
-            <text x="230" y="69" text-anchor="middle" class="sl-t-v">GUARDRAIL</text>
-            <text x="230" y="86" text-anchor="middle" class="sl-t-dim">HALT OR SEAL</text>
-
-            <rect x="324" y="46" width="112" height="54" rx="6" class="sl-box ok" />
-            <text x="380" y="69" text-anchor="middle" class="sl-t-v">PRODUCTION</text>
-            <text x="380" y="86" text-anchor="middle" class="sl-t-dim">VERIFIED ONLY</text>
-
-            <rect x="74" y="122" width="136" height="50" rx="6" class="sl-box amber" />
-            <text x="142" y="144" text-anchor="middle" class="sl-t-k">APPEAL DOCKET</text>
-            <text x="142" y="160" text-anchor="middle" class="sl-t-dim">WATCHLIST & AUDIT</text>
-
-            <rect x="250" y="122" width="136" height="50" rx="6" class="sl-box ok" />
-            <text x="318" y="144" text-anchor="middle" class="sl-t-v">BOARD PROOF</text>
-            <text x="318" y="160" text-anchor="middle" class="sl-t-dim">OFFLINE NOTARY</text>
-          </svg>
+          <SectorEnterpriseViz motionPaused={motionPaused} />
         {/if}
       </div>
     </div>
