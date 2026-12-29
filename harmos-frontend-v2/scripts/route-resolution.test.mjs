@@ -42,7 +42,7 @@ test("Bastion is statically imported and rendered as default landing", () => {
 });
 
 test("router implements exactly the 5 adopted routes and isolates Notary", () => {
-  assert.deepEqual([...loaderKeys].sort(), ["intercept", "mandate", "notary", "witness"]);
+  assert.deepEqual([...loaderKeys].sort(), ["audit", "intercept", "mandate", "notary", "witness"]);
   assert.match(app, /if \(isNotaryRoute\(route\.path\)\) return "notary";/);
   assert.doesNotMatch(app, /bazar|agora|marketplace/i);
 });

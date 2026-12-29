@@ -25,6 +25,7 @@
     intercept: () => import("./routes/Intercept.svelte"),
     mandate: () => import("./routes/Mandate.svelte"),
     notary: () => import("./routes/Notary.svelte"),
+    audit: () => import("./routes/Audit.svelte"),
   };
 
   const loaded = new Map<string, Promise<{ default: Component<any> }>>();
@@ -87,6 +88,7 @@
       case "/mandate":   return "mandate";
       case "/sandbox":   return "sandbox";
       case "/notary":    return "notary";
+      case "/audit":     return "audit";
       default:           return "bastion";
     }
   });
@@ -114,6 +116,8 @@
                   ? "Harmos AI | Mandate"
                   : page === "sandbox"
                     ? "Harmos AI | Forensic Sandbox"
+                    : page === "audit"
+                      ? "Harmos AI | Audit Methodology"
                     : "Harmos AI | Bastion"
   );
 

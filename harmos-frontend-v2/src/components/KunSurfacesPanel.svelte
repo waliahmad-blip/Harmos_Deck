@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { go } from "../lib/router.svelte";
   import {
     loadCacheManifest,
     loadCachedJson,
@@ -543,7 +544,7 @@
   {#if activePage === "audit"}
     <div class="ksp-block">
       <div class="ksp-head-inline">
-        <div class="ksp-sub mono">SURFACE D · AUDIT METHODOLOGY (EXECUTED VS PLANNED)</div>
+        <div class="ksp-sub mono">SURFACE D · AUDIT METHODOLOGY (EXECUTED VS PLANNED) · <button type="button" class="ksp-pill acct" style="cursor:pointer;background:transparent;" data-nav="/audit" onclick={() => go("/audit")}>OPEN FULL SCREEN &rarr;</button></div>
         <span class="ksp-pill mono" class:proof={auditLive} class:open={!auditLive}>
           {auditLive ? "LIVE: AUDIT_METHODOLOGY.md" : "PENDING SYNC: TEMPLATE"}
         </span>
