@@ -1282,7 +1282,7 @@ export const gateway = {
       }),
   },
 
-  // ── KUN claim status (public, read-only, registry-derived) ──────────
+  // ── Harmos claim status (public, read-only, registry-derived) ──────────
   kun: {
     claimStatus: () => api.requestAs<Baz>("/v1/kun/claim-status", null),
   },
