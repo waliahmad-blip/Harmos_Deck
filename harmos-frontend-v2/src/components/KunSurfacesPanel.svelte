@@ -170,7 +170,8 @@
     { badge: "OPEN", text: "Parallel determinism (rayon Merkle vs serial)." },
     { badge: "OPEN", text: "Merkle stress at scale (deep tree, single-byte flip rejection)." },
     { badge: "OPEN", text: "Fuzz targets (scaffold only)." },
-    { badge: "OPEN", text: "Cryptanalysis (iter 57 pending commit): SAC + differential + weak keys + length-extension on all 3 existing rungs (20053.33 stays CONJECTURED until reviewed)." },
+    { badge: "TESTED", text: "Cryptanalysis (6144 / 30208 / 60160): SAC ~7% outside 2-6 band, differential 49.79% avg flip, weak-key distinct, length-ext confirmed (20053.33 stays CONJECTURED until reviewed)." },
+    { badge: "CLOSING", text: "head8 KAT stale pins (iter 64 in flight): 6 pre-widening Python records (cs128 rho, cs768 rho x2 + alpha, fold768 fold, merkle30208 leaf+root) moving to differential-verified Rust values (target 448/448)." },
     { badge: "OPEN", text: "fri10000 / fri2000 2-arg alpha (statement binding on lower rungs)." },
     { badge: "OPEN", text: "Conformance factory re-run (last known 10/12)." },
     { badge: "OPEN", text: "H2a (W11) and benchmark record (W12); FS entropy stays HEURISTIC until H2a closes." },
@@ -312,14 +313,20 @@
         </div>
         <div>
           <span class="ksp-meta-k">HASH_ID:</span>
-          <span class="ksp-pill conj">KUN-W300032-v2 (iter 57 pending)</span>
+          <span class="ksp-pill proof">KUN-W300032-v2 (545a751)</span>
+          <span class="ksp-pill conj">KUN-W600064-v2 (proposed)</span>
         </div>
       </div>
 
       <div class="ksp-status-row mono">
-        <span class="ksp-pill conj">PENDING</span>
+        <span class="ksp-pill proof">GREEN</span>
         <strong>Q=50000 (wide_digest150016):</strong>
-        <span>4688 lanes · state 300032 b · rate 150016 b · cap 150016 b · ONE squeeze · quantum 50004.0 · 13 strides</span>
+        <span>4688 lanes · state 300032 b · rate 150016 b · cap 150016 b · ONE squeeze · quantum 50004.0 · 13 strides · commit 545a751</span>
+      </div>
+      <div class="ksp-status-row mono">
+        <span class="ksp-pill conj">SCAFFOLD</span>
+        <strong>Q=100000 (wide_digest300032):</strong>
+        <span>9376 lanes · rate 37504 B (300032 b) · cap 300032 b · state 600064 b · squeezes 1 · 14 strides (1..8192) · ceiling <strong>100010.67</strong> <span class="ksp-pill conj">CONJECTURED</span> · published quantum <strong>100004</strong> <span class="ksp-pill acct">ACCOUNTING</span> · HASH_ID KUN-W600064-v2 (proposed)</span>
       </div>
 
 

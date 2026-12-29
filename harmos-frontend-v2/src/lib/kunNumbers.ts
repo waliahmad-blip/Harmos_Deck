@@ -190,19 +190,19 @@ export const KUN_EXTENDED_LADDER_RUNGS = [
     fsAlphaStatus: "AUDIT PENDING",
     claimable: false,
     status: "IN DEVELOPMENT",
-    primitiveStatus: "no primitive built",
+    primitiveStatus: "wide_digest150016 GREEN (4688 lanes, 300032 b state, 150016 b rate/cap, 1 squeeze, 13 strides, KUN-W300032-v2, commit 545a751)",
   },
   {
     targetQ: 100000,
     provenFriBits: null as number | null,
-    conjecturedSpongeBits: null as number | null,
+    conjecturedSpongeBits: 100010.67,
     accountingQuantumBits: 100004,
     quantumLedgerBits: 100004,
     bottleneck: "FRI (unmeasured rung)",
     fsAlphaStatus: "AUDIT PENDING",
     claimable: false,
     status: "IN DEVELOPMENT",
-    primitiveStatus: "no primitive built",
+    primitiveStatus: "wide_digest300032 scaffolded (9376 lanes, 600064 b state, 37504 B rate, 1 squeeze, 14 strides 1..8192, KUN-W600064-v2 proposed)",
   },
 ] as const;
 
