@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlaneOrbitalCanvas from "./PlaneOrbitalCanvas.svelte";
   import { onMount } from "svelte";
   import { contractV1, type PipelineMetricsResponse, type SystemHealthResponse } from "../lib/api";
   import ProvChip from "./ProvChip.svelte";
@@ -31,7 +32,7 @@
 
   // All 5 nodes sit on r=80 orbit inside the r=118 dial ticks so zero ticks collide with nodes
   const PLANE_COORDS = [
-    { key: "kun", label: "KUN", x: 170, y: 54 },
+    { key: "kun", label: "LEDGER", x: 170, y: 54 },
     { key: "ask", label: "ASK", x: 246, y: 109 },
     { key: "vigil", label: "VIGIL", x: 217, y: 199 },
     { key: "authority", label: "AUTHORITY", x: 123, y: 199 },
@@ -61,6 +62,7 @@
     });
   });
 
+  let hoveredPlaneKey = $state<string | null>(null);
   const upPlaneCount = $derived(planeNodes.filter((node) => node.up).length);
   const dialTicks = Array.from({ length: 48 }, (_, index) => index);
 
@@ -288,59 +290,15 @@
     </header>
 
     <div class="ltd-radar-wrap">
-      <svg viewBox="0 0 340 268" class="ltd-radar-svg" role="img" aria-labelledby="ltd-radar-title ltd-radar-desc">
-        <title id="ltd-radar-title">Five-plane directional gateway network</title>
-        <desc id="ltd-radar-desc">Harmos gateway core connected via directional health conduits to KUN, ASK, VIGIL, AUTHORITY, and NOTARY planes.</desc>
-        <defs>
-          <radialGradient id="ltd-core-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0.42" /><stop offset="100%" stop-color="rgb(var(--pal-00e5ff))" stop-opacity="0" /></radialGradient>
-          <marker id="ltd-arrow-up" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-3df08a))" /></marker>
-          <marker id="ltd-arrow-pending" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="rgb(var(--pal-f59e0b))" /></marker>
-          <filter id="ltd-node-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-
-        <circle cx="170" cy="134" r="118" class="ltd-orbit-line outer" />
-        <circle cx="170" cy="134" r="80" class="ltd-orbit-line" />
-        <circle cx="170" cy="134" r="46" fill="url(#ltd-core-glow)" class="ltd-orbit-line core" />
-
-        <g class="ltd-dial">
-          {#each dialTicks as tick}
-            <line x1="170" y1="14" x2="170" y2={tick % 4 === 0 ? 21 : 17.5} transform={"rotate(" + tick * 7.5 + " 170 134)"} class="ltd-dial-tick" />
-          {/each}
-        </g>
-
-        <g class="ltd-sweep-group">
-          <path d="M 170 134 L 170 18 A 116 116 0 0 1 264 66 Z" class="ltd-sweep-wedge" />
-          <line x1="170" y1="134" x2="170" y2="18" class="ltd-sweep-line" />
-        </g>
-
-        {#each planeNodes as node, index}
-          {@const next = planeNodes[(index + 1) % planeNodes.length]}
-          <line x1={node.x} y1={node.y} x2={next.x} y2={next.y} class="ltd-neighbor-link" />
-          <line x1={node.x1} y1={node.y1} x2={node.x2} y2={node.y2} class="ltd-conduit" class:pending={!node.up} marker-end={node.up ? "url(#ltd-arrow-up)" : "url(#ltd-arrow-pending)"} />
-        {/each}
-
-        <g class="ltd-core">
-          <circle cx="170" cy="134" r="30" class="ltd-core-shell" />
-          <circle cx="170" cy="134" r="23" class="ltd-core-inner" />
-          <text x="170" y="131" text-anchor="middle" class="ltd-core-title">HARMOS</text>
-          <text x="170" y="141" text-anchor="middle" class="ltd-core-subtitle">CORE</text>
-        </g>
-
-        {#each planeNodes as node}
-          <g transform={"translate(" + node.x + " " + node.y + ")"} class="ltd-plane-node" class:pending={!node.up}>
-            <title>{node.label + ": " + node.status + " - " + node.detail}</title>
-            {#if node.up}<circle r="24" class="ltd-node-pulse" />{/if}
-            <rect x="-26" y="-13" width="52" height="26" rx="13" class="ltd-node-shell" filter="url(#ltd-node-glow)" />
-            <rect x="-22" y="-9.5" width="44" height="19" rx="9.5" class="ltd-node-inner" />
-            <circle cy="-4.5" r="1.9" class="ltd-node-light" />
-            <text y="5" text-anchor="middle" class="ltd-node-label">{node.label}</text>
-          </g>
-        {/each}
-      </svg>
+      <PlaneOrbitalCanvas planes={planeNodes} bind:hoveredKey={hoveredPlaneKey} />
 
       <ul class="ltd-plane-list mono">
         {#each planeNodes as node, index}
-          <li>
+          <li
+            onmouseenter={() => (hoveredPlaneKey = node.key)}
+            onmouseleave={() => (hoveredPlaneKey = null)}
+            class:active={hoveredPlaneKey === node.key}
+          >
             <span class="ltd-p-index">{String(index + 1).padStart(2, "0")}</span>
             <span class="ltd-p-dot" class:up={node.up}></span>
             <strong>{node.label}</strong>
